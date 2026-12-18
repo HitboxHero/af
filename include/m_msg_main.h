@@ -16,7 +16,10 @@ typedef struct MessageWindow {
     /* 0x28C */ u32 flags;
     /* 0x290 */ UNK_TYPE1 unk_290[0x10];
     /* 0x2A0 */ s32 savedCursor;
-} MessageWindow; // size >= 0x2A4
+    /* 0x2A4 */ UNK_TYPE1 unk_2A4[0x18];
+    /* 0x2BC */ s32 advancePending;
+    /* 0x2C0 */ s32 advanceEnabled;
+} MessageWindow; // size >= 0x2C4
 
 MessageWindow* mMsg_Get_base_window_p(void);
 // void func_8009D200_jp();
@@ -161,7 +164,7 @@ void mMsg_sound_spec_change_voice(UNK_PTR arg0);
 // void func_800A03B0_jp();
 // void func_800A0478_jp();
 // void func_800A04E4_jp();
-// void func_800A054C_jp();
+s32 func_800A054C_jp(MessageWindow* window);
 // void func_800A05A8_jp();
 // void func_800A05D8_jp();
 // void func_800A0614_jp();

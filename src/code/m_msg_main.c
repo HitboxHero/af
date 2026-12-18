@@ -1,4 +1,5 @@
 #include "m_msg_main.h"
+#include "m_controller.h"
 #include "sys_matrix.h"
 
 extern MessageWindow B_80142410_jp;
@@ -289,7 +290,12 @@ MessageWindow* mMsg_Get_base_window_p(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A04E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A054C_jp.s")
+s32 func_800A054C_jp(MessageWindow* window) {
+    if (window->advanceEnabled && !window->advancePending && (chkTrigger(A_BUTTON) || chkTrigger(B_BUTTON))) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A05A8_jp.s")
 
