@@ -326,15 +326,24 @@ s32 func_800A0770_jp(MessageWindow* window, s32* cursor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A09E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0A04_jp.s")
+s32 func_800A0A04_jp(MessageWindow* window, s32* cursor) {
+    *cursor += func_8009DC04_jp(window, *cursor);
+    window->savedCursor = *cursor;
+    mChoice_Change_request_main_index(&window->choiceWindow, 1);
+    return 2;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0A60_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B14_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B34_jp.s")
+s32 func_800A0B34_jp(MessageWindow* window, s32* cursor) {
+    return func_800A0A60_jp(window, cursor, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B54_jp.s")
+s32 func_800A0B54_jp(MessageWindow* window, s32* cursor) {
+    return func_800A0A60_jp(window, cursor, 1);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B74_jp.s")
 
