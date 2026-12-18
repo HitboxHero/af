@@ -288,7 +288,7 @@ s32 func_800A0B94_jp(MessageWindow* window, s32* cursor);
 // void func_800A2904_jp();
 // void func_800A2948_jp();
 // void func_800A29B0_jp();
-// void func_800A2AB0_jp();
+void func_800A2AB0_jp(void);
 // void func_800A2AD0_jp();
 // void func_800A2BB0_jp();
 // void func_800A2C4C_jp();

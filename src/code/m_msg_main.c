@@ -1,6 +1,11 @@
 #include "m_msg_main.h"
+#include "sys_matrix.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Get_base_window_p.s")
+extern MessageWindow B_80142410_jp;
+
+MessageWindow* mMsg_Get_base_window_p(void) {
+    return &B_80142410_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D200_jp.s")
 
@@ -563,7 +568,9 @@ s32 func_800A0B94_jp(MessageWindow* window, s32* cursor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A29B0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2AB0_jp.s")
+void func_800A2AB0_jp(void) {
+    Matrix_pull();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2AD0_jp.s")
 
