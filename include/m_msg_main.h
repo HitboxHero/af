@@ -296,7 +296,7 @@ void func_800A2AB0_jp(void);
 // void func_800A2EAC_jp();
 // void func_800A3190_jp();
 // void func_800A31D8_jp();
-// void func_800A3220_jp();
+void func_800A3220_jp(MessageWindow* window, struct Game_Play* game_play);
 void mMsg_ct(struct Game_Play* game_play);
 void func_800A3304_jp(struct Game_Play* game_play);
 // void func_800A332C_jp();

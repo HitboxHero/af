@@ -596,7 +596,9 @@ void func_800A2AB0_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Main.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Draw.s")
+void mMsg_Draw(struct Game_Play* game_play) {
+    func_800A3220_jp(&B_80142410_jp, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsm_ClearRecord.s")
 
