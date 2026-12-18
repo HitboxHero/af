@@ -12,7 +12,11 @@ struct Color_RGBA8;
 typedef struct MessageWindow {
     /* 0x000 */ UNK_TYPE1 unk_000[0x1B0];
     /* 0x1B0 */ Choice choiceWindow;
-} MessageWindow; // size >= 0x26C
+    /* 0x26C */ UNK_TYPE1 unk_26C[0x20];
+    /* 0x28C */ u32 flags;
+    /* 0x290 */ UNK_TYPE1 unk_290[0x10];
+    /* 0x2A0 */ s32 savedCursor;
+} MessageWindow; // size >= 0x2A4
 
 MessageWindow* mMsg_Get_base_window_p(void);
 // void func_8009D200_jp();
@@ -44,7 +48,7 @@ void mMsg_Set_mail_str(UNK_PTR arg0, s32 arg1, char* str, s32 size);
 void func_8009DBA4_jp(MessageWindow* msg_p, s32 msg_no);
 // void func_8009DBB0_jp();
 // void func_8009DBE0_jp();
-// void func_8009DC04_jp();
+s32 func_8009DC04_jp(MessageWindow* window, s32 cursor);
 // void func_8009DC2C_jp();
 // void func_8009DCD0_jp();
 // void func_8009DD04_jp();
@@ -163,7 +167,7 @@ void mMsg_sound_spec_change_voice(UNK_PTR arg0);
 // void func_800A0614_jp();
 // void func_800A0650_jp();
 // void func_800A06AC_jp();
-// void func_800A0770_jp();
+s32 func_800A0770_jp(MessageWindow* window, s32* cursor);
 // void func_800A07E8_jp();
 // void func_800A0864_jp();
 // void func_800A08B0_jp();

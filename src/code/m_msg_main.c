@@ -1,0 +1,655 @@
+#include "m_msg_main.h"
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Get_base_window_p.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D200_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D210_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Check_main_index.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D274_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Check_not_series_main_wait.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Check_main_hide.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D308_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D3B4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_request_main_appear.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D458_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D4A0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D4F0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D510_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D530_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D578_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D5CC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D620_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D640_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D688_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Set_free_str.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D820_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Set_item_str.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D9A4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DA1C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Set_mail_str.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DBA4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DBB0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DBE0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DC04_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DC2C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DCD0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DD04_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DD2C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DD64_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DD8C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DDB8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DDE4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DE28_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DE6C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DE94_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DEE8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DF1C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DF90_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DFBC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DFF4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E01C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E084_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E0B0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E118_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E144_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E17C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E1A4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E1D0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E1F8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E218_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E264_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E28C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E2D0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E338_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E344_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E374_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E388_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E4C8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E558_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E658_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E6B8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E6C4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E6D4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E6F8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Get_Length_String.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E908_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E94C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E970_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E990_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9A4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9B4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9C0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9D0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9DC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9E8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9F8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EA04_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EA18_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EA2C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EB44_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EBB0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyPlayerName.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyTalkName.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyTail.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyYear.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyMonth.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyWeek.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyDay.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyHour.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyMin.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopySec.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyFree.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F2EC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyDetermination.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyCountryName.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyRamdomNumber2.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyItem.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F670_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F730_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F75C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F790_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F7CC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F800_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F830_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F864_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F8AC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F9D8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F9F8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FA18_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FA38_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FA58_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FAD4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FB2C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FB54_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FBD8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FC2C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FC5C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FCB8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FCE0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_sound_spec_change_voice.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FD80_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FDA0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FDF8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FE4C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FE6C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FE90_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FF24_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FF68_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FFB0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0110_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A014C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0184_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A01C8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A03B0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0478_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A04E4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A054C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A05A8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A05D8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0614_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0650_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A06AC_jp.s")
+
+s32 func_800A0770_jp(MessageWindow* window, s32* cursor) {
+    if (window->flags & 8) {
+        window->flags &= ~8;
+        *cursor += func_8009DC04_jp(window, *cursor);
+        window->savedCursor = *cursor;
+        return 1;
+    }
+    window->flags |= 8;
+    window->savedCursor = *cursor;
+    return 2;
+}
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A07E8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0864_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A08B0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A08F8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0964_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0984_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A09A4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A09C4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A09E4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0A04_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0A60_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B14_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B34_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B54_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B74_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0B94_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0BB4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0D94_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0DB4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0DD4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0DF4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0FCC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0FEC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A100C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A102C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1078_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A10D8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1124_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1170_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A11B4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A11F8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A123C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1280_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A12C4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1308_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A134C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1394_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A141C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1444_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1468_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A148C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A14B4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A14DC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1500_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1528_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1550_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1578_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A15A0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A15C8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A15F0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1618_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1640_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1668_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1690_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A16B8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A16E0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1708_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1730_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1774_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A17B8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A17FC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1844_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A186C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1894_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A18BC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A18E4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A190C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1954_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A197C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A19C4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A19E4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A04_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A24_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A44_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A64_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A84_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1AA4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1AC4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1AE4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1B04_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1B4C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1B6C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1B8C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1BAC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1BCC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1BEC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1C24_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1CA4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1CDC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1D14_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1D4C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1DD0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1E38_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1EA0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1F1C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1F7C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1FB4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2000_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A204C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2098_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A20E0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2150_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A21C0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A223C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A24A8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A24D0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2538_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2588_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2620_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2648_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A268C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A272C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2784_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A27FC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A287C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A289C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A28DC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2904_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2948_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A29B0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2AB0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2AD0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2BB0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2C4C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2CE4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2EAC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3190_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A31D8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3220_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_ct.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3304_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A332C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Main.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Draw.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsm_ClearRecord.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3420_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A345C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A34E8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A35C8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3658_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsm_SendInformationMail.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3784_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A37D0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3810_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3A5C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3B84_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3C18_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3CF0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3E34_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3F70_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3FB4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4184_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A41BC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4254_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A43C0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4448_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A44D4_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4508_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A456C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4614_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A46F0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A49E8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4A84_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4B00_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4D10_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4DC8_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4E74_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4F38_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4FD0_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A50AC_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A518C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A524C_jp.s")
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A5460_jp.s")
