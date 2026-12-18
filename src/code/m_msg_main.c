@@ -204,7 +204,19 @@ MessageWindow* mMsg_Get_base_window_p(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F2EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyDetermination.s")
+s32 func_800903A8_jp(char* data, s32 idx);
+s32 func_8009EA2C_jp(char* data, s32 dst, s32 src, s32 len, s32 clear);
+void func_8009EB44_jp(char* dst, const char* src, s32 len);
+
+s32 mMsg_CopyDetermination(MessageWindow* window, char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char* str = window->choiceWindow.data.determinationString;
+    s32 strLen = window->choiceWindow.data.determinationLenght;
+    s32 newLen = func_8009EA2C_jp(data, idx + strLen, idx + commandLen, len, 0);
+
+    func_8009EB44_jp(data + idx, str, strLen);
+    return newLen;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyCountryName.s")
 
