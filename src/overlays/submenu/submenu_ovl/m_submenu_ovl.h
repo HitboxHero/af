@@ -136,7 +136,9 @@ typedef struct struct_8085E9B0 {
     /* 0x10000 */ struct_8085E9B0_unk_10000 unk_10000;
     /* 0x1006C */ UNK_TYPE1 unk_1006C[0x1C];
     /* 0x10088 */ struct_8085E9B0_unk_10088 unk_10088[UNK_SIZE];
-    /* 0x100D0 */ UNK_TYPE1 unk_100D0[0x5A0];
+    /* 0x100D0 */ UNK_TYPE1 unk_100D0[0x390];
+    /* 0x10460 */ s32 addressNextProc;
+    /* 0x10464 */ UNK_TYPE1 unk_10464[0x20C];
     /* 0x10670 */ struct_8085E9B0_unk_10670 unk_10670;
     /* 0x106A0 */ UNK_TYPE1 unk_106A0[0x4];
     /* 0x106A4 */ struct_8085E9B0_unk_106A4 returnFunc;
@@ -153,7 +155,8 @@ typedef struct struct_8085E9B0 {
     /* 0x106D0 */ UNK_TYPE1 unk_106D0[0x10];
     /* 0x106E0 */ struct Editor* editor;
     /* 0x106E4 */ struct BoardOverlay* board;
-    /* 0x106E8 */ UNK_TYPE1 unk_106E8[0x44];
+    /* 0x106E8 */ void* addressOverlay;
+    /* 0x106EC */ UNK_TYPE1 unk_106EC[0x40];
     /* 0x1072C */ Mtx* unk_1072C;
 } struct_8085E9B0; // size = 0x10730
 

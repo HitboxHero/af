@@ -13,19 +13,19 @@ typedef struct Editor {
     /* 0x00 */ u8 stickArea;
     /* 0x01 */ u8 prevStickArea;
     /* 0x02 */ u8 stickAreaChanged;
-    /* 0x03 */ u8 unk_03;
+    /* 0x03 */ u8 keyScrollTimer;
     /* 0x04 */ u8 inputMode;
     /* 0x05 */ u8 keyOffset;
     /* 0x06 */ s16 selectedGroup;
     /* 0x08 */ u32 lastButtons;
-    /* 0x0C */ u8 unk_0C[2];
+    /* 0x0C */ s16 cursorOpacityStep;
     /* 0x0E */ u8 repeating;
     /* 0x0F */ u8 fastRepeatDelay;
     /* 0x10 */ u8 repeatDelay;
     /* 0x11 */ u8 command;
     /* 0x12 */ u8 unk_12;
     /* 0x13 */ u8 nowCode;
-    /* 0x14 */ u8 unk_14;
+    /* 0x14 */ u8 groupTransition;
     /* 0x15 */ u8 commandProcessed;
     /* 0x16 */ s16 cursorIdx;
     /* 0x18 */ s16 inputLength;
@@ -37,12 +37,16 @@ typedef struct Editor {
     /* 0x24 */ u8* inputStr;
 } Editor;
 
+extern s32 D_808885B4_jp[];
 extern u8* D_808885C8_jp[];
 extern s32 D_808885DC_jp[];
 extern s16 D_808885F0_jp[];
 extern u8 D_80888710_jp[];
 
-void func_808860A0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo);
+extern void (*D_80888824_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
+
+void func_808851D8_jp(Submenu* submenu);
+void func_8088596C_jp(Submenu* submenu);
 s32 func_808861E0_jp(Submenu* submenu, Editor* editor, struct_8085E9B0_unk_10088* menuInfo);
 
 s32 func_80885140_jp(Editor* editor, s32 group, s32 key, s32 preview) {
@@ -129,7 +133,7 @@ s32 func_80885530_jp(Editor* editor) {
         (editor->selectedGroup != -1 && chkTrigger(B_BUTTON))) {
         if (editor->selectedGroup == -1) {
             editor->keyOffset += 3;
-            editor->unk_03 = 3;
+            editor->keyScrollTimer = 3;
         } else {
             editor->selectedGroup = -1;
         }
@@ -229,7 +233,7 @@ void func_8088587C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     editor->selectedGroup = -1;
     editor->command = 0;
     editor->nowCode = 0;
-    editor->unk_14 = 0;
+    editor->groupTransition = 0;
     editor->maxLines = D_808885F0_jp[menuInfo->unk_38];
     editor->inputStr = (u8*)menuInfo->unk_40;
 
@@ -432,7 +436,10 @@ void func_80885FCC_jp(Editor* editor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808860A0_jp.s")
+void func_808860A0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+    submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menuInfo, 6);
+    submenu->unk_2C->editor->commandProcessed = 1;
+}
 
 void func_808860FC_jp(Editor* editor) {
     u8* str;
@@ -547,7 +554,68 @@ void func_808866F4_jp(Submenu* submenu, struct_mSM_move_Move_arg1* menuInfo) {
     submenu->unk_2C->moveMove(submenu, menuInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886724_jp.s")
+void func_80886724_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+    Editor* editor = submenu->unk_2C->editor;
+
+    editor->commandProcessed = 0;
+    if (submenu->unk_2C->addressOverlay != NULL && submenu->unk_2C->addressNextProc == 2) {
+        editor->stickArea = 8;
+        editor->stickAreaChanged = 0;
+        editor->command = 0;
+        editor->lastButtons = B_BUTTON;
+        editor->repeatDelay = 15;
+        editor->fastRepeatDelay = 13;
+        editor->repeating = 0;
+    } else {
+        editor->cursorOpacityStep++;
+        if (editor->cursorOpacityStep == 20) {
+            editor->cursorOpacityStep = 0;
+        }
+
+        func_808851D8_jp(submenu);
+        if (editor->keyScrollTimer > 0) {
+            if (editor->stickAreaChanged && editor->stickArea != 8) {
+                editor->keyScrollTimer = 0;
+                while (editor->keyOffset % 5 != 0) {
+                    editor->keyOffset++;
+                }
+                if (editor->keyOffset == D_808885B4_jp[editor->inputMode]) {
+                    editor->keyOffset = 0;
+                }
+            } else {
+                editor->keyScrollTimer--;
+                if (editor->keyScrollTimer == 1) {
+                    editor->keyOffset += 2;
+                    if (editor->keyOffset == D_808885B4_jp[editor->inputMode]) {
+                        editor->keyOffset = 0;
+                    }
+                }
+                return;
+            }
+        }
+
+        func_808857F8_jp(submenu);
+        D_80888824_jp[menuInfo->unk_38](submenu, menuInfo);
+        if (editor->selectedGroup == -1) {
+            if (editor->groupTransition > 0) {
+                editor->groupTransition--;
+            }
+        } else if (editor->groupTransition < 2) {
+            editor->groupTransition++;
+        }
+
+        if (editor->commandProcessed) {
+            func_8088596C_jp(submenu);
+            editor->exchangeCode = func_80886168_jp(editor);
+            if (editor->command == 1 || editor->command == 2 || editor->command == 3 || editor->command == 4 ||
+                editor->command == 6 || editor->command == 8) {
+                editor->cursorOpacityStep = 0;
+            }
+        }
+    }
+
+    func_80885AEC_jp(editor, &editor->column, &editor->line, editor->cursorIdx);
+}
 
 void func_808869C0_jp(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {
     submenu->unk_2C->editor->column = 0;
