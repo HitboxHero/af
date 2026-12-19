@@ -3,6 +3,7 @@
 #include "m_submenu.h"
 #include "audio.h"
 #include "m_controller.h"
+#include "m_lib.h"
 
 struct BoardOverlay {
     /* 0x00 */ u8 unk_00[6];
@@ -47,7 +48,8 @@ extern void (*D_80888824_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
 
 void func_808851D8_jp(Submenu* submenu);
 void func_8088596C_jp(Submenu* submenu);
-s32 func_808861E0_jp(Submenu* submenu, Editor* editor, struct_8085E9B0_unk_10088* menuInfo);
+void func_80886A00_jp(Submenu* submenu);
+void func_80888294_jp(Submenu* submenu, struct Game_Play* play);
 
 s32 func_80885140_jp(Editor* editor, s32 group, s32 key, s32 preview) {
     s32 mode = editor->inputMode;
@@ -482,7 +484,45 @@ s32 func_808861AC_jp(Editor* editor) {
     return editor->commandProcessed;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808861E0_jp.s")
+s32 func_808861E0_jp(Submenu* submenu, Editor* editor, struct_8085E9B0_unk_10088* menuInfo) {
+    struct_8085E9B0_unk_10088* ledit;
+    u8* str;
+    s32 clear;
+    s32 i;
+
+    if (menuInfo->unk_38 != 3) {
+        return 0;
+    }
+
+    ledit = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_LEDIT];
+    str = editor->inputStr;
+    if (ledit->unk_38 == 2) {
+        if (mem_cmp((u8*)ledit->unk_40, str, editor->inputLength) == 0) {
+            clear = 0;
+        } else {
+            clear = 1;
+        }
+    } else {
+        clear = 0;
+    }
+
+    if (!clear) {
+
+        for (i = 0; i < editor->nowStrLen; i++) {
+            if (str[i] != ' ') {
+                return 0;
+            }
+        }
+    }
+
+    for (i = 0; i < editor->inputLength; i++) {
+        *str++ = ' ';
+    }
+    editor->nowStrLen = 0;
+    editor->column = 0;
+    editor->cursorIdx = 0;
+    return 1;
+}
 
 void func_808862EC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     Editor* editor = submenu->unk_2C->editor;
@@ -558,7 +598,7 @@ void func_80886724_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     Editor* editor = submenu->unk_2C->editor;
 
     editor->commandProcessed = 0;
-    if (submenu->unk_2C->addressOverlay != NULL && submenu->unk_2C->addressNextProc == 2) {
+    if (submenu->unk_2C->addressOverlay != NULL && submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_13].nextProc == 2) {
         editor->stickArea = 8;
         editor->stickAreaChanged = 0;
         editor->command = 0;
@@ -652,9 +692,21 @@ void func_808869C0_jp(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80888294_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80888354_jp.s")
+void func_80888354_jp(Submenu* submenu) {
+    struct_8085E9B0_unk_10670* control = &submenu->unk_2C->unk_10670;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80888384_jp.s")
+    control->unk_00 = func_80886A00_jp;
+    control->unk_04 = func_80888294_jp;
+}
+
+void func_80888384_jp(Submenu* submenu) {
+    struct_8085E9B0_unk_10088* menuInfo = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_10];
+
+    submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menuInfo, 7);
+    if (menuInfo->unk_38 == 4 || menuInfo->unk_38 == 3 || menuInfo->unk_38 == 1) {
+        sAdo_SysTrgStart(0x59);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808883F8_jp.s")
 

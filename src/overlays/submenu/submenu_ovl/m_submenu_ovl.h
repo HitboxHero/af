@@ -2,6 +2,7 @@
 #define M_SUBMENU_OVL
 
 #include "ultra64.h"
+#include "m_submenu.h"
 #include "other_types.h"
 #include "unk.h"
 
@@ -96,7 +97,9 @@ typedef struct struct_8085E9B0_unk_10088 {
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ f32 unk_24;
-    /* 0x28 */ UNK_TYPE1 unk_28[0x10];
+    /* 0x28 */ UNK_TYPE1 unk_28[8];
+    /* 0x30 */ s32 nextProc;
+    /* 0x34 */ u32 transition;
     /* 0x38 */ UNK_TYPE4 unk_38;
     /* 0x3C */ UNK_TYPE4 unk_3C;
     /* 0x40 */ UNK_TYPE4 unk_40;
@@ -135,10 +138,7 @@ typedef struct struct_8085E9B0 {
     /* 0x00000 */ UNK_TYPE1 unk_00000[0x10000];
     /* 0x10000 */ struct_8085E9B0_unk_10000 unk_10000;
     /* 0x1006C */ UNK_TYPE1 unk_1006C[0x1C];
-    /* 0x10088 */ struct_8085E9B0_unk_10088 unk_10088[UNK_SIZE];
-    /* 0x100D0 */ UNK_TYPE1 unk_100D0[0x390];
-    /* 0x10460 */ s32 addressNextProc;
-    /* 0x10464 */ UNK_TYPE1 unk_10464[0x20C];
+    /* 0x10088 */ struct_8085E9B0_unk_10088 unk_10088[SUBMENU_PROGRAM_MAX];
     /* 0x10670 */ struct_8085E9B0_unk_10670 unk_10670;
     /* 0x106A0 */ UNK_TYPE1 unk_106A0[0x4];
     /* 0x106A4 */ struct_8085E9B0_unk_106A4 returnFunc;
