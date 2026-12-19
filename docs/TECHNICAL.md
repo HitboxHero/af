@@ -74,4 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-Retained snapshot: **505,840 / 2,515,744 matched code bytes (20.11%), October 30, 2026**. Source: this fork's README at commit `0c9484d` plus the dated supplied All-in-One README and owner instruction. This is local fork progress, not zeldaret/af statistics, and is not a new measurement. Local research logs record individual matching work but do not establish a newer authoritative aggregate. No progress build was run for this documentation change. Upstream CI remains labeled upstream.
+On December 18, 2026, the verified Japanese build of [`dd7a1bc91b938a913f22788c23602e516b657ff0`](https://github.com/HitboxHero/af/commit/dd7a1bc91b938a913f22788c23602e516b657ff0) on `ai-decomp` matched **512,964 / 2,515,744 code bytes**. The generated report gives 20.390152%, which the README badge rounds to 20.39%.
+
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/report-length.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
