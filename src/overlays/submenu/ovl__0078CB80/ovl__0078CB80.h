@@ -5,6 +5,7 @@
 #include "unk.h"
 
 struct Submenu;
+struct Game_Play;
 
 typedef struct Editor {
     /* 0x00 */ u8 stickArea;
@@ -32,6 +33,8 @@ typedef struct Editor {
     /* 0x20 */ s16 column;
     /* 0x22 */ s16 line;
     /* 0x24 */ u8* inputStr;
+    /* 0x28 */ void (*drawEditorCursor)(struct Submenu*, struct Game_Play*, f32, f32);
+    /* 0x2C */ void (*drawNameCursor)(struct Submenu*, struct Game_Play*, f32, f32);
 } Editor;
 
 void func_808883F8_jp(struct Submenu* submenu);
