@@ -2,6 +2,18 @@
 #include "../submenu_ovl/m_submenu_ovl.h"
 #include "../ovl__0078CB80/ovl__0078CB80.h"
 #include "m_lib.h"
+#include "m_common_data.h"
+#include "m_std_dma.h"
+
+typedef struct LeditWindow {
+    s32 maxLength;
+    u8 unk_04[0x24];
+} LeditWindow;
+
+extern LeditWindow D_80884D70_jp[];
+extern u8 D_6000000[];
+extern u8 D_6001628[];
+extern u8 D_10F4000[];
 
 extern u8 B_80884E60_jp[];
 extern u8 B_80885088_jp[];
@@ -73,7 +85,33 @@ void mLE_ledit_ovl_set_proc(Submenu* submenu) {
     control->unk_04 = func_80884AAC_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ledit_ovl/m_ledit_ovl/func_80884B30_jp.s")
+void func_80884B30_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    struct_8085E9B0_unk_10088* menuInfo = &overlay->unk_10088[SUBMENU_PROGRAM_LEDIT];
+    s32 maxLength;
+    u8* str;
+
+    overlay->animationFlag = 0;
+    if (menuInfo->unk_38 == 0) {
+        str = (u8*)common_data.privateInfo->playerId.playerName;
+    } else if (menuInfo->unk_38 == 1) {
+        str = (u8*)common_data.save.landInfo.name;
+    } else if (menuInfo->unk_38 == 2) {
+        str = B_80885088_jp;
+    } else {
+        str = (u8*)menuInfo->unk_40;
+        if (menuInfo->unk_38 == 4) {
+            DmaMgr_RequestSyncDebug(B_80884E60_jp, (u32)D_6001628 - (u32)D_6000000 + (u32)D_10F4000, 55 * 10,
+                                    "../m_ledit_ovl.c", 525);
+        }
+    }
+    maxLength = D_80884D70_jp[menuInfo->unk_38].maxLength;
+    mem_clear(str, maxLength, ' ');
+    menuInfo->procStatus = 0;
+    menuInfo->nextProc = 2;
+    menuInfo->transition = 5;
+    mSM_open_submenu_new(submenu, SUBMENU_PROGRAM_10, 3, maxLength, (s32)str);
+}
 
 void mLE_ledit_ovl_construct(Submenu* submenu) {
     struct_8085E9B0* overlay = submenu->unk_2C;
