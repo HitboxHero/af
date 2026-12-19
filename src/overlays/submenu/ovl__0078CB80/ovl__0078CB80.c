@@ -17,7 +17,11 @@ typedef struct Editor {
     /* 0x04 */ u8 inputMode;
     /* 0x05 */ u8 keyOffset;
     /* 0x06 */ s16 selectedGroup;
-    /* 0x08 */ u8 unk_08[9];
+    /* 0x08 */ u32 lastButtons;
+    /* 0x0C */ u8 unk_0C[2];
+    /* 0x0E */ u8 repeating;
+    /* 0x0F */ u8 fastRepeatDelay;
+    /* 0x10 */ u8 repeatDelay;
     /* 0x11 */ u8 command;
     /* 0x12 */ u8 unk_12;
     /* 0x13 */ u8 nowCode;
@@ -38,7 +42,6 @@ extern s32 D_808885DC_jp[];
 extern s16 D_808885F0_jp[];
 extern u8 D_80888710_jp[];
 
-s32 func_8088537C_jp(Editor* editor);
 void func_808860A0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo);
 s32 func_808861E0_jp(Submenu* submenu, Editor* editor, struct_8085E9B0_unk_10088* menuInfo);
 
@@ -62,7 +65,51 @@ s32 func_80885140_jp(Editor* editor, s32 group, s32 key, s32 preview) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808851D8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_8088537C_jp.s")
+s32 func_8088537C_jp(Editor* editor) {
+    u32 buttons = (getButton() | getTrigger()) & (B_BUTTON | L_CBUTTONS | R_CBUTTONS | U_CBUTTONS | D_CBUTTONS);
+
+    if (buttons == 0 || (editor->selectedGroup != -1 && (buttons & B_BUTTON))) {
+        editor->lastButtons = buttons;
+        editor->repeatDelay = 15;
+        editor->fastRepeatDelay = 13;
+        editor->repeating = 0;
+        return 0;
+    } else {
+        if (buttons == editor->lastButtons) {
+            if (editor->repeating == 1 && editor->fastRepeatDelay > 0) {
+                editor->fastRepeatDelay--;
+            }
+            if (editor->repeatDelay > 0) {
+                editor->repeatDelay--;
+                return 9;
+            }
+            if (editor->fastRepeatDelay == 0) {
+                editor->repeatDelay = 1;
+            } else {
+                editor->repeatDelay = 3;
+                editor->repeating = 1;
+            }
+        } else {
+            editor->lastButtons = buttons;
+            editor->repeatDelay = 15;
+            editor->fastRepeatDelay = 13;
+            editor->repeating = 0;
+        }
+
+        if (buttons & B_BUTTON) {
+            return 6;
+        } else if (buttons & L_CBUTTONS) {
+            return 2;
+        } else if (buttons & D_CBUTTONS) {
+            return 4;
+        } else if (buttons & U_CBUTTONS) {
+            return 3;
+        } else if (buttons & R_CBUTTONS) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 func_808854CC_jp(Editor* editor) {
     if (chkTrigger(Z_TRIG)) {
@@ -496,11 +543,16 @@ void func_808863B8_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886674_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808866F4_jp.s")
+void func_808866F4_jp(Submenu* submenu, struct_mSM_move_Move_arg1* menuInfo) {
+    submenu->unk_2C->moveMove(submenu, menuInfo);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886724_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808869C0_jp.s")
+void func_808869C0_jp(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {
+    submenu->unk_2C->editor->column = 0;
+    submenu->unk_2C->moveEnd(submenu, menuInfo);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886A00_jp.s")
 
