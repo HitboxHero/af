@@ -88,7 +88,7 @@ typedef struct struct_8085E9B0_unk_10000 {
 
 typedef struct struct_8085E9B0_unk_10088 {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ UNK_TYPE1 unk_04[0x4];
+    /* 0x04 */ s32 procStatus;
     /* 0x08 */ UNK_TYPE4 unk_08;
     /* 0x0C */ struct_8085E9B0_unk_10670_unk_00 unk_0C;
     /* 0x10 */ struct_8085E9B0_unk_10670_unk_04 unk_10;
@@ -97,7 +97,8 @@ typedef struct struct_8085E9B0_unk_10088 {
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ f32 unk_24;
-    /* 0x28 */ UNK_TYPE1 unk_28[8];
+    /* 0x28 */ void* resources;
+    /* 0x2C */ UNK_TYPE1 unk_2C[4];
     /* 0x30 */ s32 nextProc;
     /* 0x34 */ u32 transition;
     /* 0x38 */ UNK_TYPE4 unk_38;
@@ -156,7 +157,9 @@ typedef struct struct_8085E9B0 {
     /* 0x106E0 */ struct Editor* editor;
     /* 0x106E4 */ struct BoardOverlay* board;
     /* 0x106E8 */ void* addressOverlay;
-    /* 0x106EC */ UNK_TYPE1 unk_106EC[0x40];
+    /* 0x106EC */ UNK_TYPE1 unk_106EC[0x39];
+    /* 0x10725 */ u8 leditExists;
+    /* 0x10726 */ UNK_TYPE1 unk_10726[6];
     /* 0x1072C */ Mtx* unk_1072C;
 } struct_8085E9B0; // size = 0x10730
 

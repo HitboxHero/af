@@ -381,9 +381,9 @@
     compress: True
     bss_size: 0x230
     subsegments:
-      - [0x78BFB0, asm, overlays/submenu/ledit_ovl/m_ledit_ovl]
+      - [0x78BFB0, c, overlays/submenu/ledit_ovl/m_ledit_ovl]
       - [0x78C990, data, overlays/submenu/ledit_ovl/m_ledit_ovl]
-      - [0x78CAB0, rodata, overlays/submenu/ledit_ovl/m_ledit_ovl]
+      - [0x78CAB0, .rodata, overlays/submenu/ledit_ovl/m_ledit_ovl]
       - { start: 0x78CAD0, type: bss, vram: 0x80884E60, name: overlays/submenu/ledit_ovl/m_ledit_ovl }
   - name: ledit_ovl_reloc
     type: code
