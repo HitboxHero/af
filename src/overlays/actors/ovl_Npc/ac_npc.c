@@ -5,6 +5,7 @@
 #include "attributes.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_std_dma.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 typedef struct NpcControl {
@@ -44,9 +45,18 @@ ClObjPipe_Init aNPC_CoInfoData = { { OC1_1 | OC1_TYPE_8 | OC1_TYPE_10 | OC1_TYPE
 CollisionCheck_Status_Init aNPC_StatusData = { 0, 0x14, 0x1E, 0, 50 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809735B0_jp.s")
+typedef struct NpcClothBank {
+    u8 unk_00[4];
+    void* dst;
+    u8 unk_08[0xC];
+    DmaRequest request;
+    OSMesgQueue queue;
+    OSMesg message;
+    u8 unk_50[4];
+} NpcClothBank;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097366C_jp.s")
+extern u8 D_B68000[];
+extern u8 D_B88000[];
 
 typedef struct NpcClothLoadEntry {
     /* 0x00 */ u8 loading;
@@ -55,15 +65,48 @@ typedef struct NpcClothLoadEntry {
     /* 0x04 */ u16 item;
     /* 0x06 */ s8 useCount;
     /* 0x07 */ u8 bankId;
-    /* 0x08 */ u8 unk_08[0x14];
-    /* 0x1C */ u32 textureRequest;
-    /* 0x20 */ u8 unk_20[0x50];
-    /* 0x70 */ u32 paletteRequest;
-    /* 0x74 */ u8 unk_74[0x3C];
+    /* 0x08 */ NpcClothBank texture;
+    /* 0x5C */ NpcClothBank palette;
 } NpcClothLoadEntry; // size = 0xB0
 
-s32 func_809735B0_jp(NpcClothLoadEntry* entry, s32 index);
-s32 func_8097366C_jp(NpcClothLoadEntry* entry, s32 index);
+const char RO_STR_809837C0_jp[24] = "../ac_npc_cloth.c_inc";
+const char RO_STR_809837D8_jp[24] = "../ac_npc_cloth.c_inc";
+const char RO_STR_809837F0_jp[24] = "../ac_npc_cloth.c_inc";
+const char RO_STR_80983808_jp[24] = "../ac_npc_cloth.c_inc";
+
+s32 func_809735B0_jp(NpcClothLoadEntry* entry, s32 index) {
+    OSMesgQueue* queue;
+    NpcClothBank* bank = &entry->texture;
+    s32 done = 0;
+
+    if (bank->request.vrom == 0) {
+        queue = &bank->queue;
+
+        osCreateMesgQueue(queue, &bank->message, 1);
+        DmaMgr_RequestAsync(&bank->request, bank->dst, (RomOffset)D_B68000 + index * 512, 512, 0, queue,
+                            NULL, RO_STR_809837C0_jp, 61);
+    } else if (osRecvMesg(&bank->queue, NULL, OS_MESG_NOBLOCK) == 0) {
+        done = 1;
+    }
+    return done;
+}
+
+s32 func_8097366C_jp(NpcClothLoadEntry* entry, s32 index) {
+    OSMesgQueue* queue;
+    NpcClothBank* bank = &entry->palette;
+    s32 done = 0;
+
+    if (bank->request.vrom == 0) {
+        queue = &bank->queue;
+
+        osCreateMesgQueue(queue, &bank->message, 1);
+        DmaMgr_RequestAsync(&bank->request, bank->dst, (RomOffset)D_B88000 + index * 32, 32, 0, queue,
+                            NULL, RO_STR_809837D8_jp, 98);
+    } else if (osRecvMesg(&bank->queue, NULL, OS_MESG_NOBLOCK) == 0) {
+        done = 1;
+    }
+    return done;
+}
 
 void func_80973728_jp(Actor* actor) {
     NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(actor + 1);
@@ -90,13 +133,15 @@ void func_80973728_jp(Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097381C_jp.s")
+void func_8097381C_jp(NpcClothLoadEntry* entry, s32 index) {
+    DmaMgr_RequestSyncDebug(entry->texture.dst, (RomOffset)D_B68000 + index * 512, 512, RO_STR_809837F0_jp, 182);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80973870_jp.s")
+void func_80973870_jp(NpcClothLoadEntry* entry, s32 index) {
+    DmaMgr_RequestSyncDebug(entry->palette.dst, (RomOffset)D_B88000 + index * 32, 32, RO_STR_80983808_jp, 217);
+}
 
 extern Actor* D_80981970_jp;
-void func_8097381C_jp(NpcClothLoadEntry* entry, s32 index);
-void func_80973870_jp(NpcClothLoadEntry* entry, s32 index);
 
 void func_809738C4_jp(void) {
     Actor* control = D_80981970_jp;
@@ -202,8 +247,8 @@ void func_80973EAC_jp(u16 item) {
             entry->initFlag = 1;
             entry->useCount = 0;
             entry->item = item;
-            entry->textureRequest = 0;
-            entry->paletteRequest = 0;
+            entry->texture.request.vrom = 0;
+            entry->palette.request.vrom = 0;
         }
     }
 }
