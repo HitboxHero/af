@@ -1,13 +1,20 @@
+#include "gfx.h"
+#include "sys_matrix.h"
 #include "ovl__0078CB80.h"
 #include "../submenu_ovl/m_submenu_ovl.h"
 #include "m_submenu.h"
 #include "audio.h"
 #include "m_controller.h"
 #include "m_lib.h"
+#include "overlays/gamestates/ovl_play/m_play.h"
 
 struct BoardOverlay {
-    /* 0x00 */ u8 unk_00[6];
+    /* 0x00 */ u8 unk_00[2];
+    /* 0x02 */ u8 promptState;
+    /* 0x03 */ u8 unk_03[3];
     /* 0x06 */ u8 bodyLength;
+    /* 0x07 */ u8 unk_07[0x28];
+    /* 0x2F */ u8 headerCursor;
 };
 
 extern s32 D_808885B4_jp[];
@@ -556,7 +563,30 @@ void func_808863B8_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886490_jp.s")
+void func_80886490_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+    Editor* editor = submenu->unk_2C->editor;
+    struct BoardOverlay* board = submenu->unk_2C->board;
+
+    if (board->promptState != 1) {
+        s32 prevLength = editor->nowStrLen;
+
+        if (board->headerCursor == editor->cursorIdx &&
+            ((board->promptState == 0 && editor->command == 1) ||
+             (board->promptState == 2 && (editor->command == 2 || editor->command == 6)))) {
+            board->promptState = 1;
+            editor->commandProcessed = 1;
+        } else {
+            func_808863B8_jp(submenu, menuInfo);
+            if (board->promptState == 0) {
+                if (editor->nowStrLen < prevLength) {
+                    board->headerCursor--;
+                } else if (editor->nowStrLen > prevLength) {
+                    board->headerCursor++;
+                }
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886588_jp.s")
 
@@ -665,7 +695,20 @@ void func_80886A00_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80888024_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808880E4_jp.s")
+extern Gfx D_C000040[];
+
+void func_808880E4_jp(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    struct_8085E9B0_unk_10088* menuInfo = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_10];
+
+    Matrix_scale(16.0f, 16.0f, 1.0f, 0);
+    Matrix_translate(x, y, 140.0f, 1);
+    OPEN_POLY_OPA_DISP(gfx);
+    gSPSegment(__polyOpa++, 12, menuInfo->resources);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, D_C000040);
+    CLOSE_POLY_OPA_DISP(gfx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808881C0_jp.s")
 
