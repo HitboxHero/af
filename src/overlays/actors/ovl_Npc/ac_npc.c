@@ -1,3 +1,6 @@
+#include "m_demo.h"
+#include "sys_math_atan.h"
+#include "sys_matrix.h"
 #include "ac_npc.h"
 #include "m_lib.h"
 #include "m_common_data.h"
@@ -435,7 +438,21 @@ void func_809757B4_jp(NpcSampleDataView* actor, NpcSampleCursorView* cursor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809757D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975954_jp.s")
+typedef struct NpcRangeView {
+    u8 unk_000[0x1A4];
+    f32 unk_1A4;
+    u8 unk_1A8[0x582];
+    u8 unk_72A;
+    u8 unk_72B[0x11];
+    f32 unk_73C;
+} NpcRangeView;
+
+void func_80975954_jp(NpcRangeView* npc) {
+    if (npc->unk_72A == 0) {
+        npc->unk_73C = 1.0f;
+    }
+    npc->unk_1A4 = npc->unk_73C;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975980_jp.s")
 
@@ -480,11 +497,32 @@ void func_80975CBC_jp(NpcStateClearView* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809761C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976258_jp.s")
+typedef struct NpcDemoRequestView {
+    u8 unk_000[0x79D];
+    u8 pending;
+    u8 unk_79E[2];
+    s32 message;
+} NpcDemoRequestView;
+
+s32 func_80976258_jp(NpcDemoRequestView* npc, s32 message) {
+    s32 accepted = 0;
+
+    if (npc->pending == 0) {
+        npc->pending = 1;
+        npc->message = message;
+        accepted = 1;
+    }
+    return accepted;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976284_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809763DC_jp.s")
+void func_809763DC_jp(void) {
+    mDemo_Set_OrderValue(4, 1, 0);
+    mDemo_Set_OrderValue(5, 0, 0);
+    mDemo_Set_OrderValue(5, 1, 0);
+    mDemo_Set_OrderValue(5, 2, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976434_jp.s")
 
@@ -500,7 +538,11 @@ void func_80975CBC_jp(NpcStateClearView* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809767D4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976838_jp.s")
+void func_80976838_jp(NpcDemoRequestView* npc) {
+    mDemo_Set_msg_num(npc->message);
+    mDemo_Set_camera(1);
+    npc->message = -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976870_jp.s")
 
@@ -530,7 +572,19 @@ void func_80975CBC_jp(NpcStateClearView* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097736C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097742C_jp.s")
+typedef struct NpcFacingView {
+    Actor actor;
+    u8 unk_174[0x750];
+    f32 targetX;
+    f32 targetZ;
+    u8 unk_8CC[0x10];
+    s16 targetYaw;
+    s16 turnStep;
+} NpcFacingView;
+
+void func_8097742C_jp(NpcFacingView* npc) {
+    npc->targetYaw = atans_table(npc->targetZ - npc->actor.world.pos.z, npc->targetX - npc->actor.world.pos.x);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977468_jp.s")
 
@@ -546,7 +600,10 @@ void func_80975CBC_jp(NpcStateClearView* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977588_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097760C_jp.s")
+void func_8097760C_jp(NpcFacingView* npc) {
+    chase_angle(&npc->actor.shape.rot.y, npc->targetYaw, npc->turnStep);
+    npc->actor.world.rot.y = npc->actor.shape.rot.y;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977644_jp.s")
 
@@ -572,7 +629,16 @@ void func_80975CBC_jp(NpcStateClearView* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977B8C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977C4C_jp.s")
+typedef struct NpcMatrixRotationView {
+    u8 unk_000[0x870];
+    s16 y;
+    s16 x;
+} NpcMatrixRotationView;
+
+void func_80977C4C_jp(void* arg0, NpcMatrixRotationView* npc, void* arg2) {
+    Matrix_RotateX(npc->x, 1);
+    Matrix_RotateY(npc->y, 1);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977C90_jp.s")
 
@@ -606,7 +672,14 @@ void func_80975CBC_jp(NpcStateClearView* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978874_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809788E8_jp.s")
+s32 func_809788E8_jp(Actor* actor) {
+    s32 active = 1;
+
+    if (actor == NULL || (actor->update == NULL && actor->draw == NULL)) {
+        active = 0;
+    }
+    return active;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978918_jp.s")
 
