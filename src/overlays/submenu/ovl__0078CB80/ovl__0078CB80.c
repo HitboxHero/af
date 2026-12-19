@@ -673,7 +673,91 @@ void func_80886A00_jp(Submenu* submenu) {
     D_80888838_jp[menuInfo->procStatus](submenu, menuInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886A60_jp.s")
+typedef struct EditorAssetBaseView {
+    u8 unk_00[0x28];
+    void* segmentBase;
+} EditorAssetBaseView;
+
+extern uintptr_t SegmentBaseAddress[];
+extern void* D_808888A8_jp[9];
+extern void* D_8088889C_jp[3];
+extern void* D_8088884C_jp[2];
+extern void* D_80888854_jp[2];
+extern void* D_80888864_jp[2];
+extern void* D_8088885C_jp[2];
+extern void* D_8088886C_jp[2];
+extern void* D_80888874_jp[2];
+extern void* D_8088887C_jp[2];
+extern void* D_80888884_jp[2];
+extern void* D_8088888C_jp[2];
+extern void* D_80888894_jp[2];
+
+void func_80886A60_jp(EditorAssetBaseView* menu) {
+    void** asset;
+    s32 i;
+
+    SegmentBaseAddress[12] = (uintptr_t)menu->segmentBase - K0BASE;
+
+    asset = D_808888A8_jp;
+    for (i = 0; i < 9; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_8088889C_jp;
+    for (i = 0; i < 3; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_8088884C_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_80888854_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_80888864_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_8088885C_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_8088886C_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_80888874_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_8088887C_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_80888884_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_8088888C_jp;
+    for (i = 0; i < 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+
+    asset = D_80888894_jp;
+    for (i = 0; i != 2; i++, asset++) {
+        *asset = Lib_SegmentedToVirtual(*asset);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886C78_jp.s")
 
