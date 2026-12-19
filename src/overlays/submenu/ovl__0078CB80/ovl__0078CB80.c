@@ -1,6 +1,13 @@
 #include "ovl__0078CB80.h"
+#include "../submenu_ovl/m_submenu_ovl.h"
+#include "m_submenu.h"
 #include "audio.h"
 #include "m_controller.h"
+
+struct BoardOverlay {
+    /* 0x00 */ u8 unk_00[6];
+    /* 0x06 */ u8 bodyLength;
+};
 
 typedef struct Editor {
     /* 0x00 */ u8 stickArea;
@@ -28,7 +35,12 @@ typedef struct Editor {
 
 extern u8* D_808885C8_jp[];
 extern s32 D_808885DC_jp[];
+extern s16 D_808885F0_jp[];
 extern u8 D_80888710_jp[];
+
+s32 func_8088537C_jp(Editor* editor);
+void func_808860A0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo);
+s32 func_808861E0_jp(Submenu* submenu, Editor* editor, struct_8085E9B0_unk_10088* menuInfo);
 
 s32 func_80885140_jp(Editor* editor, s32 group, s32 key, s32 preview) {
     s32 mode = editor->inputMode;
@@ -144,9 +156,49 @@ s32 func_80885760_jp(Editor* editor) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808857F8_jp.s")
+void func_808857F8_jp(Submenu* submenu) {
+    Editor* editor = submenu->unk_2C->editor;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_8088587C_jp.s")
+    if (chkTrigger(START_BUTTON)) {
+        editor->command = 5;
+    } else if (chkTrigger(R_TRIG)) {
+        editor->command = 7;
+    } else {
+        editor->command = func_8088537C_jp(editor);
+        if (editor->command == 0) {
+            editor->command = func_80885760_jp(editor);
+        }
+    }
+}
+
+void func_8088587C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+    Editor* editor = submenu->unk_2C->editor;
+
+    editor->stickArea = 8;
+    editor->prevStickArea = 8;
+    editor->stickAreaChanged = 0;
+    editor->inputMode = 0;
+    editor->keyOffset = 0;
+    editor->selectedGroup = -1;
+    editor->command = 0;
+    editor->nowCode = 0;
+    editor->unk_14 = 0;
+    editor->maxLines = D_808885F0_jp[menuInfo->unk_38];
+    editor->inputStr = (u8*)menuInfo->unk_40;
+
+    if (menuInfo->unk_3C > 0) {
+        editor->inputLength = menuInfo->unk_3C;
+        editor->nowStrLen = mMl_strlen((char*)editor->inputStr, editor->inputLength * editor->maxLines, ' ');
+    } else if (menuInfo->unk_38 == 0) {
+        editor->inputLength = 16;
+        editor->nowStrLen = submenu->unk_2C->board->bodyLength;
+    }
+
+    editor->cursorIdx = 0;
+    editor->column = 0;
+    editor->line = 0;
+    editor->exchangeCode = -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_8088596C_jp.s")
 
@@ -378,9 +430,65 @@ s32 func_808861AC_jp(Editor* editor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808861E0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808862EC_jp.s")
+void func_808862EC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+    Editor* editor = submenu->unk_2C->editor;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808863B8_jp.s")
+    switch (editor->command) {
+        case 2:
+            func_80885F4C_jp(editor);
+            break;
+        case 4:
+            func_80885FCC_jp(editor);
+            break;
+        case 3:
+            func_80885F6C_jp(editor);
+            break;
+        case 1:
+            func_80885EC8_jp(editor, 1);
+            break;
+        case 5:
+            func_808860A0_jp(submenu, menuInfo);
+            break;
+        case 6:
+            func_808860FC_jp(editor);
+            break;
+        case 7:
+            func_808861AC_jp(editor);
+            break;
+        case 8:
+            func_80885DD4_jp(editor);
+            break;
+    }
+}
+
+void func_808863B8_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+    Editor* editor = submenu->unk_2C->editor;
+
+    switch (editor->command) {
+        case 2:
+            func_80885F4C_jp(editor);
+            break;
+        case 1:
+            func_80885EC8_jp(editor, 0);
+            break;
+        case 5:
+            if (func_808861E0_jp(submenu, editor, menuInfo)) {
+                sAdo_SysTrgStart(0x1003);
+            } else {
+                func_808860A0_jp(submenu, menuInfo);
+            }
+            break;
+        case 6:
+            func_808860FC_jp(editor);
+            break;
+        case 7:
+            func_808861AC_jp(editor);
+            break;
+        case 8:
+            func_80885D94_jp(editor);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886490_jp.s")
 
@@ -430,4 +538,6 @@ s32 func_808861AC_jp(Editor* editor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808883F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808884E4_jp.s")
+void func_808884E4_jp(Submenu* submenu) {
+    submenu->unk_2C->editor = NULL;
+}
