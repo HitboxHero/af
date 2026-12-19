@@ -1326,31 +1326,22 @@ void mSM_make_trigger_data(Submenu* submenu) {
     temp_v1->unk_1C = var_a0;
 }
 
-#ifdef NON_MATCHING
-// regalloc
 void mSM_save_before_func(Submenu* submenu) {
-    struct_8085E9B0_unk_10088* new_var2;
-    SubmenuProgramId temp_a2;
-    struct_8085E9B0* temp_v0;
-    struct_8085E9B0_unk_10088* temp_v1;
+    struct_8085E9B0* overlay;
+    struct_8085E9B0_unk_10088* menu;
+    SubmenuProgramId prevId;
+    struct_8085E9B0_unk_10088* prev;
 
-    temp_v0 = submenu->unk_2C;
-    temp_v1 = &temp_v0->unk_10088[submenu->programId];
+    overlay = submenu->unk_2C;
+    menu = &overlay->unk_10088[submenu->programId];
+    prev = &overlay->unk_10088[submenu->unk_08];
+    prevId = submenu->unk_08;
 
-    temp_a2 = submenu->unk_08;
-    temp_v1->unk_08 = temp_a2;
-    temp_v1->unk_0C = temp_v0->unk_10670.unk_00;
-    temp_v1->unk_10 = temp_v0->unk_10670.unk_04;
-
-    if (submenu->programId) {}
-    new_var2 = &temp_v0->unk_10088[temp_v1->unk_08];
-
-    new_var2->unk_14 = submenu->programId;
+    menu->unk_08 = prevId;
+    menu->unk_0C = overlay->unk_10670.unk_00;
+    menu->unk_10 = overlay->unk_10670.unk_04;
+    prev->unk_14 = submenu->programId;
 }
-#else
-void mSM_save_before_func(Submenu* submenu);
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/submenu_ovl/m_submenu_ovl/mSM_save_before_func.s")
-#endif
 
 void mSM_set_proc(Submenu* submenu) {
     mSM_save_before_func(submenu);
