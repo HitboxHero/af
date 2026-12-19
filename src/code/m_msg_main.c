@@ -146,7 +146,17 @@ MessageWindow* mMsg_Get_base_window_p(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E6F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Get_Length_String.s")
+size_t mMsg_Get_Length_String(char* str, s32 len) {
+    s32 i;
+
+    for (i = len - 1; i >= 0; i--) {
+        if (str[i] != ' ') {
+            break;
+        }
+    }
+
+    return i + 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E908_jp.s")
 
