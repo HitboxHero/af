@@ -634,7 +634,14 @@ void func_808869C0_jp(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {
     submenu->unk_2C->moveEnd(submenu, menuInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886A00_jp.s")
+extern void (*D_80888838_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
+
+void func_80886A00_jp(Submenu* submenu) {
+    struct_8085E9B0_unk_10088* menuInfo = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_10];
+
+    menuInfo->unk_0C(submenu);
+    D_80888838_jp[menuInfo->procStatus](submenu, menuInfo);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886A60_jp.s")
 
