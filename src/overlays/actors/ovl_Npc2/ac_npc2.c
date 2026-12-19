@@ -289,9 +289,43 @@ s32 func_809967C4_jp(NpcMoodView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809967F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996898_jp.s")
+typedef struct NpcAnimationBank {
+    s16 id;
+    s8 useCount;
+    u8 unk_03[5];
+} NpcAnimationBank;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809968C8_jp.s")
+void func_80996898_jp(NpcAnimationBank* bank, s32 idx) {
+    if (idx >= 0) {
+        bank += idx;
+        bank->useCount--;
+        if (bank->useCount < 0) {
+            bank->useCount = 0;
+        }
+    }
+}
+
+typedef struct NpcAnimationBanksView {
+    u8 unk_000[0x860];
+    NpcAnimationBank banks[3];
+} NpcAnimationBanksView;
+
+typedef struct NpcAnimationSlotsView {
+    u8 unk_000[0x350];
+    s8 mainBank;
+    u8 unk_351[0x1BB];
+    s8 subBank0;
+    u8 unk_50D[0x1BB];
+    s8 subBank1;
+} NpcAnimationSlotsView;
+
+void func_809968C8_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots) {
+    NpcAnimationBank* banks = actor->banks;
+
+    func_80996898_jp(banks, slots->mainBank);
+    func_80996898_jp(banks, slots->subBank0);
+    func_80996898_jp(banks, slots->subBank1);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099691C_jp.s")
 
