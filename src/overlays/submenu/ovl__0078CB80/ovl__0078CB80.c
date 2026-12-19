@@ -792,7 +792,20 @@ void func_80886A60_jp(EditorAssetBaseView* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887768_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_8088798C_jp.s")
+extern f32 D_FLT_8088894C_jp[3][2];
+extern u8 D_80888964_jp[3];
+void func_80090E98_jp(struct Game_Play*, u8*, s32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, s32);
+
+void func_8088798C_jp(struct Game_Play* play, f32 x, f32 y) {
+    f32 (*pos)[2] = D_FLT_8088894C_jp;
+    u8* glyph = D_80888964_jp;
+    s32 i;
+
+    for (i = 0; i != 3; i++, pos++, glyph++) {
+        func_80090E98_jp(play, glyph, 1, (*pos)[0] + x, (*pos)[1] - y, 225, 135, 225,
+                         255, 0, 0, 0.875f, 0.875f, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887A78_jp.s")
 
@@ -813,7 +826,6 @@ void func_80887D5C_jp(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887DF0_jp.s")
 
 s32 func_80886C78_jp(Editor* editor);
-void func_8088798C_jp(struct Game_Play* play, f32 x, f32 y);
 void func_80887A78_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
 void func_80887BF4_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
 void func_80887DF0_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
