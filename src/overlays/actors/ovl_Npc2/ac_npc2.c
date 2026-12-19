@@ -42,7 +42,11 @@ typedef struct NpcClothLoadEntry {
     /* 0x04 */ u16 item;
     /* 0x06 */ s8 useCount;
     /* 0x07 */ u8 bankId;
-    /* 0x08 */ u8 unk_08[0xA8];
+    /* 0x08 */ u8 unk_08[0x14];
+    /* 0x1C */ u32 textureRequest;
+    /* 0x20 */ u8 unk_20[0x50];
+    /* 0x70 */ u32 paletteRequest;
+    /* 0x74 */ u8 unk_74[0x3C];
 } NpcClothLoadEntry; // size = 0xB0
 
 s32 func_80995BF0_jp(NpcClothLoadEntry* entry, s32 index);
@@ -126,9 +130,45 @@ s32 func_80996328_jp(NpcClothLoadEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809964AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809964EC_jp.s")
+extern Actor* D_809A1350_jp;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996590_jp.s")
+void func_809964EC_jp(u16 item) {
+    Actor* control = D_809A1350_jp;
+    NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(control + 1);
+    s32 i = func_80996118_jp(entry, item);
+
+    if (i == -1) {
+        i = func_80996234_jp(entry);
+        if (i == -1) {
+            i = func_80996328_jp(entry);
+        }
+        if (i != -1) {
+            entry += i;
+            entry->loading = 1;
+            entry->initFlag = 1;
+            entry->useCount = 0;
+            entry->item = item;
+            entry->textureRequest = 0;
+            entry->paletteRequest = 0;
+        }
+    }
+}
+
+s32 func_80996590_jp(u16 item) {
+    s32 i;
+    Actor* control = D_809A1350_jp;
+    NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(control + 1);
+    s32 ready = 0;
+
+    for (i = 0; i < 10; i++) {
+        if (entry->item == item && entry->loading == 0) {
+            ready = 1;
+            break;
+        }
+        entry++;
+    }
+    return ready;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809965EC_jp.s")
 
