@@ -485,9 +485,9 @@
     compress: True
     bss_size: 0x3F80
     subsegments:
-      - [0x795350, asm, overlays/submenu/map_ovl/m_map_ovl]
+      - [0x795350, c, overlays/submenu/map_ovl/m_map_ovl]
       - [0x797460, data, overlays/submenu/map_ovl/m_map_ovl]
-      - [0x797840, rodata, overlays/submenu/map_ovl/m_map_ovl]
+      - [0x797840, .rodata, overlays/submenu/map_ovl/m_map_ovl]
       - { start: 0x797870, type: bss, vram: 0x808900F0, name: overlays/submenu/map_ovl/m_map_ovl }
   - name: map_ovl_reloc
     type: code
