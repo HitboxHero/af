@@ -306,7 +306,8 @@ void func_80996898_jp(NpcAnimationBank* bank, s32 idx) {
 }
 
 typedef struct NpcAnimationBanksView {
-    u8 unk_000[0x860];
+    u8 unk_000[0x85C];
+    u8* bankStorage;
     NpcAnimationBank banks[3];
 } NpcAnimationBanksView;
 
@@ -342,7 +343,14 @@ s32 func_8099691C_jp(NpcAnimationBanksView* actor, s32 id) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996960_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809969E4_jp.s")
+extern u8* D_809A1B80_jp[];
+extern u8 D_6000000[];
+
+u8* func_809969E4_jp(NpcAnimationBanksView* actor, s32 slot, s32 part) {
+    u32 bank = (u32)actor->bankStorage + (u32)slot * 0xC00;
+    u32 off = ((u32)D_809A1B80_jp[part] - (u32)D_6000000 + 8);
+    return (u8*)(bank - off);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996A24_jp.s")
 
