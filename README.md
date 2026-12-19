@@ -3,7 +3,7 @@
 [gha]: https://github.com/zeldaret/af/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush
 [gha-badge]: https://img.shields.io/github/actions/workflow/status/zeldaret/af/ci.yml
 
-[Code jp Progress]: https://img.shields.io/badge/Code%20jp-21.10%25-blue
+[Code jp Progress]: https://img.shields.io/badge/Code%20jp-21.14%25-blue
 
 [discord]: https://discord.zelda.deco.mp/
 [discord-badge]: https://img.shields.io/discord/688807550715560050?color=%237289DA&logo=discord&logoColor=%23FFFFFF
@@ -13,7 +13,7 @@ There is a decompilation project for the GameCube versions (*Animal Crossing*, e
 
 This fork builds upon the original [zeldaret/af](https://github.com/zeldaret/af) project, with additional matching decompilation work and longer-term goals for localization, bug fixes, and improvements inspired by the GameCube releases.
 
-**Fork progress snapshot (December 19, 2026)** — 530,944 / 2,515,744 matched code bytes (21.10%). The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance).
+**Fork progress snapshot (December 19, 2026)** — 531,872 / 2,515,744 matched code bytes (21.14%). The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance).
 
 ```diff
 - WARNING! -
