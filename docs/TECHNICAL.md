@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 19, 2026, the verified Japanese build of [`e3a39254eb91c44866d99b09b2808a27c106fdc2`](https://github.com/HitboxHero/af/commit/e3a39254eb91c44866d99b09b2808a27c106fdc2) on `ai-decomp` matched **529,652 / 2,515,744 code bytes**. The generated report gives 21.053493%, which the README badge rounds to 21.05%.
+On December 19, 2026, the verified Japanese build of [`416952416334ea2ef4a3b4c68c660e15d6ace872`](https://github.com/HitboxHero/af/commit/416952416334ea2ef4a3b4c68c660e15d6ace872) on `ai-decomp` matched **529,916 / 2,515,744 code bytes**. The generated report gives 21.063988%, which the README badge rounds to 21.06%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/editor-segment-init-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/editor-sound-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
