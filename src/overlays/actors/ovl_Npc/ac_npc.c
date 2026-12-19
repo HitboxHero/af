@@ -48,7 +48,40 @@ CollisionCheck_Status_Init aNPC_StatusData = { 0, 0x14, 0x1E, 0, 50 };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097366C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80973728_jp.s")
+typedef struct NpcClothLoadEntry {
+    /* 0x00 */ u8 loading;
+    /* 0x01 */ u8 unk_01[3];
+    /* 0x04 */ u16 item;
+    /* 0x06 */ u8 unk_06[0xAA];
+} NpcClothLoadEntry; // size = 0xB0
+
+s32 func_809735B0_jp(NpcClothLoadEntry* entry, s32 index);
+s32 func_8097366C_jp(NpcClothLoadEntry* entry, s32 index);
+
+void func_80973728_jp(Actor* actor) {
+    NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(actor + 1);
+    s32 i;
+    s32 index;
+    s32 done;
+    s32 item;
+
+    for (i = 0; i < 10; i++, entry++) {
+        item = entry->item;
+        if (item != 0 && entry->loading == 1) {
+            if (((item & 0xF000) >> 12) != 2 || ((item & 0xF00) >> 8) != 4) {
+                item = entry->item = 0x2400;
+            }
+            index = item - 0x2400;
+            done = func_809735B0_jp(entry, index);
+            if (!func_8097366C_jp(entry, index)) {
+                done = 0;
+            }
+            if (done == 1) {
+                entry->loading = 0;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097381C_jp.s")
 
