@@ -402,9 +402,9 @@
     compress: True
     bss_size: 0x30
     subsegments:
-      - [0x78CB80, asm, overlays/submenu/ovl__0078CB80/ovl__0078CB80]
+      - [0x78CB80, c, overlays/submenu/ovl__0078CB80/ovl__0078CB80]
       - [0x78FF40, data, overlays/submenu/ovl__0078CB80/ovl__0078CB80]
-      - [0x7904E0, rodata, overlays/submenu/ovl__0078CB80/ovl__0078CB80]
+      - [0x7904E0, .rodata, overlays/submenu/ovl__0078CB80/ovl__0078CB80]
       - { start: 0x790530, type: bss, vram: 0x80888AF0, name: overlays/submenu/ovl__0078CB80/ovl__0078CB80 }
   - name: ovl__0078CB80_reloc
     type: code
