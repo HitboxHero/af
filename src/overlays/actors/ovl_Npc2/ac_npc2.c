@@ -113,7 +113,16 @@ s32 func_80996234_jp(NpcClothLoadEntry* entry) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996328_jp.s")
+s32 func_80996328_jp(NpcClothLoadEntry* entry) {
+    s32 i;
+
+    for (i = 0; i < 10; i++, entry++) {
+        if (entry->bankId != 0xFF && entry->loading == 0 && entry->initFlag == 0 && entry->useCount == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809964AC_jp.s")
 
