@@ -94,9 +94,45 @@ void func_80973728_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80973870_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809738C4_jp.s")
+extern Actor* D_80981970_jp;
+void func_8097381C_jp(NpcClothLoadEntry* entry, s32 index);
+void func_80973870_jp(NpcClothLoadEntry* entry, s32 index);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809739A0_jp.s")
+void func_809738C4_jp(void) {
+    Actor* control = D_80981970_jp;
+    NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(control + 1);
+    s32 i;
+    s32 index;
+    s32 item;
+
+    for (i = 0; i < 10; i++, entry++) {
+        item = entry->item;
+        if (item != 0 && entry->loading == 1) {
+            if (((item & 0xF000) >> 12) != 2 || ((item & 0xF00) >> 8) != 4) {
+                item = entry->item = 0x2400;
+            }
+            index = item - 0x2400;
+            func_8097381C_jp(entry, index);
+            func_80973870_jp(entry, index);
+            entry->loading = 0;
+        }
+    }
+}
+
+void func_809739A0_jp(void) {
+    Actor* control = D_80981970_jp;
+    NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(control + 1);
+    s32 i;
+
+    for (i = 0; i < 10; i++, entry++) {
+        if (entry->bankId != 0xFF && entry->item != 0) {
+            entry->loading = 1;
+        } else {
+            entry->item = 0;
+            entry->useCount = 0;
+        }
+    }
+}
 
 s32 func_80973AD8_jp(NpcClothLoadEntry* entry, u16 item) {
     s32 i;
@@ -141,9 +177,14 @@ s32 func_80973CE8_jp(NpcClothLoadEntry* entry) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80973E6C_jp.s")
-
-extern Actor* D_80981970_jp;
+void func_80973E6C_jp(Actor* actor) {
+    s32 index = *(s8*)((u8*)actor + 0x728) - 1;
+    if (index >= 0) {
+        Actor* control = D_80981970_jp;
+        NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(control + 1);
+        entry[index].useCount--;
+    }
+}
 
 void func_80973EAC_jp(u16 item) {
     Actor* control = D_80981970_jp;
@@ -185,7 +226,11 @@ s32 func_80973F50_jp(u16 item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80973FAC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809740AC_jp.s")
+
+void func_809740AC_jp(void) {
+    func_809739A0_jp();
+    func_809738C4_jp();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809740D4_jp.s")
 
