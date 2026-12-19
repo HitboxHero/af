@@ -1,7 +1,16 @@
 #include "ovl__0078CB80.h"
+#include "audio.h"
+#include "m_controller.h"
 
 typedef struct Editor {
-    /* 0x00 */ u8 unk_00[0x11];
+    /* 0x00 */ u8 stickArea;
+    /* 0x01 */ u8 prevStickArea;
+    /* 0x02 */ u8 stickAreaChanged;
+    /* 0x03 */ u8 unk_03;
+    /* 0x04 */ u8 inputMode;
+    /* 0x05 */ u8 keyOffset;
+    /* 0x06 */ s16 selectedGroup;
+    /* 0x08 */ u8 unk_08[9];
     /* 0x11 */ u8 command;
     /* 0x12 */ u8 unk_12;
     /* 0x13 */ u8 nowCode;
@@ -17,27 +26,123 @@ typedef struct Editor {
     /* 0x24 */ u8* inputStr;
 } Editor;
 
+extern u8* D_808885C8_jp[];
+extern s32 D_808885DC_jp[];
 extern u8 D_80888710_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885140_jp.s")
+s32 func_80885140_jp(Editor* editor, s32 group, s32 key, s32 preview) {
+    s32 mode = editor->inputMode;
+    s32 idx;
+
+    if (mode == 0 || mode == 2) {
+        if (preview) {
+            idx = (group + key) * 5;
+        } else {
+            idx = group * 5 + key;
+        }
+    } else {
+        idx = group + key;
+    }
+
+    idx %= D_808885DC_jp[mode];
+    return D_808885C8_jp[mode][idx];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808851D8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_8088537C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808854CC_jp.s")
+s32 func_808854CC_jp(Editor* editor) {
+    if (chkTrigger(Z_TRIG)) {
+        editor->inputMode++;
+        editor->keyOffset = 0;
+        editor->selectedGroup = -1;
+        if (editor->inputMode >= 5) {
+            editor->inputMode = 0;
+        }
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885530_jp.s")
+s32 func_80885530_jp(Editor* editor) {
+    if ((editor->stickArea == 6 && (chkTrigger(A_BUTTON) || editor->stickAreaChanged)) ||
+        (editor->selectedGroup != -1 && chkTrigger(B_BUTTON))) {
+        if (editor->selectedGroup == -1) {
+            editor->keyOffset += 3;
+            editor->unk_03 = 3;
+        } else {
+            editor->selectedGroup = -1;
+        }
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808855DC_jp.s")
+s32 func_808855DC_jp(Editor* editor) {
+    s32 area = editor->stickArea;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885608_jp.s")
+    if (area < 0 || area >= 5) {
+        return -1;
+    }
+    return editor->keyOffset + area;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885690_jp.s")
+s32 func_80885608_jp(Editor* editor) {
+    s32 group;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885708_jp.s")
+    if ((editor->inputMode == 0 || editor->inputMode == 2) && editor->selectedGroup == -1) {
+        group = func_808855DC_jp(editor);
+        if (group != -1 && chkTrigger(A_BUTTON)) {
+            editor->selectedGroup = group;
+            return 1;
+        }
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885760_jp.s")
+s32 func_80885690_jp(Editor* editor) {
+    s32 area = editor->stickArea;
+    s32 mode = editor->inputMode;
+    s32 group;
+
+    if (area < 0 || area >= 5 || ((mode == 0 || mode == 2) && editor->selectedGroup == -1)) {
+        return -1;
+    }
+    if (editor->selectedGroup == -1) {
+        group = editor->keyOffset;
+    } else {
+        group = editor->selectedGroup;
+    }
+    return func_80885140_jp(editor, group, area, 0);
+}
+
+s32 func_80885708_jp(Editor* editor) {
+    s32 code;
+
+    if (chkTrigger(A_BUTTON)) {
+        code = func_80885690_jp(editor);
+        if (code != -1) {
+            editor->nowCode = code;
+            editor->selectedGroup = -1;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 func_80885760_jp(Editor* editor) {
+    if (func_808854CC_jp(editor)) {
+        sAdo_SysTrgStart(0x37);
+    } else if (func_80885530_jp(editor)) {
+        sAdo_SysTrgStart(0x38);
+    } else if (func_80885608_jp(editor)) {
+        sAdo_SysTrgStart(0x32);
+    } else if (func_80885708_jp(editor)) {
+        return 8;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808857F8_jp.s")
 
