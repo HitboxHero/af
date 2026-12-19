@@ -405,7 +405,21 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997AC4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997CD8_jp.s")
+typedef struct NpcSampleDataView {
+    u8 unk_000[0x184];
+    u8* samples;
+} NpcSampleDataView;
+
+typedef struct NpcSampleCursorView {
+    u8 unk_00[4];
+    u8 sample;
+    u8 unk_05[3];
+    s32 index;
+} NpcSampleCursorView;
+
+void func_80997CD8_jp(NpcSampleDataView* actor, NpcSampleCursorView* cursor) {
+    cursor->sample = (cursor->index + actor->samples)[-1];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997CF4_jp.s")
 
@@ -421,7 +435,22 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809980FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80998180_jp.s")
+typedef struct NpcStateClearView {
+    u8 unk_000[0x840];
+    u8 unk_840;
+    s16 unk_842;
+    u8 unk_844;
+    u8 unk_845;
+    s32 unk_848;
+} NpcStateClearView;
+
+void func_80998180_jp(NpcStateClearView* actor) {
+    actor->unk_840 = 0;
+    actor->unk_842 = 0;
+    actor->unk_844 = 0;
+    actor->unk_845 = 0;
+    actor->unk_848 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099819C_jp.s")
 
@@ -637,7 +666,14 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B72C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B7B4_jp.s")
+typedef struct NpcActionFlagView {
+    u8 unk_000[0x7C9];
+    u8 unk_7C9;
+} NpcActionFlagView;
+
+void func_8099B7B4_jp(NpcActionFlagView* actor, struct Game_Play* play) {
+    actor->unk_7C9 = 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B7C8_jp.s")
 
@@ -663,7 +699,9 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BD70_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BDF8_jp.s")
+void func_8099BDF8_jp(NpcActionFlagView* actor, struct Game_Play* play) {
+    actor->unk_7C9 = 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BE0C_jp.s")
 
@@ -681,7 +719,9 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C0E0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C154_jp.s")
+void func_8099C154_jp(NpcActionFlagView* actor, struct Game_Play* play) {
+    actor->unk_7C9 = 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C168_jp.s")
 
@@ -693,7 +733,9 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C28C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C300_jp.s")
+void func_8099C300_jp(NpcActionFlagView* actor, struct Game_Play* play) {
+    actor->unk_7C9 = 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C314_jp.s")
 
