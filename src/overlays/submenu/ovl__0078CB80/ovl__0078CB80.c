@@ -804,7 +804,20 @@ void func_80886A60_jp(EditorAssetBaseView* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887F48_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80888024_jp.s")
+void func_80886CC4_jp(Editor* editor, GraphicsContext* gfx, f32 x, f32 y);
+void func_80887F48_jp(Submenu* submenu, Editor* editor, struct Game_Play* play, f32 x, f32 y);
+
+void func_80888024_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, struct Game_Play* play) {
+    Editor* editor = submenu->unk_2C->editor;
+    GraphicsContext* gfx = play->state.gfxCtx;
+
+    SegmentBaseAddress[12] = (uintptr_t)menu->resources - K0BASE;
+    OPEN_POLY_OPA_DISP(gfx);
+    gSPSegment(__polyOpa++, 12, menu->resources);
+    CLOSE_POLY_OPA_DISP(gfx);
+    func_80886CC4_jp(editor, gfx, menu->unk_18, menu->unk_1C);
+    func_80887F48_jp(submenu, editor, play, menu->unk_18, menu->unk_1C);
+}
 
 extern Gfx D_C000040[];
 
