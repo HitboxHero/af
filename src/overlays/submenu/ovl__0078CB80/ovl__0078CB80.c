@@ -802,10 +802,28 @@ void func_80886A60_jp(EditorAssetBaseView* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887DF0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887F48_jp.s")
+s32 func_80886C78_jp(Editor* editor);
+void func_8088798C_jp(struct Game_Play* play, f32 x, f32 y);
+void func_80887A78_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
+void func_80887BF4_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
+void func_80887D5C_jp(Submenu* submenu, struct Game_Play* play, f32 x, f32 y);
+void func_80887DF0_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
+
+void func_80887F48_jp(Submenu* submenu, Editor* editor, struct Game_Play* play, f32 x, f32 y) {
+    submenu->unk_2C->setCharMatrix(play->state.gfxCtx);
+    if (editor->selectedGroup == -1) {
+        func_80887A78_jp(editor, play, x, y);
+    } else {
+        func_8088798C_jp(play, x, y);
+    }
+    if (func_80886C78_jp(editor)) {
+        func_80887BF4_jp(editor, play, x, y);
+    }
+    func_80887D5C_jp(submenu, play, x, y);
+    func_80887DF0_jp(editor, play, x, y);
+}
 
 void func_80886CC4_jp(Editor* editor, GraphicsContext* gfx, f32 x, f32 y);
-void func_80887F48_jp(Submenu* submenu, Editor* editor, struct Game_Play* play, f32 x, f32 y);
 
 void func_80888024_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, struct Game_Play* play) {
     Editor* editor = submenu->unk_2C->editor;
