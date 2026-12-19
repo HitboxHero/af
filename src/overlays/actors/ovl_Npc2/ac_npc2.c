@@ -1,3 +1,4 @@
+#include "audio.h"
 #include "m_demo.h"
 #include "sys_math_atan.h"
 #include "sys_matrix.h"
@@ -442,7 +443,9 @@ void func_80997E78_jp(NpcRangeView* npc) {
     npc->unk_1A4 = npc->unk_73C;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997EA4_jp.s")
+void func_80997EA4_jp(Actor* actor, u16 id) {
+    sAdo_OngenTrgStart((u16)id, &actor->world.pos);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997ED4_jp.s")
 
@@ -560,7 +563,31 @@ void func_809992DC_jp(NpcFacingView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999344_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099937C_jp.s")
+typedef struct NpcFollowTimerTarget {
+    u8 unk_000[0x51E];
+    u8 unk_51E;
+} NpcFollowTimerTarget;
+
+typedef struct NpcFollowTimerView {
+    u8 unk_000[0x174];
+    NpcFollowTimerTarget* target;
+    u8 unk_178[0x68C];
+    s32 timer;
+    u8 unk_808[4];
+    u32 flags;
+} NpcFollowTimerView;
+
+void func_8099937C_jp(NpcFollowTimerView* npc) {
+    NpcFollowTimerTarget* target = npc->target;
+    if (target != NULL) {
+        if (!(npc->flags & 0x1000) && npc->timer > 0) {
+            npc->timer--;
+        }
+        if (npc->timer == 0) {
+            target->unk_51E = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809993C0_jp.s")
 
@@ -641,7 +668,29 @@ s32 func_8099A5B4_jp(Actor* actor) {
     return active;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A5E4_jp.s")
+typedef struct NpcTimerTestView {
+    u8 unk_000[0x188];
+    s32 state;
+    u8 unk_18C[0x59F];
+    u8 countdown;
+    u8 unk_72C[0xD6];
+    u16 elapsed;
+} NpcTimerTestView;
+
+s32 func_8099A5E4_jp(NpcTimerTestView* npc) {
+    s32 ready = 1;
+
+    if (npc->state == 2) {
+        if (npc->countdown == 0) {
+            if (npc->elapsed < 100) {
+                ready = 0;
+            }
+        } else {
+            npc->countdown--;
+        }
+    }
+    return ready;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A62C_jp.s")
 
@@ -820,7 +869,14 @@ void func_8099C300_jp(NpcActionFlagView* actor, struct Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C424_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C454_jp.s")
+typedef struct NpcCallback_7D0 {
+    u8 unk_000[0x7D0];
+    void (*run)(struct NpcCallback_7D0*, Game_Play*);
+} NpcCallback_7D0;
+
+void func_8099C454_jp(NpcCallback_7D0* npc, Game_Play* play) {
+    npc->run(npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C478_jp.s")
 
@@ -906,7 +962,14 @@ void func_8099C300_jp(NpcActionFlagView* actor, struct Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099EBC8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099EBF8_jp.s")
+typedef struct NpcCallback_7A4 {
+    u8 unk_000[0x7A4];
+    void (*run)(struct NpcCallback_7A4*, Game_Play*);
+} NpcCallback_7A4;
+
+void func_8099EBF8_jp(NpcCallback_7A4* npc, Game_Play* play) {
+    npc->run(npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099EC1C_jp.s")
 
@@ -952,7 +1015,14 @@ void func_8099C300_jp(NpcActionFlagView* actor, struct Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F230_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F260_jp.s")
+typedef struct NpcCallback_7C0 {
+    u8 unk_000[0x7C0];
+    void (*run)(struct NpcCallback_7C0*, Game_Play*);
+} NpcCallback_7C0;
+
+void func_8099F260_jp(NpcCallback_7C0* npc, Game_Play* play) {
+    npc->run(npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F284_jp.s")
 
@@ -1002,7 +1072,23 @@ void func_8099C300_jp(NpcActionFlagView* actor, struct Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0300_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0344_jp.s")
+typedef struct NpcRecordView {
+    s16 active;
+    u8 unk_02[0x52];
+} NpcRecordView;
+
+NpcRecordView* func_809A0344_jp(NpcRecordView* record, s32 count) {
+    NpcRecordView* freeRecord = NULL;
+    while (count != 0) {
+        count--;
+        if (record->active == 0) {
+            freeRecord = record;
+            break;
+        }
+        record++;
+    }
+    return freeRecord;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0378_jp.s")
 
