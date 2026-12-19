@@ -1,8 +1,21 @@
 #include "ac_npc.h"
 #include "m_lib.h"
+#include "m_common_data.h"
+#include "sys_math.h"
+#include "attributes.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+typedef struct NpcControl {
+    /* 0x000 */ Actor actor;
+    /* 0x174 */ u8 unk_174[0x7B4];
+    /* 0x928 */ Actor* doorExitActor;
+    /* 0x92C */ s32 doorExitTimer;
+    /* 0x930 */ Actor* umbrellaOpenActor;
+    /* 0x934 */ s32 umbrellaOpenTimer;
+    /* 0x938 */ u8 unk_938[4];
+} NpcControl;
 
 void func_8053a354(Actor* thisx, Game_Play* game_play);
 void func_8053a6fc(Actor* thisx, Game_Play* game_play);
@@ -719,7 +732,15 @@ CollisionCheck_Status_Init aNPC_StatusData = { 0, 0x14, 0x1E, 0, 50 };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FD50_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FD78_jp.s")
+void func_8097FD78_jp(u8 type, Actor* target, xyz_t* pos) {
+    NpcAttention* request = &common_data.clip.unk_040->attentionRequest;
+
+    request->type = type;
+    request->actor = target;
+    if (pos != NULL) {
+        xyz_t_move(&request->pos, pos);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FDBC_jp.s")
 
@@ -743,7 +764,17 @@ CollisionCheck_Status_Init aNPC_StatusData = { 0, 0x14, 0x1E, 0, 50 };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980328_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980510_jp.s")
+s32 func_80980510_jp(NpcOverlaySlot* slot, s32 max) {
+    s32 i;
+
+    for (i = 0; i < max; i++) {
+        if (!slot->used) {
+            return i;
+        }
+        slot++;
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809805C0_jp.s")
 
@@ -761,7 +792,17 @@ CollisionCheck_Status_Init aNPC_StatusData = { 0, 0x14, 0x1E, 0, 50 };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980AE8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980BA4_jp.s")
+void func_80980BA4_jp(void) {
+    Npc** actor = common_data.clip.unk_040->keepActors;
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        if (*actor != NULL) {
+            *actor = NULL;
+        }
+        actor++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980C2C_jp.s")
 
@@ -771,11 +812,22 @@ CollisionCheck_Status_Init aNPC_StatusData = { 0, 0x14, 0x1E, 0, 50 };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980CB0_jp.s")
 
+void func_80980CDC_jp(NpcOverlaySlot* slot, s32 count);
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980CDC_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8053a354.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8053a6fc.s")
+void func_8053a6fc(UNUSED Actor* thisx, UNUSED Game_Play* game_play) {
+    if (common_data.clip.unk_040 != NULL) {
+        func_80980BA4_jp();
+        func_80980CDC_jp(common_data.clip.unk_040->keepNOverlay, 1);
+        func_80980CDC_jp(common_data.clip.unk_040->keepSOverlay, 1);
+        func_80980CDC_jp(common_data.clip.unk_040->keepKOverlay, 2);
+        func_80980CDC_jp(common_data.clip.unk_040->keepEOverlay, 2);
+        common_data.clip.unk_040 = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809810A0_jp.s")
 
@@ -783,15 +835,39 @@ CollisionCheck_Status_Init aNPC_StatusData = { 0, 0x14, 0x1E, 0, 50 };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80981270_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8098146C_jp.s")
+void func_8098146C_jp(void) {
+    NpcAttention* attention = &common_data.clip.unk_040->attention;
+    NpcAttention* request = &common_data.clip.unk_040->attentionRequest;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809814CC_jp.s")
+    if (request->type != 0) {
+        mem_copy((u8*)attention, (u8*)request, sizeof(NpcAttention));
+    } else {
+        bzero(attention, sizeof(NpcAttention));
+    }
+    request->type = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80981520_jp.s")
+void func_809814CC_jp(NpcControl* ctrl) {
+    ctrl->doorExitActor = NULL;
+    ctrl->doorExitTimer = 30 + RANDOM(3) * 30;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8098154C_jp.s")
+void func_80981520_jp(NpcControl* ctrl, Actor* actor) {
+    if (ctrl->doorExitActor == actor) {
+        func_809814CC_jp(ctrl);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80981594_jp.s")
+void func_8098154C_jp(NpcControl* ctrl) {
+    ctrl->umbrellaOpenActor = NULL;
+    ctrl->umbrellaOpenTimer = 15 + RANDOM(15);
+}
+
+void func_80981594_jp(NpcControl* ctrl, Actor* actor) {
+    if (ctrl->umbrellaOpenActor == actor) {
+        func_8098154C_jp(ctrl);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8053aab0.s")
 

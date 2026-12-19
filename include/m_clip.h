@@ -4,6 +4,7 @@
 #include "ultra64.h"
 #include "unk.h"
 #include "color.h"
+#include "z64math.h"
 
 struct Actor;
 struct ActorOverlay;
@@ -48,6 +49,17 @@ typedef void (*Clip_unk_040_unk_10C)(struct Actor*, f32, f32);
 typedef UNK_RET (*Clip_unk_040_unk_110)(struct Actor*, struct Game_Play*, UNK_TYPE, UNK_TYPE);
 typedef UNK_RET (*Clip_unk_040_unk_118)(struct Actor*);
 
+typedef struct NpcOverlaySlot {
+    /* 0x0 */ u8* buffer;
+    /* 0x4 */ s32 used;
+} NpcOverlaySlot; // size = 0x8
+
+typedef struct NpcAttention {
+    /* 0x0 */ u8 type;
+    /* 0x4 */ struct Actor* actor;
+    /* 0x8 */ xyz_t pos;
+} NpcAttention; // size = 0x14
+
 typedef struct Clip_unk_040 {
     /* 0x000 */ NpcSetupActorProc setupActor_proc;
     /* 0x004 */ Clip_unk_040_unk_04 unk_04;
@@ -55,7 +67,15 @@ typedef struct Clip_unk_040 {
     /* 0x00C */ Clip_unk_040_unk_0C unk_0C;
     /* 0x010 */ Clip_unk_040_unk_10 unk_10;
     /* 0x014 */ Clip_unk_040_unk_14 unk_14;
-    /* 0x018 */ UNK_TYPE1 unk_18[0xA4];
+    /* 0x018 */ UNK_TYPE1 unk_18[4];
+    /* 0x01C */ struct Npc* keepActors[9];
+    /* 0x040 */ UNK_TYPE1 unk_40[0x24];
+    /* 0x064 */ NpcOverlaySlot keepNOverlay[1];
+    /* 0x06C */ NpcOverlaySlot keepSOverlay[1];
+    /* 0x074 */ NpcOverlaySlot keepKOverlay[2];
+    /* 0x084 */ NpcOverlaySlot keepEOverlay[2];
+    /* 0x094 */ NpcAttention attentionRequest;
+    /* 0x0A8 */ NpcAttention attention;
     /* 0x0BC */ Clip_unk_040_unk_BC unk_BC;
     /* 0x0C0 */ Clip_unk_040_unk_C0 unk_C0;
     /* 0x0C4 */ Clip_unk_040_unk_C4 unk_C4;
