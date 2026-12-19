@@ -1,5 +1,6 @@
 #include "ac_npc2.h"
 #include "m_lib.h"
+#include "m_npc.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_std_dma.h"
@@ -266,7 +267,25 @@ void func_809966EC_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996714_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809967C4_jp.s")
+typedef struct NpcMoodView {
+    Actor actor;
+    Animal_c* animal;
+    u8 unk_178[0x694];
+    u32 demoFlags;
+} NpcMoodView;
+
+s32 func_809967C4_jp(NpcMoodView* npc) {
+    s32 mood = 0;
+
+    if (!(npc->demoFlags & 0x1000)) {
+        Animal_c* animal = npc->animal;
+
+        if (animal != NULL) {
+            mood = animal->mood;
+        }
+    }
+    return mood;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809967F4_jp.s")
 

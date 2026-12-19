@@ -279,7 +279,25 @@ void func_809740AC_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809740D4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80974184_jp.s")
+typedef struct NpcMoodView {
+    Actor actor;
+    Animal_c* animal;
+    u8 unk_178[0x694];
+    u32 demoFlags;
+} NpcMoodView;
+
+s32 func_80974184_jp(NpcMoodView* npc) {
+    s32 mood = 0;
+
+    if (!(npc->demoFlags & 0x1000)) {
+        Animal_c* animal = npc->animal;
+
+        if (animal != NULL) {
+            mood = animal->mood;
+        }
+    }
+    return mood;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809741B4_jp.s")
 
