@@ -327,7 +327,18 @@ void func_809968C8_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
     func_80996898_jp(banks, slots->subBank1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099691C_jp.s")
+s32 func_8099691C_jp(NpcAnimationBanksView* actor, s32 id) {
+    NpcAnimationBank* bank = actor->banks;
+    s32 i;
+
+    for (i = 0; i < 3; i++, bank++) {
+        if (id == bank->id) {
+            bank->useCount++;
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996960_jp.s")
 
