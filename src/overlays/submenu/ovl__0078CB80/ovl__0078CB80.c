@@ -1,7 +1,9 @@
 #include "ovl__0078CB80.h"
 
 typedef struct Editor {
-    /* 0x00 */ u8 unk_00[0x13];
+    /* 0x00 */ u8 unk_00[0x11];
+    /* 0x11 */ u8 command;
+    /* 0x12 */ u8 unk_12;
     /* 0x13 */ u8 nowCode;
     /* 0x14 */ u8 unk_14;
     /* 0x15 */ u8 commandProcessed;
@@ -43,11 +45,68 @@ extern u8 D_80888710_jp[];
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_8088596C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885A74_jp.s")
+void func_80885A74_jp(Editor* editor) {
+    u8* str = editor->inputStr;
+    s32 line = editor->line;
+    s32 column = editor->column;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885AEC_jp.s")
+    editor->cursorIdx = 0;
+    while (line != 0) {
+        for (i = 0; i < editor->inputLength; i++) {
+            if (*str == 0xCD) {
+                str++;
+                i++;
+                break;
+            }
+            str++;
+        }
+        editor->cursorIdx += i;
+        line--;
+    }
+    editor->cursorIdx += column;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885CBC_jp.s")
+void func_80885AEC_jp(Editor* editor, s16* column, s16* line, s32 len) {
+    u8* str = editor->inputStr;
+    s32 lastColumn = 0;
+    s32 i;
+
+    *line = 0;
+    *column = 0;
+    for (i = 0; i < len; i++, str++) {
+        if (*str == 0xCD || *column + 1 == editor->inputLength) {
+            (*line)++;
+            lastColumn = *column;
+            *column = -1;
+        }
+        (*column)++;
+    }
+    if (*column == 0 && *line == editor->maxLines) {
+        (*line)--;
+        *column = lastColumn + 1;
+    }
+}
+
+s32 func_80885CBC_jp(Editor* editor) {
+    u8* str = editor->inputStr;
+    s32 remaining = editor->nowStrLen;
+    s32 line = editor->line;
+    s32 i;
+
+    do {
+        for (i = 0; i < editor->inputLength && i < remaining; i++) {
+            if (*str == 0xCD) {
+                str++;
+                i++;
+                break;
+            }
+            str++;
+        }
+        remaining -= i;
+    } while (--line >= 0);
+    return i;
+}
 
 void func_80885D2C_jp(Editor* editor) {
     u8* dst = editor->inputStr + editor->nowStrLen;
@@ -70,9 +129,56 @@ void func_80885D94_jp(Editor* editor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885DD4_jp.s")
+void func_80885DD4_jp(Editor* editor) {
+    u8 buf[100];
+    u8* src;
+    u8* dst;
+    u8* input;
+    s32 i;
+    s32 capacity = editor->inputLength * editor->maxLines;
+    s16 line;
+    s16 column;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885EC8_jp.s")
+    if (capacity != editor->nowStrLen) {
+        src = editor->inputStr;
+        dst = buf;
+        for (i = 0; i < editor->cursorIdx; i++) {
+            *dst++ = *src++;
+        }
+        *dst++ = editor->nowCode;
+        for (; i < capacity; i++) {
+            *dst++ = *src++;
+        }
+
+        input = editor->inputStr;
+        editor->inputStr = buf;
+        func_80885AEC_jp(editor, &column, &line, editor->nowStrLen + 1);
+        editor->inputStr = input;
+        if (line < editor->maxLines) {
+            func_80885D2C_jp(editor);
+        }
+    }
+}
+
+void func_80885EC8_jp(Editor* editor, s32 multiLine) {
+    s16 cursor = editor->cursorIdx;
+    s16 len = editor->nowStrLen;
+
+    if (cursor < len && len > 0) {
+        editor->cursorIdx = cursor + 1;
+        editor->commandProcessed = 1;
+    } else if (len == cursor) {
+        editor->nowCode = ' ';
+        if (multiLine) {
+            func_80885DD4_jp(editor);
+        } else {
+            func_80885D94_jp(editor);
+        }
+        if (editor->commandProcessed) {
+            editor->command = 8;
+        }
+    }
+}
 
 void func_80885F4C_jp(Editor* editor) {
     if (editor->cursorIdx > 0) {
@@ -81,9 +187,46 @@ void func_80885F4C_jp(Editor* editor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885F6C_jp.s")
+void func_80885F6C_jp(Editor* editor) {
+    s32 len;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80885FCC_jp.s")
+    if (editor->line > 0) {
+        editor->line--;
+        len = func_80885CBC_jp(editor);
+        if (editor->column >= len) {
+            editor->column = len - 1;
+        }
+        func_80885A74_jp(editor);
+        editor->commandProcessed = 1;
+    }
+}
+
+void func_80885FCC_jp(Editor* editor) {
+    s16 column;
+    s16 line;
+    s32 len;
+
+    func_80885AEC_jp(editor, &column, &line, editor->nowStrLen);
+    if (editor->line < line) {
+        editor->line++;
+        len = func_80885CBC_jp(editor);
+        if (editor->column >= len) {
+            if (editor->line == line) {
+                editor->column = len;
+            } else {
+                editor->column = len - 1;
+            }
+        }
+        func_80885A74_jp(editor);
+        editor->commandProcessed = 1;
+    } else if (editor->cursorIdx == editor->nowStrLen) {
+        editor->nowCode = 0xCD;
+        func_80885DD4_jp(editor);
+        if (editor->commandProcessed) {
+            editor->command = 8;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808860A0_jp.s")
 
