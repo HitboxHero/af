@@ -232,7 +232,34 @@ void func_8088587C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     editor->exchangeCode = -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_8088596C_jp.s")
+extern u16 D_808885FC_jp[];
+extern u8 D_80888610_jp[];
+s32 func_8009F730_jp(s32 code);
+
+void func_8088596C_jp(Submenu* submenu) {
+    Editor* editor = submenu->unk_2C->editor;
+    s32 command = editor->command;
+    s32 voice;
+    s32 code;
+
+    if (command == 8) {
+        voice = func_8009F730_jp(editor->nowCode);
+        if (voice == 0x52 || voice == 0x50 || voice == 0x4F || voice == 0x51 ||
+            voice == 0x54 || voice == 0x55 || voice == -1) {
+            voice = 0x4E;
+        }
+        sAdo_VoiceSe(voice, 0, 0x20);
+    } else if (command == 7) {
+        code = editor->exchangeCode;
+        if (code != -1 && D_80888610_jp[code] != 0) {
+            sAdo_VoiceSe(func_8009F730_jp(code), 0, 0x20);
+        } else {
+            sAdo_SysTrgStart(0x36);
+        }
+    } else {
+        sAdo_SysTrgStart(D_808885FC_jp[command]);
+    }
+}
 
 void func_80885A74_jp(Editor* editor) {
     u8* str = editor->inputStr;
