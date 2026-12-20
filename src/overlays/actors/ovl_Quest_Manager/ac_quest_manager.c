@@ -8,6 +8,9 @@
 #include "m_msg_main.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+extern Anmmem_c* D_809571A8_jp;
+extern s32 D_809571B0_jp;
+void func_8009D1A8_jp(Actor* actor);
 extern Quest_Manager* D_809571AC_jp;
 s32 func_80954E90_jp(Quest_Manager* manager);
 extern Actor* D_809571A0_jp;
@@ -58,7 +61,25 @@ ActorProfile Quest_Manager_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80954D80_jp.s")
+void func_80954D80_jp(Actor* client) {
+    Animal_c* animal;
+    if (client != NULL && client->part == ACTOR_PART_NPC) {
+        animal = ((Npc*)client)->npcInfo.animal;
+    } else {
+        animal = NULL;
+    }
+    if (animal != NULL) {
+        PersonalID_c* id = &common_data.privateInfo->playerId;
+        Anmmem_c* memory = animal->memories;
+        s32 index = mNpc_GetAnimalMemoryIdx(id, memory, ANIMAL_MEMORY_NUM);
+        if (index != -1) {
+            memory += index;
+            D_809571A8_jp = memory;
+        } else {
+            D_809571A8_jp = NULL;
+        }
+    }
+}
 
 void func_80954E0C_jp(Animal_c* animal) {
     s32 index = mNpc_GetAnimalMemoryIdx(&common_data.privateInfo->playerId, animal->memories, ANIMAL_MEMORY_NUM);
@@ -103,7 +124,27 @@ s32 func_80954FE8_jp(Actor* actor) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955060_jp.s")
+s32 func_80955060_jp(Actor* actor) {
+    s32 result = FALSE;
+
+    if (actor != NULL && D_809571A4_jp == 0 && mDemo_Check(7, actor) == TRUE &&
+        mDemo_Check_ListenAble() == FALSE && mDemo_Check_SpeakerAble() == TRUE && actor == D_809571A0_jp) {
+        mDemo_Set_ListenAble();
+        if (actor->fgName == 0xD05E) {
+            if (D_809571B0_jp == TRUE) {
+                D_809571A4_jp = 4;
+            } else {
+                D_809571A4_jp = 5;
+            }
+        } else {
+            D_809571A4_jp = 1;
+        }
+        func_80954D80_jp(actor);
+        func_8009D1A8_jp(actor);
+        result = TRUE;
+    }
+    return result;
+}
 
 s32 func_80955150_jp(Actor* actor) {
     s32 result = FALSE;
