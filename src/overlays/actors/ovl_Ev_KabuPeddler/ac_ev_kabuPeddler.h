@@ -12,7 +12,10 @@ typedef void (*Ev_KabuPeddlerActionFunc)(struct Ev_KabuPeddler*, struct Game_Pla
 
 typedef struct Ev_KabuPeddler {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x7D4];
+    /* 0x174 */ UNK_TYPE1 unk_174[0x7C8];
+    /* 0x93C */ s32 talkAction;
+    /* 0x940 */ Ev_KabuPeddlerActionFunc talkActionFunc;
+    /* 0x944 */ void (*setupTalk)(struct Ev_KabuPeddler*, struct Game_Play*, s32);
 } Ev_KabuPeddler; // size = 0x948
 
 #endif

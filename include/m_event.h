@@ -3,13 +3,16 @@
 
 #include "ultra64.h"
 #include "unk.h"
+#include "m_private_internals.h"
 
 struct Actor;
 
 typedef struct EventSaveInfo {
     /* 0x00 */ char unk00[0x3C];
     /* 0x3C */ u16 brokerItems[3];
-    /* 0x42 */ char unk42[0x5A];
+    /* 0x42 */ char unk42[6];
+    /* 0x48 */ PersonalID_c peddlerSpokenIds[4];
+    /* 0x88 */ char unk88[0x14];
 } EventSaveInfo; // size >= 0x9C
 
 typedef struct Event {
