@@ -760,9 +760,22 @@ s32 func_8009F75C_jp(s32 ch) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F7CC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F800_jp.s")
+s32 func_8009F800_jp(MessageWindow* window) {
+    Actor* speaker = window->speaker;
+    s32 voice = 0;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F830_jp.s")
+    if (speaker != NULL && speaker->part == 3) {
+        voice = *(s32*)((u8*)speaker + 0x930);
+    }
+    return voice;
+}
+
+void func_8009F830_jp(MessageWindow* window, s32 data, u8 code, s16 param) {
+    window->voiceData = data;
+    window->voiceCode = code;
+    window->voiceParam = param;
+    window->flags |= 0x20;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F864_jp.s")
 
@@ -794,13 +807,30 @@ void func_8009FA38_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FBD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FC2C_jp.s")
+extern u16 D_80107CA4_jp[];
+
+void func_8009FC2C_jp(s32 idx) {
+    sAdo_SysTrgStart(D_80107CA4_jp[idx]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FC5C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FCB8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FCE0_jp.s")
+s32 func_8009F790_jp(MessageWindow*);
+
+void func_8009FCE0_jp(MessageWindow* window) {
+    s32 spec;
+
+    if (func_8009F790_jp(window)) {
+        spec = 4;
+    } else {
+        spec = mNpc_GetNpcSoundSpec(window->speaker);
+    }
+    sAdo_SpecChange(spec);
+    window->flags |= 0x10;
+    window->voiceSpec = spec;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_sound_spec_change_voice.s")
 
@@ -810,9 +840,21 @@ void func_8009FD80_jp(MessageWindow* window) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FDA0_jp.s")
+void func_8009FDA0_jp(MessageWindow* window) {
+    Actor* speaker = window->speaker;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FDF8_jp.s")
+    if (speaker != NULL && speaker->part == 3 && (speaker->fgName == 0xD026 || speaker->fgName == 0xD037)) {
+        sAdo_SpecChange(window->voiceSpec);
+    }
+}
+
+void func_8009FDF8_jp(MessageWindow* window) {
+    Actor* speaker = window->speaker;
+
+    if (speaker != NULL && speaker->part == 3 && (speaker->fgName == 0xD026 || speaker->fgName == 0xD037)) {
+        sAdo_SpecChange(7);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009FE4C_jp.s")
 

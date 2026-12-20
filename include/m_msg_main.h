@@ -20,7 +20,9 @@ typedef struct MessageWindow {
     /* 0x000 */ u32 unk_000;
     /* 0x004 */ UNK_TYPE1 unk_004[8];
     /* 0x00C */ MessageDataHeader* messageData;
-    /* 0x010 */ UNK_TYPE1 unk_010[0x28];
+    /* 0x010 */ UNK_TYPE1 unk_010[0x10];
+    /* 0x020 */ struct Actor* speaker;
+    /* 0x024 */ UNK_TYPE1 unk_024[0x14];
     /* 0x038 */ char freeString[20][10];
     /* 0x100 */ char itemString[5][10];
     /* 0x132 */ UNK_TYPE1 unk_132[0x50];
@@ -28,7 +30,12 @@ typedef struct MessageWindow {
     /* 0x192 */ UNK_TYPE1 unk_192[0x1A];
     /* 0x1AC */ s32 displayLine;
     /* 0x1B0 */ Choice choiceWindow;
-    /* 0x26C */ UNK_TYPE1 unk_26C[0x14];
+    /* 0x26C */ UNK_TYPE1 unk_26C[6];
+    /* 0x272 */ s16 voiceParam;
+    /* 0x274 */ s32 voiceData;
+    /* 0x278 */ u8 voiceCode;
+    /* 0x279 */ UNK_TYPE1 unk_279[3];
+    /* 0x27C */ s32 voiceSpec;
     /* 0x280 */ u8 freeStringColor[3];
     /* 0x283 */ UNK_TYPE1 unk_283[9];
     /* 0x28C */ u32 flags;
