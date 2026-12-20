@@ -1,5 +1,11 @@
 #include "ac_npc_guide.h"
 #include "m_lib.h"
+#include "m_scene.h"
+#include "m_bgm.h"
+#include "m_kankyo.h"
+#include "m_time.h"
+#include "m_land.h"
+#include "6BA500.h"
 #include "m_demo.h"
 #include "m_common_data.h"
 #include "m_choice_main.h"
@@ -7,6 +13,13 @@
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+void func_800B7700_jp(void);
+void func_800C1F5C_jp(s32 value);
+void func_800A5BC4_jp(void);
+void func_8007D59C_jp(void);
+void func_8007D784_jp(void);
+void func_809AF868_jp(Npc_Guide* guide);
 
 s32 func_8009D274_jp(MessageWindow* window);
 s32 func_8009D4F0_jp(MessageWindow* window);
@@ -373,7 +386,30 @@ void func_809B0A14_jp(Npc_Guide* guide, Game_Play* play) {
     guide->rightHandItem = NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide/ac_npc_guide/func_809B0A44_jp.s")
+void func_809B0A44_jp(Npc_Guide* guide, Game_Play* play) {
+    goto_next_scene(play, 0, 1);
+    play->unk_1EE1 = 3;
+    common_data.unk_1014B = 4;
+    common_data.save.allGrowRenewTime = mTM_rtcTime_clear_code;
+    if (common_data.privateInfo != NULL) {
+        mLd_CopyLandName(common_data.privateInfo->playerId.landName, common_data.save.landInfo.name);
+    }
+    lbRTC_TimeCopy(&common_data.save.lastGrowTime, &common_data.time.rtcTime);
+    mTM_set_renew_time(&common_data.save.renewTime, &common_data.time.rtcTime);
+    mTM_set_season();
+    func_800968C0_jp();
+    func_800B7700_jp();
+    func_800C1F5C_jp(0);
+    func_800A5BC4_jp();
+    mPr_SetNowPrivateCloth();
+    func_8007D59C_jp();
+    func_8007D784_jp();
+    mEnv_DecideWeather_FirstGameStart();
+    mNpc_SetParentNameAllAnimal();
+    func_809AF868_jp(guide);
+    common_data.unk_104AD = TRUE;
+    mBGMPsComp_make_ps_wipe(0x128A);
+}
 
 void func_809B0B64_jp(Npc_Guide* guide, Game_Play* play, s32 action) {
     D_809B0E74_jp[action](guide, play);
