@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`61a51c9d499a3cd61965e9da1ff80457fb32c001`](https://github.com/HitboxHero/af/commit/61a51c9d499a3cd61965e9da1ff80457fb32c001) on `ai-decomp` matched **540,096 / 2,515,744 code bytes**. The generated report gives 21.46864%, which the README badge rounds to 21.47%.
+On December 20, 2026, the verified Japanese build of [`8a2e275ec7c67794e5fe8f4f554572339373f3ed`](https://github.com/HitboxHero/af/commit/8a2e275ec7c67794e5fe8f4f554572339373f3ed) on `ai-decomp` matched **540,512 / 2,515,744 code bytes**. The generated report gives 21.485176%, which the README badge rounds to 21.49%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/msg-sound-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/msg-voice-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
