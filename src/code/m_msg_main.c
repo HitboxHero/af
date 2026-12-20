@@ -5,7 +5,17 @@
 #include "m_string.h"
 #include "sys_matrix.h"
 
+#include "m_handbill.h"
+#include "m_house.h"
+#include "6DA460.h"
+
+extern char D_8010AE40_jp[];
+extern Mail_c B_80142730_jp;
 extern MessageWindow B_80142410_jp;
+
+void func_800A3420_jp(mMl_unk_00* sender);
+void func_800A345C_jp(Mail_c* mail, PersonalID_c* recipient, u16 present, s32 handbill);
+s32 func_800A34E8_jp(PersonalID_c* recipient, s32 player, Mail_c* mail, u16 present, s32 handbill);
 extern Choice B_801425C0_jp;
 
 MessageWindow* mMsg_Get_base_window_p(void) {
@@ -1560,19 +1570,68 @@ void mMsg_Draw(struct Game_Play* game_play) {
     func_800A3220_jp(&B_80142410_jp, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsm_ClearRecord.s")
+void mMsm_ClearRecord(MuseumRecord* record) {
+    bzero(record, sizeof(MuseumRecord));
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3420_jp.s")
+void func_800A3420_jp(mMl_unk_00* sender) {
+    mPr_ClearPersonalID(&sender->personalID);
+    mPr_CopyPlayerName(sender->personalID.playerName, D_8010AE40_jp);
+    sender->type = MAIL_NAME_NUM;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A345C_jp.s")
+void func_800A345C_jp(Mail_c* mail, PersonalID_c* recipient, u16 present, s32 handbill) {
+    s32 headerBackStart;
+
+    mMl_clear_mail(mail);
+    mHandbill_Load_HandbillFromRom(mail->content.header, &headerBackStart, mail->content.footer, mail->content.body,
+                                  handbill);
+    mail->content.headerBackStart = headerBackStart;
+    mail->content.font = 0;
+    mail->content.mailType = 0;
+    mPr_CopyPersonalID(&mail->header.recipient.personalID, recipient);
+    mail->header.recipient.type = MAIL_NAME_TYPE_PLAYER;
+    func_800A3420_jp(&mail->header.sender);
+    mail->present = present;
+    mail->content.paperType = 0x18;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A34E8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A35C8_jp.s")
+s32 func_800A35C8_jp(PersonalID_c* recipient, s32 player, u16 present, s32 handbill) {
+    s32 unused0;
+    s32 result = func_800A34E8_jp(recipient, player, &B_80142730_jp, present, handbill);
+    if (result != TRUE && mPO_get_keep_mail_sum() < 5) {
+        func_800A345C_jp(&B_80142730_jp, recipient, present, handbill);
+        result = mPO_receipt_proc(&B_80142730_jp, 0);
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3658_jp.s")
+void func_800A3658_jp(void) {
+    PrivateInfo* priv = common_data.save.saveFilePrivateInfo;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsm_SendInformationMail.s")
+    for (i = 0; i < PLAYER_NUM; i++, priv++) {
+        if (!mPr_NullCheckPersonalID(&priv->playerId) && !mPr_CheckMuseumAddress(priv)) {
+            priv->museumRecord.sendInfoMail = TRUE;
+        }
+    }
+}
+
+void mMsm_SendInformationMail(void) {
+    PrivateInfo* priv = common_data.save.saveFilePrivateInfo;
+    s32 i;
+
+    for (i = 0; i < PLAYER_NUM; i++, priv++) {
+        if (!mPr_NullCheckPersonalID(&priv->playerId) && mPr_CheckMuseumInfoMail(priv)) {
+            if (func_800A34E8_jp(&priv->playerId, i, &B_80142730_jp, 0, 0xBD) == TRUE) {
+                priv->museumRecord.contacted = TRUE;
+                priv->museumRecord.sendInfoMail = FALSE;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3784_jp.s")
 
@@ -1594,7 +1653,14 @@ void mMsg_Draw(struct Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3FB4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4184_jp.s")
+s32 func_800A4184_jp(u8* flags, u16 item, s32 bit) {
+    s32 result = FALSE;
+    if (item == 0x2511) {
+        *flags |= 1 << bit;
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A41BC_jp.s")
 
