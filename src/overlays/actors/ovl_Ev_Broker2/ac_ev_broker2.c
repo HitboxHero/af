@@ -2,7 +2,11 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+void func_809D85F8_jp(Ev_Broker2* broker);
+void func_809D8718_jp(Ev_Broker2* broker);
 
 void aEBR2_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEBR2_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -117,7 +121,11 @@ void aEBR2_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D96F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D976C_jp.s")
+void func_809D976C_jp(Ev_Broker2* broker) {
+    mPr_CopyPersonalID((PersonalID_c*)common_data.unk10584, &common_data.privateInfo->playerId);
+    func_809D85F8_jp(broker);
+    func_809D8718_jp(broker);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D97AC_jp.s")
 

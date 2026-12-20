@@ -1,7 +1,16 @@
 #include "ac_turi.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_event.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+typedef struct AnglerSaveRecord {
+    s32 size;
+    PersonalID_c playerId;
+} AnglerSaveRecord;
+
+AnglerSaveRecord* func_80A8FE38_jp(void);
 
 void aTUR_actor_ct(Actor* thisx, Game_Play* game_play);
 void aTUR_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -32,13 +41,31 @@ ActorProfile Turi_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FE28_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FE38_jp.s")
+AnglerSaveRecord* func_80A8FE38_jp(void) {
+    lbRTC_time_c now = common_data.time.rtcTime;
+    AnglerSaveRecord* record;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FEA8_jp.s")
+    if (now.month == lbRTC_JUNE) {
+        record = (AnglerSaveRecord*)mEv_get_save_area(20, 0);
+    } else {
+        record = (AnglerSaveRecord*)mEv_get_save_area(2, 0);
+    }
+    return record;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FECC_jp.s")
+s32 func_80A8FEA8_jp(void) {
+    return func_80A8FE38_jp()->size;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FF08_jp.s")
+void func_80A8FECC_jp(PersonalID_c playerId) {
+    AnglerSaveRecord* record = func_80A8FE38_jp();
+
+    mPr_CopyPersonalID(&record->playerId, &playerId);
+}
+
+PersonalID_c* func_80A8FF08_jp(void) {
+    return &func_80A8FE38_jp()->playerId;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FF2C_jp.s")
 

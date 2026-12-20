@@ -2,7 +2,13 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_msg_main.h"
+#include "libc64/qrand.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+s32 func_809E78F8_jp(Ev_Santa* santa, PersonalID_c* playerId, void* eventCommon);
+s32 func_809E79FC_jp(PersonalID_c* playerId);
 
 void aESNT_actor_ct(Actor* thisx, Game_Play* game_play);
 void aESNT_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -65,9 +71,20 @@ void aESNT_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Santa/ac_ev_santa/func_809E78F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Santa/ac_ev_santa/func_809E79FC_jp.s")
+s32 func_809E79FC_jp(PersonalID_c* playerId) {
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 0, playerId->playerName, PLAYER_NAME_LEN);
+    return (s32)(fqrand() * 3.0f) + 3;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Santa/ac_ev_santa/func_809E7A54_jp.s")
+s32 func_809E7A54_jp(Ev_Santa* santa, PersonalID_c* playerId, void* eventCommon) {
+    s32 result;
+    if (mPr_CheckCmpPersonalID(playerId, &common_data.privateInfo->playerId) == TRUE) {
+        result = func_809E78F8_jp(santa, playerId, eventCommon);
+    } else {
+        result = func_809E79FC_jp(playerId);
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Santa/ac_ev_santa/func_809E7AC0_jp.s")
 

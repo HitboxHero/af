@@ -2,7 +2,16 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_event.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+typedef struct AnglerSaveRecord {
+    s32 size;
+    PersonalID_c playerId;
+} AnglerSaveRecord;
+
+AnglerSaveRecord* func_809D5978_jp(void);
 
 void aEANG_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEANG_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -39,7 +48,17 @@ void aEANG_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5928_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5978_jp.s")
+AnglerSaveRecord* func_809D5978_jp(void) {
+    lbRTC_time_c now = common_data.time.rtcTime;
+    AnglerSaveRecord* record;
+
+    if (now.month == lbRTC_JUNE) {
+        record = (AnglerSaveRecord*)mEv_get_save_area(20, 0);
+    } else {
+        record = (AnglerSaveRecord*)mEv_get_save_area(2, 0);
+    }
+    return record;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D59E8_jp.s")
 
@@ -51,15 +70,27 @@ void aEANG_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5C7C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5CD8_jp.s")
+PersonalID_c* func_809D5CD8_jp(void) {
+    return &func_809D5978_jp()->playerId;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5CFC_jp.s")
+void func_809D5CFC_jp(PersonalID_c playerId) {
+    AnglerSaveRecord* record = func_809D5978_jp();
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5D38_jp.s")
+    mPr_CopyPersonalID(&record->playerId, &playerId);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5D5C_jp.s")
+s32 func_809D5D38_jp(void) {
+    return func_809D5978_jp()->size;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5D84_jp.s")
+void func_809D5D5C_jp(s32 size) {
+    func_809D5978_jp()->size = size;
+}
+
+s32 func_809D5D84_jp(void) {
+    return mPr_CheckCmpPersonalID(&common_data.privateInfo->playerId, func_809D5CD8_jp());
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5DB4_jp.s")
 
