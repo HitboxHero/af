@@ -42,25 +42,77 @@ s32 mMsg_Check_main_hide(UNK_PTR arg0) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_request_main_appear.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D458_jp.s")
+s32 func_8009D458_jp(MessageWindow* window, s32 data, s32 priority) {
+    if (func_8009D210_jp(window, 7, priority)) {
+        window->requestData0 = data;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D4A0_jp.s")
+s32 func_8009D4A0_jp(MessageWindow* window, s32 lastIndex) {
+    if (mChoice_check_main_index(mChoice_Get_base_window_p()) == 0) {
+        return func_8009D458_jp(window, lastIndex, 5);
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D4F0_jp.s")
+s32 func_8009D4F0_jp(MessageWindow* window) {
+    return func_8009D4A0_jp(window, window->mainIndex);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D510_jp.s")
+s32 func_8009D510_jp(MessageWindow* window) {
+    return func_8009D4A0_jp(window, 2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D530_jp.s")
+s32 func_8009D530_jp(MessageWindow* window, s32 data, s32 priority) {
+    if (func_8009D210_jp(window, 6, priority)) {
+        window->requestData0 = data;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D578_jp.s")
+s32 func_8009D578_jp(MessageWindow* window, s32 lastIndex, u32 setupFlag, s32 priority) {
+    if (func_8009D210_jp(window, 5, priority)) {
+        window->requestData0 = lastIndex;
+        window->requestData1 = setupFlag;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D5CC_jp.s")
+s32 func_8009D5CC_jp(MessageWindow* window, s32 clear) {
+    s32 mainIndex = window->mainIndex;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D620_jp.s")
+    if (mainIndex == 6) {
+        s32 lastIndex = window->lastMainIndex;
+        u32 setupFlag = clear ? 1 : 0;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D640_jp.s")
+        return func_8009D578_jp(window, lastIndex, setupFlag, 5);
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D688_jp.s")
+s32 func_8009D620_jp(MessageWindow* window) {
+    return func_8009D5CC_jp(window, 1);
+}
+
+s32 func_8009D640_jp(MessageWindow* window, s32 data, s32 priority) {
+    if (func_8009D210_jp(window, 2, priority)) {
+        window->requestData0 = data;
+        return 1;
+    }
+    return 0;
+}
+
+s32 func_8009D688_jp(MessageWindow* window, s32 data, s32 priority) {
+    if (func_8009D210_jp(window, 3, priority)) {
+        window->requestData0 = data;
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Set_free_str.s")
 

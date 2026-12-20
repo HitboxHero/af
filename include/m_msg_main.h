@@ -23,6 +23,11 @@ typedef struct MessageWindow {
     /* 0x2B8 */ UNK_TYPE1 unk_2B8[4];
     /* 0x2BC */ s32 advancePending;
     /* 0x2C0 */ s32 advanceEnabled;
+    /* 0x2C4 */ UNK_TYPE1 unk_2C4[0x14];
+    /* 0x2D8 */ s32 lastMainIndex;
+    /* 0x2DC */ UNK_TYPE1 unk_2DC[4];
+    /* 0x2E0 */ s32 requestData0;
+    /* 0x2E4 */ u32 requestData1;
 } MessageWindow; // size >= 0x2C4
 
 MessageWindow* mMsg_Get_base_window_p(void);
