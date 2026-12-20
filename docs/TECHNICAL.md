@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`823712eed2208bb63569f8a5c15a4e0ad926c878`](https://github.com/HitboxHero/af/commit/823712eed2208bb63569f8a5c15a4e0ad926c878) on `ai-decomp` matched **545,936 / 2,515,744 code bytes**. The generated report gives 21.700777%, which the README badge rounds to 21.70%.
+On December 20, 2026, the verified Japanese build of [`66afcdb87e2989a99e2fb62b2d3a264a9ddf92da`](https://github.com/HitboxHero/af/commit/66afcdb87e2989a99e2fb62b2d3a264a9ddf92da) on `ai-decomp` matched **546,480 / 2,515,744 code bytes**. The generated report gives 21.722403%, which the README badge rounds to 21.72%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/msg-lifecycle-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/rover-name-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
