@@ -2,8 +2,14 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_land.h"
+#include "m_demo.h"
 #include "m_msg_main.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+extern Actor* D_809571A0_jp;
+extern u8 D_809571A4_jp;
+void func_80954F5C_jp(Actor* actor);
 
 typedef s32 (*QuestTalkCallback)(Quest_Manager*);
 typedef void (*QuestTalkCommon)(Quest_Manager*, s32);
@@ -51,17 +57,47 @@ ActorProfile Quest_Manager_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80954D80_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80954E0C_jp.s")
+void func_80954E0C_jp(Animal_c* animal) {
+    s32 index = mNpc_GetAnimalMemoryIdx(&common_data.privateInfo->playerId, animal->memories, ANIMAL_MEMORY_NUM);
+
+    if (index != -1) {
+        mLd_SetFreeStrLandMuraName(animal->memories[index].land.name, 6);
+    }
+    mLd_SetFreeStrLandMuraName(animal->previousLandName, 10);
+    mLd_SetFreeStrLandMuraName(animal->id.landName, 11);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80954E90_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80954F5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80954FE8_jp.s")
+s32 func_80954FE8_jp(Actor* actor) {
+    s32 result = FALSE;
+
+    if (actor != NULL && D_809571A4_jp == 0) {
+        if (!mDemo_Check(7, actor)) {
+            mDemo_Request(7, actor, func_80954F5C_jp);
+        } else if (!mDemo_Check_ListenAble()) {
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955060_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955150_jp.s")
+s32 func_80955150_jp(Actor* actor) {
+    s32 result = FALSE;
+
+    if (actor != NULL && actor == D_809571A0_jp && D_809571A4_jp == 3) {
+        if (mDemo_Get_talk_actor() != actor) {
+            D_809571A0_jp = NULL;
+            D_809571A4_jp = 0;
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809551C8_jp.s")
 
