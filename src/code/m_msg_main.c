@@ -184,7 +184,9 @@ s32 func_8009DBB0_jp(MessageWindow* window) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DBE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DC04_jp.s")
+s32 func_8009DC04_jp(MessageWindow* window, s32 index) {
+    return func_800903A8_jp((char*)(window->messageData + 1), index);
+}
 
 s32 func_8009DC2C_jp(u8* data, s32 start, s32 end, u8 code) {
     s32 count = 0;
@@ -1440,31 +1442,71 @@ s32 func_800A2098_jp(MessageWindow* window, s32* cursor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A223C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A24A8_jp.s")
+void func_800A24A8_jp(MessageWindow* window, s32 result) {
+    if (result == 0) {
+        func_8009D640_jp(window, 0, 5);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A24D0_jp.s")
+s32 func_800A223C_jp(MessageWindow*);
+void func_800A3190_jp(MessageWindow*, struct Game_Play*);
+
+void func_800A24D0_jp(MessageWindow* window, struct Game_Play* play) {
+    func_800A24A8_jp(window, func_800A223C_jp(window));
+    func_800A3190_jp(window, play);
+    if (window->mainIndex != 3) {
+        window->flags &= ~0x100;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2538_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2588_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2620_jp.s")
+void func_800A2620_jp(MessageWindow* window, s32 result) {
+    if (result != 0) {
+        func_8009D210_jp(window, 0, 5);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2648_jp.s")
+s32 func_800A2588_jp(MessageWindow*, struct Game_Play*);
+
+void func_800A2648_jp(MessageWindow* window, struct Game_Play* play) {
+    func_800A2620_jp(window, func_800A2588_jp(window, play));
+    func_800A3190_jp(window, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A268C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A272C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2784_jp.s")
+void func_8009FCB8_jp(MessageWindow*);
+s32 func_8009FE90_jp(MessageWindow*, struct Game_Play*);
+
+void func_800A2784_jp(MessageWindow* window, struct Game_Play* play) {
+    if (!(window->flags & 4)) {
+        window->flags |= 4;
+        func_8009F9F8_jp();
+        mMsg_sound_spec_change_voice(window);
+        func_8009FCB8_jp(window);
+    }
+    func_800A272C_jp(window, play, func_8009FE90_jp(window, play));
+    func_800A3190_jp(window, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A27FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A287C_jp.s")
+void func_800A287C_jp(MessageWindow* window, struct Game_Play* play) {
+    func_800A3190_jp(window, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A289C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A28DC_jp.s")
+void func_800A28DC_jp(MessageWindow* window, s32 result) {
+    if (result != 0) {
+        func_8009D530_jp(window, window->lastMainIndex, 5);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2904_jp.s")
 
