@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`279deffea8c537fa2b82d0ccd54175ff50cd64ae`](https://github.com/HitboxHero/af/commit/279deffea8c537fa2b82d0ccd54175ff50cd64ae) on `ai-decomp` matched **557,692 / 2,515,744 code bytes**. The generated report gives 22.168074%, which the README badge rounds to 22.17%.
+On December 20, 2026, the verified Japanese build of [`431e611d2d598fd51bc2cf79bd2a55de94f56084`](https://github.com/HitboxHero/af/commit/431e611d2d598fd51bc2cf79bd2a55de94f56084) on `ai-decomp` matched **558,072 / 2,515,744 code bytes**. The generated report gives 22.183180%, which the README badge rounds to 22.18%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/quest-greeting-dispatch-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/quest-greeting-load-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
