@@ -24,6 +24,7 @@ void func_80955658_jp(u16* data);
 extern QuestTalkCallback D_80957A50_jp[];
 void func_80956E4C_jp(Quest_Manager* manager, u8 step);
 s32 func_80955D8C_jp(void);
+s32 func_80955DD8_jp(u16 messageId, Quest_Manager* manager);
 void func_80955E88_jp(void);
 s32 func_8009E94C_jp(MessageWindow* window);
 
@@ -242,13 +243,23 @@ s32 func_80955D8C_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955DD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955E38_jp.s")
+s32 func_80955E38_jp(Quest_Manager* manager) {
+    func_80955DD8_jp(*(u16*)((u8*)manager + 0x1D8), manager);
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955E60_jp.s")
+s32 func_80955E60_jp(Quest_Manager* manager) {
+    func_80955DD8_jp(*(u16*)((u8*)manager + 0x1E0), manager);
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955E88_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955F08_jp.s")
+extern QuestTalkCallback D_80957A0C_jp[];
+
+s32 func_80955F08_jp(Quest_Manager* manager, s32 index) {
+    return D_80957A0C_jp[index](manager);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955F38_jp.s")
 
