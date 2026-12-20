@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`fd48b7f0a0e11c28408da16727d046783e73b38f`](https://github.com/HitboxHero/af/commit/fd48b7f0a0e11c28408da16727d046783e73b38f) on `ai-decomp` matched **552,832 / 2,515,744 code bytes**. The generated report gives 21.974892%, which the README badge rounds to 21.97%.
+On December 20, 2026, the verified Japanese build of [`b20a92bbe0563d6f10fb28b84411e3c093a8e142`](https://github.com/HitboxHero/af/commit/b20a92bbe0563d6f10fb28b84411e3c093a8e142) on `ai-decomp` matched **553,336 / 2,515,744 code bytes**. The generated report gives 21.994925%, which the README badge rounds to 21.99%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/kabu-event-id-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/quest-contest-id-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
