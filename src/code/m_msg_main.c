@@ -6,10 +6,15 @@
 #include "sys_matrix.h"
 
 #include "m_handbill.h"
+#include "libc64/qrand.h"
 #include "m_house.h"
 #include "6DA460.h"
 
 extern char D_8010AE40_jp[];
+extern s32 D_8010AE48_jp[];
+extern s32 D_8010AE50_jp[];
+s32 func_800C2CC8_jp(s32);
+s32 func_80072880_jp(s32);
 extern Mail_c B_80142730_jp;
 extern MessageWindow B_80142410_jp;
 
@@ -1596,7 +1601,24 @@ void func_800A345C_jp(Mail_c* mail, PersonalID_c* recipient, u16 present, s32 ha
     mail->content.paperType = 0x18;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A34E8_jp.s")
+s32 func_800A34E8_jp(PersonalID_c* recipient, s32 player, Mail_c* mail, u16 present, s32 handbill) {
+    mHm_hs_c* home;
+    UNUSED s32 pad;
+    s32 mailboxIdx;
+    s32 result = FALSE;
+    UNUSED s32 tailPad;
+
+    home = &common_data.save.homes[mHS_get_arrange_idx(player)];
+    if (mPr_CheckCmpPersonalID(recipient, &home->ownerID) == TRUE) {
+        mailboxIdx = mMl_chk_mail_free_space(home->mailbox, HOME_MAILBOX_SIZE);
+        if (mailboxIdx != -1) {
+            func_800A345C_jp(mail, recipient, present, handbill);
+            mMl_copy_mail(&home->mailbox[mailboxIdx], mail);
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
 s32 func_800A35C8_jp(PersonalID_c* recipient, s32 player, u16 present, s32 handbill) {
     s32 unused0;
@@ -1633,15 +1655,37 @@ void mMsm_SendInformationMail(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3784_jp.s")
+void func_800A3784_jp(u16* item) {
+    *item = func_800C2CC8_jp(D_8010AE48_jp[(s32)(fqrand() * 2.0f)]);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A37D0_jp.s")
+s32 func_800A37D0_jp(u16 item) {
+    s32 i;
+    if (item >= 0x1E3C && item < 0x1EA0) {
+        i = ((s32)item - 0x1E3C) >> 2;
+    } else {
+        i = 0;
+    }
+    return D_8010AE50_jp[i];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3810_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3A5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3B84_jp.s")
+s32 func_800A3B84_jp(u16* items, u32* collision) {
+    u8 count = 0;
+    s32 i;
+
+    if (items != NULL && collision != NULL) {
+        for (i = 0; i < 0x100; i++, items++, collision++) {
+            if (*items == 0 && func_80072880_jp(*collision & 0x3F)) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3C18_jp.s")
 
