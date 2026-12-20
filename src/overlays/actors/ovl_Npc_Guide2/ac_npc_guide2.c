@@ -1,11 +1,18 @@
 #include "ac_npc_guide2.h"
 #include "m_lib.h"
+#include "m_demo.h"
+#include "m_scene.h"
+#include "m_bgm.h"
+#include "m_kankyo.h"
 #include "m_common_data.h"
 #include "m_msg_main.h"
 #include "m_choice_main.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+void func_8007D59C_jp(void);
+void func_8007D784_jp(void);
 
 s32 func_8009D4F0_jp(MessageWindow* window);
 s32 func_8009D620_jp(MessageWindow* window);
@@ -18,6 +25,7 @@ void func_809B13D8_jp(Npc_Guide2* guide, s32 action);
 void func_809B1834_jp(Npc_Guide2* guide);
 void func_809B1860_jp(Npc_Guide2* guide);
 void func_809B190C_jp(Npc_Guide2* guide, s32 action);
+void func_809B1BD8_jp(Npc_Guide2* guide);
 void func_809B2BE8_jp(Npc_Guide2* guide, Game_Play* play, s32 action);
 
 extern s32 D_809B2E7C_jp[];
@@ -219,7 +227,12 @@ void func_809B2294_jp(Npc_Guide2* guide, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B230C_jp.s")
+void func_809B230C_jp(Npc_Guide2* guide, Game_Play* play) {
+    if (mDemo_Check(8, &guide->actor) == FALSE) {
+        guide->unk_968 = 0;
+        func_809B2BE8_jp(guide, play, 14);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B2358_jp.s")
 
@@ -322,7 +335,18 @@ void func_809B2B08_jp(Npc_Guide2* guide, Game_Play* play) {
     guide->rightHandItem = NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B2B38_jp.s")
+void func_809B2B38_jp(Npc_Guide2* guide, Game_Play* play) {
+    goto_next_scene(play, 0, 1);
+    play->unk_1EE1 = 3;
+    common_data.unk_1014B = 4;
+    func_8007D59C_jp();
+    func_8007D784_jp();
+    mEnv_DecideWeather_NormalGameStart();
+    func_809B1BD8_jp(guide);
+    mPr_SetNowPrivateCloth();
+    common_data.unk_104AD = TRUE;
+    mBGMPsComp_make_ps_wipe(0x128A);
+}
 
 void func_809B2BB8_jp(Npc_Guide2* guide, Game_Play* play, s32 action) {
     D_809B2E9C_jp[action](guide, play);

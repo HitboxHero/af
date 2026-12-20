@@ -20,7 +20,9 @@ typedef struct Npc_Guide2 {
     /* 0x938 */ s32 action;
     /* 0x93C */ s32 nextAction;
     /* 0x940 */ Npc_Guide2ActionFunc actionFunc;
-    /* 0x944 */ UNK_TYPE1 unk_944[0x970 - 0x944];
+    /* 0x944 */ UNK_TYPE1 unk_944[0x968 - 0x944];
+    /* 0x968 */ s32 unk_968;
+    /* 0x96C */ UNK_TYPE1 unk_96C[0x970 - 0x96C];
     /* 0x970 */ s32 cameraEyesFlag;
 } Npc_Guide2; // size = 0x974
 

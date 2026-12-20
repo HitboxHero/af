@@ -12,7 +12,9 @@ typedef void (*Npc_GuideActionFunc)(struct Npc_Guide*, struct Game_Play*);
 
 typedef struct Npc_Guide {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x1B8 - 0x174];
+    /* 0x174 */ UNK_TYPE1 unk_174[0x188 - 0x174];
+    /* 0x188 */ s32 unk_188;
+    /* 0x18C */ UNK_TYPE1 unk_18C[0x1B8 - 0x18C];
     /* 0x1B8 */ f32 morphCounter;
     /* 0x1BC */ UNK_TYPE1 unk_1BC[0x860 - 0x1BC];
     /* 0x860 */ void* rightHandItem;
@@ -20,7 +22,9 @@ typedef struct Npc_Guide {
     /* 0x938 */ s32 action;
     /* 0x93C */ s32 nextAction;
     /* 0x940 */ Npc_GuideActionFunc actionFunc;
-    /* 0x944 */ UNK_TYPE1 unk_944[0x970 - 0x944];
+    /* 0x944 */ UNK_TYPE1 unk_944[0x968 - 0x944];
+    /* 0x968 */ s32 unk_968;
+    /* 0x96C */ UNK_TYPE1 unk_96C[0x970 - 0x96C];
     /* 0x970 */ s32 cameraEyesFlag;
 } Npc_Guide; // size = 0x974
 
