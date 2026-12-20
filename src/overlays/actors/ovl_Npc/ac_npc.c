@@ -1255,9 +1255,37 @@ void func_8097FDF0_jp(NpcRecordView* records, s32 count, s16 objectId, u32 limit
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FE80_jp.s")
+typedef struct NpcRecordBankView {
+    u8 unk_000[0x900];
+    s32 primaryStart;
+    s32 primaryCount;
+    s32 secondaryStart;
+    s32 secondaryCount;
+} NpcRecordBankView;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FF14_jp.s")
+void func_8097FE80_jp(NpcRecordView* records, s16 primaryObject, s16 secondaryObject) {
+    NpcRecordBankView* bank = (NpcRecordBankView*)D_80981970_jp;
+
+    func_8097FDF0_jp((NpcRecordView*)((u8*)records + (u32)bank->primaryStart * sizeof(NpcRecordView)), bank->primaryCount, primaryObject, 0x2800);
+    func_8097FDF0_jp((NpcRecordView*)((u8*)records + (u32)bank->secondaryStart * sizeof(NpcRecordView)), bank->secondaryCount, secondaryObject, 0x1620);
+}
+
+void func_8097FF14_jp(NpcRecordView* records, s32 index, s16 objectId) {
+    if (index != -1) {
+        NpcRecordView* record = (NpcRecordView*)((u8*)records + (u32)index * sizeof(NpcRecordView));
+
+        if (record->users > 0) {
+            record->users--;
+            if (record->users == 0) {
+                record->active = 0;
+                record->state = 3;
+            }
+        } else {
+            record->active = 0;
+            record->state = 3;
+        }
+    }
+}
 
 typedef struct NpcRecordOwner {
     u8 unk_000[0x26];
