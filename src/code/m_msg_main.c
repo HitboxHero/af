@@ -8,17 +8,33 @@ MessageWindow* mMsg_Get_base_window_p(void) {
     return &B_80142410_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D200_jp.s")
+s32 func_8009D200_jp(MessageWindow* window, s32 priority) {
+    s32 current = window->requestedPriority;
+    return current < priority;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D210_jp.s")
+s32 func_8009D210_jp(MessageWindow* window, s32 index, s32 priority) {
+    if (func_8009D200_jp(window, priority)) {
+        window->requestedMainIndex = index;
+        window->requestedPriority = priority;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Check_main_index.s")
+s32 mMsg_Check_main_index(MessageWindow* window, s32 index) {
+    return index == window->mainIndex;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D274_jp.s")
+s32 func_8009D274_jp(MessageWindow* window) {
+    return mMsg_Check_main_index(window, 6);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Check_not_series_main_wait.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Check_main_hide.s")
+s32 mMsg_Check_main_hide(UNK_PTR arg0) {
+    return mMsg_Check_main_index(arg0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D308_jp.s")
 

@@ -16,7 +16,11 @@ typedef struct MessageWindow {
     /* 0x28C */ u32 flags;
     /* 0x290 */ UNK_TYPE1 unk_290[0x10];
     /* 0x2A0 */ s32 savedCursor;
-    /* 0x2A4 */ UNK_TYPE1 unk_2A4[0x18];
+    /* 0x2A4 */ UNK_TYPE1 unk_2A4[8];
+    /* 0x2AC */ s32 requestedMainIndex;
+    /* 0x2B0 */ s32 requestedPriority;
+    /* 0x2B4 */ s32 mainIndex;
+    /* 0x2B8 */ UNK_TYPE1 unk_2B8[4];
     /* 0x2BC */ s32 advancePending;
     /* 0x2C0 */ s32 advanceEnabled;
 } MessageWindow; // size >= 0x2C4
