@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`fea04b374088f6c3dd134ba148b4519f0e6d59a3`](https://github.com/HitboxHero/af/commit/fea04b374088f6c3dd134ba148b4519f0e6d59a3) on `ai-decomp` matched **556,124 / 2,515,744 code bytes**. The generated report gives 22.105747%, which the README badge rounds to 22.11%.
+On December 20, 2026, the verified Japanese build of [`51f8cbeb1aee2f50166dc73544919e209c11be00`](https://github.com/HitboxHero/af/commit/51f8cbeb1aee2f50166dc73544919e209c11be00) on `ai-decomp` matched **556,332 / 2,515,744 code bytes**. The generated report gives 22.114014%, which the README badge rounds to 22.11%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/quest-talk-memory-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/snowman-mail-id-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
