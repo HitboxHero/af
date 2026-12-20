@@ -40,7 +40,9 @@ typedef struct MessageWindow {
     /* 0x2BC */ s32 advancePending;
     /* 0x2C0 */ s32 advanceEnabled;
     /* 0x2C4 */ s32 messageId;
-    /* 0x2C8 */ UNK_TYPE1 unk_2C8[0xC];
+    /* 0x2C8 */ s32 continueCancel;
+    /* 0x2CC */ s32 forceNext;
+    /* 0x2D0 */ s32 lockContinue;
     /* 0x2D4 */ u8 nowUtter;
     /* 0x2D5 */ UNK_TYPE1 unk_2D5[3];
     /* 0x2D8 */ s32 lastMainIndex;

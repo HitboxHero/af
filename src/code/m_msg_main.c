@@ -1,5 +1,8 @@
 #include "m_msg_main.h"
+#include "m_common_data.h"
 #include "m_controller.h"
+#include "m_land.h"
+#include "m_string.h"
 #include "sys_matrix.h"
 
 extern MessageWindow B_80142410_jp;
@@ -497,35 +500,92 @@ s32 func_8009E990_jp(MessageWindow* window) {
     return window->mainIndex == 4;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9A4_jp.s")
+void func_8009E9A4_jp(MessageWindow* window) {
+    window->continueCancel = 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9B4_jp.s")
+void func_8009E9B4_jp(MessageWindow* window) {
+    window->continueCancel = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9C0_jp.s")
+void func_8009E9C0_jp(MessageWindow* window) {
+    window->forceNext = 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9D0_jp.s")
+void func_8009E9D0_jp(MessageWindow* window) {
+    window->forceNext = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9DC_jp.s")
+s32 func_8009E9DC_jp(MessageWindow* window) {
+    return window->lockContinue;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9E8_jp.s")
+void func_8009E9E8_jp(MessageWindow* window) {
+    window->lockContinue = 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E9F8_jp.s")
+void func_8009E9F8_jp(MessageWindow* window) {
+    window->lockContinue = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EA04_jp.s")
+void func_8009EA04_jp(MessageWindow* window) {
+    window->flags |= 0x40;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EA18_jp.s")
+s32 func_8009EA18_jp(MessageWindow* window) {
+    return (window->flags & 0x80) != 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EA2C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EB44_jp.s")
+s32 func_8009EA2C_jp(char* data, s32 dst, s32 src, s32 len, s32 clear);
+
+void func_8009EB44_jp(char* dst, const char* src, s32 len) {
+    s32 i;
+
+    for (i = 0; i < len; i++) {
+        *dst++ = *src++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EBB0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyPlayerName.s")
+s32 mMsg_CopyPlayerName(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char* name = common_data.privateInfo->playerId.playerName;
+    s32 nameLen = mMsg_Get_Length_String(name, PLAYER_NAME_LEN);
+    s32 newLen = func_8009EA2C_jp(data, idx + nameLen, idx + commandLen, len, 0);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyTalkName.s")
+    func_8009EB44_jp(data + idx, name, nameLen);
+    return newLen;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyTail.s")
+s32 mMsg_CopyTalkName(struct Actor* actor, char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char name[6];
+    s32 nameLen;
+    s32 newLen;
+
+    if (actor != NULL) {
+        mNpc_GetNpcWorldName(name, (Npc*)actor);
+        nameLen = mMsg_Get_Length_String(name, sizeof(name));
+    } else {
+        nameLen = 0;
+    }
+    newLen = func_8009EA2C_jp(data, idx + nameLen, idx + commandLen, len, 0);
+    func_8009EB44_jp(data + idx, name, nameLen);
+    return newLen;
+}
+
+s32 mMsg_CopyTail(struct Actor* actor, char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char* tail = actor != NULL ? mNpc_GetWordEnding(actor) : NULL;
+    s32 tailLen = actor != NULL ? mMsg_Get_Length_String(tail, 4) : 0;
+    s32 newLen = func_8009EA2C_jp(data, idx + tailLen, idx + commandLen, len, 0);
+
+    func_8009EB44_jp(data + idx, tail, tailLen);
+    return newLen;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyYear.s")
 
@@ -545,9 +605,6 @@ s32 func_8009E990_jp(MessageWindow* window) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F2EC_jp.s")
 
-s32 func_8009EA2C_jp(char* data, s32 dst, s32 src, s32 len, s32 clear);
-void func_8009EB44_jp(char* dst, const char* src, s32 len);
-
 s32 mMsg_CopyDetermination(MessageWindow* window, char* data, s32 idx, s32 len) {
     s32 commandLen = func_800903A8_jp(data, idx);
     char* str = window->choiceWindow.data.determinationString;
@@ -558,7 +615,25 @@ s32 mMsg_CopyDetermination(MessageWindow* window, char* data, s32 idx, s32 len) 
     return newLen;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyCountryName.s")
+s32 mMsg_CopyCountryName(char* data, s32 idx, s32 len) {
+    s32 newLen;
+    s32 next;
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char* name = mLd_GetLandName();
+    s32 nameLen = mMsg_Get_Length_String(name, LAND_NAME_SIZE);
+    char suffix[10];
+    s32 pad; // Match the original stack layout.
+    s32 suffixLen;
+
+    next = idx + nameLen;
+    newLen = func_8009EA2C_jp(data, next, idx + commandLen, len, 0);
+    func_8009EB44_jp(data + idx, name, nameLen);
+    mString_Load_StringFromRom(suffix, sizeof(suffix), 0x1E4);
+    suffixLen = mMsg_Get_Length_String(suffix, sizeof(suffix));
+    newLen = func_8009EA2C_jp(data, next + suffixLen, next, newLen, 0);
+    func_8009EB44_jp(data + next, suffix, suffixLen);
+    return newLen;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyRamdomNumber2.s")
 
