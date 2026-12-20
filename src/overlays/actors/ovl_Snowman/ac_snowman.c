@@ -3,6 +3,12 @@
 #include "m_object.h"
 #include "m_common_data.h"
 #include "m_handbill.h"
+#include "m_malloc.h"
+#include "m_land.h"
+#include "6DA460.h"
+#include "m_field_info.h"
+#include "m_player_lib.h"
+#include "m_roll_lib.h"
 #include "m_item_name.h"
 #include "sys_math.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -42,6 +48,7 @@ CollisionCheck_Status_Init aSMAN_StatusData = { 0, 5, 5, 0, 196 };
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_dt.s")
 
 extern u16 D_80971C88_jp[];
+void func_800B2BE0_jp(Game_Play* play);
 
 void func_8096E1A4_jp(Mail_c* mail) {
     PersonalID_c* id = &common_data.privateInfo->playerId;
@@ -54,7 +61,7 @@ void func_8096E1A4_jp(Mail_c* mail) {
     letter += index;
     item = D_80971C88_jp[index];
     mIN_copy_name_str(itemName, item);
-    mHandbill_Set_free_str(0, (u8*)itemName, sizeof(itemName));
+    mHandbill_Set_free_str(0, itemName, sizeof(itemName));
     mHandbill_Load_HandbillFromRom(mail->content.header, &headerBackStart, mail->content.footer,
                                    mail->content.body, letter);
     mail->content.headerBackStart = headerBackStart;
@@ -66,13 +73,40 @@ void func_8096E1A4_jp(Mail_c* mail) {
     mail->header.recipient.type = MAIL_NAME_TYPE_PLAYER;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E274_jp.s")
+void func_8096E274_jp(void) {
+    Mail_c* mail = zelda_malloc(sizeof(Mail_c));
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E2EC_jp.s")
+    if (!mLd_PlayerManKindCheck() && mail != NULL && mPO_get_keep_mail_sum() < 5) {
+        mMl_clear_mail(mail);
+        func_8096E1A4_jp(mail);
+        mPO_receipt_proc(mail, 0);
+    }
+    zelda_free(mail);
+}
+
+s32 func_8096E2EC_jp(Actor* actor, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 playerX;
+    s32 playerZ;
+    s32 actorX;
+    s32 actorZ;
+
+    mFI_Wpos2BlockNum(&playerX, &playerZ, player->world.pos);
+    mFI_Wpos2BlockNum(&actorX, &actorZ, actor->world.pos);
+    if (playerX == actorX && playerZ == actorZ) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E388_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E638_jp.s")
+void func_8096E638_jp(Snowman* snowman) {
+    if (mRlib_HeightGapCheck_And_ReversePos(&snowman->actor) != TRUE) {
+        *(s16*)((u8*)snowman + 0x1F8) |= 4;
+        Actor_delete(&snowman->actor);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E674_jp.s")
 
@@ -80,7 +114,12 @@ void func_8096E1A4_jp(Mail_c* mail) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096EA18_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096ED34_jp.s")
+void func_8096ED34_jp(Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+
+    player->speed = 0.0f;
+    func_800B2BE0_jp(play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096ED6C_jp.s")
 
