@@ -736,9 +736,43 @@ s32 mMsg_CopyCountryName(char* data, s32 idx, s32 len) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyRamdomNumber2.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyItem.s")
+s32 mMsg_CopyItem(MessageWindow* window, s32 slot, char* data, s32 idx, s32 len) {
+    if (slot < 0 || slot >= 5) {
+        slot = 0;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F670_jp.s")
+    {
+        s32 commandLen = func_800903A8_jp(data, idx);
+        char* text;
+        s32 textLen;
+        s32 newLen;
+
+        text = (char*)window->itemString + (u32)slot * sizeof(window->itemString[0]);
+        textLen = mMsg_Get_Length_String(text, 10);
+        newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
+        func_8009EB44_jp(data + idx, text, textLen);
+        return newLen;
+    }
+}
+
+s32 func_8009F670_jp(MessageWindow* window, s32 slot, char* data, s32 idx, s32 len) {
+    if (slot < 0 || slot >= 1) {
+        slot = 0;
+    }
+
+    {
+        s32 commandLen = func_800903A8_jp(data, idx);
+        char* text;
+        s32 textLen;
+        s32 newLen;
+
+        text = (char*)window->mailString + (u32)slot * sizeof(window->mailString);
+        textLen = mMsg_Get_Length_String(text, sizeof(window->mailString));
+        newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 1);
+        func_8009EB44_jp(data + idx, text, textLen);
+        return newLen;
+    }
+}
 
 extern u8 D_80107B90_jp[];
 
@@ -1171,7 +1205,14 @@ s32 func_800A17B8_jp(MessageWindow* window, s32* cursor) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A17FC_jp.s")
+s32 mMsg_CopyItem(MessageWindow*, s32, char*, s32, s32);
+
+s32 func_800A17FC_jp(MessageWindow* window, s32 index, s32 slot) {
+    MessageDataHeader* data = window->messageData;
+    s32 len = data->length;
+    window->messageData->length = mMsg_CopyItem(window, slot, (char*)(data + 1), index, len);
+    return 0;
+}
 
 s32 func_800A17FC_jp(MessageWindow*, s32, s32);
 
@@ -1195,41 +1236,86 @@ s32 func_800A18E4_jp(MessageWindow* window, s32* cursor) {
     return func_800A17FC_jp(window, *cursor, 4);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A190C_jp.s")
+s32 func_800A190C_jp(MessageWindow* window, s32 index, s32 slot) {
+    MessageDataHeader* data = window->messageData;
+    s32 len = data->length;
+    window->messageData->length = func_8009F670_jp(window, slot, (char*)(data + 1), index, len);
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1954_jp.s")
+s32 func_800A1954_jp(MessageWindow* window, s32* cursor) {
+    return func_800A190C_jp(window, *cursor, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A197C_jp.s")
+s32 func_800A197C_jp(MessageWindow* window, s32* cursor, s8 destiny) {
+    *cursor += func_8009DC04_jp(window, *cursor);
+    mDemo_Set_change_player_destiny(destiny);
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A19C4_jp.s")
+s32 func_800A19C4_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A19E4_jp.s")
+s32 func_800A19E4_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A04_jp.s")
+s32 func_800A1A04_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A24_jp.s")
+s32 func_800A1A24_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 3);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A44_jp.s")
+s32 func_800A1A44_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 4);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A64_jp.s")
+s32 func_800A1A64_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 5);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1A84_jp.s")
+s32 func_800A1A84_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 6);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1AA4_jp.s")
+s32 func_800A1AA4_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 7);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1AC4_jp.s")
+s32 func_800A1AC4_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 8);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1AE4_jp.s")
+s32 func_800A1AE4_jp(MessageWindow* window, s32* cursor) {
+    return func_800A197C_jp(window, cursor, 9);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1B04_jp.s")
+void func_8009FB2C_jp(u8);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1B4C_jp.s")
+s32 func_800A1B04_jp(MessageWindow* window, s32* cursor, u8 status) {
+    *cursor += func_8009DC04_jp(window, *cursor);
+    func_8009FB2C_jp(status);
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1B6C_jp.s")
+s32 func_800A1B4C_jp(MessageWindow* window, s32* cursor) {
+    return func_800A1B04_jp(window, cursor, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1B8C_jp.s")
+s32 func_800A1B6C_jp(MessageWindow* window, s32* cursor) {
+    return func_800A1B04_jp(window, cursor, 1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1BAC_jp.s")
+s32 func_800A1B8C_jp(MessageWindow* window, s32* cursor) {
+    return func_800A1B04_jp(window, cursor, 2);
+}
+
+s32 func_800A1BAC_jp(MessageWindow* window, s32* cursor) {
+    return func_800A1B04_jp(window, cursor, 3);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A1BCC_jp.s")
 
