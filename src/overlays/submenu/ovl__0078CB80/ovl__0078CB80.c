@@ -48,7 +48,52 @@ s32 func_80885140_jp(Editor* editor, s32 group, s32 key, s32 preview) {
     return D_808885C8_jp[mode][idx];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808851D8_jp.s")
+void func_808851D8_jp(Submenu* submenu) {
+    Editor* editor = submenu->unk_2C->editor;
+    f32 radius = gamePT->controller.adjustedR;
+    s16 angle;
+
+    editor->prevStickArea = editor->stickArea;
+    if (radius < 0.2f) {
+        editor->stickArea = 8;
+    } else {
+        angle = gamePT->controller.moveAngle;
+        if (angle < -0x7000) {
+            editor->stickArea = 0;
+        } else if (angle >= -0x7000 && angle < -0x5000) {
+            editor->stickArea = 7;
+        } else if (angle < -0x3000) {
+            editor->stickArea = 6;
+        } else if (angle < -0x1000) {
+            editor->stickArea = 5;
+        } else if (angle < 0x1000) {
+            editor->stickArea = 4;
+        } else if (angle < 0x3000) {
+            editor->stickArea = 3;
+        } else if (angle < 0x5000) {
+            editor->stickArea = 2;
+        } else if (angle < 0x7000) {
+            editor->stickArea = 1;
+        } else {
+            editor->stickArea = 0;
+        }
+    }
+
+    // Keep the same separate stick-area reads as the original.
+    if (((volatile Editor*)editor)->stickArea != editor->prevStickArea) {
+        editor->stickAreaChanged = 1;
+        if (editor->stickArea != 8 && editor->stickArea != 7 &&
+            editor->stickArea != 5 && editor->stickArea != 6) {
+            if ((editor->inputMode != 0 && editor->inputMode != 2) || editor->selectedGroup != -1) {
+                sAdo_SysTrgStart(0x40F);
+            } else {
+                sAdo_SysTrgStart(0x411);
+            }
+        }
+    } else {
+        editor->stickAreaChanged = 0;
+    }
+}
 
 s32 func_8088537C_jp(Editor* editor) {
     u32 buttons = (getButton() | getTrigger()) & (B_BUTTON | L_CBUTTONS | R_CBUTTONS | U_CBUTTONS | D_CBUTTONS);
