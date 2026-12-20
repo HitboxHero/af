@@ -12,7 +12,9 @@ typedef void (*Npc_GuideActionFunc)(struct Npc_Guide*, struct Game_Play*);
 
 typedef struct Npc_Guide {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x800];
+    /* 0x174 */ UNK_TYPE1 unk_174[0x93C - 0x174];
+    /* 0x93C */ s32 nextAction;
+    /* 0x940 */ UNK_TYPE1 unk_940[0x974 - 0x940];
 } Npc_Guide; // size = 0x974
 
 #endif

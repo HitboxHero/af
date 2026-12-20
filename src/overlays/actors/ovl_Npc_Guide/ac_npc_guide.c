@@ -123,7 +123,21 @@ ActorProfile Npc_Guide_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide/ac_npc_guide/func_809B06EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide/ac_npc_guide/func_809B0730_jp.s")
+void func_809B0730_jp(Npc_Guide* guide, Game_Play* play) {
+    Submenu* submenu = &play->submenu;
+
+    switch (guide->nextAction) {
+        case 6: // Clock setup
+            mSM_open_submenu(submenu, SUBMENU_PROGRAM_3, 1, 0);
+            break;
+        case 12: // Player name entry
+            mSM_open_submenu(submenu, SUBMENU_PROGRAM_LEDIT, 0, 0);
+            break;
+        case 17: // Town name entry
+            mSM_open_submenu(submenu, SUBMENU_PROGRAM_LEDIT, 1, 0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide/ac_npc_guide/func_809B07C8_jp.s")
 

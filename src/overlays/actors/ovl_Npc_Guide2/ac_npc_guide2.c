@@ -1,8 +1,14 @@
 #include "ac_npc_guide2.h"
 #include "m_lib.h"
+#include "m_common_data.h"
+#include "m_msg_main.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+s32 func_8009D4F0_jp(MessageWindow* window);
+s32 func_8009D620_jp(MessageWindow* window);
+void func_8009E9E8_jp(MessageWindow* window);
 
 void aNG2_actor_ct(Actor* thisx, Game_Play* game_play);
 void aNG2_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -53,7 +59,22 @@ ActorProfile Npc_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B19AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B1A88_jp.s")
+s32 func_809B1A88_jp(void) {
+    s32 ok = TRUE;
+    s32 i;
+
+    for (i = 0; i < PLAYER_NUM; i++) {
+        PrivateInfo* priv = &common_data.save.saveFilePrivateInfo[i];
+
+        if (i != common_data.playerNumber &&
+            mem_cmp((u8*)common_data.privateInfo->playerId.playerName, (u8*)priv->playerId.playerName, PLAYER_NAME_LEN) == TRUE) {
+            ok = FALSE;
+            break;
+        }
+    }
+
+    return ok;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B1B3C_jp.s")
 
@@ -121,13 +142,24 @@ ActorProfile Npc_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B287C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B28BC_jp.s")
+void func_809B28BC_jp(Npc_Guide2* guide, Game_Play* play) {
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B28EC_jp.s")
+void func_809B28EC_jp(Npc_Guide2* guide, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B2928_jp.s")
+    func_8009E9E8_jp(window);
+    func_8009D4F0_jp(window);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B2960_jp.s")
+void func_809B2928_jp(Npc_Guide2* guide, Game_Play* play) {
+    mSM_open_submenu(&play->submenu, SUBMENU_PROGRAM_LEDIT, 0, 0);
+}
+
+void func_809B2960_jp(Npc_Guide2* guide, Game_Play* play) {
+    func_8009D620_jp(mMsg_Get_base_window_p());
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B2990_jp.s")
 
