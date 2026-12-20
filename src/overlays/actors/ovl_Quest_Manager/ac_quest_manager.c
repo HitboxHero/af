@@ -4,6 +4,19 @@
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+typedef struct QuestRegistration {
+    /* 0x00 */ u8 unk00[8];
+    /* 0x08 */ QuestContest* contest;
+    /* 0x0C */ u8 unk0C[0x20];
+    /* 0x2C */ s32 animalIdx;
+} QuestRegistration;
+
+s32 func_809553C0_jp(QuestContest* contest);
+s32 func_8095619C_jp(QuestContest* contest);
+s32 func_80956424_jp(QuestContest* contest, s32 arg1, s32 arg2);
+s32 func_809564F0_jp(QuestContest* contest, u8 category);
+extern void (*D_80957A34_jp[])(QuestRegistration* registration);
+
 void aQMgr_actor_ct(Actor* thisx, Game_Play* game_play);
 void aQMgr_actor_dt(Actor* thisx, Game_Play* game_play);
 void aQMgr_actor_move_main(Actor* thisx, Game_Play* game_play);
@@ -105,11 +118,29 @@ ActorProfile Quest_Manager_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095619C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809561D4_jp.s")
+s32 func_809561D4_jp(Quest_Manager* manager, QuestRegistration* registration) {
+    return func_8095619C_jp(registration->contest);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809561F8_jp.s")
+s32 func_809561F8_jp(QuestContest* contest) {
+    s32 unused;
+    s32 result = FALSE;
+    if (contest->base.progress == TRUE) {
+        if (func_809553C0_jp(contest) == TRUE) {
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956248_jp.s")
+s32 func_80956248_jp(QuestContest* contest, s32 unused) {
+    s32 result = FALSE;
+
+    if (contest->base.progress == TRUE) {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956278_jp.s")
 
@@ -119,21 +150,45 @@ ActorProfile Quest_Manager_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956424_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809564C8_jp.s")
+s32 func_809564C8_jp(QuestContest* contest, Animal_c* animal) {
+    return func_80956424_jp(contest, animal->homeInfo.blockX, animal->homeInfo.blockZ);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809564F0_jp.s")
+s32 func_809564F0_jp(QuestContest* contest, u8 category) {
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956568_jp.s")
+    if (contest->base.progress == TRUE && mPr_NullCheckPersonalID(&contest->playerId) == TRUE &&
+        mPr_GetPossessionItemIdxItem1Category(common_data.privateInfo, category) != -1) {
+        result = TRUE;
+    }
+    return result;
+}
+
+s32 func_80956568_jp(QuestContest* contest, s32 unused) {
+    return func_809564F0_jp(contest, 3);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095658C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956614_jp.s")
+s32 func_80956614_jp(QuestContest* contest, s32 unused) {
+    return func_809564F0_jp(contest, 13);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956638_jp.s")
+s32 func_80956638_jp(QuestContest* contest, s32 unused) {
+    s32 result = FALSE;
+
+    if (contest->base.progress == TRUE) {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956668_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809566F4_jp.s")
+void func_809566F4_jp(QuestRegistration* registration) {
+    s32 kind = registration->contest->base.questKind;
+    (*D_80957A34_jp[kind])(registration);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956730_jp.s")
 

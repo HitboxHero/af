@@ -56,7 +56,12 @@ typedef struct QuestErrand {
 } QuestErrand; // size = 0x50
 
 typedef struct QuestContest {
-    /* 0x00 */ char unk00[0x24];
+    /* 0x00 */ QuestBase base;
+    /* 0x0C */ u8 unk0C[2];
+    /* 0x0E */ PersonalID_c playerId;
+    /* 0x1E */ u8 unk1E[2];
+    /* 0x20 */ u8 requiredCount;
+    /* 0x21 */ u8 unk21[3];
 } QuestContest; // size = 0x24
 
 
