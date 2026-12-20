@@ -2,6 +2,7 @@
 #include "m_lib.h"
 #include "m_common_data.h"
 #include "m_msg_main.h"
+#include "m_choice_main.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -21,6 +22,7 @@ void func_809B2BE8_jp(Npc_Guide2* guide, Game_Play* play, s32 action);
 
 extern s32 D_809B2E7C_jp[];
 extern s32 D_809B2E84_jp[];
+extern s32 D_809B2E8C_jp[];
 extern Npc_Guide2ActionFunc D_809B2E9C_jp[];
 extern Npc_Guide2ActionFunc D_809B2F10_jp[];
 
@@ -149,11 +151,73 @@ void func_809B2018_jp(Npc_Guide2* guide, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B20BC_jp.s")
+void func_809B20BC_jp(Npc_Guide2* guide, Game_Play* play) {
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+            case 1:
+                func_809B2BE8_jp(guide, play, 11);
+                break;
+            case 2: // Reopen player name entry
+                guide->nextAction = 6;
+                func_809B2BE8_jp(guide, play, 5);
+                break;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B2154_jp.s")
+void func_809B2154_jp(Npc_Guide2* guide, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B2294_jp.s")
+    if (order != 0) {
+        MessageWindow* window = mMsg_Get_base_window_p();
+
+        if (func_8009E908_jp(window) == TRUE) {
+            s32 index = -1;
+
+            switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+                case 0:
+                    switch (order) {
+                        case 1:
+                            common_data.privateInfo->gender = mPr_SEX_MALE;
+                            break;
+                        case 2:
+                            common_data.privateInfo->gender = mPr_SEX_FEMALE;
+                            break;
+                    }
+                    index = 0;
+                    func_8009DBA4_jp(window, 0x2AD9);
+                    func_8009E9C0_jp(window);
+                    break;
+                case 1:
+                    switch (order) {
+                        case 1:
+                            common_data.privateInfo->gender = mPr_SEX_FEMALE;
+                            break;
+                        case 2:
+                            common_data.privateInfo->gender = mPr_SEX_MALE;
+                            break;
+                    }
+                    index = 1;
+                    break;
+            }
+            if (index != -1) {
+                func_809B2BE8_jp(guide, play, D_809B2E8C_jp[index]);
+                mDemo_Set_OrderValue(4, 9, 0);
+            }
+        }
+    }
+}
+
+void func_809B2294_jp(Npc_Guide2* guide, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (mDemo_Get_OrderValue(4, 9) != 0 && func_8009E908_jp(window)) {
+        func_809B2BE8_jp(guide, play, 13);
+        func_8009DBA4_jp(window, 0x2AD9);
+        mDemo_Set_OrderValue(4, 9, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B230C_jp.s")
 
