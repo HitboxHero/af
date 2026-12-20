@@ -2,7 +2,15 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_msg_main.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+void func_8009D4F0_jp(MessageWindow* window);
+void func_8009D620_jp(MessageWindow* window);
+void func_8009E9F8_jp(MessageWindow* window);
+extern void (*D_809D7578_jp[])(Ev_Artist*, Game_Play*, s32);
+extern Ev_ArtistActionFunc D_809D7598_jp[];
 
 void aEART_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEART_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -55,17 +63,30 @@ void aEART_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7154_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7190_jp.s")
+void func_809D7190_jp(Ev_Artist* guest, Game_Play* play) {
+    func_8009D4F0_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D71C0_jp.s")
+void func_809D71C0_jp(Ev_Artist* guest, Game_Play* play) {
+    mSM_open_submenu(&play->submenu, 1, 6, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D71F8_jp.s")
+void func_809D71F8_jp(Ev_Artist* guest, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    func_8009D620_jp(window);
+    func_8009E9F8_jp(window);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7234_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7324_jp.s")
+void func_809D7324_jp(Ev_Artist* guest, Game_Play* play, s32 action) {
+    D_809D7578_jp[action](guest, play, action);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7354_jp.s")
+void func_809D7354_jp(Ev_Artist* guest, Game_Play* play, s32 action) {
+    *(Ev_ArtistActionFunc*)((char*)guest + 0x93C) = D_809D7598_jp[action];
+    func_809D7324_jp(guest, play, action);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7384_jp.s")
 
