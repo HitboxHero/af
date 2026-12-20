@@ -2,11 +2,14 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "../ovl_Npc/ac_npc.h"
 #include "m_land.h"
 #include "m_demo.h"
 #include "m_msg_main.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+extern Quest_Manager* D_809571AC_jp;
+s32 func_80954E90_jp(Quest_Manager* manager);
 extern Actor* D_809571A0_jp;
 extern u8 D_809571A4_jp;
 void func_80954F5C_jp(Actor* actor);
@@ -69,7 +72,23 @@ void func_80954E0C_jp(Animal_c* animal) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80954E90_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80954F5C_jp.s")
+void func_80954F5C_jp(Actor* actor) {
+    Quest_Manager* manager = D_809571AC_jp;
+    Animal_c* animal = ((Npc*)actor)->npcInfo.animal;
+
+    D_809571A0_jp = actor;
+    mDemo_Set_msg_num(func_80954E90_jp(manager));
+    if (animal->mood == 4) {
+        animal->mood = 0;
+        *(s32*)((u8*)actor + 0x804) = 0;
+    }
+    ((u8*)actor)[0x934] = animal->mood;
+    func_80954E0C_jp(animal);
+    if (animal != NULL) {
+        *(u16*)((u8*)manager + 0x8C8) = animal->cloth;
+    }
+    mNpc_SetTalkAnimalIdx_fdebug(&animal->id);
+}
 
 s32 func_80954FE8_jp(Actor* actor) {
     s32 result = FALSE;
@@ -99,7 +118,18 @@ s32 func_80955150_jp(Actor* actor) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809551C8_jp.s")
+s32 func_809551C8_jp(s32 value) {
+    s32 result = 0;
+
+    if (value >= 10 && value < 17) {
+        result = 1;
+    } else if (value >= 17 && value < 24) {
+        result = 2;
+    } else if (value >= 0 && value < 5) {
+        result = 3;
+    }
+    return result;
+}
 
 void func_80955224_jp(Quest_Manager* manager) {
     if (*(void* volatile*)((char*)manager + 0x8B0) != NULL) {
