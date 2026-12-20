@@ -587,21 +587,93 @@ s32 mMsg_CopyTail(struct Actor* actor, char* data, s32 idx, s32 len) {
     return newLen;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyYear.s")
+s32 mMsg_CopyYear(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char text[6];
+    s32 textLen = mString_Load_YearStringFromRom(text, common_data.time.rtcTime.year);
+    s32 newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyMonth.s")
+    func_8009EB44_jp(data + idx, text, textLen);
+    return newLen;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyWeek.s")
+s32 mMsg_CopyMonth(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char text[8];
+    s32 textLen = mString_Load_MonthStringFromRom(text, common_data.time.rtcTime.month);
+    s32 newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyDay.s")
+    func_8009EB44_jp(data + idx, text, textLen);
+    return newLen;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyHour.s")
+s32 mMsg_CopyWeek(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char text[5];
+    s32 textLen = mString_Load_WeekStringFromRom(text, common_data.time.rtcTime.weekday);
+    s32 newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyMin.s")
+    func_8009EB44_jp(data + idx, text, textLen);
+    return newLen;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopySec.s")
+s32 mMsg_CopyDay(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char text[8];
+    s32 textLen = mString_Load_DayStringFromRom(text, common_data.time.rtcTime.day);
+    s32 newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyFree.s")
+    func_8009EB44_jp(data + idx, text, textLen);
+    return newLen;
+}
+
+s32 mMsg_CopyHour(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char text[6];
+    s32 textLen = mString_Load_HourStringFromRom(text, common_data.time.rtcTime.hour);
+    s32 newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
+
+    func_8009EB44_jp(data + idx, text, textLen);
+    return newLen;
+}
+
+s32 mMsg_CopyMin(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char text[8];
+    s32 textLen = mString_Load_MinStringFromRom(text, common_data.time.rtcTime.min);
+    s32 newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
+
+    func_8009EB44_jp(data + idx, text, textLen);
+    return newLen;
+}
+
+s32 mMsg_CopySec(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    char text[8];
+    s32 textLen = mString_Load_SecStringFromRom(text, common_data.time.rtcTime.sec);
+    s32 newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
+
+    func_8009EB44_jp(data + idx, text, textLen);
+    return newLen;
+}
+
+s32 mMsg_CopyFree(MessageWindow* window, s32 slot, char* data, s32 idx, s32 len) {
+    if (slot < 0 || slot >= 20) {
+        slot = 0;
+    }
+
+    {
+        s32 commandLen = func_800903A8_jp(data, idx);
+        char* free;
+        s32 textLen;
+        s32 newLen;
+        free = window->freeString[slot];
+        textLen = mMsg_Get_Length_String(free, sizeof(window->freeString[slot]));
+        newLen = func_8009EA2C_jp(data, idx + textLen, idx + commandLen, len, 0);
+        func_8009EB44_jp(data + idx, free, textLen);
+        return newLen;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F2EC_jp.s")
 

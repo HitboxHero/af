@@ -20,7 +20,9 @@ typedef struct MessageWindow {
     /* 0x000 */ u32 unk_000;
     /* 0x004 */ UNK_TYPE1 unk_004[8];
     /* 0x00C */ MessageDataHeader* messageData;
-    /* 0x010 */ UNK_TYPE1 unk_010[0x172];
+    /* 0x010 */ UNK_TYPE1 unk_010[0x28];
+    /* 0x038 */ char freeString[20][10];
+    /* 0x100 */ UNK_TYPE1 unk_100[0x82];
     /* 0x182 */ Color_RGBA8 fontColor[4];
     /* 0x192 */ UNK_TYPE1 unk_192[0x1A];
     /* 0x1AC */ s32 displayLine;
