@@ -1,10 +1,12 @@
 #include "m_map_ovl.h"
 #include "../submenu_ovl/m_submenu_ovl.h"
 #include "audio.h"
+#include "m_common_data.h"
+#include "m_field_make.h"
 
 typedef struct MapOverlay {
     /* 0x0000 */ u8 unk_0000[0x3C40];
-    /* 0x3C40 */ void* combinationTable;
+    /* 0x3C40 */ FieldMakeComboInfo* combinationTable;
     /* 0x3C44 */ u8 unk_3C44[0x314];
 } MapOverlay;
 
@@ -38,7 +40,9 @@ s32 func_8088DBD0_jp(u8 kind) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088DDA4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088DE44_jp.s")
+u16 func_8088DE44_jp(MapOverlay* map, s32 blockX, s32 blockZ) {
+    return ((FieldMakeComboInfo*)((char*)map->combinationTable + (6 * common_data.save.combinationTable[blockZ][blockX].combinationType))) [0].fgId;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088DE88_jp.s")
 
@@ -126,7 +130,7 @@ void mMP_map_ovl_construct(Submenu* submenu) {
 
         overlay->map = &B_808900F0_jp;
         submenu->unk_2C->unk_106CC(submenu, &overlay->unk_10088[SUBMENU_PROGRAM_MAP].resources, &D_808900B0_jp);
-        submenu->unk_2C->unk_106CC(submenu, &overlay->map->combinationTable, &D_808900B8_jp);
+        submenu->unk_2C->unk_106CC(submenu, (void**)&overlay->map->combinationTable, &D_808900B8_jp);
         func_8088E940_jp(menu);
     }
     func_8088FB70_jp(submenu);

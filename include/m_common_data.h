@@ -85,7 +85,7 @@ typedef struct Save {
     /* 0x02F6A */ u8 unk_02F6A[0x61E];
     /* 0x03588 */ mHm_hs_c homes[PLAYER_NUM];
     /* 0x062A8 */ Foreground foreground[FG_BLOCK_Z_NUM][FG_BLOCK_X_NUM];
-    /* 0x09EA8 */ u8 unk_09EA8[0x70];
+    /* 0x09EA8 */ FieldMakeCombination combinationTable[BLOCK_Z_NUM][BLOCK_X_NUM];
     /* 0x09F18 */ Animal_c animals[ANIMAL_NUM_MAX]; // villagers in town
     /* 0x0EC70 */ AnmPersonalID_c lastRemovedAnimalId;
     /* 0x0EC7C */ u8 unk_0EC7C[0x110];
