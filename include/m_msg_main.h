@@ -12,6 +12,8 @@ struct Actor;
 typedef struct MessageDataHeader {
     s32 active;
     s32 messageId;
+    s32 length;
+    s32 cut;
 } MessageDataHeader;
 
 typedef struct MessageWindow {
@@ -38,7 +40,9 @@ typedef struct MessageWindow {
     /* 0x2BC */ s32 advancePending;
     /* 0x2C0 */ s32 advanceEnabled;
     /* 0x2C4 */ s32 messageId;
-    /* 0x2C8 */ UNK_TYPE1 unk_2C8[0x10];
+    /* 0x2C8 */ UNK_TYPE1 unk_2C8[0xC];
+    /* 0x2D4 */ u8 nowUtter;
+    /* 0x2D5 */ UNK_TYPE1 unk_2D5[3];
     /* 0x2D8 */ s32 lastMainIndex;
     /* 0x2DC */ UNK_TYPE1 unk_2DC[4];
     /* 0x2E0 */ s32 requestData0;
