@@ -7,9 +7,11 @@
 
 typedef s32 (*QuestTalkCallback)(Quest_Manager*);
 typedef void (*QuestTalkCommon)(Quest_Manager*, s32);
+void func_809552E8_jp(Quest_Manager* manager);
+void func_80955658_jp(u16* data);
 extern QuestTalkCallback D_80957A50_jp[];
 void func_80956E4C_jp(Quest_Manager* manager, u8 step);
-void func_80955D8C_jp(void);
+s32 func_80955D8C_jp(void);
 void func_80955E88_jp(void);
 s32 func_8009E94C_jp(MessageWindow* window);
 
@@ -63,11 +65,25 @@ ActorProfile Quest_Manager_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809551C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955224_jp.s")
+void func_80955224_jp(Quest_Manager* manager) {
+    if (*(void* volatile*)((char*)manager + 0x8B0) != NULL) {
+        bzero(*(void* volatile*)((char*)manager + 0x8B0), 0x8800);
+    }
+    *(QuestTalkCallback*)((char*)manager + 0x8B4) = NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955264_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809552E8_jp.s")
+void func_809552E8_jp(Quest_Manager* manager) {
+    u8 state = ((u8*)manager)[0x8CB];
+    if (state < 3) {
+        ((u8*)manager)[0x8CA] = state;
+        if ((*(s32 (**)(Quest_Manager*, s32))((char*)manager + 0x8B8))(manager, 8) == TRUE) {
+            ((u8*)manager)[0x8CB] = 3;
+            ((u8*)manager)[0x185] = 8;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955344_jp.s")
 
@@ -77,7 +93,10 @@ ActorProfile Quest_Manager_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955468_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955658_jp.s")
+void func_80955658_jp(u16* data) {
+    data[0] = 0;
+    data[1] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955668_jp.s")
 
@@ -105,7 +124,14 @@ ActorProfile Quest_Manager_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955D4C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955D8C_jp.s")
+s32 func_80955D8C_jp(void) {
+    s32 result = FALSE;
+    if ((*(const u8**)((char*)&common_data + 0x10094))[0xC] == 2) {
+        mDemo_Set_OrderValue(4, 1, 3);
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955DD8_jp.s")
 
