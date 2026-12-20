@@ -6,6 +6,7 @@
 #include "sys_matrix.h"
 
 extern MessageWindow B_80142410_jp;
+extern Choice B_801425C0_jp;
 
 MessageWindow* mMsg_Get_base_window_p(void) {
     return &B_80142410_jp;
@@ -1534,13 +1535,26 @@ void func_800A2AB0_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3220_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_ct.s")
+void func_8009E6F8_jp(struct Game_Play*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3304_jp.s")
+void mMsg_ct(struct Game_Play* play) {
+    func_8009E6F8_jp(play);
+    mChoice_ct(&B_801425C0_jp, (struct Game*)play);
+}
+
+
+void func_800A3304_jp(struct Game_Play* play) {
+    mChoice_dt(&B_801425C0_jp, (struct Game*)play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A332C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Main.s")
+void func_800A31D8_jp(MessageWindow*, struct Game_Play*);
+
+void mMsg_Main(struct Game_Play* play) {
+    func_800A31D8_jp(&B_80142410_jp, play);
+    mChoice_Main(&B_801425C0_jp, (struct Game*)play);
+}
 
 void mMsg_Draw(struct Game_Play* game_play) {
     func_800A3220_jp(&B_80142410_jp, game_play);
