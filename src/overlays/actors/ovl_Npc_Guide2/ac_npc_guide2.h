@@ -12,7 +12,9 @@ typedef void (*Npc_Guide2ActionFunc)(struct Npc_Guide2*, struct Game_Play*);
 
 typedef struct Npc_Guide2 {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x1B8 - 0x174];
+    /* 0x174 */ UNK_TYPE1 unk_174[0x188 - 0x174];
+    /* 0x188 */ s32 unk_188;
+    /* 0x18C */ UNK_TYPE1 unk_18C[0x1B8 - 0x18C];
     /* 0x1B8 */ f32 morphCounter;
     /* 0x1BC */ UNK_TYPE1 unk_1BC[0x860 - 0x1BC];
     /* 0x860 */ void* rightHandItem;

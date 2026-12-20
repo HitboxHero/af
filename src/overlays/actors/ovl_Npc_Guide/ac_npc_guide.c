@@ -21,6 +21,8 @@ void func_8007D59C_jp(void);
 void func_8007D784_jp(void);
 void func_809AF868_jp(Npc_Guide* guide);
 
+void func_809AF8E8_jp(Npc_Guide* guide, f32 x, f32 z);
+
 s32 func_8009D274_jp(MessageWindow* window);
 s32 func_8009D4F0_jp(MessageWindow* window);
 s32 func_8009D620_jp(MessageWindow* window);
@@ -264,7 +266,12 @@ void func_809B01B8_jp(Npc_Guide* guide, Game_Play* play) {
     func_809B0B94_jp(guide, play, 21);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide/ac_npc_guide/func_809B01F0_jp.s")
+void func_809B01F0_jp(Npc_Guide* guide, Game_Play* play) {
+    func_809AF8E8_jp(guide, 140.0f, 290.0f);
+    if (guide->actor.world.pos.x > 140.0f) {
+        func_809B0B94_jp(guide, play, 22);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide/ac_npc_guide/func_809B0248_jp.s")
 
