@@ -1,6 +1,10 @@
 #include "ac_snowman.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_handbill.h"
+#include "m_item_name.h"
+#include "sys_math.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aSMAN_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -37,7 +41,30 @@ CollisionCheck_Status_Init aSMAN_StatusData = { 0, 5, 5, 0, 196 };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_dt.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E1A4_jp.s")
+extern u16 D_80971C88_jp[];
+
+void func_8096E1A4_jp(Mail_c* mail) {
+    PersonalID_c* id = &common_data.privateInfo->playerId;
+    s32 letter = 0x202;
+    s32 index = RANDOM(12);
+    u16 item;
+    char itemName[10];
+    s32 headerBackStart;
+
+    letter += index;
+    item = D_80971C88_jp[index];
+    mIN_copy_name_str(itemName, item);
+    mHandbill_Set_free_str(0, (u8*)itemName, sizeof(itemName));
+    mHandbill_Load_HandbillFromRom(mail->content.header, &headerBackStart, mail->content.footer,
+                                   mail->content.body, letter);
+    mail->content.headerBackStart = headerBackStart;
+    mail->content.font = 0;
+    mail->content.mailType = 8;
+    mail->present = item;
+    mail->content.paperType = 12;
+    mPr_CopyPersonalID(&mail->header.recipient.personalID, id);
+    mail->header.recipient.type = MAIL_NAME_TYPE_PLAYER;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E274_jp.s")
 
