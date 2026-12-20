@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`b57d1f36756fe3a44624d69035470cfa422a43ef`](https://github.com/HitboxHero/af/commit/b57d1f36756fe3a44624d69035470cfa422a43ef) on `ai-decomp` matched **541,568 / 2,515,744 code bytes**. The generated report gives 21.527151%, which the README badge rounds to 21.53%.
+On December 20, 2026, the verified Japanese build of [`a29a10586014e726eeff393d2ccd0aead1870995`](https://github.com/HitboxHero/af/commit/a29a10586014e726eeff393d2ccd0aead1870995) on `ai-decomp` matched **542,968 / 2,515,744 code bytes**. The generated report gives 21.5828%, which the README badge rounds to 21.58%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/msg-token-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/msg-free-token-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
