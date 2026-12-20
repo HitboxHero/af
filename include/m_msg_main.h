@@ -4,13 +4,21 @@
 #include "ultra64.h"
 #include "unk.h"
 #include "m_choice_main.h"
+#include "color.h"
 
 struct Game_Play;
 struct Actor;
-struct Color_RGBA8;
+
+typedef struct MessageDataHeader {
+    s32 active;
+    s32 messageId;
+} MessageDataHeader;
 
 typedef struct MessageWindow {
-    /* 0x000 */ UNK_TYPE1 unk_000[0x1B0];
+    /* 0x000 */ u32 unk_000;
+    /* 0x004 */ UNK_TYPE1 unk_004[8];
+    /* 0x00C */ MessageDataHeader* messageData;
+    /* 0x010 */ UNK_TYPE1 unk_010[0x1A0];
     /* 0x1B0 */ Choice choiceWindow;
     /* 0x26C */ UNK_TYPE1 unk_26C[0x20];
     /* 0x28C */ u32 flags;
@@ -23,11 +31,14 @@ typedef struct MessageWindow {
     /* 0x2B8 */ UNK_TYPE1 unk_2B8[4];
     /* 0x2BC */ s32 advancePending;
     /* 0x2C0 */ s32 advanceEnabled;
-    /* 0x2C4 */ UNK_TYPE1 unk_2C4[0x14];
+    /* 0x2C4 */ s32 messageId;
+    /* 0x2C8 */ UNK_TYPE1 unk_2C8[0x10];
     /* 0x2D8 */ s32 lastMainIndex;
     /* 0x2DC */ UNK_TYPE1 unk_2DC[4];
     /* 0x2E0 */ s32 requestData0;
     /* 0x2E4 */ u32 requestData1;
+    /* 0x2E8 */ s32 requestShowName;
+    /* 0x2EC */ Color_RGBA8 requestColor;
 } MessageWindow; // size >= 0x2C4
 
 MessageWindow* mMsg_Get_base_window_p(void);
