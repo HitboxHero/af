@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`e57874c8d94096a71a296830b5bb573753c96020`](https://github.com/HitboxHero/af/commit/e57874c8d94096a71a296830b5bb573753c96020) on `ai-decomp` matched **554,580 / 2,515,744 code bytes**. The generated report gives 22.044374%, which the README badge rounds to 22.04%.
+On December 20, 2026, the verified Japanese build of [`d5f9d32b3bdc8fa62027e957ab7578f7faa628d9`](https://github.com/HitboxHero/af/commit/d5f9d32b3bdc8fa62027e957ab7578f7faa628d9) on `ai-decomp` matched **554,648 / 2,515,744 code bytes**. The generated report gives 22.047075%, which the README badge rounds to 22.05%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/museum-mail-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/map-house-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
