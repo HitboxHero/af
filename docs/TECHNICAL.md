@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 19, 2026, the verified Japanese build of [`9a542a0fc416e634b21b1d84ffe8164304489294`](https://github.com/HitboxHero/af/commit/9a542a0fc416e634b21b1d84ffe8164304489294) on `ai-decomp` matched **533,628 / 2,515,744 code bytes**. The generated report gives 21.211538%, which the README badge rounds to 21.21%.
+On December 19, 2026, the verified Japanese build of [`eba097d88751187d02cc865709e39d614a98bfe2`](https://github.com/HitboxHero/af/commit/eba097d88751187d02cc865709e39d614a98bfe2) on `ai-decomp` matched **533,808 / 2,515,744 code bytes**. The generated report gives 21.218693%, which the README badge rounds to 21.22%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/npc-record-cleanup-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/msg-state-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
