@@ -1074,7 +1074,14 @@ void func_8099F260_jp(NpcCallback_7C0* npc, Game_Play* play) {
 
 typedef struct NpcRecordView {
     s16 active;
-    u8 unk_02[0x52];
+    u8 unk_02[0xA];
+    RomOffset vromStart;
+    u32 length;
+    u32 loaded;
+    u8 unk_18[0x38];
+    s16 users;
+    u8 unk_52;
+    u8 state;
 } NpcRecordView;
 
 NpcRecordView* func_809A0344_jp(NpcRecordView* record, s32 count) {
@@ -1090,13 +1097,50 @@ NpcRecordView* func_809A0344_jp(NpcRecordView* record, s32 count) {
     return freeRecord;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0378_jp.s")
+void func_809A0378_jp(NpcRecordView* records, s32 count, s16 objectId, u32 limit) {
+    NpcRecordView* record;
+
+    if (objectId != 0) {
+        record = func_809A0344_jp(records, count);
+        if (record != NULL) {
+            ObjectOverlay* object = &gObjectTable[objectId];
+            u32 length = object->vromEnd - object->vromStart;
+
+            record->active = -objectId;
+            record->vromStart = object->vromStart;
+            if (length > limit) {
+                length = limit;
+            }
+            record->length = length;
+            record->users = 0;
+            record->state = 1;
+            record->loaded = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0408_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A049C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0500_jp.s")
+typedef struct NpcRecordOwner {
+    u8 unk_000[0x26];
+    s16 primaryIndex;
+    u8 unk_028[0x6E0];
+    s32 secondaryIndex;
+    u8 unk_70C[0x2C];
+    s16 primaryObject;
+    s16 secondaryObject;
+} NpcRecordOwner;
+
+void func_809A049C_jp(NpcRecordView*, s32, s16);
+
+void func_809A0500_jp(NpcRecordView* records, NpcRecordOwner* owner) {
+    func_809A049C_jp(records, owner->primaryIndex, owner->primaryObject);
+    owner->primaryIndex = -1;
+    func_809A049C_jp(records, owner->secondaryIndex, owner->secondaryObject);
+    owner->secondaryIndex = -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0558_jp.s")
 
