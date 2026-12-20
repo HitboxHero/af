@@ -22,12 +22,15 @@ typedef struct MessageWindow {
     /* 0x00C */ MessageDataHeader* messageData;
     /* 0x010 */ UNK_TYPE1 unk_010[0x28];
     /* 0x038 */ char freeString[20][10];
-    /* 0x100 */ UNK_TYPE1 unk_100[0x82];
+    /* 0x100 */ char itemString[5][10];
+    /* 0x132 */ UNK_TYPE1 unk_132[0x50];
     /* 0x182 */ Color_RGBA8 fontColor[4];
     /* 0x192 */ UNK_TYPE1 unk_192[0x1A];
     /* 0x1AC */ s32 displayLine;
     /* 0x1B0 */ Choice choiceWindow;
-    /* 0x26C */ UNK_TYPE1 unk_26C[0x20];
+    /* 0x26C */ UNK_TYPE1 unk_26C[0x14];
+    /* 0x280 */ u8 freeStringColor[3];
+    /* 0x283 */ UNK_TYPE1 unk_283[9];
     /* 0x28C */ u32 flags;
     /* 0x290 */ UNK_TYPE1 unk_290[4];
     /* 0x294 */ f32 cursorTimer;

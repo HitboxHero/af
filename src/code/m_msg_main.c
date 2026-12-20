@@ -131,13 +131,40 @@ s32 func_8009D688_jp(MessageWindow* window, s32 data, s32 priority) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Set_free_str.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D820_jp.s")
+void func_8009D820_jp(MessageWindow* window, s32 slot, char* data, s32 len, s32 color) {
+    mMsg_Set_free_str(window, slot, data, len);
+    if (color != 0) {
+        if (slot == 1) {
+            window->freeStringColor[0] = color;
+        } else if (slot == 2) {
+            window->freeStringColor[1] = color;
+        } else if (slot == 5) {
+            window->freeStringColor[2] = color;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Set_item_str.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D9A4_jp.s")
+void func_8009D9A4_jp(MessageWindow* window, s32 slot, char* dst) {
+    if (slot >= 0 && slot < 20 && dst != NULL) {
+        s32 i;
+        const char* src = (char*)window->freeString + (u32)slot * 10;
+        for (i = 0; i < 10; i++) {
+            dst[i] = src[i];
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009DA1C_jp.s")
+void func_8009DA1C_jp(MessageWindow* window, s32 slot, char* dst) {
+    if (slot >= 0 && slot < 5 && dst != NULL) {
+        s32 i;
+        const char* src = (char*)window->itemString + (u32)slot * 10;
+        for (i = 0; i < 10; i++) {
+            dst[i] = src[i];
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Set_mail_str.s")
 
