@@ -2,6 +2,7 @@
 
 struct NpcFollowTimerView;
 #include "m_demo.h"
+#include "c_keyframe.h"
 #include "sys_math_atan.h"
 #include "sys_matrix.h"
 #include "ac_npc2.h"
@@ -385,13 +386,77 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996F14_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997240_jp.s")
+typedef struct NpcSoundTiming {
+    s32 count;
+    s32* frames;
+} NpcSoundTiming;
+
+typedef struct NpcPoseFrameView {
+    Actor actor;
+    u8 unk_174[0x198 - 0x174];
+    FrameControl mainFrameControl;
+    u8 unk_1B0[0x6CC - 0x1B0];
+    NpcSoundTiming footstepTiming[2];
+    s32 soundCount;
+    u8 soundData[0x80C - 0x6E0];
+    u32 demoFlags;
+    u8 unk_810[0x888 - 0x810];
+    xyz_t feet[2];
+} NpcPoseFrameView;
+
+typedef struct NpcAnimationSound {
+    NpcSoundTiming timing;
+    u16 soundId;
+} NpcAnimationSound;
+
+s32 func_80997240_jp(Actor* actor, NpcSoundTiming* timing) {
+    s32 found = FALSE;
+    s32 count = timing->count;
+    s32* frame = timing->frames;
+    FrameControl* control = &((NpcPoseFrameView*)actor)->mainFrameControl;
+
+    while (count != 0) {
+        if (cKF_FrameControl_passCheck_now(control, (f32)*frame) == TRUE) {
+            found = TRUE;
+            break;
+        }
+        frame++;
+        count--;
+    }
+    return found;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809972CC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099742C_jp.s")
+void func_8099742C_jp(Actor* actor, NpcAnimationSound* sound) {
+    extern s32 func_80997240_jp(Actor*, NpcSoundTiming*);
+    extern void func_80997EA4_jp(Actor*, u16);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997470_jp.s")
+    if (func_80997240_jp(actor, &sound->timing) == TRUE) {
+        func_80997EA4_jp(actor, sound->soundId);
+    }
+}
+
+void func_80997470_jp(Actor* actor, Game_Play* play) {
+    extern void func_809972CC_jp(Actor*, Game_Play*, xyz_t*, NpcSoundTiming*);
+    extern void func_8099742C_jp(Actor*, NpcAnimationSound*);
+    NpcPoseFrameView* npc = (NpcPoseFrameView*)actor;
+
+    if (!(npc->demoFlags & 0x800)) {
+        func_809972CC_jp(actor, play, &npc->feet[0], &npc->footstepTiming[0]);
+        func_809972CC_jp(actor, play, &npc->feet[1], &npc->footstepTiming[1]);
+    }
+    {
+        s32 count = npc->soundCount;
+        NpcAnimationSound* sound = (NpcAnimationSound*)npc->soundData;
+
+        while (count != 0) {
+            func_8099742C_jp(actor, sound);
+            sound++;
+            count--;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809974FC_jp.s")
 
