@@ -11,6 +11,9 @@
 #include "m_roll_lib.h"
 #include "m_item_name.h"
 #include "sys_math.h"
+#include "sys_matrix.h"
+#include "m_rcp.h"
+#include "libc/math.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aSMAN_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -190,7 +193,21 @@ void func_8096F298_jp(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096FBDC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096FD08_jp.s")
+void func_8096FD08_jp(Snowman* snowman) {
+    extern s32 func_80970968_jp(Snowman*, Game_Play*);
+    extern s32 func_80970A90_jp(Snowman*, Game_Play*);
+
+    if (!(fabsf(snowman->rollSpeed) < 0.008f) && snowman->action != func_80970968_jp) {
+        s16 angle = (s16)(snowman->rollSpeed * (65536.0f /
+            (((snowman->normalizedScale * 20.0f + 10.0f) * 2.0f) * 3.14f)));
+
+        if (snowman->action == func_80970A90_jp) {
+            f32 rate = (-1.0f - snowman->actor.velocity.y) / -2.0f;
+            angle *= rate;
+        }
+        mRlib_Roll_Matrix_to_s_xyz(&snowman->actor, &snowman->headRot, angle);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096FDF0_jp.s")
 
@@ -362,6 +379,60 @@ s32 func_80971954_jp(Snowman* snowman, Game_Play* play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_move.s")
+void aSMAN_actor_move(Actor* actor, Game_Play* play) {
+    extern s32 func_80971780_jp(Snowman*, Game_Play*);
+    extern void func_8096F348_jp(Snowman*, Game_Play*);
+    extern void func_8096FF24_jp(Snowman*);
+    extern void func_8096FD08_jp(Snowman*);
+    Snowman* snowman = (Snowman*)actor;
+    ClObjPipe* pipe;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_draw.s")
+    if (!(actor->flags & 0x40)) {
+        if ((snowman->stateFlags & 0x20) && (snowman->stateFlags & 1) &&
+            !func_8096E2EC_jp(actor, play) && (snowman->stateFlags & 0x40)) {
+            Actor_delete(actor);
+            Actor_delete(actor->parent);
+            return;
+        } else if (actor->speed == 0.0f && snowman->action != func_80971780_jp) {
+            snowman->collider.base.prop.ocFlags1 &= ~2;
+            snowman->collider.base.oc = NULL;
+            return;
+        }
+    }
+
+    func_8096F1E4_jp(snowman, play);
+    func_8096F298_jp(snowman);
+    func_8096F348_jp(snowman, play);
+    snowman->action(snowman, play);
+    func_8096FF24_jp(snowman);
+    func_8096FD08_jp(snowman);
+
+    pipe = &snowman->collider;
+    if (!(snowman->stateFlags & 0x20)) {
+        CollisionCheck_Uty_ActorWorldPosSetPipeC(actor, pipe);
+        CollisionCheck_setOC(play, &play->unk_2138, &pipe->base);
+    }
+}
+
+void aSMAN_actor_draw(Actor* actor, Game_Play* play) {
+    extern Gfx* D_80971D08_jp[];
+    Snowman* snowman = (Snowman*)actor;
+    GraphicsContext* gfx = ((Game*)play)->gfxCtx;
+    s32 model;
+
+    if (!(snowman->stateFlags & 1)) {
+        Matrix_translate(0.0f, snowman->drawOffsetY, 0.0f, 1);
+        Matrix_rotateXYZ(snowman->headRot.x, snowman->headRot.y, snowman->headRot.z, 1);
+        model = 1;
+    } else {
+        model = 0;
+        mRlib_PSnowmanBreakNeckSwing(snowman->impactSpeed, snowman->normalizedScale, &snowman->headRot.y);
+    }
+
+    _texture_z_light_fog_prim(gfx);
+    OPEN_POLY_OPA_DISP(gfx);
+    gDPPipeSync(__polyOpa++);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, D_80971D08_jp[model]);
+    CLOSE_POLY_OPA_DISP(gfx);
+}

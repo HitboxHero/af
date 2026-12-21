@@ -17,12 +17,15 @@ typedef struct Snowman {
     /* 0x190 */ SnowmanActionFunc action;
     /* 0x194 */ u8 unk_194[4];
     /* 0x198 */ xyz_t motionOffset;
-    /* 0x1A4 */ u8 unk_1A4[0x1C4 - 0x1A4];
+    /* 0x1A4 */ u8 unk_1A4[0x18];
+    /* 0x1BC */ f32 drawOffsetY;
+    /* 0x1C0 */ u8 unk_1C0[4];
     /* 0x1C4 */ f32 baseSpeed;
     /* 0x1C8 */ f32 accel;
     /* 0x1CC */ f32 rollSpeed;
     /* 0x1D0 */ f32 normalizedScale;
-    /* 0x1D4 */ u8 unk_1D4[0x1E0 - 0x1D4];
+    /* 0x1D4 */ u8 unk_1D4[8];
+    /* 0x1DC */ f32 impactSpeed;
     /* 0x1E0 */ s32 result;
     /* 0x1E4 */ s32 message;
     /* 0x1E8 */ u8 unk_1E8[4];
