@@ -395,7 +395,23 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809974FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997604_jp.s")
+typedef struct NpcTalkAnimationView {
+    Actor actor;
+    u8 unk_174[0x800 - 0x174];
+    u8 forceTalking;
+} NpcTalkAnimationView;
+
+s32 func_80997604_jp(Actor* actor) {
+    extern s32 func_8009E6D4_jp(void);
+    s32 unusedStack; /* Match the original IDO stack layout. */
+    s32 active = FALSE;
+
+    if (((mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE || mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) &&
+         func_8009E6D4_jp() == TRUE) || ((NpcTalkAnimationView*)actor)->forceTalking != 0) {
+        active = TRUE;
+    }
+    return active;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099767C_jp.s")
 

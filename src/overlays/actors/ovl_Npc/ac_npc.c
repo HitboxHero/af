@@ -407,7 +407,23 @@ void func_809746BC_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80974FD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809750E0_jp.s")
+typedef struct NpcTalkAnimationView {
+    Actor actor;
+    u8 unk_174[0x800 - 0x174];
+    u8 forceTalking;
+} NpcTalkAnimationView;
+
+s32 func_809750E0_jp(Actor* actor) {
+    extern s32 func_8009E6D4_jp(void);
+    s32 unusedStack; /* Match the original IDO stack layout. */
+    s32 active = FALSE;
+
+    if (((mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE || mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) &&
+         func_8009E6D4_jp() == TRUE) || ((NpcTalkAnimationView*)actor)->forceTalking != 0) {
+        active = TRUE;
+    }
+    return active;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975158_jp.s")
 
@@ -635,9 +651,35 @@ void func_809774DC_jp(NpcFollowTimerView* npc) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977520_jp.s")
+typedef struct NpcElapsedTimerView {
+    Actor actor;
+    u8 unk_174[0x8CC - 0x174];
+    s16 elapsed;
+} NpcElapsedTimerView;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977544_jp.s")
+void func_80977520_jp(Actor* actor) {
+    NpcElapsedTimerView* npc = (NpcElapsedTimerView*)actor;
+    s32 elapsed = npc->elapsed + 1;
+
+    if (elapsed > 9000) {
+        elapsed = 9000;
+    }
+    npc->elapsed = elapsed;
+}
+
+typedef struct NpcFrameTimerView {
+    Actor actor;
+    u8 unk_174[0x79E - 0x174];
+    u16 countdown;
+} NpcFrameTimerView;
+
+void func_80977544_jp(Actor* actor) {
+    NpcFrameTimerView* npc = (NpcFrameTimerView*)actor;
+
+    if (npc->countdown != 0) {
+        npc->countdown--;
+    }
+}
 
 void func_8097755C_jp(Actor* actor) {
     extern void func_80977520_jp(Actor*);
