@@ -112,7 +112,11 @@ void func_809CFD0C_jp(Npc_Super_Master* self) {
     self->movementTuning.z = 0.8f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809CFD38_jp.s")
+void func_809CFD38_jp(mHm_hs_c* home) {
+    home->renovationYear = common_data.time.rtcTime.year;
+    home->renovationMonth = common_data.time.rtcTime.month;
+    home->renovationDay = common_data.time.rtcTime.day;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809CFD60_jp.s")
 
@@ -164,7 +168,17 @@ void func_809D0204_jp(Npc_Super_Master* self) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809D02E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809D03DC_jp.s")
+void func_809D03DC_jp(u32 price) {
+    extern u32 func_809D02E4_jp(u32 total, u32 price);
+    u32 wallet = common_data.privateInfo->inventory.wallet;
+
+    if (wallet < price) {
+        wallet = func_809D02E4_jp(wallet, price);
+    } else {
+        wallet -= price;
+    }
+    common_data.privateInfo->inventory.wallet = wallet;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809D0430_jp.s")
 

@@ -41,7 +41,22 @@ ActorProfile Npc_Shop_Master_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/aNSM_actor_init.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CA864_jp.s")
+s32 func_809CA864_jp(xyz_t position) {
+    s32 zone;
+
+    if (position.x < 120.0f) {
+        if (position.z < 180.0f) {
+            zone = 1;
+        } else {
+            zone = 2;
+        }
+    } else if (position.z < 160.0f) {
+        zone = 0;
+    } else {
+        zone = 3;
+    }
+    return zone;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CA8EC_jp.s")
 
@@ -117,7 +132,11 @@ void func_809CADDC_jp(Npc_Shop_Master* self) {
     self->movementTuning.z = 0.8f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAE08_jp.s")
+void func_809CAE08_jp(mHm_hs_c* home) {
+    home->renovationYear = common_data.time.rtcTime.year;
+    home->renovationMonth = common_data.time.rtcTime.month;
+    home->renovationDay = common_data.time.rtcTime.day;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAE30_jp.s")
 
@@ -169,7 +188,17 @@ void func_809CB2D4_jp(Npc_Shop_Master* self) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB3B4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB4AC_jp.s")
+void func_809CB4AC_jp(u32 price) {
+    extern u32 func_809CB3B4_jp(u32 total, u32 price);
+    u32 wallet = common_data.privateInfo->inventory.wallet;
+
+    if (wallet < price) {
+        wallet = func_809CB3B4_jp(wallet, price);
+    } else {
+        wallet -= price;
+    }
+    common_data.privateInfo->inventory.wallet = wallet;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB500_jp.s")
 
