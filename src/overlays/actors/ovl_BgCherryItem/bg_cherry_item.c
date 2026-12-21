@@ -3,6 +3,8 @@
 #include "m_object.h"
 #include "m_common_data.h"
 #include "m_field_info.h"
+#include "audio.h"
+#include "sys_math3d.h"
 #include "m_malloc.h"
 #include "libc64/qrand.h"
 #include "bg_item_common.h"
@@ -88,7 +90,9 @@ s32 func_808ECDE8_jp(void* table, xyz_t* position, s16 angle) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808ECE58_jp.s")
+s32 func_808ECE58_jp(xyz_t* position, s16 angle) {
+    return func_808ECDE8_jp(common_data.clip.unk_074->itemData + 0x12914, position, angle);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808ECEA0_jp.s")
 
@@ -222,7 +226,11 @@ s32 func_808EE82C_jp(u16 item, void* data, xyz_t* position, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EEC5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EED04_jp.s")
+s32 func_808EED04_jp(u16 item, xyz_t* position, u16 flags) {
+    extern s32 func_808EED54_jp(void* table, u16 item, xyz_t* position, u16 flags, s32, s32, s32);
+
+    return func_808EED54_jp(common_data.clip.unk_074->effectTable, item, position, flags, 0, 2, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EED54_jp.s")
 
@@ -240,13 +248,27 @@ s32 func_808EE82C_jp(u16 item, void* data, xyz_t* position, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EF89C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EF9D4_jp.s")
+void func_808EF9D4_jp(BgItemActionEntry* entry) {
+    s32 i;
+
+    for (i = 0; i < 3; i++, entry++) {
+        if (entry->startDelay > 0) {
+            entry->startDelay--;
+            if (entry->startDelay == 0 && (entry->flags & 0x80)) {
+                sAdo_OngenTrgStart(0x2A, &entry->position);
+            }
+        } else if (entry->update != NULL) {
+            xyz_t_move(&entry->displacement, &ZeroVec);
+            entry->update(entry);
+        }
+    }
+}
 
 void func_808EFA90_jp(BgItemActionEntry* entry) {
     s32 i;
 
     for (i = 0; i < 3; i++, entry++) {
-        if (entry->active && entry->action != NULL) {
+        if (entry->update && entry->action != NULL) {
             entry->action(entry);
             entry->action = NULL;
         }
@@ -256,20 +278,68 @@ void func_808EFA90_jp(BgItemActionEntry* entry) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EFAF8_jp.s")
 
 void func_808EFC54_jp(BgItemActionEntry* entry) {
-    if (entry->active) {
-        entry->active = FALSE;
+    if (entry->update) {
+        entry->update = NULL;
         entry->unk_04 = 0;
         entry->action = NULL;
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EFC74_jp.s")
+void func_808EFC74_jp(BgItemActionEntry* entry) {
+    if (entry->scale.x > 0.0f) {
+        entry->scale.x -= 0.2f;
+        entry->scale.y = entry->scale.x;
+        entry->scale.z = entry->scale.x;
+    } else {
+        entry->update = NULL;
+        entry->unk_04 = 0;
+        entry->action = NULL;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EFCC0_jp.s")
+void func_808EFCC0_jp(BgItemActionEntry* entry) {
+    extern s32 func_808EED04_jp(u16 item, xyz_t* position, u16 flags);
+    extern void func_808EFC74_jp(BgItemActionEntry* entry);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EFD34_jp.s")
+    entry->scale.x = 1.0f;
+    entry->scale.y = 1.0f;
+    entry->scale.z = 1.0f;
+    func_808EED04_jp(entry->item, &entry->groundPosition, 0x17);
+    entry->position.y = entry->groundPosition.y;
+    entry->update = func_808EFC74_jp;
+    entry->action = func_808EFC54_jp;
+    entry->unk_5C = 0.0f;
+    entry->unk_60 = 0.0f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EFD98_jp.s")
+void func_808EFD34_jp(BgItemActionEntry* entry) {
+    extern void func_808EFD98_jp(BgItemActionEntry* entry);
+
+    entry->transitionDelay--;
+    if (entry->transitionDelay == 0) {
+        if (entry->linkedActor != NULL) {
+            xyz_t_move(&entry->linkedActor->world.pos, &entry->position);
+        }
+        entry->fadeDelay = 60;
+        entry->update = func_808EFD98_jp;
+    }
+}
+
+void func_808EFD98_jp(BgItemActionEntry* entry) {
+    if (entry->fadeDelay > 0) {
+        entry->fadeDelay--;
+        entry->fadeProgress = 0;
+        entry->fadeStep = 10;
+    } else if (entry->fadeProgress < 256) {
+        entry->opacity = 255 - entry->fadeProgress;
+        entry->fadeProgress += entry->fadeStep;
+    } else {
+        entry->opacity = 0;
+        entry->update = NULL;
+        entry->unk_04 = 0;
+        entry->action = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EFDFC_jp.s")
 

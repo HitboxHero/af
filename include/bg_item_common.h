@@ -26,10 +26,34 @@ typedef struct BgItemActionEntry BgItemActionEntry;
 typedef void (*BgItemEntryProc)(BgItemActionEntry* entry);
 
 struct BgItemActionEntry {
-    /* 0x00 */ s32 active;
+    /* 0x00 */ BgItemEntryProc update;
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ BgItemEntryProc action;
-    /* 0x0C */ u8 unk_0C[0x84];
+    /* 0x0C */ u8 unk_0C[2];
+    /* 0x0E */ u16 item;
+    /* 0x10 */ u8 unk_10[4];
+    /* 0x14 */ xyz_t position;
+    /* 0x20 */ xyz_t groundPosition;
+    /* 0x2C */ xyz_t scale;
+    /* 0x38 */ xyz_t displacement;
+    /* 0x44 */ u8 unk_44[0x18];
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ u8 unk_64[4];
+    /* 0x68 */ u16 flags;
+    /* 0x6A */ u8 unk_6A[2];
+    /* 0x6C */ s16 fadeStep;
+    /* 0x6E */ u8 opacity;
+    /* 0x6F */ u8 unk_6F[3];
+    /* 0x72 */ u16 fadeProgress;
+    /* 0x74 */ u8 unk_74[8];
+    /* 0x7C */ s16 startDelay;
+    /* 0x7E */ u8 unk_7E[6];
+    /* 0x84 */ u16 fadeDelay;
+    /* 0x86 */ u8 unk_86[2];
+    /* 0x88 */ Actor* linkedActor;
+    /* 0x8C */ s16 transitionDelay;
+    /* 0x8E */ u8 unk_8E[2];
 }; // size = 0x90
 
 typedef struct BgItemSetEntry {
