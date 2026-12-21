@@ -1,5 +1,21 @@
 #include "audio.h"
 
+typedef struct NpcFaceFrame {
+    u8 texture;
+    u8 duration;
+} NpcFaceFrame;
+
+typedef struct NpcFaceSequence {
+    u8 type;
+    u8 previousType;
+    u8 pattern;
+    u8 framesLeft;
+    u8 texture;
+    u8 ticksLeft;
+    s8 stoppedTexture;
+    u8 loopsLeft;
+} NpcFaceSequence;
+
 struct NpcFollowTimerView;
 #include "m_demo.h"
 #include "c_keyframe.h"
@@ -7,6 +23,7 @@ struct NpcFollowTimerView;
 #include "sys_matrix.h"
 #include "ac_npc2.h"
 #include "m_lib.h"
+#include "sys_math.h"
 #include "m_npc.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -478,19 +495,97 @@ s32 func_80997604_jp(Actor* actor) {
     return active;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099767C_jp.s")
+NpcFaceFrame* func_8099767C_jp(s32 type, s32 pattern, s32 frame, s32 part) {
+    extern NpcFaceFrame*** D_809A2478_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809976B4_jp.s")
+    return &D_809A2478_jp[part][pattern][type][frame];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809976E0_jp.s")
+u8 func_809976B4_jp(s32 type, s32 pattern, s32 part) {
+    extern u8** D_809A24A8_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997824_jp.s")
+    return D_809A24A8_jp[part][pattern][type];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997844_jp.s")
+void func_809976E0_jp(NpcFaceSequence* sequence, u8 type, s32 part, s32 wait, u8 loops) {
+    extern f32 D_FLT_809A24B0_jp[];
+    extern NpcFaceFrame* func_8099767C_jp(s32, s32, s32, s32);
+    extern u8 func_809976B4_jp(s32, s32, s32);
+    u8 pattern = (u8)(fqrand() * D_FLT_809A24B0_jp[part]);
+    NpcFaceFrame* frame = func_8099767C_jp(type, pattern, 0, part);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997894_jp.s")
+    sequence->type = type;
+    sequence->pattern = pattern;
+    sequence->framesLeft = func_809976B4_jp(type, pattern, part);
+    sequence->texture = frame->texture;
+    if (wait == -1) {
+        sequence->ticksLeft = frame->duration;
+    } else {
+        sequence->ticksLeft = wait;
+    }
+    sequence->loopsLeft = loops;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997AC4_jp.s")
+void func_80997824_jp(NpcFaceSequence* sequence) {
+    sequence->texture = sequence->stoppedTexture;
+    sequence->ticksLeft = 0;
+    sequence->framesLeft = 0;
+    sequence->loopsLeft = 1;
+}
+
+void func_80997844_jp(NpcFaceSequence* sequence, s32 part) {
+    extern NpcFaceFrame* func_8099767C_jp(s32, s32, s32, s32);
+    NpcFaceFrame* frame;
+
+    sequence->framesLeft--;
+    frame = func_8099767C_jp(sequence->type, sequence->pattern, sequence->framesLeft, part);
+    sequence->texture = frame->texture;
+    sequence->ticksLeft = frame->duration;
+}
+
+void func_80997894_jp(NpcFaceSequence* sequence, s32 part) {
+    extern void func_809976E0_jp(NpcFaceSequence*, u8, s32, s32, u8);
+    extern void func_80997844_jp(NpcFaceSequence*, s32);
+
+    if (sequence->previousType != sequence->type) {
+        func_809976E0_jp(sequence, sequence->type, part, -1, 1.0f + RANDOM_F(3));
+    } else if (sequence->ticksLeft == 0) {
+        if (sequence->framesLeft == 0) {
+            sequence->loopsLeft--;
+            if (sequence->loopsLeft == 0) {
+                func_809976E0_jp(sequence, sequence->type, part, 32 + RANDOM(16), 1.0f + RANDOM_F(3));
+            } else {
+                func_809976E0_jp(sequence, sequence->type, part, -1, sequence->loopsLeft);
+            }
+        } else {
+            func_80997844_jp(sequence, part);
+        }
+    } else {
+        sequence->ticksLeft--;
+    }
+}
+
+void func_80997AC4_jp(NpcFaceSequence* sequence, s32 part) {
+    extern void func_809976E0_jp(NpcFaceSequence*, u8, s32, s32, u8);
+    extern void func_80997844_jp(NpcFaceSequence*, s32);
+
+    if (sequence->previousType != sequence->type) {
+        func_809976E0_jp(sequence, sequence->type, part, 0, 1.0f + RANDOM_F(3));
+    } else if (sequence->ticksLeft == 0) {
+        if (sequence->framesLeft == 0) {
+            sequence->loopsLeft--;
+            if (sequence->loopsLeft == 0) {
+                func_809976E0_jp(sequence, sequence->type, part, 0, 1.0f + RANDOM_F(3));
+            } else {
+                func_809976E0_jp(sequence, sequence->type, part, 0, sequence->loopsLeft);
+            }
+        } else {
+            func_80997844_jp(sequence, part);
+        }
+    } else {
+        sequence->ticksLeft--;
+    }
+}
 
 typedef struct NpcSampleDataView {
     u8 unk_000[0x184];
