@@ -2,6 +2,12 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_collision_bg.h"
+#include "m_demo.h"
+#include "m_msg_main.h"
+#include "m_item_name.h"
+#include "6B3DC0.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aNSM_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -45,13 +51,29 @@ ActorProfile Npc_Shop_Master_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAAB4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAAF8_jp.s")
+void func_809CAAF8_jp(Actor* actor) {
+    mCoBG_BgCheckControll(NULL, actor, 8.0f, 0.0f, TRUE, FALSE, FALSE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAB34_jp.s")
+void func_809CAB34_jp(Npc_Shop_Master* self) {
+    s32 count = self->countdown;
+
+    if (count < 0) {
+        count = 90;
+    } else if (count != 0) {
+        count--;
+    }
+    self->countdown = count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAB60_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CABE4_jp.s")
+void func_809CABE4_jp(void) {
+    extern void func_8009D1A8_jp(void);
+
+    func_8009D1A8_jp();
+    mDemo_Set_ListenAble();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAC0C_jp.s")
 
@@ -59,11 +81,24 @@ ActorProfile Npc_Shop_Master_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAD34_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAD90_jp.s")
+void func_809CAD90_jp(Npc_Shop_Master* self) {
+    self->actor.speed = 0.0f;
+    self->movementTuning.x = 0.0f;
+    self->movementTuning.y = 0.0f;
+    self->movementTuning.z = 0.0f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CADB0_jp.s")
+void func_809CADB0_jp(Npc_Shop_Master* self) {
+    self->movementTuning.x = 1.0f;
+    self->movementTuning.y = 0.1f;
+    self->movementTuning.z = 0.2f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CADDC_jp.s")
+void func_809CADDC_jp(Npc_Shop_Master* self) {
+    self->movementTuning.x = 4.0f;
+    self->movementTuning.y = 0.4f;
+    self->movementTuning.z = 0.8f;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAE08_jp.s")
 
@@ -71,11 +106,27 @@ ActorProfile Npc_Shop_Master_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAEBC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAEF8_jp.s")
+void func_809CAEF8_jp(void) {
+    char daysText[2];
+    lbRTC_day_t days = lbRTC_GetDaysByMonth(common_data.time.rtcTime.year, common_data.time.rtcTime.month);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAF58_jp.s")
+    mFont_UnintToString(daysText, days, sizeof(daysText), TRUE, FALSE);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 5, daysText, sizeof(daysText));
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAFAC_jp.s")
+void func_809CAF58_jp(u32 value, s32 slot) {
+    char text[10];
+
+    mFont_UnintToString(text, value, sizeof(text), TRUE, FALSE);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), slot, text, sizeof(text));
+}
+
+void func_809CAFAC_jp(u16 item, s32 slot) {
+    char name[10];
+
+    mIN_copy_name_str(name, item);
+    mMsg_Set_item_str(mMsg_Get_base_window_p(), slot, name, sizeof(name));
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAFF4_jp.s")
 
@@ -103,23 +154,63 @@ ActorProfile Npc_Shop_Master_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB790_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB7E4_jp.s")
+s32 func_809CB7E4_jp(s32 message) {
+    if (message < 0) {
+        message = 0x82A;
+    } else if (message >= 100) {
+        message += 0x2BAF;
+    } else {
+        message += 0x107B;
+    }
+    return message;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB814_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB844_jp.s")
+void func_809CB844_jp(MessageWindow* window, Npc_Shop_Master* self, s32 choice) {
+    extern s32 func_8009E658_jp(MessageWindow*, s32);
+
+    func_8009E658_jp(window, choice);
+    self->choice = choice;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB874_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB984_jp.s")
+void func_809CB984_jp(Npc_Shop_Master* self) {
+    extern void func_809CAFF4_jp(Npc_Shop_Master* self);
+    extern void func_809CB874_jp(void);
+    extern s32 func_809CB7E4_jp(s32 message);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CB9C4_jp.s")
+    func_809CAFF4_jp(self);
+    func_809CB874_jp();
+    mDemo_Set_camera(1);
+    mDemo_Set_msg_num(func_809CB7E4_jp(40));
+}
+
+void func_809CB9C4_jp(Npc_Shop_Master* self) {
+    extern void func_809CAFF4_jp(Npc_Shop_Master* self);
+    extern void func_809CB874_jp(void);
+    extern s32 func_809CB7E4_jp(s32 message);
+
+    func_809CAFF4_jp(self);
+    func_809CB874_jp();
+    mDemo_Set_camera(12);
+    mDemo_Set_msg_num(func_809CB7E4_jp(18));
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CBA04_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CBA7C_jp.s")
+void func_809CBA7C_jp(Npc_Shop_Master* unused) {
+    extern s32 func_809CB7E4_jp(s32 message);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CBAA8_jp.s")
+    mDemo_Set_msg_num(func_809CB7E4_jp(23));
+}
+
+void func_809CBAA8_jp(Npc_Shop_Master* unused) {
+    extern s32 func_809CB7E4_jp(s32 message);
+
+    mDemo_Set_msg_num(func_809CB7E4_jp(17));
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CBAD4_jp.s")
 
