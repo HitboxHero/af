@@ -2,6 +2,12 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_cpak.h"
+#include "m_demo.h"
+#include "m_msg_main.h"
+#include "m_player_lib.h"
+#include "lb_rtc.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aNPS2_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -27,35 +33,83 @@ ActorProfile Npc_P_Sel2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/aNPS2_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/aNPS2_actor_save.s")
+void aNPS2_actor_save(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_C8(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/aNPS2_actor_dt.s")
+void aNPS2_actor_dt(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_C4(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/aNPS2_actor_init.s")
+void aNPS2_actor_init(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_CC(thisx, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BE948_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BE9D8_jp.s")
+void func_809BE9D8_jp(Npc_P_Sel2* self, Game_Play* play UNUSED) {
+    extern void func_809C0A98_jp(Npc_P_Sel2*, Game_Play*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEA0C_jp.s")
+    if (self->scheduleState == 0xFF && !self->talkEnded) {
+        self->talkRequest = func_809C0A98_jp;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEA28_jp.s")
+void func_809BEA0C_jp(Npc_P_Sel2* self, Game_Play* play UNUSED) {
+    self->unk_7D4 = 4;
+    self->unk_7D5 = 0;
+    self->unk_7D6 = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEA58_jp.s")
+void func_809BEA28_jp(Npc_P_Sel2* self, Game_Play* play, s32 index) {
+    extern Npc_P_Sel2ActionFunc D_809C0C20_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEA98_jp.s")
+    D_809C0C20_jp[index](self, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEB04_jp.s")
+void func_809BEA58_jp(Npc_P_Sel2* self, Game_Play* play) {
+    extern void func_809BEA28_jp(Npc_P_Sel2*, Game_Play*, s32);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEB34_jp.s")
+    self->scheduleProc = func_809BEA28_jp;
+    common_data.clip.unk_040->unk_110((Actor*)self, play, 6, 0);
+}
+
+void func_809BEA98_jp(Npc_P_Sel2* self, Game_Play* play) {
+    if (!common_data.clip.unk_040->unk_110((Actor*)self, play, -1, 1)) {
+        common_data.clip.unk_040->unk_110((Actor*)self, play, -1, 2);
+    }
+}
+
+void func_809BEB04_jp(Npc_P_Sel2* self, Game_Play* play, s32 index) {
+    extern Npc_P_Sel2ActionFunc D_809C0C28_jp[];
+
+    D_809C0C28_jp[index](self, play);
+}
+
+void func_809BEB34_jp(lbRTC_time_c* time, const lbRTC_time_c* oldTime) {
+    lbRTC_Sub_ss(time, oldTime->sec);
+    lbRTC_Sub_mm(time, oldTime->min);
+    lbRTC_Sub_hh(time, oldTime->hour);
+    time->day = 0;
+    time->month = 0;
+    time->year = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEB98_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEC44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BECB4_jp.s")
+void func_809BECB4_jp(s32 slot) {
+    common_data.playerNumber = slot;
+    common_data.privateInfo = &common_data.save.saveFilePrivateInfo[slot];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BECF8_jp.s")
+void func_809BECF8_jp(s32 slot) {
+    extern void func_8009D820_jp(MessageWindow*, s32, char*, s32, s32);
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    func_8009D820_jp(window, 1, common_data.save.saveFilePrivateInfo[slot].playerId.playerName, PLAYER_NAME_LEN, 4);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BED64_jp.s")
 
@@ -65,9 +119,26 @@ ActorProfile Npc_P_Sel2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEF0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEFC4_jp.s")
+s32 func_809BEFC4_jp(void) {
+    PrivateInfo* player = common_data.save.saveFilePrivateInfo;
+    s32 count = 0;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF02C_jp.s")
+    for (i = 0; i < PLAYER_NUM; i++, player++) {
+        if (mPr_NullCheckPersonalID(&player->playerId) == FALSE) {
+            count++;
+        }
+    }
+    return count;
+}
+
+void func_809BF02C_jp(void) {
+    extern void func_8009D820_jp(MessageWindow*, s32, char*, s32, s32);
+    UNUSED u32 pad;
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    func_8009D820_jp(window, 2, func_80079838_jp(), 6, 3);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF070_jp.s")
 
@@ -79,9 +150,29 @@ ActorProfile Npc_P_Sel2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF3E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF4C0_jp.s")
+s32 func_809BF4C0_jp(void) {
+    PrivateInfo* player = common_data.save.saveFilePrivateInfo;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF528_jp.s")
+    for (i = 0; i < PLAYER_NUM; i++, player++) {
+        if (mPr_NullCheckPersonalID(&player->playerId) == TRUE) {
+            break;
+        }
+    }
+    return i;
+}
+
+s32 func_809BF528_jp(void) {
+    PrivateInfo* player = common_data.save.saveFilePrivateInfo;
+    s32 i;
+
+    for (i = 0; i < PLAYER_NUM; i++, player++) {
+        if (mPr_NullCheckPersonalID(&player->playerId) == FALSE) {
+            break;
+        }
+    }
+    return i;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF584_jp.s")
 
@@ -89,9 +180,25 @@ ActorProfile Npc_P_Sel2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF7D4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF824_jp.s")
+void func_809BF824_jp(Npc_P_Sel2* self, Game_Play* play) {
+    extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF864_jp.s")
+    extern s32 func_809BEE64_jp(void);
+
+    if (func_809BEE64_jp() == TRUE) {
+        func_809C0A38_jp(self, play, 1);
+    }
+}
+
+void func_809BF864_jp(Npc_P_Sel2* self, Game_Play* play) {
+    extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);
+
+    extern s32 func_809BEF0C_jp(void);
+
+    if (func_809BEF0C_jp() == TRUE) {
+        func_809C0A38_jp(self, play, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF8A4_jp.s")
 
@@ -113,9 +220,25 @@ ActorProfile Npc_P_Sel2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C01A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0270_jp.s")
+void func_809C0270_jp(Npc_P_Sel2* self, Game_Play* play) {
+    extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C02BC_jp.s")
+    extern s32 func_8009E908_jp(MessageWindow*);
+
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        func_809C0A38_jp(self, play, self->talkIndex + 1);
+    }
+}
+
+void func_809C02BC_jp(Npc_P_Sel2* self, Game_Play* play) {
+    extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);
+
+    extern s32 func_8009D274_jp(MessageWindow*);
+
+    if (func_8009D274_jp(mMsg_Get_base_window_p()) == TRUE) {
+        func_809C0A38_jp(self, play, self->talkIndex + 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0308_jp.s")
 
@@ -127,26 +250,77 @@ ActorProfile Npc_P_Sel2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0670_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0854_jp.s")
+void func_809C0854_jp(Npc_P_Sel2* self, Game_Play* play) {
+    extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);
+
+    if (!mDemo_Check(8, (Actor*)self)) {
+        play->unk_1EE0 = 4;
+        mPlib_request_main_invade_type1(play);
+        Actor_info_save_actor(play);
+        func_809C0A38_jp(self, play, 0x1B);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C08AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0934_jp.s")
+s32 func_809C0934_jp(Npc_P_Sel2* self UNUSED, Game_Play* play UNUSED) {
+    extern s32 func_8009D4F0_jp(MessageWindow*);
+
+    return func_8009D4F0_jp(mMsg_Get_base_window_p());
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0964_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C09E4_jp.s")
+void func_809C09E4_jp(Npc_P_Sel2* self, Game_Play* play UNUSED) {
+    extern void func_809BF244_jp(Npc_P_Sel2*, s32);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0A08_jp.s")
+    func_809BF244_jp(self, 1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0A38_jp.s")
+void func_809C0A08_jp(Npc_P_Sel2* self, Game_Play* play, s32 index) {
+    extern Npc_P_Sel2ActionFunc D_809C0D2C_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0A6C_jp.s")
+    D_809C0D2C_jp[index](self, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0A98_jp.s")
+void func_809C0A38_jp(Npc_P_Sel2* self, Game_Play* play, s32 index) {
+    extern Npc_P_Sel2ActionFunc D_809C0D9C_jp[];
+    extern void func_809C0A08_jp(Npc_P_Sel2*, Game_Play*, s32);
+
+    self->talkIndex = index;
+    self->talkProc = D_809C0D9C_jp[index];
+    func_809C0A08_jp(self, play, index);
+}
+
+void func_809C0A6C_jp(Actor* actor) {
+    Npc_P_Sel2* self = (Npc_P_Sel2*)actor;
+
+    mDemo_Set_msg_num(self->message);
+    mDemo_Set_camera(1);
+}
+
+void func_809C0A98_jp(Npc_P_Sel2* self, Game_Play* play UNUSED) {
+    extern void func_809C0A6C_jp(Actor*);
+
+    mDemo_Request(8, (Actor*)self, func_809C0A6C_jp);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0ACC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0B24_jp.s")
+s32 func_809C0B24_jp(Npc_P_Sel2* self, Game_Play* play) {
+    extern void func_809BEA0C_jp(Npc_P_Sel2*, Game_Play*);
+    UNUSED u32 pad[2];
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0B94_jp.s")
+    self->talkProc(self, play);
+    if (!mDemo_Check(8, (Actor*)self)) {
+        func_809BEA0C_jp(self, play);
+        self->talkEnded = TRUE;
+        result = TRUE;
+    }
+    return result;
+}
+
+void func_809C0B94_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_E4(thisx, game_play);
+}
