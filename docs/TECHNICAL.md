@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`0ce0cfe212a4a7261bfad98ca204bd046ff36b7a`](https://github.com/HitboxHero/af/commit/0ce0cfe212a4a7261bfad98ca204bd046ff36b7a) on `ai-decomp` matched **569,648 / 2,515,744 code bytes**. The generated report gives 22.643322%, which the README badge rounds to 22.64%.
+On December 20, 2026, the verified Japanese build of [`6a5f24674aff92dc13806a33712f9b1c2c6e623c`](https://github.com/HitboxHero/af/commit/6a5f24674aff92dc13806a33712f9b1c2c6e623c) on `ai-decomp` matched **572,576 / 2,515,744 code bytes**. The generated report gives 22.759708%, which the README badge rounds to 22.76%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/bg-item-family2-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/bg-item-family3-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
