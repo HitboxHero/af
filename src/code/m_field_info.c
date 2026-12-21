@@ -1507,9 +1507,48 @@ s32 func_8008DD0C_jp(void) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008DD3C_jp.s")
+u16 func_8008DD3C_jp(void) {
+    extern u16* D_80106A50_jp[2];
+    extern f32 D_FLT_80106A58_jp[2];
+    UNUSED s32 pad[3];
+    s32 group = 0;
+    s32 index;
+    u16* shells;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008DDC8_jp.s")
+    if ((s32)(fqrand() * 4.0f) == 3) {
+        group = 1;
+    }
+    index = (s32)(D_FLT_80106A58_jp[group] * fqrand());
+    shells = D_80106A50_jp[group];
+    return shells[index];
+}
+
+s32 func_8008DDC8_jp(u8* shellCount, s32 bx) {
+    u16* items;
+    mCoBG_unkStructUnion* collision;
+    u16* deposit;
+    u8 freeTiles = 0;
+    s32 z;
+    s32 x;
+
+    items = mFI_BkNumtoUtFGTop(bx, 6);
+    collision = mFI_GetBkNum2ColTop(bx, 6);
+    deposit = mFI_GetDepositP(bx, 6);
+    if (items != NULL && collision != NULL && deposit != NULL) {
+        for (z = 0; z < UT_Z_NUM; z++) {
+            for (x = 0; x < UT_X_NUM; x++) {
+                if (*items == EMPTY_NO && func_80076358_jp(collision->data.unitAttribute) == TRUE) {
+                    freeTiles++;
+                } else if (*items >= 0x2514 && *items < 0x251C && func_8008C498_jp(deposit, x, z) == FALSE) {
+                    (*shellCount)++;
+                }
+                items++;
+                collision++;
+            }
+        }
+    }
+    return freeTiles;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008DF04_jp.s")
 
@@ -1517,7 +1556,32 @@ s32 func_8008DD0C_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008E514_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008E5F4_jp.s")
+void func_8008E5F4_jp(xyz_t playerPos) {
+    extern void func_8008A000_jp(xyz_t playerPos);
+    extern void func_8008E514_jp(xyz_t playerPos);
+    extern void func_800A5460_jp(xyz_t playerPos);
+    extern s32 D_80106A64_jp;
+
+    func_8008A000_jp(playerPos);
+    func_80088F14_jp();
+    func_8008E514_jp(playerPos);
+    func_800A5460_jp(playerPos);
+
+    if (mFI_CheckFieldData() == TRUE) {
+        s32 bx;
+        s32 bz;
+        UNUSED s32 pad[1];
+
+        if (mFI_Wpos2BlockNum(&bx, &bz, playerPos) == TRUE) {
+            s32 index = mFI_GetBlockNum(bx, bz);
+            FieldMakeBlockInfo* block = g_fdinfo->blockInfo + index;
+
+            if (block != NULL) {
+                D_80106A64_jp = block->bgInfo.bgId.combinationType;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_PrintNowBGNum.s")
 
