@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`8d5127ed10b5416e4168879bc752149c62a91e24`](https://github.com/HitboxHero/af/commit/8d5127ed10b5416e4168879bc752149c62a91e24) on `ai-decomp` matched **589,904 / 2,515,744 code bytes**. The generated report gives 23.448490%, which the README badge rounds to 23.45%.
+On December 21, 2026, the verified Japanese build of [`5547a58a0e8cc904ca2f53a8cc0d73c7191fc265`](https://github.com/HitboxHero/af/commit/5547a58a0e8cc904ca2f53a8cc0d73c7191fc265) on `ai-decomp` matched **591,108 / 2,515,744 code bytes**. The generated report gives 23.496350%, which the README badge rounds to 23.50%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/nook-shop-pipeline-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/npc-shared-frame-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
