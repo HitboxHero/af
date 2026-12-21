@@ -5,6 +5,7 @@
 #include "libc64/qrand.h"
 #include "m_common_data.h"
 #include "m_name_table.h"
+#include "m_police_box.h"
 
 s32 mFI_BlockCheck(s32 blockX, s32 blockZ);
 
@@ -30,6 +31,8 @@ extern FieldLoadRequest B_8013A270_jp[4];
 void func_80088CE4_jp(FieldLoadRequest* request);
 s32 func_80088D78_jp(FieldLoadRequest* request);
 void func_80088E74_jp(FieldLoadRequest* request);
+s32 func_80088D9C_jp(void);
+u16* func_8008A4F8_jp(s32 utX, s32 utZ);
 void func_8008B29C_jp(void);
 
 void mFI_ClearFieldData(void) {
@@ -620,7 +623,17 @@ u8 func_800898F4_jp(s32 utX, s32 utZ) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_800899CC_jp.s")
+u8 func_800899CC_jp(xyz_t wpos) {
+    s32 x;
+    s32 z;
+
+    s32 valid = mFI_Wpos2UtNum(&x, &z, wpos);
+
+    if (valid == FALSE) {
+        return 0;
+    }
+    return func_800898F4_jp(x, z);
+}
 
 FieldMakeBGSoundSource* mFI_GetSoundSourcePBlockNum(s32 blockX, s32 blockZ) {
     FieldMakeBGSoundSource* soundSource = NULL;
@@ -634,7 +647,16 @@ FieldMakeBGSoundSource* mFI_GetSoundSourcePBlockNum(s32 blockX, s32 blockZ) {
     return soundSource;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089AAC_jp.s")
+FieldMakeBGSoundSource* func_80089AAC_jp(xyz_t wpos) {
+    s32 blockX;
+    s32 blockZ;
+    FieldMakeBGSoundSource* sound = NULL;
+
+    if (mFI_Wpos2BlockNum(&blockX, &blockZ, wpos)) {
+        sound = mFI_GetSoundSourcePBlockNum(blockX, blockZ);
+    }
+    return sound;
+}
 
 Gfx* func_80089B1C_jp(s32 bx, s32 bz) {
     s32 num = mFI_GetBlockNum(bx, bz);
@@ -660,7 +682,20 @@ Gfx* func_80089B94_jp(s32 bx, s32 bz) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089CA0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089D18_jp.s")
+s32 func_80089D18_jp(s32* slot) {
+    s32 freeSlot;
+    s32 result = FALSE;
+
+    freeSlot = func_80088D9C_jp();
+
+    if (freeSlot != -1) {
+        *slot = freeSlot;
+        result = TRUE;
+    } else {
+        *slot = g_fdinfo->streamSlotCount;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089D6C_jp.s")
 
@@ -718,7 +753,23 @@ u16* func_8008A410_jp(s32 utX, s32 utZ) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A4F8_jp.s")
+u16* func_8008A4F8_jp(s32 utX, s32 utZ) {
+    s32 blockX;
+    s32 blockZ;
+    s32 localX;
+    s32 localZ;
+    u16* items = NULL;
+
+    if (mFI_UtNumCheck(utX, utZ, mFI_GetBlockXMax(), mFI_GetBlockZMax()) &&
+        mFI_UtNum2BlockNum(&blockX, &blockZ, utX, utZ)) {
+        mFI_GetUtNumInBK(&localX, &localZ, utX, utZ);
+        items = func_8008A3BC_jp(blockX, blockZ);
+        if (items != NULL) {
+            items += (localZ * UT_X_NUM) + localX;
+        }
+    }
+    return items;
+}
 
 u16* mFI_GetUnitFG(xyz_t wpos) {
     s32 utX;
@@ -732,7 +783,17 @@ u16* mFI_GetUnitFG(xyz_t wpos) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A608_jp.s")
+u16* func_8008A608_jp(xyz_t wpos) {
+    s32 x;
+    s32 z;
+
+    s32 valid = mFI_Wpos2UtNum(&x, &z, wpos);
+
+    if (valid == FALSE) {
+        return NULL;
+    }
+    return func_8008A4F8_jp(x, z);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A670_jp.s")
 
@@ -906,7 +967,15 @@ u8* func_8008B9F8_jp(s32 blockX, s32 blockZ) {
     return haniwaStep;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008BA74_jp.s")
+s16* func_8008BA74_jp(s32 blockX, s32 blockZ) {
+    s16* bitData = NULL;
+
+    if (mFI_BlockCheck(blockX, blockZ)) {
+        s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
+        bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
+    }
+    return bitData;
+}
 
 u16 func_8008BAEC_jp(s32 blockX, s32 blockZ) {
     u16 bitData = 0;
@@ -959,7 +1028,11 @@ void func_8008BCFC_jp(s16 moveActorIndex, s32 blockX, s32 blockZ) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_MyMoveActorBitData_ON.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008BDCC_jp.s")
+void func_8008BDCC_jp(Actor* actor) {
+    if (actor != NULL) {
+        func_8008BCFC_jp(actor->unk_00A, actor->blockX, actor->blockZ);
+    }
+}
 
 s32 func_8008BE00_jp(FieldMakeMoveActor* moveActorList, s32 listSize) {
     s32 index = -1;
@@ -1250,9 +1323,18 @@ void func_8008CC1C_jp(u16* items) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CCFC_jp.s")
+void func_8008CCFC_jp(s32 bx, s32 bz) {
+    func_8008CC1C_jp(mFI_BkNumtoUtFGTop(bx, bz));
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CD24_jp.s")
+void func_8008CD24_jp(void) {
+    Foreground* fg = &common_data.save.foreground[0][0];
+    s32 i;
+
+    for (i = 0; i != FG_BLOCK_TOTAL_NUM; i++, fg++) {
+        func_8008CC1C_jp(&fg->items[0][0]);
+    }
+}
 
 void func_8008CD74_jp(s32 blockX, s32 blockZ) {
     u16* items = mFI_BkNumtoUtFGTop(blockX, blockZ);
@@ -1269,7 +1351,12 @@ void func_8008CD74_jp(s32 blockX, s32 blockZ) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CE00_jp.s")
+void func_8008CE00_jp(u16* item, u16 replacement, s32 keep) {
+    if (keep == FALSE) {
+        mPB_keep_item(*item);
+    }
+    *item = replacement;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CE38_jp.s")
 

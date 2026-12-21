@@ -201,7 +201,8 @@ typedef struct FieldMakeInfo {
     /* 0x148 */ FieldMakeBlockInfo* blockInfo; // length: BLOCK_TOTAL_NUM
     /* 0x14C */ u16* roomItems;
     /* 0x150 */ void* slotData[4];
-    /* 0x160 */ UNK_TYPE1 unk_160[3];
+    /* 0x160 */ UNK_TYPE1 unk_160[2];
+    /* 0x162 */ u8 streamSlotCount;
     /* 0x163 */ u8 foregroundDirty;
     /* 0x164 */ u8 blockLoadDirty;
     /* 0x165 */ u8 unk_165;
