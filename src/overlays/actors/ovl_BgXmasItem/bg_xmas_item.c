@@ -4,6 +4,7 @@
 #include "m_common_data.h"
 #include "m_field_info.h"
 #include "m_malloc.h"
+#include "libc64/qrand.h"
 #include "bg_item_common.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
@@ -59,7 +60,19 @@ void func_809028A4_jp(void* unused, BgItemTimedEffect* effect) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809028F8_jp.s")
+void func_809028F8_jp(Game_Play* game_play, void* data, BgItemTimedEffect* effect) {
+    extern void func_80906F9C_jp(Game_Play*, void*, u16, xyz_t*, void*, f32*, s32, s32, s32, s32);
+    extern u8 D_8010F4AC_jp[];
+    extern f32 D_FLT_8090BBDC_jp[];
+    s32 i;
+
+    for (i = 0; i < 3; i++, effect++) {
+        if (effect->active) {
+            func_80906F9C_jp(game_play, data, effect->item, &effect->position, D_8010F4AC_jp, D_FLT_8090BBDC_jp, effect->ticks,
+                 0, 0, 0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809029AC_jp.s")
 
@@ -114,9 +127,47 @@ void func_809034A0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
     *zOffset = D_FLT_8090BB54_jp[x & 3][z & 3];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809034E4_jp.s")
+void func_809034E4_jp(u16 item, xyz_t* out, xyz_t* position) {
+    s32 x;
+    s32 z;
+    f32 xOffset;
+    f32 zOffset;
+    xyz_t adjusted;
+    s32 valid = mFI_Wpos2UtNum(&x, &z, *position);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809035B0_jp.s")
+    xyz_t_move(&adjusted, position);
+    if (valid && ((item >= 8 && item < 11) || (item >= 0x2514 && item < 0x251C))) {
+        func_809034A0_jp(&xOffset, &zOffset, x, z);
+        adjusted.x += xOffset;
+        adjusted.z += zOffset;
+    }
+    xyz_t_move(out, &adjusted);
+}
+
+s32 func_809035B0_jp(xyz_t* out, xyz_t* position) {
+    extern u16* func_8008A410_jp(s32, s32);
+    extern void func_809034E4_jp(u16 item, xyz_t* out, xyz_t* position);
+    s32 result = FALSE;
+    UNUSED s32 padBefore;
+    s32 x;
+    s32 z;
+    UNUSED s32 padAfter[1];
+    u16* item;
+
+    if (mFI_Wpos2UtNum(&x, &z, *position)) {
+        item = func_8008A410_jp(x, z);
+        if (item != NULL) {
+            func_809034E4_jp(*item, out, position);
+            result = TRUE;
+        }
+    }
+    if (!result) {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903654_jp.s")
 
@@ -124,9 +175,25 @@ void func_809034A0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903844_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809039FC_jp.s")
+void func_809039FC_jp(BgItemSetEntry* entry) {
+    if (entry->active) {
+        mFI_SetFG_common(entry->item, entry->position, TRUE);
+        entry->active = FALSE;
+        entry->unk_04 = 0;
+        entry->unk_08 = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903A64_jp.s")
+s32 func_80903A64_jp(void) {
+    s32 result = FALSE;
+
+    if (mPr_GetMoneyPower() >= 100) {
+        result = TRUE;
+    } else if (fqrand() < 0.5f) {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903AC4_jp.s")
 
@@ -140,7 +207,12 @@ void func_809034A0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80904220_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_8090477C_jp.s")
+s32 func_8090477C_jp(u16 item, void* data, xyz_t* position, s16 angle) {
+    extern s32 func_80904220_jp(u16, void*, xyz_t*, s16, xyz_t*, s32);
+    xyz_t result;
+
+    return func_80904220_jp(item, data, position, angle, &result, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809047B8_jp.s")
 
@@ -170,11 +242,26 @@ void func_809034A0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80905924_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809059E0_jp.s")
+void func_809059E0_jp(BgItemActionEntry* entry) {
+    s32 i;
+
+    for (i = 0; i < 3; i++, entry++) {
+        if (entry->active && entry->action != NULL) {
+            entry->action(entry);
+            entry->action = NULL;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80905A48_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80905BA4_jp.s")
+void func_80905BA4_jp(BgItemActionEntry* entry) {
+    if (entry->active) {
+        entry->active = FALSE;
+        entry->unk_04 = 0;
+        entry->action = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80905BC4_jp.s")
 

@@ -4,6 +4,7 @@
 #include "m_common_data.h"
 #include "m_field_info.h"
 #include "m_malloc.h"
+#include "libc64/qrand.h"
 #include "bg_item_common.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
@@ -59,7 +60,19 @@ void func_8090DCB4_jp(void* unused, BgItemTimedEffect* effect) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090DD08_jp.s")
+void func_8090DD08_jp(Game_Play* game_play, void* data, BgItemTimedEffect* effect) {
+    extern void func_809123AC_jp(Game_Play*, void*, u16, xyz_t*, void*, f32*, s32, s32, s32, s32);
+    extern u8 D_8010F4AC_jp[];
+    extern f32 D_FLT_80916B14_jp[];
+    s32 i;
+
+    for (i = 0; i < 3; i++, effect++) {
+        if (effect->active) {
+            func_809123AC_jp(game_play, data, effect->item, &effect->position, D_8010F4AC_jp, D_FLT_80916B14_jp, effect->ticks,
+                 0, 0, 0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090DDBC_jp.s")
 
@@ -114,9 +127,47 @@ void func_8090E8B0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
     *zOffset = D_FLT_80916A8C_jp[x & 3][z & 3];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090E8F4_jp.s")
+void func_8090E8F4_jp(u16 item, xyz_t* out, xyz_t* position) {
+    s32 x;
+    s32 z;
+    f32 xOffset;
+    f32 zOffset;
+    xyz_t adjusted;
+    s32 valid = mFI_Wpos2UtNum(&x, &z, *position);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090E9C0_jp.s")
+    xyz_t_move(&adjusted, position);
+    if (valid && ((item >= 8 && item < 11) || (item >= 0x2514 && item < 0x251C))) {
+        func_8090E8B0_jp(&xOffset, &zOffset, x, z);
+        adjusted.x += xOffset;
+        adjusted.z += zOffset;
+    }
+    xyz_t_move(out, &adjusted);
+}
+
+s32 func_8090E9C0_jp(xyz_t* out, xyz_t* position) {
+    extern u16* func_8008A410_jp(s32, s32);
+    extern void func_8090E8F4_jp(u16 item, xyz_t* out, xyz_t* position);
+    s32 result = FALSE;
+    UNUSED s32 padBefore;
+    s32 x;
+    s32 z;
+    UNUSED s32 padAfter[1];
+    u16* item;
+
+    if (mFI_Wpos2UtNum(&x, &z, *position)) {
+        item = func_8008A410_jp(x, z);
+        if (item != NULL) {
+            func_8090E8F4_jp(*item, out, position);
+            result = TRUE;
+        }
+    }
+    if (!result) {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090EA64_jp.s")
 
@@ -124,9 +175,25 @@ void func_8090E8B0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090EC54_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090EE0C_jp.s")
+void func_8090EE0C_jp(BgItemSetEntry* entry) {
+    if (entry->active) {
+        mFI_SetFG_common(entry->item, entry->position, TRUE);
+        entry->active = FALSE;
+        entry->unk_04 = 0;
+        entry->unk_08 = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090EE74_jp.s")
+s32 func_8090EE74_jp(void) {
+    s32 result = FALSE;
+
+    if (mPr_GetMoneyPower() >= 100) {
+        result = TRUE;
+    } else if (fqrand() < 0.5f) {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090EED4_jp.s")
 
@@ -140,7 +207,12 @@ void func_8090E8B0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090F630_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090FB8C_jp.s")
+s32 func_8090FB8C_jp(u16 item, void* data, xyz_t* position, s16 angle) {
+    extern s32 func_8090F630_jp(u16, void*, xyz_t*, s16, xyz_t*, s32);
+    xyz_t result;
+
+    return func_8090F630_jp(item, data, position, angle, &result, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090FBC8_jp.s")
 
@@ -170,11 +242,26 @@ void func_8090E8B0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910D34_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910DF0_jp.s")
+void func_80910DF0_jp(BgItemActionEntry* entry) {
+    s32 i;
+
+    for (i = 0; i < 3; i++, entry++) {
+        if (entry->active && entry->action != NULL) {
+            entry->action(entry);
+            entry->action = NULL;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910E58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910FB4_jp.s")
+void func_80910FB4_jp(BgItemActionEntry* entry) {
+    if (entry->active) {
+        entry->active = FALSE;
+        entry->unk_04 = 0;
+        entry->action = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910FD4_jp.s")
 
