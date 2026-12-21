@@ -15,6 +15,8 @@
 #include "sys_math_atan.h"
 #include "macros.h"
 
+void func_808B8094_jp(Actor* actor);
+
 extern ClObjPipe_Init Player_actor_OcInfoData_forStand;
 #if 0
 ClObjPipe_Init Player_actor_OcInfoData_forStand = { { OC1_1 | OC1_TYPE_8 | OC1_TYPE_10 | OC1_TYPE_20, OC2_TYPE_8, COLSHAPE_TRIS }, { ELEM_FLAG_1 }, { { 0x14, 0x3C, 0, { 0, 0, 0 } } } };
@@ -1067,13 +1069,45 @@ void func_808B7E6C_jp(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8094_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B80D0_jp.s")
+void func_808B80D0_jp(Actor* actor) {
+    extern s32 func_808C3FE0_jp(Game*, Actor*, xyz_t*, s32);
+    extern void func_800B321C_jp(Game*);
+    Player* player = (Player*)actor;
+
+    func_808C3FE0_jp(gamePT, player->demoTargetActor, &player->demoTargetPosition, 2);
+    func_800B321C_jp(gamePT);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8114_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B81B4_jp.s")
+s32 func_808B81B4_jp(Actor* actor) {
+    extern Actor* func_808B4428_jp(Actor*);
+    Player* player = (Player*)actor;
+    Actor* target = func_808B4428_jp(actor);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8204_jp.s")
+    if (target != NULL) {
+        player->demoTargetActor = target;
+        mDemo_Request(5, actor, func_808B8094_jp);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+s32 func_808B8204_jp(Actor* actor, Actor* target, xyz_t* position) {
+    extern s32 func_800B21E0_jp(void);
+    Player* player = (Player*)actor;
+
+    if (!func_800B21E0_jp()) {
+        player->demoTargetActor = target;
+        player->demoTargetPosition = *position;
+        mDemo_Request(1, actor, func_808B80D0_jp);
+        return TRUE;
+    }
+
+    player->unk_11AC = player->unk_11B4;
+    player->unk_11B0 = TRUE;
+    return FALSE;
+}
 
 // clang-format off
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_SetFootMark_for_settle_main.s")
@@ -1106,11 +1140,48 @@ void func_808B856C_jp(Actor* actor, s32 animIndex, f32 rodSpeed, f32 morphSpeed,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8628_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8730_jp.s")
+void func_808B8730_jp(Player* player, xyz_t* pos) {
+    extern void func_808B8628_jp(Player*, xyz_t*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8778_jp.s")
+    if (player->unk_0F44) {
+        *pos = player->unk_0F38;
+    } else {
+        func_808B8628_jp(player, pos);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B87C8_jp.s")
+s32 func_808B8778_jp(s32 index) {
+    extern s8 D_808DE75C_jp[];
+    extern s32 func_800B3A74_jp(void);
+
+    if (func_800B3A74_jp()) {
+        s32 valid = index >= 0;
+
+        if (valid) {
+            valid = index < 105;
+        }
+
+        if (valid) {
+            return D_808DE75C_jp[index];
+        }
+    }
+    return FALSE;
+}
+
+s32 func_808B87C8_jp(s32 index) {
+    extern s8 D_808DE7C8_jp[];
+
+    s32 valid = index >= 0;
+
+    if (valid) {
+        valid = index < 105;
+    }
+
+    if (valid) {
+        return D_808DE7C8_jp[index];
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B87FC_jp.s")
 

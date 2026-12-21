@@ -173,7 +173,10 @@ typedef struct Player {
     /* 0x0F20 */ s8 unk_0F20;
     /* 0x0F21 */ u8 unk_0F21[7];
     /* 0x0F28 */ Actor* fishingRodActor;
-    /* 0x0F2C */ UNK_TYPE1 unk_0F2C[0x20];
+    /* 0x0F2C */ u8 unk_0F2C[0xC];
+    /* 0x0F38 */ xyz_t unk_0F38;
+    /* 0x0F44 */ s32 unk_0F44;
+    /* 0x0F48 */ u8 unk_0F48[4];
     /* 0x0F4C */ ClObjTris colliderTris1;
     /* 0x0F60 */ UNK_TYPE1 unk_0F60[0x44];
     /* 0x0FA4 */ ClObjTris colliderTris2;
@@ -187,7 +190,14 @@ typedef struct Player {
     /* 0x1134 */ s8 unk_1134;
     /* 0x1135 */ u8 unk_1135[0x114E - 0x1135];
     /* 0x114E */ u8 unk_114E;
-    /* 0x114F */ u8 unk_114F[0x11B7 - 0x114F];
+    /* 0x114F */ u8 unk_114F[0x119C - 0x114F];
+    /* 0x119C */ xyz_t demoTargetPosition;
+    /* 0x11A8 */ Actor* demoTargetActor;
+    /* 0x11AC */ u16 unk_11AC;
+    /* 0x11AE */ u8 unk_11AE[2];
+    /* 0x11B0 */ s32 unk_11B0;
+    /* 0x11B4 */ u16 unk_11B4;
+    /* 0x11B6 */ u8 unk_11B6;
     /* 0x11B7 */ s8 unk_11B7;
     /* 0x11B8 */ u8 unk_11B8[0x122C - 0x11B8];
     /* 0x122C */ PlayerUnk122CFunc unk_122C;
