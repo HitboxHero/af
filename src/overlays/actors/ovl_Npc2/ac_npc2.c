@@ -1,4 +1,17 @@
 #include "audio.h"
+#include "overlays/actors/ovl_Tools/ac_tools.h"
+
+typedef struct NpcDrawJointView {
+    Actor actor;
+    u8 unk_174[0x848 - 0x174];
+    ToolActor* leftTool;
+    xyz_t leftHandPosition;
+    u8 unk_858[8];
+    ToolActor* rightTool;
+    xyz_t rightHandPosition;
+    u8 unk_870[0x18];
+    xyz_t feet[2];
+} NpcDrawJointView;
 
 typedef struct NpcFaceFrame {
     u8 texture;
@@ -862,13 +875,37 @@ void func_809998D8_jp(void* arg0, NpcMatrixRotationView* npc, void* arg2) {
     Matrix_RotateY(npc->y, 1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099991C_jp.s")
+s32 func_8099991C_jp(Game_Play* play, SkeletonInfoR* skeleton, s32 joint, Gfx** shape, u8* flags, void* arg, s_xyz* rotation, xyz_t* position) {
+    extern void (*D_809A2AC8_jp[])(Game_Play*, void*, xyz_t*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999968_jp.s")
+    D_809A2AC8_jp[joint](play, arg, position);
+    return TRUE;
+}
+
+void func_80999968_jp(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
+    extern xyz_t D_809A2ABC_jp;
+    ToolActor* tool;
+
+    Matrix_Position(&D_809A2ABC_jp, &npc->rightHandPosition);
+    tool = npc->rightTool;
+    if (tool != NULL) {
+        f32 scale = 1.0f / (npc->actor.scale.x * 100.0f);
+
+        Matrix_push();
+        Matrix_scale(scale, scale, scale, MTXMODE_APPLY);
+        Matrix_get(&tool->unk178);
+        tool->unk1B8 = TRUE;
+        Matrix_pull();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999A0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999AA4_jp.s")
+void func_80999AA4_jp(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
+    extern xyz_t D_809A2ABC_jp;
+
+    Matrix_Position(&D_809A2ABC_jp, &npc->feet[joint == 9]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999AEC_jp.s")
 
