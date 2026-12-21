@@ -17,15 +17,27 @@ typedef void (*My_RoomActionFunc)(struct My_Room*, struct Game_Play*);
 
 typedef struct My_Room {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ u8 unk_174[0x3E8 - 0x174];
+    /* 0x174 */ s16 unk_174;
+    /* 0x176 */ u8 unk_176[0x3E8 - 0x176];
     /* 0x3E8 */ s16 interactionState;
-    /* 0x3EA */ u8 unk_3EA[0x4AC - 0x3EA];
+    /* 0x3EA */ u8 unk_3EA[6];
+    /* 0x3F0 */ s16 furnitureInteraction;
+    /* 0x3F2 */ s16 selectedFurniture;
+    /* 0x3F4 */ u8 unk_3F4[0x424 - 0x3F4];
+    /* 0x424 */ s32 furnitureSlots[14];
+    /* 0x45C */ u8 unk_45C[0x4AC - 0x45C];
     /* 0x4AC */ s32 furnitureCount;
     /* 0x4B0 */ u8 unk_4B0[0x30];
 } My_Room; // size = 0x4E0
 
 typedef struct FurnitureActor {
-    /* 0x000 */ UNK_TYPE1 unk_000[0x134];
+    /* 0x000 */ u8 unk_000[4];
+    /* 0x004 */ s32 slot;
+    /* 0x008 */ xyz_t soundPosition;
+    /* 0x014 */ u8 unk_014[0x12C - 0x14];
+    /* 0x12C */ u8 unk_12C;
+    /* 0x12D */ u8 switchChanged;
+    /* 0x12E */ u8 unk_12E[6];
     /* 0x134 */ SkeletonInfoR skeletonInfo;
     /* 0x1A4 */ s_xyz jointTable[9];
     /* 0x1DA */ s_xyz morphTable[9];

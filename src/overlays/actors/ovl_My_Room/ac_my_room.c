@@ -5,6 +5,23 @@
 #include "m_demo.h"
 #include "m_msg_main.h"
 #include "m_room_type.h"
+
+typedef struct RoomFurnitureEntry {
+    u8 unk_000[0x73A];
+    u16 item;
+    s16 interaction;
+    u8 unk_73E[2];
+} RoomFurnitureEntry;
+
+extern RoomFurnitureEntry* D_80947560_jp;
+s32 func_80937DB0_jp(My_Room*, s32);
+RoomFurnitureEntry* func_8093919C_jp(My_Room*);
+void func_809391C8_jp(My_Room*, s16);
+s32 func_8009E970_jp(MessageWindow*);
+s32 func_8009E990_jp(MessageWindow*);
+s32 func_80937E70_jp(My_Room*, s32);
+s32 func_800B26E8_jp(struct Game_Play*);
+
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -168,9 +185,23 @@ void func_80937C84_jp(u16 objectId) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937DB0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937E70_jp.s")
+s32 func_80937E70_jp(My_Room* room, s32 id) {
+    s32 i;
+    s32* slot = room->furnitureSlots;
+    for (i = 0; i < 14; i++, slot++) {
+        if (*slot == id) {
+            func_80937DB0_jp(room, i);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937EC0_jp.s")
+void func_80937EC0_jp(My_Room* room, FurnitureActor* furniture) {
+    furniture->switchChanged = 0;
+    furniture->unk_12C = 0;
+    func_80937E70_jp(room, furniture->slot);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937EEC_jp.s")
 
@@ -226,9 +257,14 @@ void func_80937C84_jp(u16 objectId) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939050_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093919C_jp.s")
+RoomFurnitureEntry* func_8093919C_jp(My_Room* room) {
+    s32 index = room->selectedFurniture;
+    return &D_80947560_jp[index];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809391C8_jp.s")
+void func_809391C8_jp(My_Room* room, s16 interaction) {
+    func_8093919C_jp(room)->interaction = interaction;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809391F0_jp.s")
 
@@ -241,16 +277,12 @@ void func_80937C84_jp(u16 objectId) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939350_jp.s")
 
 void func_809394F4_jp(My_Room* room, Game_Play* play) {
-    extern s32 func_8009E990_jp(MessageWindow*);
-
     if (func_8009E990_jp(mMsg_Get_base_window_p())) {
         room->interactionState = 10;
     }
 }
 
 void func_80939534_jp(My_Room* room, Game_Play* play) {
-    extern s32 func_8009E990_jp(MessageWindow*);
-
     if (func_8009E990_jp(mMsg_Get_base_window_p())) {
         room->interactionState = 10;
     }
@@ -276,11 +308,31 @@ void func_809395B8_jp(My_Room* room, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939694_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809396A4_jp.s")
+void func_809396A4_jp(My_Room* room, Game_Play* play) {
+    if (room->furnitureInteraction == 1) {
+        s32 index = room->selectedFurniture;
+        RoomFurnitureEntry* entry = &D_80947560_jp[index];
+
+        if (entry->interaction == 0) {
+            room->furnitureInteraction = 0;
+            room->interactionState = 0;
+        }
+    } else {
+        room->interactionState = 0;
+        room->selectedFurniture = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939708_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939714_jp.s")
+void func_80939714_jp(My_Room* room, Game_Play* play) {
+    if (func_8009E990_jp(mMsg_Get_base_window_p()) || func_8009E970_jp(mMsg_Get_base_window_p())) {
+        if (func_800B26E8_jp(play)) {
+            func_809391C8_jp(room, 5);
+            room->interactionState = 9;
+        }
+    }
+}
 
 void func_80939788_jp(My_Room* room, Game_Play* play) {
     if (mDemo_CheckDemo() == FALSE) {
@@ -324,11 +376,30 @@ void func_80939CFC_jp(My_Room* room, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939DF4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939EA4_jp.s")
+void func_80939EA4_jp(My_Room* room, Game_Play* play) {
+    if (room->furnitureInteraction == 1) {
+        s32 index = room->selectedFurniture;
+        RoomFurnitureEntry* entry = &D_80947560_jp[index];
+
+        if (entry->interaction == 0) {
+            room->unk_174 = 0;
+            room->furnitureInteraction = 0;
+            room->interactionState = 0;
+        }
+    } else {
+        room->interactionState = 0;
+        room->selectedFurniture = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939F0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939F18_jp.s")
+void func_80939F18_jp(My_Room* room, Game_Play* play) {
+    if (func_8009E990_jp(mMsg_Get_base_window_p()) || func_8009E970_jp(mMsg_Get_base_window_p())) {
+        func_809391C8_jp(room, 5);
+        room->interactionState = 25;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939F80_jp.s")
 
@@ -415,7 +486,12 @@ u8* func_8093B418_jp(Actor* actor) {
     return mRmTp_GetMelodyData();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B43C_jp.s")
+void func_8093B43C_jp(FurnitureActor* furniture, Actor* actor, u8 track) {
+    if (furniture->switchChanged != 0) {
+        sAdo_FurnitureInst((s32)furniture, track, (s32)func_8093B418_jp(actor), &furniture->soundPosition);
+    }
+    sAdo_FurnitureInstPos((s32)furniture, &furniture->soundPosition);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B498_jp.s")
 
