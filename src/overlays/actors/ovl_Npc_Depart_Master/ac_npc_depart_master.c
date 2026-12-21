@@ -2,6 +2,8 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_field_info.h"
+#include "m_player_lib.h"
 #include "m_common_data.h"
 #include "m_collision_bg.h"
 #include "m_demo.h"
@@ -83,7 +85,15 @@ void func_809AAA58_jp(void) {
     mDemo_Set_ListenAble();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AAA80_jp.s")
+void func_809AAA80_jp(Npc_Depart_Master* self, Game_Play* play) {
+    extern void func_80061280_jp(Game_Play*, struct Player*, xyz_t*, s32);
+    xyz_t position;
+    struct Player* player = get_player_actor_withoutCheck(play);
+
+    mFI_UtNum2CenterWpos(&position, self->destinationTileX, self->destinationTileZ);
+    position.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(position, -40.0f);
+    func_80061280_jp(play, player, &position, 5);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AAB00_jp.s")
 
@@ -142,9 +152,19 @@ void func_809AAE20_jp(u16 item, s32 slot) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AAF8C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AB0CC_jp.s")
+void func_809AB0CC_jp(Npc_Depart_Master* self, Actor* player) {
+    extern s32 func_809AA690_jp(xyz_t position);
+    Actor* actor = &self->actor;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AB148_jp.s")
+    self->zone = func_809AA690_jp(actor->world.pos);
+    if (player != NULL) {
+        self->playerZone = func_809AA690_jp(player->world.pos);
+    }
+}
+
+void func_809AB148_jp(Npc_Depart_Master* self) {
+    self->playerAngle = self->actor.yawTowardsPlayer;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AB158_jp.s")
 
@@ -156,11 +176,44 @@ void func_809AAE20_jp(u16 item, s32 slot) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AB41C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AB518_jp.s")
+s32 func_809AB518_jp(u16 item) {
+    s32 result = FALSE;
+    switch ((item & 0xF000) >> 12) {
+        case 1:
+            result = TRUE;
+            break;
+        case 2:
+            switch ((item & 0xF00) >> 8) {
+                case 4:
+                case 6:
+                case 7:
+                    result = TRUE;
+                    break;
+                case 2:
+                    if (item != 0x2200 && item != 0x2201 && item != 0x2202 && item != 0x2203) {
+                        result = TRUE;
+                    }
+                    break;
+            }
+            break;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AB5B4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AB604_jp.s")
+s32 func_809AB604_jp(u16 item) {
+    extern s32 func_800B37AC_jp(u16*);
+    UNUSED u32 pad;
+    s32 result = FALSE;
+    s32 slot = func_800B37AC_jp(&item);
+
+    if (slot != -1) {
+        mPr_SetPossessionItem(common_data.privateInfo, slot, item, mPr_ITEM_COND_NORMAL);
+        result = TRUE;
+    }
+    return result;
+}
 
 s32 func_809AB658_jp(s32 message) {
     if (message < 0) {
