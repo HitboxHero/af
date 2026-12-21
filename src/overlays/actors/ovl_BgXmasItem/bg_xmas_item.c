@@ -1,6 +1,10 @@
 #include "bg_xmas_item.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_field_info.h"
+#include "m_malloc.h"
+#include "bg_item_common.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void bXI_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -30,35 +34,85 @@ ActorProfile BgXmasItem_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80902430_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809025B4_jp.s")
+void func_809025B4_jp(void) {
+    if (common_data.clip.unk_074 != NULL) {
+        zelda_free(common_data.clip.unk_074);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809025E4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80902768_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809028A4_jp.s")
+void func_809028A4_jp(void* unused, BgItemTimedEffect* effect) {
+    s32 i;
+
+    for (i = 0; i < 3; i++, effect++) {
+        if (effect->active != 0) {
+            effect->frames++;
+            if (effect->ticks < 20) {
+                effect->active = FALSE;
+            } else {
+                effect->ticks -= 20;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809028F8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809029AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80902D38_jp.s")
+s32 func_80902D38_jp(void* table, xyz_t* position, s16 angle) {
+    s32 result = FALSE;
+    u16* item = mFI_GetUnitFG(*position);
+
+    if (item != NULL) {
+        extern s32 func_809029AC_jp(void* table, u16 item, xyz_t* position, s16 angle);
+
+        result = func_809029AC_jp(table, *item, position, angle);
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80902DA8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80902DF0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80902F28_jp.s")
+s32 func_80902F28_jp(Gfx** gfx, Color_RGBA8* unused) {
+    gDPPipeSync((*gfx)++);
+    gDPSetPrimColor((*gfx)++, 0, 128, 255, 255, 255, 255);
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80902F70_jp.s")
+s32 func_80902F70_jp(Gfx** gfx, Color_RGBA8* color) {
+    gDPPipeSync((*gfx)++);
+    gDPSetPrimColor((*gfx)++, 0, 128, color->r, color->g, color->b, color->a);
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80902FD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_8090321C_jp.s")
+void func_8090321C_jp(BgItemRestoreEntry* entry) {
+    s32 i;
+
+    for (i = 0; i < 5; i++, entry++) {
+        if (entry->active != 0) {
+            mFI_SetFG_common(entry->item - 7, entry->position, TRUE);
+            entry->active = FALSE;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809032A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809034A0_jp.s")
+void func_809034A0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
+    extern f32 D_FLT_8090BB14_jp[4][4];
+    extern f32 D_FLT_8090BB54_jp[4][4];
+
+    *xOffset = D_FLT_8090BB14_jp[x & 3][z & 3];
+    *zOffset = D_FLT_8090BB54_jp[x & 3][z & 3];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809034E4_jp.s")
 
@@ -226,12 +280,24 @@ ActorProfile BgXmasItem_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/bXI_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/bXI_actor_dt.s")
+void bXI_actor_dt(Actor* thisx, Game_Play* game_play) {
+    extern void func_809086F8_jp(Game_Play* game_play, Actor* actor, void* data);
+    BgXmasItem* self = (BgXmasItem*)thisx;
+
+    func_809086F8_jp(game_play, thisx, self->itemData);
+    func_809025B4_jp();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80909C48_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/bXI_actor_move.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/bXI_actor_draw.s")
+void bXI_actor_draw(Actor* thisx, Game_Play* game_play) {
+    extern void func_80909674_jp(Game_Play* game_play, void* data, void* table);
+    extern u8 D_8090B914_jp[];
+    BgXmasItem* self = (BgXmasItem*)thisx;
+
+    func_80909674_jp(game_play, self->itemData, D_8090B914_jp);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80909E78_jp.s")
