@@ -13,6 +13,25 @@ extern mCoBG_unkStructUnion l_edge_ut;
 
 extern FieldMakeInfo* g_fdinfo;
 
+typedef struct FieldLoadRequest {
+    s32 pending;
+    s32 slot;
+    RomOffset romStart;
+    s32 romSize;
+} FieldLoadRequest;
+
+typedef struct FieldLoadedBlock {
+    s32 blockX;
+    s32 blockZ;
+    void* loadedData;
+} FieldLoadedBlock;
+
+extern FieldLoadRequest B_8013A270_jp[4];
+void func_80088CE4_jp(FieldLoadRequest* request);
+s32 func_80088D78_jp(FieldLoadRequest* request);
+void func_80088E74_jp(FieldLoadRequest* request);
+void func_8008B29C_jp(void);
+
 void mFI_ClearFieldData(void) {
     g_fdinfo = NULL;
 }
@@ -329,31 +348,84 @@ void mFI_BkandUtNum2CenterWpos(xyz_t* wpos, s32 blockX, s32 blockZ, s32 utX, s32
     wpos->z += FI_UT_WORLDSIZE_HALF_Z_F;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088CBC_jp.s")
+FieldLoadedBlock* func_80088CBC_jp(void) {
+    return (FieldLoadedBlock*)((u8*)g_fdinfo + 8);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088CD0_jp.s")
+void* func_80088CD0_jp(void) {
+    FieldMakeInfo* info = g_fdinfo;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088CE4_jp.s")
+    return (u8*)info + 0x48;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088D00_jp.s")
+void func_80088CE4_jp(FieldLoadRequest* request) {
+    request->pending = FALSE;
+    request->slot = -1;
+    request->romStart = 0;
+    request->romSize = 0;
+}
+
+void func_80088D00_jp(s32 slot) {
+    func_80088CE4_jp(&B_8013A270_jp[slot]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088D30_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088D78_jp.s")
+s32 func_80088D78_jp(FieldLoadRequest* request) {
+    s32 result = FALSE;
+
+    if (request->slot == -1) {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088D9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088E08_jp.s")
+void func_80088E08_jp(s32 slot, RomOffset romStart, s32 romSize) {
+    FieldLoadRequest* request = &B_8013A270_jp[slot];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088E34_jp.s")
+    request->pending = TRUE;
+    request->slot = slot;
+    request->romStart = romStart;
+    request->romSize = romSize;
+}
+
+s32 func_80088E34_jp(s32 slot) {
+    FieldLoadRequest* request = &B_8013A270_jp[slot];
+    s32 result = FALSE;
+
+    if (request->pending == FALSE && request->slot != -1) {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088E74_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088F14_jp.s")
+void func_80088F14_jp(void) {
+    FieldLoadRequest* request = B_8013A270_jp;
+    s32 slot;
+
+    for (slot = 0; slot != 4; slot++, request++) {
+        if (request->pending == TRUE) {
+            func_80088E74_jp(request);
+            func_8008B29C_jp();
+            (*(u8*)&common_data.unk_107B4) |= 1 << request->slot;
+            request->pending = FALSE;
+            break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088F94_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008902C_jp.s")
+s32 func_8008902C_jp(xyz_t wpos) {
+    s32 blockX;
+    s32 blockZ;
+
+    return mFI_Wpos2BlockNum(&blockX, &blockZ, wpos);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008907C_jp.s")
 
