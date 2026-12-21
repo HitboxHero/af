@@ -5,6 +5,8 @@
 #include "m_actor.h"
 #include "unk.h"
 
+struct Anmhome_c;
+
 struct Game_Play;
 struct Event_Manager;
 
@@ -17,10 +19,19 @@ typedef struct EventManagerPlayerBlock {
     s32 lastBz;
 } EventManagerPlayerBlock;
 
+typedef struct EventManagerFieldInfo {
+    s32 bzMax;
+    s32 bxMax;
+    struct Anmhome_c* reservations;
+    s32 reservationCount;
+} EventManagerFieldInfo;
+
 typedef struct Event_Manager {
     /* 0x000 */ Actor actor;
     /* 0x174 */ EventManagerPlayerBlock playerBlock;
-    /* 0x184 */ u8 unk_184[0xCC];
+    /* 0x184 */ u8 unk_184[0x1E8 - 0x184];
+    /* 0x1E8 */ EventManagerFieldInfo fieldInfo;
+    /* 0x1F8 */ u8 unk_1F8[0x250 - 0x1F8];
 } Event_Manager; // size = 0x250
 
 #endif
