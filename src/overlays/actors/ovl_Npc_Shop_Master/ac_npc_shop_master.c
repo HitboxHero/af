@@ -320,7 +320,14 @@ void func_809CBAA8_jp(Npc_Shop_Master* unused) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CCF28_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD038_jp.s")
+void func_809CD038_jp(Npc_Shop_Master* self, Game_Play* play) {
+    extern void func_809CDFF4_jp(Npc_Shop_Master*, Game_Play*, s32);
+
+    if (mDemo_Get_OrderValue(4, 9) != 0) {
+        mDemo_Set_OrderValue(4, 9, 0);
+        func_809CDFF4_jp(self, play, 0x18);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD088_jp.s")
 
@@ -348,35 +355,75 @@ void func_809CBAA8_jp(Npc_Shop_Master* unused) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD8D8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD94C_jp.s")
+void func_809CD94C_jp(Npc_Shop_Master* self, Game_Play* play) {
+    func_809CADB0_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD970_jp.s")
+void func_809CD970_jp(Npc_Shop_Master* self, Game_Play* play) {
+    self->nextZone = self->zone;
+    func_809CAD90_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD998_jp.s")
+void func_809CD998_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+    func_809CADB0_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD9D0_jp.s")
+void func_809CD9D0_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDA00_jp.s")
+void func_809CDA00_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+    func_809CAD90_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDA38_jp.s")
+void func_809CDA38_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDA68_jp.s")
+void func_809CDA68_jp(Npc_Shop_Master* self, Game_Play* play) {
+    extern void func_8009D4F0_jp(MessageWindow* window);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDA98_jp.s")
+    func_8009D4F0_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDAD8_jp.s")
+void func_809CDA98_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mSM_open_submenu(&play->submenu, SUBMENU_PROGRAM_1, 5, 0);
+    self->nextAction = 0xC;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDB08_jp.s")
+void func_809CDAD8_jp(Npc_Shop_Master* self, Game_Play* play) {
+    extern void func_8009D620_jp(MessageWindow* window);
+
+    func_8009D620_jp(mMsg_Get_base_window_p());
+}
+
+void func_809CDB08_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDB38_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDC1C_jp.s")
+void func_809CDC1C_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDC4C_jp.s")
+void func_809CDC4C_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mSM_open_submenu(&play->submenu, SUBMENU_PROGRAM_CATALOG, 0, 0);
+    self->nextAction = 0x15;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDC8C_jp.s")
+void func_809CDC8C_jp(Npc_Shop_Master* self, Game_Play* play) {
+    extern u32 func_800C0194_jp(u16 item);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDCC4_jp.s")
+    func_809CAF58_jp(func_800C0194_jp(self->unk_95E), 3);
+}
+
+void func_809CDCC4_jp(Npc_Shop_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+    func_809CAD90_jp(self);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDCFC_jp.s")
 
@@ -386,25 +433,57 @@ void func_809CBAA8_jp(Npc_Shop_Master* unused) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDE64_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDEA0_jp.s")
+void func_809CDEA0_jp(Npc_Shop_Master* self, Game_Play* play) {
+    self->offeredItem = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDEB0_jp.s")
+void func_809CDEB0_jp(Npc_Shop_Master* self, Game_Play* play) {
+    func_809CAD90_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDED4_jp.s")
+void func_809CDED4_jp(Npc_Shop_Master* self, Game_Play* play) {
+    extern void func_8009E9E8_jp(MessageWindow* window);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDF04_jp.s")
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDF28_jp.s")
+void func_809CDF04_jp(Npc_Shop_Master* self, Game_Play* play) {
+    func_809CAD90_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDF4C_jp.s")
+void func_809CDF28_jp(Npc_Shop_Master* self, Game_Play* play) {
+    func_809CADB0_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDF70_jp.s")
+void func_809CDF4C_jp(Npc_Shop_Master* self, Game_Play* play) {
+    func_809CADDC_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDF94_jp.s")
+void func_809CDF70_jp(Npc_Shop_Master* self, Game_Play* play) {
+    func_809CAD90_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDFC4_jp.s")
+void func_809CDF94_jp(Npc_Shop_Master* self, Game_Play* play) {
+    extern void func_8009EA04_jp(MessageWindow* window);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CDFF4_jp.s")
+    func_8009EA04_jp(mMsg_Get_base_window_p());
+}
+
+void func_809CDFC4_jp(Npc_Shop_Master* self, Game_Play* play, s32 action) {
+    extern Npc_Shop_MasterActionFunc D_809CE7E0_jp[];
+
+    D_809CE7E0_jp[action](self, play);
+}
+
+void func_809CDFF4_jp(Npc_Shop_Master* self, Game_Play* play, s32 action) {
+    extern Npc_Shop_MasterActionFunc D_809CE88C_jp[];
+    extern void func_809CAAB4_jp(Npc_Shop_Master*, s32);
+
+    self->action = action;
+    self->actionFunc = D_809CE88C_jp[action];
+    func_809CAAB4_jp(self, action);
+    func_809CDFC4_jp(self, play, action);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CE048_jp.s")
 

@@ -321,7 +321,14 @@ void func_809A6FFC_jp(Npc_Conv_Master* unused) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A847C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A858C_jp.s")
+void func_809A858C_jp(Npc_Conv_Master* self, Game_Play* play) {
+    extern void func_809A9548_jp(Npc_Conv_Master*, Game_Play*, s32);
+
+    if (mDemo_Get_OrderValue(4, 9) != 0) {
+        mDemo_Set_OrderValue(4, 9, 0);
+        func_809A9548_jp(self, play, 0x18);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A85DC_jp.s")
 
@@ -349,35 +356,75 @@ void func_809A6FFC_jp(Npc_Conv_Master* unused) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8E2C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8EA0_jp.s")
+void func_809A8EA0_jp(Npc_Conv_Master* self, Game_Play* play) {
+    func_809A6304_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8EC4_jp.s")
+void func_809A8EC4_jp(Npc_Conv_Master* self, Game_Play* play) {
+    self->nextZone = self->zone;
+    func_809A62E4_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8EEC_jp.s")
+void func_809A8EEC_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+    func_809A6304_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8F24_jp.s")
+void func_809A8F24_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8F54_jp.s")
+void func_809A8F54_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+    func_809A62E4_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8F8C_jp.s")
+void func_809A8F8C_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8FBC_jp.s")
+void func_809A8FBC_jp(Npc_Conv_Master* self, Game_Play* play) {
+    extern void func_8009D4F0_jp(MessageWindow* window);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8FEC_jp.s")
+    func_8009D4F0_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A902C_jp.s")
+void func_809A8FEC_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mSM_open_submenu(&play->submenu, SUBMENU_PROGRAM_1, 5, 0);
+    self->nextAction = 0xC;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A905C_jp.s")
+void func_809A902C_jp(Npc_Conv_Master* self, Game_Play* play) {
+    extern void func_8009D620_jp(MessageWindow* window);
+
+    func_8009D620_jp(mMsg_Get_base_window_p());
+}
+
+void func_809A905C_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A908C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A9170_jp.s")
+void func_809A9170_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A91A0_jp.s")
+void func_809A91A0_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mSM_open_submenu(&play->submenu, SUBMENU_PROGRAM_CATALOG, 0, 0);
+    self->nextAction = 0x15;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A91E0_jp.s")
+void func_809A91E0_jp(Npc_Conv_Master* self, Game_Play* play) {
+    extern u32 func_800C0194_jp(u16 item);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A9218_jp.s")
+    func_809A64AC_jp(func_800C0194_jp(self->unk_95E), 3);
+}
+
+void func_809A9218_jp(Npc_Conv_Master* self, Game_Play* play) {
+    mDemo_Set_OrderValue(4, 9, 0);
+    func_809A62E4_jp(self);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A9250_jp.s")
 
@@ -387,25 +434,57 @@ void func_809A6FFC_jp(Npc_Conv_Master* unused) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A93B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A93F4_jp.s")
+void func_809A93F4_jp(Npc_Conv_Master* self, Game_Play* play) {
+    self->offeredItem = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A9404_jp.s")
+void func_809A9404_jp(Npc_Conv_Master* self, Game_Play* play) {
+    func_809A62E4_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A9428_jp.s")
+void func_809A9428_jp(Npc_Conv_Master* self, Game_Play* play) {
+    extern void func_8009E9E8_jp(MessageWindow* window);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A9458_jp.s")
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A947C_jp.s")
+void func_809A9458_jp(Npc_Conv_Master* self, Game_Play* play) {
+    func_809A62E4_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A94A0_jp.s")
+void func_809A947C_jp(Npc_Conv_Master* self, Game_Play* play) {
+    func_809A6304_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A94C4_jp.s")
+void func_809A94A0_jp(Npc_Conv_Master* self, Game_Play* play) {
+    func_809A6330_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A94E8_jp.s")
+void func_809A94C4_jp(Npc_Conv_Master* self, Game_Play* play) {
+    func_809A62E4_jp(self);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A9518_jp.s")
+void func_809A94E8_jp(Npc_Conv_Master* self, Game_Play* play) {
+    extern void func_8009EA04_jp(MessageWindow* window);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A9548_jp.s")
+    func_8009EA04_jp(mMsg_Get_base_window_p());
+}
+
+void func_809A9518_jp(Npc_Conv_Master* self, Game_Play* play, s32 action) {
+    extern Npc_Conv_MasterActionFunc D_809A9E00_jp[];
+
+    D_809A9E00_jp[action](self, play);
+}
+
+void func_809A9548_jp(Npc_Conv_Master* self, Game_Play* play, s32 action) {
+    extern Npc_Conv_MasterActionFunc D_809A9EAC_jp[];
+    extern void func_809A6008_jp(Npc_Conv_Master*, s32);
+
+    self->action = action;
+    self->actionFunc = D_809A9EAC_jp[action];
+    func_809A6008_jp(self, action);
+    func_809A9518_jp(self, play, action);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A959C_jp.s")
 
