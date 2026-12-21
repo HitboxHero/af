@@ -9,6 +9,7 @@
 
 s32 func_809D6CF4_jp(void);
 void func_809D7384_jp(Actor* actor);
+s32 func_8009D274_jp(MessageWindow* window);
 void func_8009D4F0_jp(MessageWindow* window);
 void func_8009D620_jp(MessageWindow* window);
 void func_8009E9F8_jp(MessageWindow* window);
@@ -54,6 +55,7 @@ enum { ARTIST_GIFT_RECORD_COUNT = 2 };
 typedef struct ArtistGiftRecords {
     PersonalID_c players[ARTIST_GIFT_RECORD_COUNT];
     s32 used;
+    u16 wallpapers[ARTIST_GIFT_RECORD_COUNT];
 } ArtistGiftRecords;
 
 s32 func_809D6CF4_jp(void) {
@@ -80,17 +82,45 @@ s32 func_809D6CF4_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6DF8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6EA0_jp.s")
+void func_809D6EA0_jp(Ev_Artist* artist, Game_Play* play) {
+    if (func_8009D274_jp(mMsg_Get_base_window_p()) == TRUE) {
+        artist->setupAction(artist, play, 3);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6EF0_jp.s")
+void func_809D6EF0_jp(Ev_Artist* artist, Game_Play* play) {
+    if (play->submenu.unk_DC == FALSE) {
+        artist->setupAction(artist, play, 4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6F24_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7028_jp.s")
+void func_809D7028_jp(Ev_Artist* artist, Game_Play* play) {
+    if (mDemo_Get_OrderValue(4, 1) == 2) {
+        mDemo_Set_OrderValue(5, 0, artist->present);
+        mDemo_Set_OrderValue(5, 1, 7);
+        mDemo_Set_OrderValue(5, 2, TRUE);
+        func_8009DBA4_jp(mMsg_Get_base_window_p(), 0x2FA);
+        artist->setupAction(artist, play, 1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D70BC_jp.s")
+void func_809D70BC_jp(Ev_Artist* artist, Game_Play* play) {
+    if (mDemo_Get_OrderValue(4, 1) == 2) {
+        mDemo_Set_OrderValue(5, 0, artist->receivedItem);
+        mDemo_Set_OrderValue(5, 1, 7);
+        mDemo_Set_OrderValue(5, 2, FALSE);
+        mPr_SetFreePossessionItem(common_data.privateInfo, artist->receivedItem, 0);
+        artist->setupAction(artist, play, 7);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7154_jp.s")
+void func_809D7154_jp(Ev_Artist* artist, Game_Play* play) {
+    if ((*(u32**)((u8*)&common_data + 0x10094))[4] == 0) {
+        artist->setupAction(artist, play, 1);
+    }
+}
 
 void func_809D7190_jp(Ev_Artist* guest, Game_Play* play) {
     func_8009D4F0_jp(mMsg_Get_base_window_p());
@@ -113,7 +143,7 @@ void func_809D7324_jp(Ev_Artist* guest, Game_Play* play, s32 action) {
 }
 
 void func_809D7354_jp(Ev_Artist* guest, Game_Play* play, s32 action) {
-    *(Ev_ArtistActionFunc*)((char*)guest + 0x93C) = D_809D7598_jp[action];
+    guest->action = D_809D7598_jp[action];
     func_809D7324_jp(guest, play, action);
 }
 
@@ -131,14 +161,14 @@ void func_809D73C4_jp(Actor* actor, Game_Play* play) {
     mDemo_Request(7, actor, func_809D7384_jp);
 }
 
-s32 func_809D73F8_jp(Actor* actor, Game_Play* play) {
+s32 func_809D73F8_jp(Ev_Artist* artist, Game_Play* play) {
     s32 action;
     if (func_809D6CF4_jp() == TRUE) {
         action = 1;
     } else {
         action = 0;
     }
-    (*(void (**)(Actor*, Game_Play*, s32))((u8*)actor + 0x940))(actor, play, action);
+    artist->setupAction(artist, play, action);
     mDemo_Set_ListenAble();
     return TRUE;
 }
