@@ -140,7 +140,7 @@ typedef struct Player {
     /* 0x0CEC */ s32 unk_0CEC;
     /* 0x0CF0*/  s32 nowMainIndex;
     /* 0x0CF4*/  s32 unk_0CF4;
-    /* 0x0CF8 */ UNK_TYPE1 unk_0CF8[4];
+    /* 0x0CF8 */ s32 changedMainIndex;
     /* 0x0CFC */ s32 unk_0CFC;
     /* 0x0D00 */ s32 unk_0D00;
     /* 0x0D04 */ s32 unk_0D04;
@@ -167,7 +167,9 @@ typedef struct Player {
     /* 0x0E3C */ u8 unk_0E3C[0x28];
     /* 0x0E64 */ u8 unk_0E64;
     /* 0x0E65 */ u8 unk_0E65;
-    /* 0x0E66 */ u8 unk_0E66[0x0F18 - 0x0E66];
+    /* 0x0E66 */ u8 unk_0E66[2];
+    /* 0x0E68 */ u32 netCatchLabel;
+    /* 0x0E6C */ u8 unk_0E6C[0x0F18 - 0x0E6C];
     /* 0x0F18 */ u32 unk_0F18;
     /* 0x0F1C */ void* unk_0F1C;
     /* 0x0F20 */ s8 unk_0F20;

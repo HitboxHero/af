@@ -1212,11 +1212,32 @@ s32 func_808B8874_jp(Game* game, s32 requestMainIndex, s32 priority) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_cancel_request_change_proc_index_by_A_btn.s")
 // clang-format on
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8B54_jp.s")
+u32 func_808B8B54_jp(Player* player) {
+    switch (player->nowMainIndex) {
+        case 0x2B:
+        case 0x2C:
+        case 0x2E:
+        case 0x2F:
+            return player->netCatchLabel;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8B90_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8C04_jp.s")
+s32 func_808B8C04_jp(Player* player, xyz_t* pos) {
+    if (player->changedMainIndex) {
+        switch (player->nowMainIndex) {
+            case 0x2C:
+            case 0x2D:
+                if (pos != NULL) {
+                    *pos = player->netPos;
+                }
+                return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8C5C_jp.s")
 
@@ -1280,7 +1301,12 @@ void Player_actor_request_camera2_main_simple_fishing(Actor* actor, Game* game) 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B91CC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B9248_jp.s")
+s32 func_808B9248_jp(u16 item) {
+    if (((item & 0xF00) >> 8) == 2 && ((item & 0xF000) >> 12) == 3) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 func_808B9288_jp(f32 curFrame, f32 speed, f32 endFrame, s32 animIdx, const s16* const* dataTable,
                      const u8* lenTable) {
