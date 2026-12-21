@@ -1,4 +1,6 @@
 #include "audio.h"
+
+struct NpcFollowTimerView;
 #include "m_demo.h"
 #include "sys_math_atan.h"
 #include "sys_matrix.h"
@@ -515,7 +517,21 @@ void func_80998898_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809988F0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80998B28_jp.s")
+void func_80998B28_jp(Actor* actor) {
+    extern void func_8099A4CC_jp(struct NpcFollowTimerView*, s32, s32);
+    s32 cmd = mDemo_Get_OrderValue(DEMO_ORDER_NPC0, 2);
+
+    if (cmd != 0) {
+        s32 ticks = mDemo_Get_OrderValue(DEMO_ORDER_NPC0, 8);
+
+        if (cmd == 5) {
+            cmd = 0;
+        }
+        func_8099A4CC_jp((struct NpcFollowTimerView*)actor, cmd, ticks);
+        mDemo_Set_OrderValue(DEMO_ORDER_NPC0, 2, 0);
+        mDemo_Set_OrderValue(DEMO_ORDER_NPC0, 8, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80998BA4_jp.s")
 
@@ -602,11 +618,54 @@ void func_8099941C_jp(NpcFacingView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999508_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809995AC_jp.s")
+void func_809995AC_jp(Actor* actor, Game_Play* play) {
+    extern void func_8099F308_jp(Actor*, Game_Play*);
+    extern void func_8099C5F4_jp(Actor*, Game_Play*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809995EC_jp.s")
+    func_8099F308_jp(actor, play);
+    func_8099C5F4_jp(actor, play);
+    func_8099937C_jp((NpcFollowTimerView*)actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999634_jp.s")
+void func_809995EC_jp(Actor* actor) {
+    extern void func_809974FC_jp(Actor*);
+    extern void func_80997CF4_jp(Actor*);
+    extern void func_809993C0_jp(Actor*);
+    extern void func_8099910C_jp(Actor*, Actor*);
+
+    func_809974FC_jp(actor);
+    func_80997CF4_jp(actor);
+    func_809993C0_jp(actor);
+    func_8099910C_jp(actor, actor);
+}
+
+typedef struct NpcFrameCollisionView {
+    Actor actor;
+    u8 unk_174[0x7F8 - 0x174];
+    f32 eyeOffset;
+    u8 unk_7FC[0x10];
+    u32 flags;
+    u8 unk_810[0xE0];
+    ClObjPipe collider;
+} NpcFrameCollisionView;
+
+void func_80999634_jp(NpcFrameCollisionView* npc, Game_Play* play) {
+    extern void func_80999454_jp(Actor*);
+    extern void func_80998474_jp(Actor*, Game_Play*);
+    s32 unusedStack; /* Retain the original IDO stack layout. */
+    ClObjPipe* collider;
+
+    func_80997E78_jp(&npc->actor);
+    func_80999454_jp(&npc->actor);
+    func_8099937C_jp((NpcFollowTimerView*)&npc->actor);
+    Actor_world_to_eye(&npc->actor, npc->eyeOffset);
+    func_80998474_jp(&npc->actor, play);
+    collider = &npc->collider;
+    if (!(npc->flags & 8)) {
+        CollisionCheck_Uty_ActorWorldPosSetPipeC(&npc->actor, collider);
+        CollisionCheck_setOC(play, &play->unk_2138, (ClObj*)collider);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809996BC_jp.s")
 
@@ -655,7 +714,28 @@ void func_809998D8_jp(void* arg0, NpcMatrixRotationView* npc, void* arg2) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A3BC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A4CC_jp.s")
+void func_8099A4CC_jp(NpcFollowTimerView* npc, s32 state, s32 duration) {
+    NpcFollowTimerTarget* target = npc->target;
+
+    if (target != NULL) {
+        s32 timer = npc->timer;
+
+        if (state != target->unk_51E) {
+            target->unk_51E = state;
+            if (state == 0) {
+                timer = 0;
+            } else {
+                timer = duration * 1800;
+            }
+        } else {
+            timer += duration * 1800;
+            if (timer > 18000) {
+                timer = 18000;
+            }
+        }
+        npc->timer = timer;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A540_jp.s")
 
@@ -746,7 +826,15 @@ s32 func_8099A5E4_jp(NpcTimerTestView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B000_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B030_jp.s")
+void func_8099B030_jp(Actor* actor) {
+    extern void func_80998B28_jp(Actor*);
+    extern void func_80998740_jp(Actor*);
+    extern void func_809988F0_jp(Actor*);
+
+    func_80998B28_jp(actor);
+    func_80998740_jp(actor);
+    func_809988F0_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B064_jp.s")
 
