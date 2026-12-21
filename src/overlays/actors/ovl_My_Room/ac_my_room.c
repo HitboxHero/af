@@ -1,4 +1,10 @@
 #include "ac_my_room.h"
+#include "audio.h"
+#include "m_choice_main.h"
+#include "m_cockroach.h"
+#include "m_demo.h"
+#include "m_msg_main.h"
+#include "m_room_type.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -52,25 +58,61 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937274_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937354_jp.s")
+s32 func_80937354_jp(u8 category) {
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937364_jp.s")
+void func_80937364_jp(My_Room* room, FurnitureActorProfile* profile) {
+    room->furnitureCount += func_80937354_jp(*(u8*)&profile->unk3E);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937394_jp.s")
+void func_80937394_jp(My_Room* room, FurnitureActorProfile* profile) {
+    room->furnitureCount -= func_80937354_jp(*(u8*)&profile->unk3E);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809373C4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937414_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937490_jp.s")
+s32 func_80937490_jp(u16 objectId) {
+    extern u8 B_8094F0C0_jp[];
+    s32 loaded = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809374C4_jp.s")
+    if (B_8094F0C0_jp[objectId] != 0xFF) {
+        return TRUE;
+    }
+    return loaded;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809374F4_jp.s")
+s32 func_809374C4_jp(u16 objectId) {
+    extern u8 B_8094F0C0_jp[];
+    s32 slot = B_8094F0C0_jp[objectId];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937520_jp.s")
+    if (slot == 0xFF) {
+        return -1;
+    }
+    return slot;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937550_jp.s")
+void* func_809374F4_jp(s32 slot) {
+    extern void* B_8094F478_jp[];
+    void* segment;
+
+    if (slot == -1) {
+        segment = NULL;
+    } else {
+        segment = B_8094F478_jp[slot];
+    }
+    return segment;
+}
+
+void* func_80937520_jp(u16 objectId) {
+    return func_809374F4_jp(func_809374C4_jp(objectId));
+}
+
+void* func_80937550_jp(u16 objectId) {
+    return func_80937520_jp(objectId);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937578_jp.s")
 
@@ -88,7 +130,18 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937894_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093792C_jp.s")
+void* func_8093792C_jp(s16 layer) {
+    extern void* D_8094C260_jp;
+    extern void* D_8094C264_jp;
+    void* table;
+
+    if (layer == 0) {
+        table = D_8094C260_jp;
+    } else {
+        table = D_8094C264_jp;
+    }
+    return table;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093795C_jp.s")
 
@@ -100,7 +153,14 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937BE4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937C84_jp.s")
+void func_80937C84_jp(u16 objectId) {
+    extern s32 func_80937740_jp(u16);
+    extern u8 B_8094F0C0_jp[];
+
+    if (func_80937740_jp(objectId) == 0) {
+        B_8094F0C0_jp[objectId] = 0xFF;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937CC0_jp.s")
 
@@ -180,15 +240,37 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939350_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809394F4_jp.s")
+void func_809394F4_jp(My_Room* room, Game_Play* play) {
+    extern s32 func_8009E990_jp(MessageWindow*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939534_jp.s")
+    if (func_8009E990_jp(mMsg_Get_base_window_p())) {
+        room->interactionState = 10;
+    }
+}
+
+void func_80939534_jp(My_Room* room, Game_Play* play) {
+    extern s32 func_8009E990_jp(MessageWindow*);
+
+    if (func_8009E990_jp(mMsg_Get_base_window_p())) {
+        room->interactionState = 10;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939574_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939580_jp.s")
+void func_80939580_jp(My_Room* room, Game_Play* play) {
+    if (mDemo_Check(DEMO_TYPE_REPORT, &room->actor) == FALSE) {
+        room->interactionState = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809395B8_jp.s")
+void func_809395B8_jp(My_Room* room, Game_Play* play) {
+    if (mDemo_CheckDemo() == FALSE) {
+        mSM_open_submenu(&play->submenu, 1, 9, 0);
+        mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
+        room->interactionState = 8;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939618_jp.s")
 
@@ -200,7 +282,13 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939714_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939788_jp.s")
+void func_80939788_jp(My_Room* room, Game_Play* play) {
+    if (mDemo_CheckDemo() == FALSE) {
+        mSM_open_submenu(&play->submenu, 1, 9, 0);
+        mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
+        room->interactionState = 15;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809397E8_jp.s")
 
@@ -216,9 +304,21 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939C8C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939C9C_jp.s")
+void func_80939C9C_jp(My_Room* room, Game_Play* play) {
+    if (mDemo_CheckDemo() == FALSE) {
+        mSM_open_submenu(&play->submenu, 1, 10, 0);
+        mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
+        room->interactionState = 24;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939CFC_jp.s")
+void func_80939CFC_jp(My_Room* room, Game_Play* play) {
+    if (mDemo_CheckDemo() == FALSE) {
+        mSM_open_submenu(&play->submenu, 1, 10, 0);
+        mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
+        room->interactionState = 30;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939D5C_jp.s")
 
@@ -266,9 +366,20 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A728_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A79C_jp.s")
+void func_8093A79C_jp(My_Room* room) {
+    extern void* func_8093A728_jp(My_Room*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A7C4_jp.s")
+    sAdo_SetRhythmInfo(func_8093A728_jp(room));
+}
+
+void func_8093A7C4_jp(My_Room* room) {
+    extern void* func_8093A728_jp(My_Room*);
+    void* rhythm = func_8093A728_jp(room);
+
+    if (rhythm != NULL) {
+        sAdo_GetRhythmInfo(rhythm);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A7F4_jp.s")
 
@@ -288,15 +399,21 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B238_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B2A8_jp.s")
+void func_8093B2A8_jp(void) {
+    mCkRh_PlussGokiN_NowRoom(mCkRh_GetCanLookGokiCount());
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B2D0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B360_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B3F4_jp.s")
+void func_8093B3F4_jp(u8* melody) {
+    mRmTp_MakeMelodyData();
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B418_jp.s")
+u8* func_8093B418_jp(Actor* actor) {
+    return mRmTp_GetMelodyData();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B43C_jp.s")
 
@@ -348,7 +465,9 @@ ActorProfile My_Room_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C348_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C380_jp.s")
+void func_8093C380_jp(xyz_t position) {
+    sAdo_OngenTrgStart(0x58, &position);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C3B0_jp.s")
 

@@ -17,7 +17,11 @@ typedef void (*My_RoomActionFunc)(struct My_Room*, struct Game_Play*);
 
 typedef struct My_Room {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x36C];
+    /* 0x174 */ u8 unk_174[0x3E8 - 0x174];
+    /* 0x3E8 */ s16 interactionState;
+    /* 0x3EA */ u8 unk_3EA[0x4AC - 0x3EA];
+    /* 0x4AC */ s32 furnitureCount;
+    /* 0x4B0 */ u8 unk_4B0[0x30];
 } My_Room; // size = 0x4E0
 
 typedef struct FurnitureActor {
