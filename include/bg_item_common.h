@@ -66,4 +66,15 @@ typedef struct BgItemSetEntry {
     /* 0x14 */ xyz_t position;
 } BgItemSetEntry;
 
+typedef struct BgItemGroundEffect {
+    /* 0x00 */ xyz_t position;
+    /* 0x0C */ f32 scale;
+    /* 0x10 */ s16 type;
+    /* 0x12 */ u16 item;
+    /* 0x14 */ s16 phase;
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ u8 unk_18[2];
+    /* 0x1A */ u16 key;
+} BgItemGroundEffect; // size = 0x1C
+
 #endif

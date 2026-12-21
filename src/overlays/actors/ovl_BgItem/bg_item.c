@@ -3,6 +3,7 @@
 #include "m_object.h"
 #include "m_common_data.h"
 #include "m_field_info.h"
+#include "m_collision_bg.h"
 #include "audio.h"
 #include "sys_math3d.h"
 #include "m_malloc.h"
@@ -224,7 +225,20 @@ s32 func_8090FB8C_jp(u16 item, void* data, xyz_t* position, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090FE70_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090FFBC_jp.s")
+s32 func_8090FFBC_jp(u16 item, xyz_t* position, u16 flags, u16 mode) {
+    extern void func_8008A81C_jp(u16, s32, s32, s32);
+    extern void func_8008C610_jp(s32, s32);
+    extern s32 func_809100B4_jp(void*, u16, xyz_t*, u16, s32, s32, s32);
+    UNUSED s32 pad;
+    s32 x;
+    s32 z;
+
+    if (mFI_Wpos2UtNum(&x, &z, *position)) {
+        func_8008A81C_jp(0xFFFF, x, z, 0);
+        func_8008C610_jp(x, z);
+    }
+    return func_809100B4_jp(common_data.clip.unk_074->effectTable, item, position, flags, mode, 1, 0);
+}
 
 s32 func_80910064_jp(u16 item, xyz_t* position, u16 flags) {
     extern s32 func_809100B4_jp(void* table, u16 item, xyz_t* position, u16 flags, s32, s32, s32);
@@ -415,7 +429,18 @@ void func_809110F8_jp(BgItemActionEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_809140F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_809141D0_jp.s")
+s32 func_809141D0_jp(u16 item, s32 x, s32 z, u16 key) {
+    extern s32 func_80914068_jp(BgItemGroundEffect*, u16, u16, xyz_t*, u16);
+    xyz_t pos;
+    u8* data = common_data.clip.unk_074->itemData;
+
+    item -= 0x19;
+    mFI_UtNum2CenterWpos(&pos, x, z);
+    pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, -1.0f);
+    mFI_SetFG_common(item, pos, FALSE);
+    func_80914068_jp((BgItemGroundEffect*)(data + 0x125C4), 3, 0x11, &pos, key);
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80914298_jp.s")
 
@@ -445,7 +470,14 @@ void bIT_actor_dt(Actor* thisx, Game_Play* game_play) {
     func_8090D9C4_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80914EEC_jp.s")
+s32 func_80914EEC_jp(s32 kind) {
+    s32 result = FALSE;
+
+    if ((kind >= 24 && kind < 33) || kind == 5 || kind == 7) {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/bIT_actor_move.s")
 
