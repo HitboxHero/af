@@ -154,8 +154,10 @@ typedef s32 (*Clip_unk_080_unk_5C)(struct xyz_t* pos);
 typedef s32 (*Clip_unk_080_unk_68)(struct xyz_t* pos);
 typedef s32 (*MyRoomGetFurnitureProc)(u16* item, s32* furnitureId, s32 unitX, s32 unitZ, s16 layer);
 typedef void (*MyRoomRemoveFurnitureProc)(s32 furnitureId);
+struct My_Room;
+
 typedef struct MyRoomClip {
-    /* 0x00 */ UNK_TYPE1 unk_00[0x4];
+    /* 0x00 */ struct My_Room* room;
     /* 0x04 */ Clip_unk_080_unk_04 unk_04;
     /* 0x08 */ UNK_TYPE1 unk_08[0x1C - 0x08];
     /* 0x1C */ MyRoomGetFurnitureProc getFurniture;

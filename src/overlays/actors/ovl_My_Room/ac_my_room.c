@@ -1,5 +1,7 @@
 #include "ac_my_room.h"
 #include "audio.h"
+#include "m_bgm.h"
+#include "m_malloc.h"
 #include "m_private.h"
 #include "m_choice_main.h"
 #include "m_cockroach.h"
@@ -8,7 +10,10 @@
 #include "m_room_type.h"
 
 typedef struct RoomFurnitureEntry {
-    u8 unk_000[0x73A];
+    u8 unk_000[0x12C];
+    u8 switchState;
+    u8 switchChanged;
+    u8 unk_12E[0x73A - 0x12E];
     u16 item;
     s16 interaction;
     u8 unk_73E[2];
@@ -216,7 +221,36 @@ void func_80937EC0_jp(My_Room* room, FurnitureActor* furniture) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093837C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809383EC_jp.s")
+void func_809383EC_jp(My_Room* room, RoomFurnitureEntry* entry) {
+    if (room->recordActive == 1) {
+        if (room->recordPlaying == 0) {
+            if (room->recordIndex == -1) {
+                room->previousRecordIndex = room->recordIndex;
+            } else {
+                mBGMPsComp_make_ps_room((u8)room->recordIndex, 0);
+                mBGMPsComp_MDPlayerPos_make();
+                room->recordPlaying = 1;
+                room->activeRecordFurniture = entry;
+                room->previousRecordIndex = room->recordIndex;
+            }
+        } else if (room->recordIndex == -1) {
+            mBGMPsComp_delete_ps_room((u8)room->previousRecordIndex, 0);
+            mBGMPsComp_MDPlayerPos_delete();
+            room->recordPlaying = 0;
+            room->activeRecordFurniture = NULL;
+            room->previousRecordIndex = room->recordIndex;
+        } else {
+            mBGMPsComp_delete_ps_room((u8)room->previousRecordIndex, 0);
+            mBGMPsComp_MDPlayerPos_delete();
+            mBGMPsComp_make_ps_room((u8)room->recordIndex, 0);
+            mBGMPsComp_MDPlayerPos_make();
+            room->recordPlaying = 1;
+            room->activeRecordFurniture = entry;
+            room->previousRecordIndex = room->recordIndex;
+        }
+        room->recordActive = 0;
+    }
+}
 
 void func_809384F0_jp(My_Room* room, u16 item, RoomFurnitureEntry* entry, s16 mode) {
     if (item >= 0x2A00 && item < 0x2A38) {
@@ -231,7 +265,13 @@ void func_809384F0_jp(My_Room* room, u16 item, RoomFurnitureEntry* entry, s16 mo
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80938554_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809385E4_jp.s")
+void func_809385E4_jp(RoomFurnitureEntry* entry) {
+    extern void func_80938554_jp(void);
+
+    func_80938554_jp();
+    entry->switchState = 1;
+    entry->switchChanged = 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80938614_jp.s")
 
@@ -598,21 +638,84 @@ void func_8093B43C_jp(FurnitureActor* furniture, Actor* actor, u8 track) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B6F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B778_jp.s")
+void func_8093B778_jp(My_Room* room) {
+    extern u8* D_80947564_jp;
+    extern void func_8093690C_jp(void);
+    extern void func_8093B6F4_jp(My_Room*);
+    RoomFurnitureEntry* entries = D_80947560_jp;
+
+    if (entries != NULL) {
+        zelda_free(entries);
+    }
+    if (D_80947564_jp != NULL) {
+        zelda_free(D_80947564_jp);
+    }
+    if (room->roomBuffer != NULL) {
+        zelda_free(room->roomBuffer);
+    }
+    func_8093690C_jp();
+    func_8093B6F4_jp(room);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B7EC_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B88C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B9B4_jp.s")
+void func_8093B9B4_jp(void) {
+    MyRoomClip* clip = COMMON_GET(clip.myRoomClip);
+    My_Room* room;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B9DC_jp.s")
+    if (clip != NULL) {
+        room = clip->room;
+        if (room != NULL) {
+            room->unk_36C = 0;
+        }
+    }
+}
+
+s16 func_8093B9DC_jp(void) {
+    MyRoomClip* clip = COMMON_GET(clip.myRoomClip);
+    My_Room* room;
+
+    if (clip != NULL) {
+        room = clip->room;
+        if (room != NULL) {
+            return room->unk_384;
+        }
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BA0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BA68_jp.s")
+s32 func_8093BA68_jp(void) {
+    MyRoomClip* clip = COMMON_GET(clip.myRoomClip);
+    My_Room* room;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BA98_jp.s")
+    if (clip != NULL) {
+        room = clip->room;
+        if (room != NULL) {
+            return room->unk_380;
+        }
+    }
+    return 0;
+}
+
+s32 func_8093BA98_jp(xyz_t* pos, f32 angle) {
+    MyRoomClip* clip = COMMON_GET(clip.myRoomClip);
+    My_Room* room;
+
+    if (clip != NULL && (room = clip->room) != NULL) {
+        if (room->unk_358 == 0) {
+            room->unk_35C = *pos;
+            room->unk_368 = angle;
+            room->unk_358 = 1;
+            return TRUE;
+        }
+        return FALSE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/My_Room_Actor_dt.s")
 
@@ -622,7 +725,18 @@ void func_8093B43C_jp(FurnitureActor* furniture, Actor* actor, u8 track) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BC94_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BD60_jp.s")
+void func_8093BD60_jp(FurnitureActor* furniture, My_Room* room, Game_Play* play, s32 arg) {
+    extern void func_8093BC94_jp(My_Room*, s32);
+    extern void func_8093BC30_jp(My_Room*, s32);
+
+    if (furniture->switchChanged != 0) {
+        if (arg == 0) {
+            func_8093BC94_jp(room, 0);
+        } else {
+            func_8093BC30_jp(room, arg);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BDB4_jp.s")
 
