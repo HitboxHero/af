@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`1150f633ad21dae1927a3bd3ba3f4f60557e5731`](https://github.com/HitboxHero/af/commit/1150f633ad21dae1927a3bd3ba3f4f60557e5731) on `ai-decomp` matched **588,312 / 2,515,744 code bytes**. The generated report gives 23.385208%, which the README badge rounds to 23.39%.
+On December 21, 2026, the verified Japanese build of [`8d5127ed10b5416e4168879bc752149c62a91e24`](https://github.com/HitboxHero/af/commit/8d5127ed10b5416e4168879bc752149c62a91e24) on `ai-decomp` matched **589,904 / 2,515,744 code bytes**. The generated report gives 23.448490%, which the README badge rounds to 23.45%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/nook-shop-wallet-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/nook-shop-pipeline-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
