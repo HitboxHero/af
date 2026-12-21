@@ -2,6 +2,12 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_collision_bg.h"
+#include "m_demo.h"
+#include "m_msg_main.h"
+#include "m_item_name.h"
+#include "6B3DC0.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aNMD_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -27,11 +33,17 @@ ActorProfile Npc_Mamedanuki_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/aNMD_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/aNMD_actor_save.s")
+void aNMD_actor_save(Actor* actor, Game_Play* play) {
+    common_data.clip.unk_040->unk_C8(actor, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/aNMD_actor_dt.s")
+void aNMD_actor_dt(Actor* actor, Game_Play* play) {
+    common_data.clip.unk_040->unk_C4(actor, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/aNMD_actor_init.s")
+void aNMD_actor_init(Actor* actor, Game_Play* play) {
+    common_data.clip.unk_040->unk_CC(actor, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6B58_jp.s")
 
@@ -41,17 +53,49 @@ ActorProfile Npc_Mamedanuki_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6D18_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6E08_jp.s")
+void func_809B6E08_jp(Actor* actor) {
+    extern u8 D_809BCB7C_jp[];
+    s32 index;
+    Actor* talk = mDemo_Get_talk_actor();
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6E58_jp.s")
+    if (talk != NULL && talk != actor) {
+        index = 2;
+    } else {
+        index = actor->fgName == 0xD037;
+    }
+    actor->colStatus.mass = D_809BCB7C_jp[index];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6E9C_jp.s")
+void func_809B6E58_jp(Actor* actor, s32 action) {
+    extern s32 D_809BCB80_jp[][2];
+    s32* entry = D_809BCB80_jp[action];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6ED8_jp.s")
+    common_data.clip.unk_040->unk_104(actor, entry[0], entry[1], action);
+}
+
+void func_809B6E9C_jp(Actor* actor) {
+    mCoBG_BgCheckControll(NULL, actor, 8.0f, 0.0f, TRUE, FALSE, FALSE);
+}
+
+void func_809B6ED8_jp(Npc_Mamedanuki* self) {
+    s32 count = self->countdown;
+
+    if (count < 0) {
+        count = 90;
+    } else if (count != 0) {
+        count--;
+    }
+    self->countdown = count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6F04_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6F88_jp.s")
+void func_809B6F88_jp(void) {
+    extern void func_8009D1A8_jp(void);
+
+    func_8009D1A8_jp();
+    mDemo_Set_ListenAble();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6FB0_jp.s")
 
@@ -59,11 +103,24 @@ ActorProfile Npc_Mamedanuki_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B70D8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7134_jp.s")
+void func_809B7134_jp(Npc_Mamedanuki* self) {
+    self->actor.speed = 0.0f;
+    self->movementTarget.x = 0.0f;
+    self->movementTarget.y = 0.0f;
+    self->movementTarget.z = 0.0f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7154_jp.s")
+void func_809B7154_jp(Npc_Mamedanuki* self) {
+    self->movementTarget.x = 1.0f;
+    self->movementTarget.y = 0.1f;
+    self->movementTarget.z = 0.2f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7180_jp.s")
+void func_809B7180_jp(Npc_Mamedanuki* self) {
+    self->movementTarget.x = 4.0f;
+    self->movementTarget.y = 0.4f;
+    self->movementTarget.z = 0.8f;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B71AC_jp.s")
 
@@ -71,9 +128,19 @@ ActorProfile Npc_Mamedanuki_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7274_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B72D4_jp.s")
+void func_809B72D4_jp(u32 value, s32 slot) {
+    char text[10];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7328_jp.s")
+    mFont_UnintToString(text, value, sizeof(text), TRUE, FALSE);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), slot, text, sizeof(text));
+}
+
+void func_809B7328_jp(u16 item, s32 slot) {
+    char name[10];
+
+    mIN_copy_name_str(name, item);
+    mMsg_Set_item_str(mMsg_Get_base_window_p(), slot, name, sizeof(name));
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7370_jp.s")
 
@@ -83,7 +150,9 @@ ActorProfile Npc_Mamedanuki_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B765C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B76D8_jp.s")
+void func_809B76D8_jp(Npc_Mamedanuki* self) {
+    self->playerAngle = self->actor.yawTowardsPlayer;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B76E8_jp.s")
 
@@ -101,31 +170,79 @@ ActorProfile Npc_Mamedanuki_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7B94_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7BE8_jp.s")
+s32 func_809B7BE8_jp(s32 index) {
+    if (index < 0) {
+        index = 0x82A;
+    } else {
+        index += 0x16FD;
+    }
+    return index;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7C08_jp.s")
+void func_809B7C08_jp(MessageWindow* window, Npc_Mamedanuki* self, s32 message) {
+    func_8009DBA4_jp(window, message);
+    self->choice = message;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7C38_jp.s")
+void func_809B7C38_jp(MessageWindow* window, Npc_Mamedanuki* self, s32 choice) {
+    extern s32 func_8009E658_jp(MessageWindow*, s32);
+
+    func_8009E658_jp(window, choice);
+    self->choice = choice;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7C68_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7D78_jp.s")
+void func_809B7D78_jp(Npc_Mamedanuki* self) {
+    extern void func_809B7370_jp(Npc_Mamedanuki*);
+    extern void func_809B7C68_jp(void);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7DB8_jp.s")
+    func_809B7370_jp(self);
+    func_809B7C68_jp();
+    mDemo_Set_camera(1);
+    mDemo_Set_msg_num(func_809B7BE8_jp(40));
+}
+
+void func_809B7DB8_jp(Npc_Mamedanuki* self) {
+    extern void func_809B7370_jp(Npc_Mamedanuki*);
+    extern void func_809B7C68_jp(void);
+
+    func_809B7370_jp(self);
+    func_809B7C68_jp();
+    mDemo_Set_camera(12);
+    mDemo_Set_msg_num(func_809B7BE8_jp(61));
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7DF8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7E70_jp.s")
+void func_809B7E70_jp(Npc_Mamedanuki* self) {
+    mDemo_Set_msg_num(func_809B7BE8_jp(0x17));
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7E9C_jp.s")
+void func_809B7E9C_jp(Npc_Mamedanuki* self) {
+    mDemo_Set_camera(1);
+    mDemo_Set_msg_num(0x10E2);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7EC8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7F2C_jp.s")
+void func_809B7F2C_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    extern void func_809B9FD0_jp(Npc_Mamedanuki*, Game_Play*, s32);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7F4C_jp.s")
+    func_809B9FD0_jp(self, play, 2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7F6C_jp.s")
+void func_809B7F4C_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    extern void func_809B9FD0_jp(Npc_Mamedanuki*, Game_Play*, s32);
+
+    func_809B9FD0_jp(self, play, 7);
+}
+
+void func_809B7F6C_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    extern void func_809B9FD0_jp(Npc_Mamedanuki*, Game_Play*, s32);
+
+    func_809B9FD0_jp(self, play, 2);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7F8C_jp.s")
 
@@ -143,7 +260,10 @@ ActorProfile Npc_Mamedanuki_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B8564_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B85BC_jp.s")
+void func_809B85BC_jp(Npc_Mamedanuki* self) {
+    mDemo_Set_msg_num(func_809B7BE8_jp(0x17));
+    mDemo_Set_talk_turn(FALSE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B85F0_jp.s")
 
