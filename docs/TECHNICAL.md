@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`15683a2fa5bb46103b94a20f448b4428a5a8f442`](https://github.com/HitboxHero/af/commit/15683a2fa5bb46103b94a20f448b4428a5a8f442) on `ai-decomp` matched **602,164 / 2,515,744 code bytes**. The generated report gives 23.935822%, which the README badge rounds to 23.94%.
+On December 21, 2026, the verified Japanese build of [`94300c2ac211999a9667fdb71339f17f2fa35b07`](https://github.com/HitboxHero/af/commit/94300c2ac211999a9667fdb71339f17f2fa35b07) on `ai-decomp` matched **602,960 / 2,515,744 code bytes**. The generated report gives 23.967463%, which the README badge rounds to 23.97%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-demo-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-animation-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
