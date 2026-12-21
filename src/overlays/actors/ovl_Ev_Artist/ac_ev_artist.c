@@ -4,8 +4,11 @@
 #include "m_object.h"
 #include "m_common_data.h"
 #include "m_msg_main.h"
+#include "m_demo.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+s32 func_809D6CF4_jp(void);
+void func_809D7384_jp(Actor* actor);
 void func_8009D4F0_jp(MessageWindow* window);
 void func_8009D620_jp(MessageWindow* window);
 void func_8009E9F8_jp(MessageWindow* window);
@@ -45,7 +48,33 @@ void aEART_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6CF4_jp.s")
+enum { ARTIST_GIFT_RECORD_COUNT = 2 };
+
+/* Artist records occupy the shared special-event save area. */
+typedef struct ArtistGiftRecords {
+    PersonalID_c players[ARTIST_GIFT_RECORD_COUNT];
+    s32 used;
+} ArtistGiftRecords;
+
+s32 func_809D6CF4_jp(void) {
+    ArtistGiftRecords* records = (ArtistGiftRecords*)&common_data.save.eventSaveInfo.unk00[0xC];
+    s32 result = FALSE;
+
+    if (records->used > ARTIST_GIFT_RECORD_COUNT) {
+        result = TRUE;
+    } else {
+        PersonalID_c* id = records->players;
+        s32 remaining = records->used;
+
+        for (; remaining != 0; remaining--) {
+            if (mPr_CheckCmpPersonalID(id, &common_data.privateInfo->playerId) == TRUE) {
+                return TRUE;
+            }
+            id++;
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6D90_jp.s")
 
@@ -88,14 +117,36 @@ void func_809D7354_jp(Ev_Artist* guest, Game_Play* play, s32 action) {
     func_809D7324_jp(guest, play, action);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7384_jp.s")
+void func_809D7384_jp(Actor* actor) {
+    s32 message;
+    if (func_809D6CF4_jp() == TRUE) {
+        message = 0x2FB;
+    } else {
+        message = 0x2F5;
+    }
+    mDemo_Set_msg_num(message);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D73C4_jp.s")
+void func_809D73C4_jp(Actor* actor, Game_Play* play) {
+    mDemo_Request(7, actor, func_809D7384_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D73F8_jp.s")
+s32 func_809D73F8_jp(Actor* actor, Game_Play* play) {
+    s32 action;
+    if (func_809D6CF4_jp() == TRUE) {
+        action = 1;
+    } else {
+        action = 0;
+    }
+    (*(void (**)(Actor*, Game_Play*, s32))((u8*)actor + 0x940))(actor, play, action);
+    mDemo_Set_ListenAble();
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7454_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D74AC_jp.s")
+void func_809D74AC_jp(Actor* actor, Game_Play* play) {
+    common_data.clip.unk_040->unk_D0(actor, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D74D8_jp.s")
