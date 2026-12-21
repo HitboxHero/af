@@ -134,7 +134,9 @@ typedef s32 (*SetMgrGetEndPosProc)(struct Game*, xyz_t*);
 typedef struct Player {
     /* 0x0000 */ Actor actor;
     /* 0x0174 */ SkeletonInfoR skeletonInfo0;
-    /* 0x01E4 */ UNK_TYPE1 unk_01E4[0xB0C];
+    /* 0x01E4 */ UNK_TYPE1 unk_01E4[0x0CE8 - 0x01E4];
+    /* 0x0CE8 */ s32 unk_0CE8;
+    /* 0x0CEC */ s32 unk_0CEC;
     /* 0x0CF0*/  s32 nowMainIndex;
     /* 0x0CF4*/  s32 unk_0CF4;
     /* 0x0CF8 */ UNK_TYPE1 unk_0CF8[0x8];
@@ -151,7 +153,9 @@ typedef struct Player {
     /* 0x0DC4 */ UNK_TYPE1 unk_0DC4[0x18];
     /* 0x0DDC */ UNK_TYPE unk_0DDC[2];
     /* 0x0DE4 */ UNK_TYPE unk_0DE4[2];
-    /* 0x0DEC */ UNK_TYPE1 unk_0DEC[0x44];
+    /* 0x0DEC */ UNK_TYPE1 unk_0DEC[4];
+    /* 0x0DF0 */ f32 unk_0DF0;
+    /* 0x0DF4 */ u8 unk_0DF4[0x0E30 - 0x0DF4];
     /* 0x0E30 */ xyz_t netPos;
     /* 0x0E3C */ UNK_TYPE1 unk_0E3C[0xEC];
     /* 0x0F28 */ Actor* fishingRodActor;
@@ -161,7 +165,15 @@ typedef struct Player {
     /* 0x0FA4 */ ClObjTris colliderTris2;
     /* 0x0FB8 */ UNK_TYPE1 unk_0FB8[0x50];
     /* 0x1008 */ ClObjPipe colliderPipe;
-    /* 0x1024 */ UNK_TYPE1 unk_1024[0x208];
+    /* 0x1024 */ UNK_TYPE1 unk_1024[0x1118 - 0x1024];
+    /* 0x1118 */ s32 unk_1118;
+    /* 0x111C */ u8 unk_111C[0x1134 - 0x111C];
+    /* 0x1134 */ s8 unk_1134;
+    /* 0x1135 */ u8 unk_1135[0x114E - 0x1135];
+    /* 0x114E */ u8 unk_114E;
+    /* 0x114F */ u8 unk_114F[0x11B7 - 0x114F];
+    /* 0x11B7 */ s8 unk_11B7;
+    /* 0x11B8 */ u8 unk_11B8[0x122C - 0x11B8];
     /* 0x122C */ PlayerUnk122CFunc unk_122C;
     /* 0x1230 */ PlayerUnk1230Func unk_1230;
     /* 0x1234 */ PlayerUnk1234Func unk_1234;

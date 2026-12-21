@@ -5,6 +5,7 @@
 #include "m_room_type.h"
 #include "audio.h"
 #include "m_actor_dlftbls.h"
+#include "m_actor_shadow.h"
 #include "m_field_info.h"
 #include "m_name_table.h"
 #include "m_scene_table.h"
@@ -254,63 +255,199 @@ f32 Player_actor_GetController_old_recognize_percentR() {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3308_jp.s")
+s32 func_808B3308_jp(Game* game, s32 index) {
+    Player* player = get_player_actor_withoutCheck((Game_Play*)game);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3334_jp.s")
+    return index - player->unk_0D04;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3370_jp.s")
+void func_808B3334_jp(Game_Play* play, s32 mainIndex, s32 index) {
+    Player* player = get_player_actor_withoutCheck(play);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B33B8_jp.s")
+    player->unk_0D00 = mainIndex;
+    player->unk_0D04 = index;
+    player->unk_0D08 = 1;
+}
+
+void func_808B3370_jp(Player* player, Game_Play* play) {
+    extern s8 D_808DDE88_jp[];
+    s32 index = player->nowMainIndex;
+
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
+
+    if (valid) {
+        if (D_808DDE88_jp[index] != 0) {
+            play->submenu.unk_E2 = 0;
+        } else {
+            play->submenu.unk_E2 = 1;
+        }
+    }
+}
+
+void func_808B33B8_jp(Player* player) {
+    extern s8 D_808DDEF4_jp[];
+    s32 index = player->nowMainIndex;
+
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
+
+    if (valid) {
+        player->unk_1134 = D_808DDEF4_jp[index];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B33EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3438_jp.s")
+void func_808B3438_jp(Actor* actor, xyz_t* pos) {
+    mActorShadow_SetForceShadowPos(actor, pos);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3458_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B34C8_jp.s")
+void func_808B34C8_jp(Actor* actor) {
+    func_808B3438_jp(actor, &actor->world.pos);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B34E8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3584_jp.s")
+void func_808B3584_jp(Player* player) {
+    extern s8 D_808DDFCC_jp[];
+    s32 index = player->nowMainIndex;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B35C8_jp.s")
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B360C_jp.s")
+    if (valid && D_808DDFCC_jp[index] == 0) {
+        player->actor.speed = 0.0f;
+    }
+}
+
+s32 func_808B35C8_jp(s32 index) {
+    extern s8 D_808DE038_jp[];
+
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
+
+    if (valid) {
+        s32 result = D_808DE038_jp[index];
+
+        if (result >= 0 && result < 46) {
+            return result;
+        }
+    }
+    return -1;
+}
+
+void func_808B360C_jp(Player* player) {
+    extern s32 func_808B35C8_jp(s32);
+    s32 index = func_808B35C8_jp(player->nowMainIndex);
+
+    if (index >= 0 && index < 46) {
+        player->unk_0D04 = index;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3648_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B36E8_jp.s")
+void func_808B36E8_jp(Player* player, s32 value) {
+    player->unk_0CE8 = value;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B36F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B37D4_jp.s")
+s32 func_808B37D4_jp(Player* player) {
+    extern s32 func_800B22FC_jp(s32, Player*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B37F8_jp.s")
+    return func_800B22FC_jp(player->unk_0CE8, player);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3804_jp.s")
+void func_808B37F8_jp(Player* player, s32 value) {
+    player->unk_0CEC = value;
+}
+
+s32 func_808B3804_jp(Player* player) {
+    extern s32 func_800B2350_jp(s32, Player*);
+
+    return func_800B2350_jp(player->unk_0CEC, player);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3828_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3960_jp.s")
+void func_808B3960_jp(Player* player) {
+    extern s8 D_808DE118_jp[];
+    extern void func_808B36E8_jp(Player*, s32);
+    extern void func_808B37F8_jp(Player*, s32);
+    s32 index = player->nowMainIndex;
+
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
+
+    if (valid) {
+        s32 flags = D_808DE118_jp[index];
+
+        if (flags & 2) {
+            func_808B36E8_jp(player, 0);
+        }
+        if (flags & 4) {
+            func_808B37F8_jp(player, 0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B39D4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3A44_jp.s")
+void func_808B3A44_jp(Player* player, Game_Play* play) {
+    if (mPlib_get_player_actor_main_index(play) != 0x47) {
+        player->unk_0DF0 = 1.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3A84_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3AE4_jp.s")
+s8 func_808B3AE4_jp(Player* player) {
+    return player->unk_11B7;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3AF0_jp.s")
+void func_808B3AF0_jp(Player* player, s8 value) {
+    player->unk_11B7 = value;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3B08_jp.s")
+void func_808B3B08_jp(Player* player) {
+    extern s8 D_808DE1F0_jp[];
+    s32 index = player->nowMainIndex;
+
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
+
+    if (valid) {
+        player->unk_11B7 = D_808DE1F0_jp[index];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3B3C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3BD0_jp.s")
+void func_808B3BD0_jp(Player* player, Game_Play* play) {
+    extern void func_808B3B3C_jp(Player*, Game_Play*, s32);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3BF0_jp.s")
+    func_808B3B3C_jp(player, play, player->unk_0D00);
+}
+
+void func_808B3BF0_jp(Actor* actor) {
+    Actor_position_moveF(actor);
+}
 
 s32 func_808B3C10_jp(Actor* actor, f32 brakeAmount) {
     extern void func_808B3BF0_jp(Actor* actor);
@@ -326,7 +463,9 @@ s32 func_808B3C10_jp(Actor* actor, f32 brakeAmount) {
     return speed == 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3C74_jp.s")
+s32 func_808B3C74_jp(Actor* actor) {
+    return func_808B3C10_jp(actor, 0.75f);
+}
 
 void func_808B3C94_jp(Actor* actor) {
     Player* player = (Player*)actor;
@@ -488,11 +627,37 @@ f32 func_808B5150_jp(Actor* actor, const xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B5310_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B5348_jp.s")
+s32 func_808B5348_jp(s32 index) {
+    extern s16 D_808DE4B4_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B5374_jp.s")
+    if (index >= 0 && index < 4) {
+        return D_808DE4B4_jp[index];
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B53A0_jp.s")
+s32 func_808B5374_jp(s32 index) {
+    extern s16 D_808DE4BA_jp[];
+
+    if (index >= 1 && index < 5) {
+        return D_808DE4BA_jp[index];
+    }
+    return 0;
+}
+
+s32 func_808B53A0_jp(s16 angle) {
+    switch (angle) {
+        case 0x4000:
+            return 1;
+        case -0x4000:
+            return 2;
+        case -0x8000:
+            return 3;
+        case 0:
+            return 4;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B53F8_jp.s")
 
@@ -549,9 +714,13 @@ void func_808B55E8_jp(s32 slot, u16 item, xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B589C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B58D4_jp.s")
+void func_808B58D4_jp(Player* player) {
+    player->unk_1118 = 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B58E4_jp.s")
+void func_808B58E4_jp(Player* player) {
+    player->unk_1118 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B58F0_jp.s")
 
@@ -589,7 +758,9 @@ void func_808B55E8_jp(s32 slot, u16 item, xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B606C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B612C_jp.s")
+void func_808B612C_jp(Player* player) {
+    player->unk_114E = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B6138_jp.s")
 
@@ -609,11 +780,44 @@ void func_808B55E8_jp(s32 slot, u16 item, xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_CheckScene_AbleOutItem.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B63B4_jp.s")
+s32 func_808B63B4_jp(s32 index) {
+    extern s8 D_808DE56C_jp[];
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B63EC_jp.s")
+    if (!valid) {
+        return 0;
+    }
+    return D_808DE56C_jp[index];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B6424_jp.s")
+s32 func_808B63EC_jp(s32 index) {
+    extern s8 D_808DE5D8_jp[];
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
+
+    if (!valid) {
+        return 0;
+    }
+    return D_808DE5D8_jp[index];
+}
+
+s32 func_808B6424_jp(s32 index) {
+    extern s8 D_808DE644_jp[];
+    s32 valid = index >= 0;
+    if (valid) {
+        valid = index < 105;
+    }
+
+    if (valid) {
+        return D_808DE644_jp[index];
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B6458_jp.s")
 
