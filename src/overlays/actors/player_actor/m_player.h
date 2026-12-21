@@ -139,7 +139,8 @@ typedef struct Player {
     /* 0x0CEC */ s32 unk_0CEC;
     /* 0x0CF0*/  s32 nowMainIndex;
     /* 0x0CF4*/  s32 unk_0CF4;
-    /* 0x0CF8 */ UNK_TYPE1 unk_0CF8[0x8];
+    /* 0x0CF8 */ UNK_TYPE1 unk_0CF8[4];
+    /* 0x0CFC */ s32 unk_0CFC;
     /* 0x0D00 */ s32 unk_0D00;
     /* 0x0D04 */ s32 unk_0D04;
     /* 0x0D08 */ s32 unk_0D08;
@@ -157,7 +158,10 @@ typedef struct Player {
     /* 0x0DF0 */ f32 unk_0DF0;
     /* 0x0DF4 */ u8 unk_0DF4[0x0E30 - 0x0DF4];
     /* 0x0E30 */ xyz_t netPos;
-    /* 0x0E3C */ UNK_TYPE1 unk_0E3C[0xEC];
+    /* 0x0E3C */ u8 unk_0E3C[0x28];
+    /* 0x0E64 */ u8 unk_0E64;
+    /* 0x0E65 */ u8 unk_0E65;
+    /* 0x0E66 */ u8 unk_0E66[0x0F28 - 0x0E66];
     /* 0x0F28 */ Actor* fishingRodActor;
     /* 0x0F2C */ UNK_TYPE1 unk_0F2C[0x20];
     /* 0x0F4C */ ClObjTris colliderTris1;
@@ -165,7 +169,8 @@ typedef struct Player {
     /* 0x0FA4 */ ClObjTris colliderTris2;
     /* 0x0FB8 */ UNK_TYPE1 unk_0FB8[0x50];
     /* 0x1008 */ ClObjPipe colliderPipe;
-    /* 0x1024 */ UNK_TYPE1 unk_1024[0x1118 - 0x1024];
+    /* 0x1024 */ u8 unk_1024[0x1117 - 0x1024];
+    /* 0x1117 */ s8 unk_1117;
     /* 0x1118 */ s32 unk_1118;
     /* 0x111C */ u8 unk_111C[0x1134 - 0x111C];
     /* 0x1134 */ s8 unk_1134;
