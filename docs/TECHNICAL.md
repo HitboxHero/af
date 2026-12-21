@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`f859118aa929b69c15b9e99b5d2e049e512b898f`](https://github.com/HitboxHero/af/commit/f859118aa929b69c15b9e99b5d2e049e512b898f) on `ai-decomp` matched **614,432 / 2,515,744 code bytes**. The generated report gives 24.423471%, which the README badge rounds to 24.42%.
+On December 21, 2026, the verified Japanese build of [`9de82c228fa26aeffd02b3ecdba937c56670fef0`](https://github.com/HitboxHero/af/commit/9de82c228fa26aeffd02b3ecdba937c56670fef0) on `ai-decomp` matched **616,796 / 2,515,744 code bytes**. The generated report gives 24.517439%, which the README badge rounds to 24.52%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/mamedanuki-core-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/mamedanuki-action-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
