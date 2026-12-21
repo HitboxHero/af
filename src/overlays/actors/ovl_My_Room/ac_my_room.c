@@ -1,5 +1,6 @@
 #include "ac_my_room.h"
 #include "audio.h"
+#include "m_private.h"
 #include "m_choice_main.h"
 #include "m_cockroach.h"
 #include "m_demo.h"
@@ -217,7 +218,14 @@ void func_80937EC0_jp(My_Room* room, FurnitureActor* furniture) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809383EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809384F0_jp.s")
+void func_809384F0_jp(My_Room* room, u16 item, RoomFurnitureEntry* entry, s16 mode) {
+    if (item >= 0x2A00 && item < 0x2A38) {
+        room->recordActive = 1;
+        room->recordMode = mode;
+        room->recordIndex = item - 0x2980;
+        room->recordFurniture = entry;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80938534_jp.s")
 
@@ -304,7 +312,22 @@ void func_809395B8_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939618_jp.s")
+void func_80939618_jp(My_Room* room, Game_Play* play) {
+    s32 unusedStack[2]; /* Original IDO stack layout. */
+    Submenu* submenu = &play->submenu;
+
+    if (submenu->moveProcIndex == 0) {
+        if (submenu->unk_E0 != 0) {
+            RoomFurnitureEntry* entry = func_8093919C_jp(room);
+
+            entry->item = submenu->unk_E0;
+        }
+        if (func_800B26E8_jp(play)) {
+            func_809391C8_jp(room, 5);
+            room->interactionState = 9;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939694_jp.s")
 
@@ -342,7 +365,23 @@ void func_80939788_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809397E8_jp.s")
+void func_809397E8_jp(My_Room* room, Game_Play* play) {
+    s32 unusedStack[2]; /* Original IDO stack layout. */
+    Submenu* submenu = &play->submenu;
+
+    if (submenu->moveProcIndex == 0) {
+        if (submenu->unk_E0 != 0) {
+            RoomFurnitureEntry* entry = func_8093919C_jp(room);
+
+            mPr_SetFreePossessionItem(COMMON_GET(privateInfo), entry->item, 0);
+            entry->item = submenu->unk_E0;
+        }
+        if (func_800B26E8_jp(play)) {
+            func_809391C8_jp(room, 5);
+            room->interactionState = 9;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939884_jp.s")
 
@@ -350,9 +389,20 @@ void func_80939788_jp(My_Room* room, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809399C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939C04_jp.s")
+void func_80939C04_jp(My_Room* room, Game_Play* play) {
+    if (func_8009E990_jp(mMsg_Get_base_window_p())) {
+        room->interactionState = 26;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939C44_jp.s")
+void func_80939C44_jp(My_Room* room, Game_Play* play) {
+    extern void func_8093D9C0_jp(My_Room*, s32);
+
+    if (func_8009E990_jp(mMsg_Get_base_window_p())) {
+        room->interactionState = 26;
+        func_8093D9C0_jp(room, room->selectedFurniture);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939C8C_jp.s")
 
@@ -372,9 +422,48 @@ void func_80939CFC_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939D5C_jp.s")
+void func_80939D5C_jp(My_Room* room, Game_Play* play) {
+    extern void func_809385E4_jp(RoomFurnitureEntry*);
+    extern void func_809384F0_jp(My_Room*, u16, RoomFurnitureEntry*, s16);
+    extern void func_809383EC_jp(My_Room*, RoomFurnitureEntry*);
+    s32 unusedStack[2]; /* Original IDO stack layout. */
+    Submenu* submenu = &play->submenu;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939DF4_jp.s")
+    if (submenu->moveProcIndex == 0) {
+        if (submenu->unk_E0 != 0) {
+            RoomFurnitureEntry* entry = func_8093919C_jp(room);
+
+            entry->item = submenu->unk_E0;
+            func_809385E4_jp(entry);
+            func_809384F0_jp(room, entry->item, entry, 0);
+            func_809383EC_jp(room, entry);
+        }
+        func_809391C8_jp(room, 5);
+        room->interactionState = 25;
+    }
+}
+
+void func_80939DF4_jp(My_Room* room, Game_Play* play) {
+    extern void func_809385E4_jp(RoomFurnitureEntry*);
+    extern void func_809384F0_jp(My_Room*, u16, RoomFurnitureEntry*, s16);
+    extern void func_809383EC_jp(My_Room*, RoomFurnitureEntry*);
+    s32 unusedStack[2]; /* Original IDO stack layout. */
+    Submenu* submenu = &play->submenu;
+
+    if (submenu->moveProcIndex == 0) {
+        if (submenu->unk_E0 != 0) {
+            RoomFurnitureEntry* entry = func_8093919C_jp(room);
+
+            mPr_SetFreePossessionItem(COMMON_GET(privateInfo), entry->item, 0);
+            entry->item = submenu->unk_E0;
+            func_809385E4_jp(entry);
+            func_809384F0_jp(room, entry->item, entry, 0);
+            func_809383EC_jp(room, entry);
+        }
+        func_809391C8_jp(room, 5);
+        room->interactionState = 25;
+    }
+}
 
 void func_80939EA4_jp(My_Room* room, Game_Play* play) {
     if (room->furnitureInteraction == 1) {
@@ -421,7 +510,17 @@ void func_80939F18_jp(My_Room* room, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A170_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A17C_jp.s")
+void func_8093A17C_jp(My_Room* room, Game_Play* play) {
+    extern void func_8009E9A4_jp(MessageWindow*);
+    extern void func_8009E9F8_jp(MessageWindow*);
+
+    if (func_8009E990_jp(mMsg_Get_base_window_p())) {
+        room->interactionState = 0;
+        func_8009E9A4_jp(mMsg_Get_base_window_p());
+        func_8009E9F8_jp(mMsg_Get_base_window_p());
+        room->unk_4D8 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A1DC_jp.s")
 

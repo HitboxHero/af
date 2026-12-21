@@ -25,9 +25,17 @@ typedef struct My_Room {
     /* 0x3F2 */ s16 selectedFurniture;
     /* 0x3F4 */ u8 unk_3F4[0x424 - 0x3F4];
     /* 0x424 */ s32 furnitureSlots[14];
-    /* 0x45C */ u8 unk_45C[0x4AC - 0x45C];
+    /* 0x45C */ s32 recordIndex;
+    /* 0x460 */ u8 unk_460[4];
+    /* 0x464 */ s8 recordActive;
+    /* 0x465 */ u8 unk_465;
+    /* 0x466 */ s16 recordMode;
+    /* 0x468 */ void* recordFurniture;
+    /* 0x46C */ u8 unk_46C[0x4AC - 0x46C];
     /* 0x4AC */ s32 furnitureCount;
-    /* 0x4B0 */ u8 unk_4B0[0x30];
+    /* 0x4B0 */ u8 unk_4B0[0x28];
+    /* 0x4D8 */ u32 unk_4D8;
+    /* 0x4DC */ u8 unk_4DC[4];
 } My_Room; // size = 0x4E0
 
 typedef struct FurnitureActor {
