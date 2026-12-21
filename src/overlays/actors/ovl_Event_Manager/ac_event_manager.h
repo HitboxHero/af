@@ -10,9 +10,17 @@ struct Event_Manager;
 
 typedef void (*Event_ManagerActionFunc)(struct Event_Manager*, struct Game_Play*);
 
+typedef struct EventManagerPlayerBlock {
+    s32 bx;
+    s32 bz;
+    s32 lastBx;
+    s32 lastBz;
+} EventManagerPlayerBlock;
+
 typedef struct Event_Manager {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0xDC];
+    /* 0x174 */ EventManagerPlayerBlock playerBlock;
+    /* 0x184 */ u8 unk_184[0xCC];
 } Event_Manager; // size = 0x250
 
 #endif

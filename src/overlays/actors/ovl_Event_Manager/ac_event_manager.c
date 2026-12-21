@@ -1,7 +1,13 @@
 #include "ac_event_manager.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_event.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+/* Only the type member is used by these scheduler callbacks. */
+typedef struct EventManagerControl {
+    s32 type;
+} EventManagerControl;
 
 void aEvMgr_ct(Actor* thisx, Game_Play* game_play);
 void aEvMgr_dt(Actor* thisx, Game_Play* game_play);
@@ -27,7 +33,19 @@ ActorProfile Event_Manager_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095B8B0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095B96C_jp.s")
+void func_8095B96C_jp(Game_Play* game_play UNUSED, Event_Manager* manager) {
+    extern s32 func_8095B8B0_jp(s32*, s32*);
+    EventManagerPlayerBlock* playerBlock = &manager->playerBlock;
+    s32 bx;
+    s32 bz;
+
+    playerBlock->lastBx = playerBlock->bx;
+    playerBlock->lastBz = playerBlock->bz;
+    if (func_8095B8B0_jp(&bx, &bz) == TRUE) {
+        playerBlock->bx = bx;
+        playerBlock->bz = bz;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095B9CC_jp.s")
 
@@ -39,16 +57,31 @@ ActorProfile Event_Manager_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095BC60_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/aEvMgr_move.s")
+void aEvMgr_move(Actor* thisx, Game_Play* game_play) {
+    extern void func_8095B96C_jp(Game_Play*, Event_Manager*);
+    extern void func_8007D9C8_jp(void);
+    extern void func_809618A4_jp(Actor*);
+    Event_Manager* manager = (Event_Manager*)thisx;
+
+    func_8095B96C_jp(game_play, manager);
+    func_8007D9C8_jp();
+    func_809618A4_jp(thisx);
+}
 
 void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095BD28_jp.s")
+void func_8095BD28_jp(Event_Manager* manager) {
+    manager->playerBlock.bx = 0;
+    manager->playerBlock.bz = 0;
+    manager->playerBlock.lastBx = 0;
+    manager->playerBlock.lastBz = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/aEvMgr_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/aEvMgr_dt.s")
+void aEvMgr_dt(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/aEvMgr_save.s")
 
@@ -124,7 +157,12 @@ void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EC24_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EDE4_jp.s")
+s32 func_8095EDE4_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    if (mEv_check_status(control->type, 2)) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EE1C_jp.s")
 
@@ -132,7 +170,15 @@ void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EEF0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EF30_jp.s")
+s32 func_8095EF30_jp(Event_Manager* manager, EventManagerControl* control) {
+    extern s32 func_8095E130_jp(Event_Manager*, EventManagerControl*, s32);
+
+    if (mEv_check_status(control->type, 0x40) && func_8095E130_jp(manager, control, 81)) {
+        mEv_clear_status(control->type, 0x40);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EF94_jp.s")
 
@@ -140,7 +186,9 @@ void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F0C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F100_jp.s")
+s32 func_8095F100_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F114_jp.s")
 
@@ -156,23 +204,39 @@ void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F404_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F444_jp.s")
+s32 func_8095F444_jp(Event_Manager* manager, EventManagerControl* control) {
+    extern s32 func_8095E130_jp(Event_Manager*, EventManagerControl*, s32);
+
+    if (mEv_check_status(control->type, 0x40) && func_8095E130_jp(manager, control, 81)) {
+        mEv_clear_status(control->type, 0x40);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F4A8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F50C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F578_jp.s")
+s32 func_8095F578_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F58C_jp.s")
+s32 func_8095F58C_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F5A0_jp.s")
+s32 func_8095F5A0_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F5B4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F60C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F66C_jp.s")
+s32 func_8095F66C_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F680_jp.s")
 
@@ -186,7 +250,15 @@ void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F884_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F8C4_jp.s")
+s32 func_8095F8C4_jp(Event_Manager* manager, EventManagerControl* control) {
+    extern s32 func_8095E130_jp(Event_Manager*, EventManagerControl*, s32);
+
+    if (mEv_check_status(control->type, 0x40) && func_8095E130_jp(manager, control, 81)) {
+        mEv_clear_status(control->type, 0x40);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F928_jp.s")
 
@@ -200,7 +272,15 @@ void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FB30_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FB70_jp.s")
+s32 func_8095FB70_jp(Event_Manager* manager, EventManagerControl* control) {
+    extern s32 func_8095E130_jp(Event_Manager*, EventManagerControl*, s32);
+
+    if (mEv_check_status(control->type, 0x40) && func_8095E130_jp(manager, control, 81)) {
+        mEv_clear_status(control->type, 0x40);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FBD4_jp.s")
 
@@ -208,7 +288,15 @@ void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FCDC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FD1C_jp.s")
+s32 func_8095FD1C_jp(Event_Manager* manager, EventManagerControl* control) {
+    extern s32 func_8095E130_jp(Event_Manager*, EventManagerControl*, s32);
+
+    if (mEv_check_status(control->type, 0x40) && func_8095E130_jp(manager, control, 81)) {
+        mEv_clear_status(control->type, 0x40);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FD80_jp.s")
 
@@ -264,9 +352,13 @@ void aEvMgr_draw(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960DBC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960E18_jp.s")
+s32 func_80960E18_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960E2C_jp.s")
+s32 func_80960E2C_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960E40_jp.s")
 
