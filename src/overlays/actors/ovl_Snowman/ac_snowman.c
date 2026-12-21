@@ -183,7 +183,20 @@ s32 func_8097033C_jp(Snowman* snowman, Game_Play* play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_809703C4_jp.s")
+void func_809703C4_jp(Snowman* snowman, Game_Play* play) {
+    extern s32 func_80970968_jp(Snowman*, Game_Play*);
+    extern s32 func_80970468_jp(Snowman*, Game_Play*);
+    Actor* player = get_player_actor_withoutCheck(play);
+    f32 speed = player->speed / 7.5f;
+    f32 rate = 3.0f - snowman->normalizedScale * 1.5f;
+
+    if (snowman->action != func_80970968_jp) {
+        snowman->actor.speed = (rate * speed) * (1.0f - snowman->normalizedScale) * 1.15f;
+        snowman->accel = 0.0f;
+    }
+    snowman->timer = 0;
+    snowman->action = func_80970468_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970468_jp.s")
 
@@ -242,7 +255,16 @@ s32 func_809710F0_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971354_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8097158C_jp.s")
+void func_8097158C_jp(Snowman* snowman) {
+    extern s_xyz D_8010F4AC_jp;
+    extern s32 D_80971CF8_jp[];
+    extern void mDemo_Set_msg_num(s32);
+    extern void mDemo_Set_talk_turn(u8);
+
+    snowman->headRot = D_8010F4AC_jp;
+    mDemo_Set_msg_num(D_80971CF8_jp[snowman->result] + RANDOM(3));
+    mDemo_Set_talk_turn(TRUE);
+}
 
 void func_80971608_jp(Snowman* snowman) {
     extern void mDemo_Set_msg_num(s32);
@@ -261,7 +283,26 @@ void func_80971608_jp(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971894_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971954_jp.s")
+s32 func_80971954_jp(Snowman* snowman, Game_Play* play) {
+    extern void func_8096F0EC_jp(Snowman*, Game_Play*);
+    extern void xyz_t_sub(xyz_t*, xyz_t*, xyz_t*);
+
+    if (!(snowman->stateFlags & 0x20)) {
+        if (snowman->timer >= 30) {
+            snowman->stateFlags |= 0x20;
+            snowman->rollSpeed = 0.0f;
+        } else {
+            xyz_t_sub(&snowman->actor.world.pos, &snowman->motionOffset, &snowman->actor.world.pos);
+            snowman->timer++;
+        }
+    }
+    if (snowman->stateFlags & 0x80) {
+        snowman->stateFlags |= 4;
+        func_8096F0EC_jp(snowman, play);
+        Actor_delete(&snowman->actor);
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_move.s")
 
