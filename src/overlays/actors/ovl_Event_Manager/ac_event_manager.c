@@ -12,6 +12,14 @@ typedef struct EventManagerControl {
     s32 type;
 } EventManagerControl;
 
+extern s32 func_80080040_jp(s32);
+extern void func_80080000_jp(s32);
+extern void func_8007D2B8_jp(s32);
+extern void func_8008172C_jp(void);
+extern s32 func_8095D1E0_jp(EventManagerControl*, u8);
+extern void func_8007FFC4_jp(s32);
+extern void func_8007D25C_jp(s32);
+
 void aEvMgr_ct(Actor* thisx, Game_Play* game_play);
 void aEvMgr_dt(Actor* thisx, Game_Play* game_play);
 void aEvMgr_move(Actor* thisx, Game_Play* game_play);
@@ -190,7 +198,18 @@ s32 func_8095EDE4_jp(Event_Manager* manager UNUSED, EventManagerControl* control
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EE1C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EE90_jp.s")
+s32 func_8095EE90_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    func_8007D2B8_jp(0x3);
+    func_8008172C_jp();
+    return result;
+}
 
 s32 func_8095EEF0_jp(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DDE8_jp(Event_Manager*, EventManagerControl*, s32);
@@ -217,7 +236,19 @@ s32 func_8095EF30_jp(Event_Manager* manager, EventManagerControl* control) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095EF94_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F054_jp.s")
+s32 func_8095F054_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    func_8007D2B8_jp(0x2);
+    func_8008172C_jp();
+    func_8095D1E0_jp(control, 0x51);
+    return result;
+}
 
 s32 func_8095F0C0_jp(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DFF0_jp(Event_Manager*, EventManagerControl*, s32);
@@ -238,7 +269,19 @@ s32 func_8095F100_jp(Event_Manager* manager UNUSED, EventManagerControl* control
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F114_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F1D4_jp.s")
+s32 func_8095F1D4_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    func_8007D2B8_jp(0x1);
+    func_8008172C_jp();
+    func_8095D1E0_jp(control, 0x51);
+    return result;
+}
 
 s32 func_8095F240_jp(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DDE8_jp(Event_Manager*, EventManagerControl*, s32);
@@ -257,7 +300,18 @@ s32 func_8095F240_jp(Event_Manager* manager, EventManagerControl* control) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F330_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F3A4_jp.s")
+s32 func_8095F3A4_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    func_8007D2B8_jp(0x4);
+    func_8008172C_jp();
+    return result;
+}
 
 s32 func_8095F404_jp(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DDE8_jp(Event_Manager*, EventManagerControl*, s32);
@@ -284,7 +338,19 @@ s32 func_8095F444_jp(Event_Manager* manager, EventManagerControl* control) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F4A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F50C_jp.s")
+s32 func_8095F50C_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    func_8007D2B8_jp(0x5);
+    func_8008172C_jp();
+    func_8095D1E0_jp(control, 0x51);
+    return result;
+}
 
 s32 func_8095F578_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
     return TRUE;
@@ -298,9 +364,32 @@ s32 func_8095F5A0_jp(Event_Manager* manager UNUSED, EventManagerControl* control
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F5B4_jp.s")
+s32 func_8095F5B4_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F60C_jp.s")
+    if (!func_80080040_jp(control->type)) {
+        func_8007FFC4_jp(control->type);
+        result = 1;
+    } else {
+        result = 2;
+    }
+
+    func_8007D25C_jp(0);
+    return result;
+}
+
+s32 func_8095F60C_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    func_8007D2B8_jp(0);
+    func_8008172C_jp();
+    return result;
+}
 
 s32 func_8095F66C_jp(Event_Manager* manager UNUSED, EventManagerControl* control UNUSED) {
     return TRUE;
@@ -308,13 +397,31 @@ s32 func_8095F66C_jp(Event_Manager* manager UNUSED, EventManagerControl* control
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F680_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F708_jp.s")
+s32 func_8095F708_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F758_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F7B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F834_jp.s")
+s32 func_8095F834_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    return result;
+}
 
 s32 func_8095F884_jp(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DDE8_jp(Event_Manager*, EventManagerControl*, s32);
@@ -341,7 +448,16 @@ s32 func_8095F8C4_jp(Event_Manager* manager, EventManagerControl* control) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F928_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F998_jp.s")
+s32 func_8095F998_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    return result;
+}
 
 s32 func_8095F9E8_jp(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DFF0_jp(Event_Manager*, EventManagerControl*, s32);
@@ -471,7 +587,16 @@ s32 func_80960580_jp(Event_Manager* manager, EventManagerControl* control) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809605C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809606B0_jp.s")
+s32 func_809606B0_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    return result;
+}
 
 s32 func_80960700_jp(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DFF0_jp(Event_Manager*, EventManagerControl*, s32);
@@ -488,11 +613,29 @@ s32 func_80960700_jp(Event_Manager* manager, EventManagerControl* control) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960740_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960808_jp.s")
+s32 func_80960808_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960858_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960978_jp.s")
+s32 func_80960978_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        func_80080000_jp(control->type);
+        result = 1;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809609C8_jp.s")
 
