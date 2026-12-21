@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`267d9a221c3cc2ad3fb19496498bd9afcc5aa7d8`](https://github.com/HitboxHero/af/commit/267d9a221c3cc2ad3fb19496498bd9afcc5aa7d8) on `ai-decomp` matched **620,520 / 2,515,744 code bytes**. The generated report gives 24.665468%, which the README badge rounds to 24.67%.
+On December 21, 2026, the verified Japanese build of [`8e835bf5311413dfe804c77911eed95d64631d43`](https://github.com/HitboxHero/af/commit/8e835bf5311413dfe804c77911eed95d64631d43) on `ai-decomp` matched **621,040 / 2,515,744 code bytes**. The generated report gives 24.686136%, which the README badge rounds to 24.69%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/psel2-choices-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/psel2-flow-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
