@@ -4,6 +4,8 @@
 #include "m_object.h"
 #include "m_common_data.h"
 #include "m_cpak.h"
+#include "m_choice_main.h"
+#include "audio.h"
 #include "m_demo.h"
 #include "m_msg_main.h"
 #include "m_player_lib.h"
@@ -115,9 +117,65 @@ void func_809BECF8_jp(s32 slot) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEDE4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEE64_jp.s")
+s32 func_809BEE64_jp(void) {
+    extern u8 D_809C0C30_jp[];
+    extern u8 D_809C0BE4_jp[];
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEF0C_jp.s")
+    if (order) {
+        s32 index = 0;
+
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                index = 0;
+                break;
+            case 1:
+                index = 1;
+                break;
+            case 2:
+                index = 2;
+                break;
+        }
+
+        common_data.save.unk_F430[0] = D_809C0C30_jp[index];
+        sAdo_SetOutMode(D_809C0BE4_jp[index]);
+        mDemo_Set_OrderValue(4, 9, 0);
+        result = TRUE;
+    }
+    return result;
+}
+
+s32 func_809BEF0C_jp(void) {
+    extern u8 D_809C0C34_jp[];
+    extern u8 D_809C0BE8_jp[];
+    extern void func_8009FCE0_jp(MessageWindow*);
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    s32 result = FALSE;
+
+    if (order) {
+        s32 index = 0;
+
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                index = 0;
+                break;
+            case 1:
+                index = 1;
+                break;
+            case 2:
+                index = 2;
+                break;
+        }
+
+        common_data.save.unk_F430[1] = D_809C0C34_jp[index];
+        sAdo_SetVoiceMode(D_809C0BE8_jp[index]);
+        func_8009FCE0_jp(mMsg_Get_base_window_p());
+        mDemo_Set_OrderValue(4, 9, 0);
+        result = TRUE;
+    }
+    return result;
+}
 
 s32 func_809BEFC4_jp(void) {
     PrivateInfo* player = common_data.save.saveFilePrivateInfo;
@@ -144,7 +202,12 @@ void func_809BF02C_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF12C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF1E8_jp.s")
+void func_809BF1E8_jp(Actor* actor, char* strings) {
+    Choice* choice = mChoice_Get_base_window_p();
+
+    mChoice_Load_ChoseStringFromRom((s32)choice, strings + 2 * Choice_CHOICE_STRING_LEN, 0x1B9, actor);
+    mChoice_Load_ChoseStringFromRom((s32)choice, strings + 3 * Choice_CHOICE_STRING_LEN, 0x29, actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF244_jp.s")
 
@@ -305,7 +368,15 @@ void func_809C0A98_jp(Npc_P_Sel2* self, Game_Play* play UNUSED) {
     mDemo_Request(8, (Actor*)self, func_809C0A6C_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0ACC_jp.s")
+s32 func_809C0ACC_jp(Npc_P_Sel2* self, Game_Play* play) {
+    func_809C0A38_jp(self, play, 3);
+    mDemo_Set_ListenAble();
+    self->talkRequest = (Npc_P_Sel2ActionFunc)none_proc1;
+    self->unk_951 = 0;
+    self->unk_950 = 0;
+    mDemo_Set_talk_return_demo_wait(TRUE);
+    return TRUE;
+}
 
 s32 func_809C0B24_jp(Npc_P_Sel2* self, Game_Play* play) {
     extern void func_809BEA0C_jp(Npc_P_Sel2*, Game_Play*);
