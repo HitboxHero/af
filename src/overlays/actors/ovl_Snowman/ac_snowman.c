@@ -155,19 +155,53 @@ void func_8096ED34_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_809700F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970318_jp.s")
+void func_80970318_jp(Snowman* snowman) {
+    extern s32 func_8097033C_jp(Snowman*, Game_Play*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8097033C_jp.s")
+    snowman->timer = 0;
+    snowman->accel = 0.1f;
+    snowman->action = func_8097033C_jp;
+}
+
+s32 func_8097033C_jp(Snowman* snowman, Game_Play* play) {
+    extern s32 func_809700F4_jp(Snowman*, Game_Play*);
+    extern void func_8096FAAC_jp(Snowman*);
+    extern void func_8096E674_jp(Snowman*, Game_Play*);
+    extern void func_8096F8C4_jp(Snowman*, Game_Play*);
+    extern void func_8096E638_jp(Snowman*);
+    extern void func_8096FDF0_jp(Snowman*);
+
+    if (func_809700F4_jp(snowman, play)) {
+        return FALSE;
+    }
+    func_8096FAAC_jp(snowman);
+    func_8096E674_jp(snowman, play);
+    func_8096F8C4_jp(snowman, play);
+    func_8096E638_jp(snowman);
+    mRlib_spdXZ_to_spdF_Angle(&snowman->actor.velocity, &snowman->actor.speed, &snowman->actor.world.rot.y);
+    func_8096FDF0_jp(snowman);
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_809703C4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970468_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970954_jp.s")
+void func_80970954_jp(Snowman* snowman) {
+    extern s32 func_80970968_jp(Snowman*, Game_Play*);
+    snowman->action = func_80970968_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970968_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970A68_jp.s")
+void func_80970A68_jp(Snowman* snowman) {
+    extern s32 func_80970A90_jp(Snowman*, Game_Play*);
+
+    snowman->actor.shape.drawShadow = FALSE;
+    snowman->timer = 0;
+    snowman->stateFlags |= 4;
+    snowman->action = func_80970A90_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970A90_jp.s")
 
@@ -175,13 +209,34 @@ void func_8096ED34_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970DA4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8097100C_jp.s")
+void func_8097100C_jp(Snowman* snowman) {
+    extern s32 func_80971040_jp(Snowman*, Game_Play*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971040_jp.s")
+    snowman->actor.gravity = 0.0f;
+    snowman->actor.speed = 0.0f;
+    snowman->rollSpeed = 0.0f;
+    snowman->accel = 0.1f;
+    snowman->baseSpeed = 0.0f;
+    snowman->action = func_80971040_jp;
+}
+
+s32 func_80971040_jp(Snowman* snowman UNUSED, Game_Play* play UNUSED) {
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971054_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_809710F0_jp.s")
+s32 func_809710F0_jp(void) {
+    SnowmanData* record = common_data.save.snowmanData;
+    s32 i;
+
+    for (i = 0; i < SNOWMAN_SAVE_COUNT; i++, record++) {
+        if (!record->exists) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8097112C_jp.s")
 
@@ -189,7 +244,16 @@ void func_8096ED34_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8097158C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971608_jp.s")
+void func_80971608_jp(Snowman* snowman) {
+    extern void mDemo_Set_msg_num(s32);
+    extern void mDemo_Set_ListenAble(void);
+    extern void mDemo_Set_camera(u8);
+
+    mDemo_Set_msg_num(snowman->message);
+    mDemo_Set_ListenAble();
+    mDemo_Set_camera(1);
+    mPlib_Set_able_hand_all_item_in_demo(FALSE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971644_jp.s")
 
