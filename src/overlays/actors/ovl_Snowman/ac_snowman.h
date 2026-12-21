@@ -27,7 +27,7 @@ typedef struct Snowman {
     /* 0x1E4 */ s32 message;
     /* 0x1E8 */ u8 unk_1E8[4];
     /* 0x1EC */ s_xyz headRot;
-    /* 0x1F2 */ u8 unk_1F2[0x1F8 - 0x1F2];
+    /* 0x1F2 */ s_xyz groundAngle;
     /* 0x1F8 */ s16 stateFlags;
     /* 0x1FA */ s16 timer;
 } Snowman; // size = 0x1FC

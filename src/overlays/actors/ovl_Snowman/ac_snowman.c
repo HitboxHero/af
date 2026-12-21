@@ -123,7 +123,12 @@ void func_8096ED34_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096ED6C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096EE0C_jp.s")
+s16 func_8096EE0C_jp(Snowman* snowman, xyz_t* norm, s16 angle) {
+    extern s16 atans_table(f32, f32);
+
+    mCoBG_GetBgNorm_FromWpos(norm, snowman->actor.world.pos);
+    return (s16)(atans_table(norm->z, norm->x) - angle);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096EE74_jp.s")
 
@@ -133,9 +138,47 @@ void func_8096ED34_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F0EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F1E4_jp.s")
+s32 func_8096F1E4_jp(Snowman* snowman, Game_Play* play) {
+    extern void func_8096F0EC_jp(Snowman*, Game_Play*);
+    extern void func_8096ED34_jp(Game_Play*);
+    extern s32 func_80970468_jp(Snowman*, Game_Play*);
+    extern s32 func_80970968_jp(Snowman*, Game_Play*);
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F298_jp.s")
+    if ((snowman->stateFlags & 2) && !(snowman->stateFlags & 0x20)) {
+        snowman->stateFlags |= 4;
+        func_8096F0EC_jp(snowman, play);
+        Actor_delete(&snowman->actor);
+        result = TRUE;
+    }
+    if (snowman->stateFlags & 0x20) {
+        result = TRUE;
+    }
+    if (snowman->stateFlags & 8) {
+        result = TRUE;
+    }
+    if ((result == TRUE) && (snowman->action == func_80970468_jp || snowman->action == func_80970968_jp)) {
+        func_8096ED34_jp(play);
+    }
+    return result;
+}
+
+void func_8096F298_jp(Snowman* snowman) {
+    extern s32 chase_f(f32*, f32, f32);
+    extern s32 func_80970968_jp(Snowman*, Game_Play*);
+    extern s32 func_80971954_jp(Snowman*, Game_Play*);
+
+    s_xyz* groundAngle = &snowman->groundAngle;
+
+    mCoBG_GetBgY_AngleS_FromWpos(groundAngle, snowman->actor.world.pos, 0.0f);
+    chase_f(&snowman->actor.speed, snowman->baseSpeed, snowman->accel);
+    if ((snowman->stateFlags & 0x20) || (snowman->stateFlags & 8) ||
+        snowman->action == func_80971954_jp || snowman->action == func_80970968_jp) {
+        return;
+    }
+    Actor_position_speed_set(&snowman->actor);
+    mRlib_position_move_for_sloop(&snowman->actor, groundAngle);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F348_jp.s")
 
@@ -237,7 +280,22 @@ s32 func_80971040_jp(Snowman* snowman UNUSED, Game_Play* play UNUSED) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971054_jp.s")
+s32 func_80971054_jp(f32 headScale, f32 bodyScale) {
+    f32 ratio = headScale / bodyScale;
+    f32 delta = ratio >= 0.85f ? ratio - 0.85f : -(ratio - 0.85f);
+    s32 result;
+
+    if (delta <= 0.05f) {
+        result = 0;
+    } else if (delta <= 0.15f) {
+        result = 1;
+    } else if (delta <= 0.25f) {
+        result = 2;
+    } else {
+        result = 3;
+    }
+    return result;
+}
 
 s32 func_809710F0_jp(void) {
     SnowmanData* record = common_data.save.snowmanData;
