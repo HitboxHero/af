@@ -632,7 +632,23 @@ void func_808B4C88_jp(Actor* actor, xyz_t* pos) {
     *pos = actor->world.pos;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B4CA8_jp.s")
+void func_808B4CA8_jp(Actor* actor, Game_Play* play) {
+    Player* player = (Player*)actor;
+    ClObjPipe* pipe = &player->colliderPipe;
+    ClObjTris* tris;
+    s32 unusedStack[3]; /* Original IDO stack layout. */
+
+    ClObjPipe_ct(play, pipe);
+    ClObjPipe_set5(play, pipe, actor, &Player_actor_OcInfoData_forStand);
+
+    tris = &player->colliderTris1;
+    ClObjTris_ct(play, tris);
+    ClObjTris_set5_nzm(play, tris, actor, &Player_actor_pclobj_tris_data_forItem, (ClObjTrisElem*)player->unk_0F60);
+
+    tris = &player->colliderTris2;
+    ClObjTris_ct(play, tris);
+    ClObjTris_set5_nzm(play, tris, actor, &Player_actor_pclobj_tris_data_forItem, (ClObjTrisElem*)player->unk_0FB8);
+}
 
 void func_808B4D5C_jp(Player* player, Game_Play* play) {
     ClObjPipe_dt(play, &player->colliderPipe);
