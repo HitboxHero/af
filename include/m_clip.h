@@ -82,13 +82,16 @@ typedef struct Clip_unk_040 {
     /* 0x0C8 */ Clip_unk_040_unk_C8 unk_C8;
     /* 0x0CC */ Clip_unk_040_unk_CC unk_CC;
     /* 0x0D0 */ Clip_unk_040_unk_D0 unk_D0;
-    /* 0x0D4 */ UNK_TYPE1 unk_D4[0x10];
+    /* 0x0D4 */ Clip_unk_040_unk_D0 unk_D4;
+    /* 0x0D8 */ Clip_unk_040_unk_D0 unk_D8;
+    /* 0x0DC */ UNK_TYPE1 unk_DC[8];
     /* 0x0E4 */ Clip_unk_040_unk_E4 unk_E4;
     /* 0x0E8 */ Clip_unk_040_unk_E8 unk_E8;
     /* 0x0EC */ Clip_unk_040_unk_EC unk_EC;
     /* 0x0F0 */ Clip_unk_040_unk_F0 unk_F0;
     /* 0x0F4 */ Clip_unk_040_unk_F4 unk_F4;
-    /* 0x0F8 */ UNK_TYPE1 unk_F8[0xC];
+    /* 0x0F8 */ UNK_TYPE1 unk_F8[8];
+    /* 0x100 */ void (*unk_100)(struct Actor*);
     /* 0x104 */ Clip_unk_040_unk_104 unk_104;
     /* 0x108 */ UNK_TYPE1 unk_108[0x4];
     /* 0x10C */ Clip_unk_040_unk_10C unk_10C;

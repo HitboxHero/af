@@ -59,7 +59,12 @@ void aNDM_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AA8C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AA928_jp.s")
+void func_809AA928_jp(Npc_Depart_Master* self, s32 action) {
+    extern s32 D_809AE0B4_jp[][2];
+    s32* entry = D_809AE0B4_jp[action];
+
+    common_data.clip.unk_040->unk_104(&self->actor, entry[0], entry[1], action);
+}
 
 void func_809AA96C_jp(Actor* actor) {
     mCoBG_BgCheckControll(NULL, actor, 8.0f, 0.0f, TRUE, FALSE, FALSE);
@@ -97,7 +102,11 @@ void func_809AAA80_jp(Npc_Depart_Master* self, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AAB00_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AABA8_jp.s")
+void func_809AABA8_jp(Actor* actor) {
+    if (mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE || mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) {
+        common_data.clip.unk_040->unk_100(actor);
+    }
+}
 
 void func_809AAC04_jp(Npc_Depart_Master* self) {
     self->actor.speed = 0.0f;
@@ -573,6 +582,24 @@ void func_809ADE68_jp(Npc_Depart_Master* self, Game_Play* play, s32 action) {
     func_809ADE38_jp(self, play, action);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809ADEBC_jp.s")
+void func_809ADEBC_jp(Npc_Depart_Master* self, Game_Play* play) {
+    extern void func_809AAB00_jp(Npc_Depart_Master*, Game_Play*);
+    s32 unusedStack[2]; /* Retain the original IDO stack frame. */
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809ADF90_jp.s")
+    common_data.clip.unk_040->unk_D4(&self->actor, play);
+    func_809AA96C_jp(&self->actor);
+    if (self->actor.world.pos.z < 138.0f) {
+        self->actor.world.pos.z = 138.0f;
+    }
+    func_809AB0CC_jp(self, player);
+    func_809AB148_jp(self);
+    func_809AABA8_jp(&self->actor);
+    self->actionFunc(self, play);
+    common_data.clip.unk_040->unk_D8(&self->actor, play);
+    func_809AAB00_jp(self, play);
+}
+
+void func_809ADF90_jp(Actor* actor, Game_Play* play) {
+    common_data.clip.unk_040->unk_E4(actor, play);
+}

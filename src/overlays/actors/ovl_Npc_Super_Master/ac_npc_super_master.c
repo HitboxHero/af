@@ -53,7 +53,12 @@ ActorProfile Npc_Super_Master_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809CF99C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809CF9E4_jp.s")
+void func_809CF9E4_jp(Npc_Super_Master* self, s32 action) {
+    extern s32 D_809D3474_jp[][2];
+    s32* entry = D_809D3474_jp[action];
+
+    common_data.clip.unk_040->unk_104(&self->actor, entry[0], entry[1], action);
+}
 
 void func_809CFA28_jp(Actor* actor) {
     mCoBG_BgCheckControll(NULL, actor, 8.0f, 0.0f, TRUE, FALSE, FALSE);
@@ -91,7 +96,11 @@ void func_809CFB3C_jp(Npc_Super_Master* self, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809CFBBC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809CFC64_jp.s")
+void func_809CFC64_jp(Actor* actor) {
+    if (mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE || mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) {
+        common_data.clip.unk_040->unk_100(actor);
+    }
+}
 
 void func_809CFCC0_jp(Npc_Super_Master* self) {
     self->actor.speed = 0.0f;
@@ -567,6 +576,21 @@ void func_809D2F24_jp(Npc_Super_Master* self, Game_Play* play, s32 action) {
     func_809D2EF4_jp(self, play, action);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809D2F78_jp.s")
+void func_809D2F78_jp(Npc_Super_Master* self, Game_Play* play) {
+    extern void func_809CFBBC_jp(Npc_Super_Master*, Game_Play*);
+    s32 unusedStack[2]; /* Retain the original IDO stack frame. */
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/func_809D302C_jp.s")
+    common_data.clip.unk_040->unk_D4(&self->actor, play);
+    func_809CFA28_jp(&self->actor);
+    func_809D0188_jp(self, player);
+    func_809D0204_jp(self);
+    func_809CFC64_jp(&self->actor);
+    self->actionFunc(self, play);
+    common_data.clip.unk_040->unk_D8(&self->actor, play);
+    func_809CFBBC_jp(self, play);
+}
+
+void func_809D302C_jp(Actor* actor, Game_Play* play) {
+    common_data.clip.unk_040->unk_E4(actor, play);
+}
