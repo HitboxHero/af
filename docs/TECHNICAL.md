@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`f8dde3d93ff5314143ca71c6f47ee2df2618f313`](https://github.com/HitboxHero/af/commit/f8dde3d93ff5314143ca71c6f47ee2df2618f313) on `ai-decomp` matched **592,104 / 2,515,744 code bytes**. The generated report gives 23.535940%, which the README badge rounds to 23.54%.
+On December 21, 2026, the verified Japanese build of [`d4dcbd768818f9f7036ae64c06fac7a543cf2b6e`](https://github.com/HitboxHero/af/commit/d4dcbd768818f9f7036ae64c06fac7a543cf2b6e) on `ai-decomp` matched **595,360 / 2,515,744 code bytes**. The generated report gives 23.665365%, which the README badge rounds to 23.67%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/npc-skeleton-sound-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/npc-face-sequence-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
