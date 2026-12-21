@@ -682,7 +682,14 @@ u16* mFI_BkNumtoUtFGTop(s32 blockX, s32 blockZ) {
     return fgTop;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A3BC_jp.s")
+u16* func_8008A3BC_jp(s32 blockX, s32 blockZ) {
+    u16* items = NULL;
+
+    if (mFI_CheckFieldData() && blockX == 0 && blockZ == 0) {
+        items = g_fdinfo->roomItems;
+    }
+    return items;
+}
 
 u16* func_8008A410_jp(s32 utX, s32 utZ) {
     s32 blockX;
@@ -743,9 +750,13 @@ u16* mFI_GetUnitFG(xyz_t wpos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008AC74_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008ACA0_jp.s")
+void func_8008ACA0_jp(s32 slot, void* data) {
+    g_fdinfo->slotData[slot] = data;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008ACBC_jp.s")
+void* func_8008ACBC_jp(s32 slot) {
+    return g_fdinfo->slotData[slot];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008ACD8_jp.s")
 
@@ -755,19 +766,44 @@ u16* mFI_GetUnitFG(xyz_t wpos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B1A0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B200_jp.s")
+s32 func_8008B200_jp(void) {
+    if (mFI_CheckFieldData()) {
+        return g_fdinfo->foregroundDirty & 1;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B238_jp.s")
+void func_8008B238_jp(void) {
+    if (mFI_CheckFieldData()) {
+        g_fdinfo->foregroundDirty = TRUE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B26C_jp.s")
+void func_8008B26C_jp(void) {
+    if (mFI_CheckFieldData()) {
+        g_fdinfo->foregroundDirty = FALSE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B29C_jp.s")
+void func_8008B29C_jp(void) {
+    if (mFI_CheckFieldData()) {
+        g_fdinfo->blockLoadDirty = TRUE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B2D0_jp.s")
+void func_8008B2D0_jp(void) {
+    if (mFI_CheckFieldData()) {
+        g_fdinfo->blockLoadDirty = FALSE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B300_jp.s")
+s32 func_8008B300_jp(void) {
+    return g_fdinfo->blockLoadDirty & 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B318_jp.s")
+s32 func_8008B318_jp(void) {
+    return g_fdinfo->unk_165 & 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_SetBearActor.s")
 
@@ -1025,11 +1061,17 @@ s32 func_8008C3E8_jp(u16* deposit, s32 utX, s32 utZ, s32 type) {
     return res;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C458_jp.s")
+void func_8008C458_jp(u16* deposit, s32 utX, s32 utZ) {
+    func_8008C3E8_jp(deposit, utX, utZ, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_BlockDepositOFF.s")
+void mFI_BlockDepositOFF(u16* deposit, s32 utX, s32 utZ) {
+    func_8008C3E8_jp(deposit, utX, utZ, 1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C498_jp.s")
+s32 func_8008C498_jp(u16* deposit, s32 utX, s32 utZ) {
+    return func_8008C3E8_jp(deposit, utX, utZ, 2);
+}
 
 s32 func_8008C4B8_jp(s32 bx, s32 bz, s32 utX, s32 utZ, s32 type) {
     u16* deposit;
@@ -1044,11 +1086,17 @@ s32 func_8008C4B8_jp(s32 bx, s32 bz, s32 utX, s32 utZ, s32 type) {
     return res;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C504_jp.s")
+void func_8008C504_jp(s32 blockX, s32 blockZ, s32 utX, s32 utZ) {
+    func_8008C4B8_jp(blockX, blockZ, utX, utZ, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C524_jp.s")
+void func_8008C524_jp(s32 blockX, s32 blockZ, s32 utX, s32 utZ) {
+    func_8008C4B8_jp(blockX, blockZ, utX, utZ, 1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C548_jp.s")
+s32 func_8008C548_jp(s32 blockX, s32 blockZ, s32 utX, s32 utZ) {
+    return func_8008C4B8_jp(blockX, blockZ, utX, utZ, 2);
+}
 
 s32 func_8008C56C_jp(s32 utX, s32 utZ, s32 type) {
     extern s32 func_8008C4B8_jp(s32 bx, s32 bz, s32 utX, s32 utZ, s32 type);
@@ -1066,23 +1114,49 @@ s32 func_8008C56C_jp(s32 utX, s32 utZ, s32 type) {
     return res;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C5F0_jp.s")
+void func_8008C5F0_jp(s32 utX, s32 utZ) {
+    func_8008C56C_jp(utX, utZ, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C610_jp.s")
+void func_8008C610_jp(s32 utX, s32 utZ) {
+    func_8008C56C_jp(utX, utZ, 1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C630_jp.s")
+s32 func_8008C630_jp(s32 utX, s32 utZ) {
+    return func_8008C56C_jp(utX, utZ, 2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C650_jp.s")
+void func_8008C650_jp(xyz_t wpos) {
+    s32 utX;
+    s32 utZ;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_Wpos2DepositOFF.s")
+    mFI_Wpos2UtNum(&utX, &utZ, wpos);
+    func_8008C5F0_jp(utX, utZ);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C708_jp.s")
+void mFI_Wpos2DepositOFF(xyz_t wpos) {
+    s32 utX;
+    s32 utZ;
+
+    mFI_Wpos2UtNum(&utX, &utZ, wpos);
+    func_8008C610_jp(utX, utZ);
+}
+
+s32 func_8008C708_jp(xyz_t wpos) {
+    s32 utX;
+    s32 utZ;
+
+    mFI_Wpos2UtNum(&utX, &utZ, wpos);
+    return func_8008C630_jp(utX, utZ);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C764_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C798_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C830_jp.s")
+s32 func_8008C830_jp(u16* item UNUSED, xyz_t wpos UNUSED) {
+    return FALSE;
+}
 
 s32 func_8008C84C_jp(u16* item, xyz_t wpos) {
     extern s32 func_8008C764_jp(u16 item);

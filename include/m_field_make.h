@@ -199,7 +199,12 @@ typedef struct FieldMakeInfo {
     /* 0x000 */ u16 fieldId;
     /* 0x002 */ UNK_TYPE1 unk_000[0x146];
     /* 0x148 */ FieldMakeBlockInfo* blockInfo; // length: BLOCK_TOTAL_NUM
-    /* 0x14C */ UNK_TYPE1 unk_14C[0x1A];
+    /* 0x14C */ u16* roomItems;
+    /* 0x150 */ void* slotData[4];
+    /* 0x160 */ UNK_TYPE1 unk_160[3];
+    /* 0x163 */ u8 foregroundDirty;
+    /* 0x164 */ u8 blockLoadDirty;
+    /* 0x165 */ u8 unk_165;
     /* 0x166 */ u8 blockXMax;
     /* 0x167 */ u8 blockZMax;
 } FieldMakeInfo; // size >= 0x168
