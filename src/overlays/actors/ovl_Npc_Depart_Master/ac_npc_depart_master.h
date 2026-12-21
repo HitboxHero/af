@@ -14,7 +14,9 @@ typedef struct Npc_Depart_Master {
     /* 0x000 */ Actor actor;
     /* 0x174 */ UNK_TYPE1 unk_174[0x73C];
     /* 0x8B0 */ xyz_t movementTuning;
-    /* 0x8BC */ UNK_TYPE1 unk_8BC[0x7C];
+    /* 0x8BC */ UNK_TYPE1 unk_8BC[0x74];
+    /* 0x930 */ s32 unk_930;
+    /* 0x934 */ UNK_TYPE1 unk_934[4];
     /* 0x938 */ s32 action;
     /* 0x93C */ s32 nextAction;
     /* 0x940 */ Npc_Depart_MasterActionFunc actionFunc;
