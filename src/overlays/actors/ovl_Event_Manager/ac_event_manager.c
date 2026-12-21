@@ -263,9 +263,103 @@ s32 func_8095DA20_jp(Event_Manager* manager UNUSED, EventManagerControl* control
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095DAD4_jp.s")
+EventManagerPlace* func_8095DAD4_jp(Event_Manager* manager, EventManagerControl* control, s32 mapType, u32 blockKind, u8 id) {
+    extern EventManagerPlace* func_80080C68_jp(s32, u8);
+    extern s32 func_800820B0_jp(u16*, s32*, s32*, s32, s32);
+    EventManagerPlace placeData;
+    EventManagerPlace* place;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095DC64_jp.s")
+    if (mFI_GetFieldId() & 0xF000) {
+        return NULL;
+    }
+    place = func_80080D68_jp(control->type, id);
+    if (place == NULL) {
+        placeData.flags = 1;
+        switch (blockKind) {
+            case 0x8000:
+                placeData.block.coord1 = manager->reserved8000.x;
+                placeData.block.coord0 = manager->reserved8000.z;
+                break;
+            case 0x20:
+                placeData.block.coord1 = manager->reserved20.x;
+                placeData.block.coord0 = manager->reserved20.z;
+                break;
+            case 0x4:
+                placeData.block.coord1 = manager->reserved4.x;
+                placeData.block.coord0 = manager->reserved4.z;
+                break;
+            case 0x1:
+                placeData.block.coord1 = manager->reserved1.x;
+                placeData.block.coord0 = manager->reserved1.z;
+                break;
+            default:
+                if (!mFI_BlockKind2BkNum(&placeData.block.coord1, &placeData.block.coord0, blockKind)) {
+                    mEv_set_status(control->type, 0x20);
+                    return NULL;
+                }
+                break;
+        }
+        if (!func_800820B0_jp(&placeData.actorName, &placeData.unit.coord1, &placeData.unit.coord0,
+                             control->type, mapType)) {
+            mEv_set_status(control->type, 0x20);
+            return NULL;
+        }
+        place = func_80080C68_jp(control->type, id);
+        if (place == NULL) {
+            mEv_set_status(control->type, 0x20);
+            return NULL;
+        }
+        memcpy(place, &placeData, sizeof(placeData));
+    }
+    return place;
+}
+
+EventManagerPlace* func_8095DC64_jp(Event_Manager* manager, EventManagerControl* control, s32 mapType, u32 blockKind, u8 id) {
+    extern EventManagerPlace* func_80080C68_jp(s32, u8);
+    extern s32 func_800820B0_jp(u16*, s32*, s32*, s32, s32);
+    EventManagerPlace placeData;
+    EventManagerPlace* place;
+
+    if (mFI_GetFieldId() & 0xF000) {
+        return NULL;
+    }
+    place = func_80080D68_jp(control->type, id);
+    if (place == NULL) {
+        switch (blockKind) {
+            case 0x8000:
+                placeData.block.coord1 = manager->reserved8000.x;
+                placeData.block.coord0 = manager->reserved8000.z;
+                break;
+            case 0x4:
+                placeData.block.coord1 = manager->reserved4.x;
+                placeData.block.coord0 = manager->reserved4.z;
+                break;
+            default:
+                if (!mFI_BlockKind2BkNum(&placeData.block.coord1, &placeData.block.coord0, blockKind)) {
+                    mEv_set_status(control->type, 0x20);
+                    return NULL;
+                }
+                break;
+        }
+        if (!func_800820B0_jp(&placeData.actorName, &placeData.unit.coord1, &placeData.unit.coord0,
+                             control->type, mapType)) {
+            mEv_set_status(control->type, 0x20);
+            return NULL;
+        }
+        place = func_80080C68_jp(control->type, id);
+        if (place == NULL) {
+            mEv_set_status(control->type, 0x20);
+            return NULL;
+        }
+        memcpy(place, &placeData, sizeof(placeData));
+    }
+    if (!func_8008D3A4_jp(place->actorName, place->block.coord1, place->block.coord0,
+                         place->unit.coord1, place->unit.coord0, 0)) {
+        mEv_set_status(control->type, 0x20);
+        return NULL;
+    }
+    return place;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095DDE8_jp.s")
 

@@ -26,12 +26,23 @@ typedef struct EventManagerFieldInfo {
     s32 reservationCount;
 } EventManagerFieldInfo;
 
+typedef struct EventManagerReservedBlock {
+    s32 z;
+    s32 x;
+    u8 unk_08[4];
+} EventManagerReservedBlock;
+
 typedef struct Event_Manager {
     /* 0x000 */ Actor actor;
     /* 0x174 */ EventManagerPlayerBlock playerBlock;
     /* 0x184 */ u8 unk_184[0x1E8 - 0x184];
     /* 0x1E8 */ EventManagerFieldInfo fieldInfo;
-    /* 0x1F8 */ u8 unk_1F8[0x250 - 0x1F8];
+    /* 0x1F8 */ u8 unk_1F8[0x214 - 0x1F8];
+    /* 0x214 */ EventManagerReservedBlock reserved8000;
+    /* 0x220 */ EventManagerReservedBlock reserved20;
+    /* 0x22C */ EventManagerReservedBlock reserved4;
+    /* 0x238 */ EventManagerReservedBlock reserved1;
+    /* 0x244 */ u8 unk_244[0x250 - 0x244];
 } Event_Manager; // size = 0x250
 
 #endif
