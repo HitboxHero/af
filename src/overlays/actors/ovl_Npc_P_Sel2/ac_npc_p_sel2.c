@@ -7,6 +7,7 @@
 #include "m_choice_main.h"
 #include "audio.h"
 #include "m_demo.h"
+#include "m_house.h"
 #include "m_msg_main.h"
 #include "m_player_lib.h"
 #include "lb_rtc.h"
@@ -47,7 +48,20 @@ void aNPS2_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BE948_jp.s")
+void func_809BE948_jp(Actor* actor, Game_Play* play) {
+    extern s32 func_809BF690_jp(Npc_P_Sel2*, Game_Play*);
+    extern s32 func_800D6AD4_jp(s32);
+    Npc_P_Sel2* self = (Npc_P_Sel2*)actor;
+
+    common_data.clip.unk_040->unk_D0(actor, play);
+    if (self->unk_950 == TRUE && func_809BF690_jp(self, play) == TRUE) {
+        self->unk_950 = FALSE;
+    }
+
+    if (self->unk_951 == 1 && !func_800D6AD4_jp(0)) {
+        self->unk_951 = 2;
+    }
+}
 
 void func_809BE9D8_jp(Npc_P_Sel2* self, Game_Play* play UNUSED) {
     extern void func_809C0A98_jp(Npc_P_Sel2*, Game_Play*);
@@ -99,7 +113,20 @@ void func_809BEB34_jp(lbRTC_time_c* time, const lbRTC_time_c* oldTime) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEB98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEC44_jp.s")
+s32 func_809BEC44_jp(s32 remaining) {
+    PrivateInfo* player = common_data.save.saveFilePrivateInfo;
+    s32 i;
+
+    for (i = 0; i < PLAYER_NUM; i++, player++) {
+        if (mPr_NullCheckPersonalID(&player->playerId) == FALSE) {
+            if (remaining == 0) {
+                break;
+            }
+            remaining--;
+        }
+    }
+    return i;
+}
 
 void func_809BECB4_jp(s32 slot) {
     common_data.playerNumber = slot;
@@ -113,7 +140,17 @@ void func_809BECF8_jp(s32 slot) {
     func_8009D820_jp(window, 1, common_data.save.saveFilePrivateInfo[slot].playerId.playerName, PLAYER_NAME_LEN, 4);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BED64_jp.s")
+s32 func_809BED64_jp(Npc_P_Sel2* self, s32 choice) {
+    s32 slot = func_809BEC44_jp(choice);
+
+    func_809BECF8_jp(slot);
+    if (common_data.save.saveFilePrivateInfo[slot].exists == TRUE) {
+        self->selectedSlot = slot;
+        func_809BECB4_jp(slot);
+        return FALSE;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEDE4_jp.s")
 
@@ -324,7 +361,17 @@ void func_809C0854_jp(Npc_P_Sel2* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C08AC_jp.s")
+void func_809C08AC_jp(Npc_P_Sel2* self, Game_Play* play UNUSED) {
+    extern void func_809BEB98_jp(s32);
+    extern void func_80094520_jp(s32);
+    extern void func_8007D36C_jp(s32);
+    s32 slot = self->selectedSlot;
+
+    func_809BEB98_jp(mHS_get_arrange_idx(slot));
+    mPr_ClearPrivateInfo(&common_data.save.saveFilePrivateInfo[slot]);
+    func_80094520_jp(mHS_get_arrange_idx(slot));
+    func_8007D36C_jp(slot);
+}
 
 s32 func_809C0934_jp(Npc_P_Sel2* self UNUSED, Game_Play* play UNUSED) {
     extern s32 func_8009D4F0_jp(MessageWindow*);

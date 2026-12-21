@@ -26,7 +26,8 @@ typedef struct Npc_P_Sel2 {
     /* 0x938 */ s32 talkIndex;
     /* 0x93C */ Npc_P_Sel2ActionFunc talkProc;
     /* 0x940 */ s32 talkEnded;
-    /* 0x944 */ u8 unk_944[8];
+    /* 0x944 */ u8 unk_944[4];
+    /* 0x948 */ s32 selectedSlot;
     /* 0x94C */ s32 message;
     /* 0x950 */ u8 unk_950;
     /* 0x951 */ u8 unk_951;
