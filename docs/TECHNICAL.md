@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 20, 2026, the verified Japanese build of [`5b15f0cc674dd61a3f191db6e1a8a8fdf3cf59dc`](https://github.com/HitboxHero/af/commit/5b15f0cc674dd61a3f191db6e1a8a8fdf3cf59dc) on `ai-decomp` matched **560,612 / 2,515,744 code bytes**. The generated report gives 22.284143%, which the README badge rounds to 22.28%.
+On December 20, 2026, the verified Japanese build of [`020077c9f2b20749ad5b2461aca4ce71863a1e68`](https://github.com/HitboxHero/af/commit/020077c9f2b20749ad5b2461aca4ce71863a1e68) on `ai-decomp` matched **561,532 / 2,515,744 code bytes**. The generated report gives 22.320713%, which the README badge rounds to 22.32%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/field-deposit-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/field-actors-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
