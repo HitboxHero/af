@@ -167,7 +167,7 @@ typedef struct FieldMakeBGSoundSource {
 typedef struct FieldMakeFGInfo {
     /* 0x00 */ u16 fgId;
     /* 0x04 */ u16* itemsPtr;
-    /* 0x08 */ UNK_PTR unk_08; // ac-decomp: u16* deposit_p
+    /* 0x08 */ u16* depositFlags;
     /* 0x0C */ FieldMakeMoveActor moveActors[mFM_MOVE_ACTOR_NUM];
     /* 0x8C */ UNK_TYPE2 unk_08C; // ac-decomp: u16 move_actor_bit_data
     /* 0x8E */ u8 haniwaStep[mFM_HANIWA_STEP_NUM];
