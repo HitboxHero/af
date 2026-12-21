@@ -145,7 +145,9 @@ void aEvMgr_dt(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C2DC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C2F0_jp.s")
+s32 func_8095C2F0_jp(void) {
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C2FC_jp.s")
 
@@ -181,7 +183,26 @@ s32 func_8095D1E0_jp(EventManagerControl* control, u8 id) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095D280_jp.s")
+void func_8095D280_jp(Event_Manager* manager, u32 blockKind) {
+    extern void func_800B62B0_jp(s32, s32);
+
+    if (!(mFI_GetFieldId() & 0xF000)) {
+        switch (blockKind) {
+            case 0x8000:
+                func_800B62B0_jp(manager->reserved8000.x, manager->reserved8000.z);
+                break;
+            case 4:
+                func_800B62B0_jp(manager->reserved4.x, manager->reserved4.z);
+                break;
+            case 0x20:
+                func_800B62B0_jp(manager->reserved20.x, manager->reserved20.z);
+                break;
+            case 1:
+                func_800B62B0_jp(manager->reserved1.x, manager->reserved1.z);
+                break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095D324_jp.s")
 
@@ -442,7 +463,13 @@ s32 func_8095DFF0_jp(Event_Manager* manager, EventManagerControl* control, u8 id
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095E2A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095E404_jp.s")
+void func_8095E404_jp(s32 effect) {
+    Actor* player = get_player_actor_withoutCheck(gamePT);
+
+    if (!(mFI_GetFieldId() & 0xF000)) {
+        common_data.clip.unk_090->unk_00(effect, player->world.pos, 3, 0, gamePT, 0xFFFF, 0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095E49C_jp.s")
 
