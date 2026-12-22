@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`b06debfcd651a23e06e3427bdefcd5aa8e67a867`](https://github.com/HitboxHero/af/commit/b06debfcd651a23e06e3427bdefcd5aa8e67a867) on `ai-decomp` matched **624,272 / 2,515,744 code bytes**. The generated report gives 24.814608%, which the README badge rounds to 24.81%.
+On December 21, 2026, the verified Japanese build of [`34a07a70fb3bdf4157e6e9da5bcf74baaa959942`](https://github.com/HitboxHero/af/commit/34a07a70fb3bdf4157e6e9da5bcf74baaa959942) on `ai-decomp` matched **624,732 / 2,515,744 code bytes**. The generated report gives 24.832893%, which the README badge rounds to 24.83%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/uki-float-flow-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/insect-core-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
