@@ -2,12 +2,51 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_demo.h"
+#include "m_npc.h"
+#include "m_event.h"
+#include "m_msg_main.h"
+#include "6B3DC0.h"
+#include "unknown_structs.h"
+#include "libc64/qrand.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aCD1_actor_ct(Actor* thisx, Game_Play* game_play);
 void aCD1_actor_dt(Actor* thisx, Game_Play* game_play);
 void aCD1_actor_init(Actor* thisx, Game_Play* game_play);
 void aCD1_actor_save(Actor* thisx, Game_Play* game_play);
+
+extern s32 D_809E2950_jp[];
+extern struct_809AEFA4 D_809E2934_jp;
+void func_809E1874_jp(Countdown_Npc1* actor, s32 action);
+void func_809E18B4_jp(Actor* thisx, Game_Play* game_play);
+void func_809E28D8_jp(Actor* thisx, Game_Play* game_play);
+void func_809E18E0_jp(Countdown_Npc1* actor);
+void func_809E1F5C_jp(Countdown_Npc1* actor, Game_Play* game_play);
+void func_809E1F70_jp(Countdown_Npc1* actor, Game_Play* game_play);
+extern ActorFunc D_809E29B4_jp[];
+void func_809E1F98_jp(Actor* thisx, Game_Play* game_play, s32 type);
+extern ActorFunc D_809E29C0_jp[];
+void func_809E2504_jp(Actor* thisx, Game_Play* game_play, s32 type);
+extern ActorFunc D_809E29E4_jp[];
+void func_809E26BC_jp(Actor* thisx, Game_Play* game_play, s32 type);
+void func_809E26EC_jp(s32 index, u32 value, s32 len);
+extern void func_809E279C_jp(Actor*);
+void func_809E2824_jp(Actor* thisx, Game_Play* game_play);
+extern void (*D_809E2988_jp[])(Countdown_Npc1*);
+extern void func_809E1E9C_jp(Countdown_Npc1* actor, s32 action);
+void func_809E1B78_jp(Countdown_Npc1* actor);
+void func_809E1D30_jp(Countdown_Npc1* actor);
+void func_809E1F10_jp(Countdown_Npc1* actor, s32 action);
+void func_809E24C4_jp(Countdown_Npc1* actor, Game_Play* game_play);
+s32 func_809E2858_jp(Countdown_Npc1* actor, Game_Play* game_play);
+s32 func_809E2898_jp(Actor* thisx, Game_Play* game_play);
+
+extern s32 D_809E29EC_jp[];
+extern s32 func_809E1FC8_jp(void);
+extern void func_809E273C_jp(void);
+extern void func_809E18FC_jp(Actor*, Game_Play*);
 
 #if 0
 ActorProfile Countdown_Npc1_Profile = {
@@ -25,7 +64,13 @@ ActorProfile Countdown_Npc1_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/aCD1_actor_ct.s")
+void aCD1_actor_ct(Actor* thisx, Game_Play* game_play) {
+    if (common_data.clip.unk_040->unk_BC(thisx, game_play) == 1) {
+        Countdown_Npc1* actor = (Countdown_Npc1*)thisx;
+        actor->schedule_proc = func_809E26BC_jp;
+        common_data.clip.unk_040->unk_C0(thisx, game_play, &D_809E2934_jp);
+    }
+}
 
 void aCD1_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);
@@ -39,11 +84,19 @@ void aCD1_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1874_jp.s")
+void func_809E1874_jp(Countdown_Npc1* actor, s32 action) {
+    common_data.clip.unk_040->unk_104(&actor->actor, D_809E2950_jp[action], 0, action);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E18B4_jp.s")
+void func_809E18B4_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_D0(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E18E0_jp.s")
+void func_809E18E0_jp(Countdown_Npc1* actor) {
+    actor->act_priority = 4;
+    actor->act_idx = 18;
+    actor->act_type = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E18FC_jp.s")
 
@@ -53,17 +106,51 @@ void aCD1_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1A3C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1B78_jp.s")
+void func_809E1B78_jp(Countdown_Npc1* actor) {
+    if (actor->animation_state == 2) {
+        if (actor->animation_timer == 0) {
+            actor->step = 255;
+        } else {
+            actor->animation_timer--;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1BAC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1C24_jp.s")
+void func_809E1C24_jp(Countdown_Npc1* actor) {
+    if (chase_angle(&actor->actor.shape.rot.y, actor->move_angle, 0x800) == 1) {
+        actor->next_action = actor->action - 1;
+        actor->step = 255;
+    }
+    actor->actor.world.rot.y = actor->actor.shape.rot.y;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1C78_jp.s")
+void func_809E1C78_jp(Countdown_Npc1* actor) {
+    if (chase_angle(&actor->actor.shape.rot.y, actor->move_angle, 0x800) == 1) {
+        func_809E1F10_jp(actor, 4);
+    }
+    actor->actor.world.rot.y = actor->actor.shape.rot.y;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1CCC_jp.s")
+void func_809E1CCC_jp(Countdown_Npc1* actor) {
+    if (common_data.time.nowSec > 86390) {
+        actor->animation_timer = 2;
+        actor->timer = (s32)(fqrand() * 10.0f);
+        func_809E1F10_jp(actor, 5);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1D30_jp.s")
+void func_809E1D30_jp(Countdown_Npc1* actor) {
+    if (actor->term == 5) {
+        if (actor->timer <= 0) {
+            actor->next_action = 6;
+            actor->step = 255;
+        } else {
+            actor->timer--;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1D6C_jp.s")
 
@@ -71,42 +158,128 @@ void aCD1_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1E9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1F10_jp.s")
+void func_809E1F10_jp(Countdown_Npc1* actor, s32 action) {
+    actor->step = 0;
+    actor->action = action;
+    actor->action_proc = D_809E2988_jp[action];
+    func_809E1874_jp(actor, action);
+    func_809E1E9C_jp(actor, action);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1F5C_jp.s")
+void func_809E1F5C_jp(Countdown_Npc1* actor, Game_Play* game_play) {
+    actor->act_obj = 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1F70_jp.s")
+void func_809E1F70_jp(Countdown_Npc1* actor, Game_Play* game_play) {
+    actor->action_proc(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1F98_jp.s")
+void func_809E1F98_jp(Actor* thisx, Game_Play* game_play, s32 type) {
+    D_809E29B4_jp[type](thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1FC8_jp.s")
+s32 func_809E1FC8_jp(void) {
+    s32 sec = common_data.time.nowSec;
+    s32 term;
+    if (sec > 86340) term = 4;
+    else if (sec > 86100) term = 3;
+    else if (sec > 85800) term = 2;
+    else if (sec > 84600) term = 1;
+    else if (sec > 82800) term = 0;
+    else term = 5;
+    return term;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2068_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E22A4_jp.s")
+void func_809E22A4_jp(Countdown_Npc1* actor) {
+    s32 term = func_809E1FC8_jp();
+    if (term != actor->term) {
+        if (term == 4) {
+            actor->demo_flg = 0x137;
+            actor->talk_request_proc = (ActorFunc)none_proc1;
+        } else {
+            if ((actor->event_idx & 1) == 1) {
+                actor->demo_flg = 0x37;
+            } else {
+                actor->demo_flg = 3;
+            }
+            actor->talk_request_proc = func_809E2824_jp;
+        }
+        actor->term = term;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2328_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E24C4_jp.s")
+void func_809E24C4_jp(Countdown_Npc1* actor, Game_Play* game_play) {
+    actor->interrupt_flags = 0;
+    actor->act_proc = func_809E1F98_jp;
+    func_809E18E0_jp(actor);
+    func_809E1F10_jp(actor, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2504_jp.s")
+void func_809E2504_jp(Actor* thisx, Game_Play* game_play, s32 type) {
+    D_809E29C0_jp[type](thisx, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2534_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2644_jp.s")
+void func_809E2644_jp(Actor* thisx, Game_Play* game_play) {
+    if (!common_data.clip.unk_040->unk_110(thisx, game_play, -1, 1)) {
+        common_data.clip.unk_040->unk_110(thisx, game_play, -1, 2);
+    }
+    func_809E18FC_jp(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E26BC_jp.s")
+void func_809E26BC_jp(Actor* thisx, Game_Play* game_play, s32 type) {
+    D_809E29E4_jp[type](thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E26EC_jp.s")
+void func_809E26EC_jp(s32 index, u32 value, s32 len) {
+    char text[4];
+    mFont_UnintToString(text, value, len, 1, 0);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), index, text, len);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E273C_jp.s")
+void func_809E273C_jp(void) {
+    func_809E26EC_jp(1, common_data.time.rtcTime.year + 1, 4);
+    func_809E26EC_jp(2, (86400 - common_data.time.nowSec) / 60 + 1, 2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E279C_jp.s")
+void func_809E279C_jp(Actor* thisx) {
+    Countdown_Npc1* actor = (Countdown_Npc1*)thisx;
+    s32 looks = mNpc_GetNpcLooks(thisx);
+    s32 msg = D_809E29EC_jp[looks] + (s32)(fqrand() * 3.0f);
+    if (actor->term == 5) {
+        msg += 17;
+    } else {
+        msg += actor->term * 4;
+    }
+    mDemo_Set_msg_num(msg);
+    func_809E273C_jp();
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2824_jp.s")
+void func_809E2824_jp(Actor* thisx, Game_Play* game_play) {
+    mDemo_Request(7, thisx, func_809E279C_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2858_jp.s")
+s32 func_809E2858_jp(Countdown_Npc1* actor, Game_Play* game_play) {
+    if (actor->term == 4) {
+        actor->talk_request_proc = (ActorFunc)none_proc1;
+    }
+    mDemo_Set_ListenAble();
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2898_jp.s")
+s32 func_809E2898_jp(Actor* thisx, Game_Play* game_play) {
+    s32 ret = 0;
+    if (!mDemo_Check(7, thisx)) {
+        ret = 1;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E28D8_jp.s")
+void func_809E28D8_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_E4(thisx, game_play);
+}
