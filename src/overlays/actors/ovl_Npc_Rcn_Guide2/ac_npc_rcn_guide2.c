@@ -2,6 +2,10 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_quest.h"
+#include "m_msg_main.h"
+#include "m_demo.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aNRG2_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -27,11 +31,17 @@ ActorProfile Npc_Rcn_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/aNRG2_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/aNRG2_actor_save.s")
+void aNRG2_actor_save(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_C8(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/aNRG2_actor_dt.s")
+void aNRG2_actor_dt(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_C4(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/aNRG2_actor_init.s")
+void aNRG2_actor_init(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_CC(thisx, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8130_jp.s")
 
@@ -49,9 +59,15 @@ ActorProfile Npc_Rcn_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8564_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8600_jp.s")
+void func_809C8600_jp(void) {
+    extern void func_800BBE78_jp(QuestErrand*, u16);
+    func_800BBE78_jp(mQst_GetFirstJobData(), 0x2410);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C862C_jp.s")
+void func_809C862C_jp(void) {
+    extern void func_800BBEE0_jp(QuestErrand*);
+    func_800BBEE0_jp(mQst_GetFirstJobData());
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8654_jp.s")
 
@@ -61,11 +77,20 @@ ActorProfile Npc_Rcn_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C87EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8864_jp.s")
+void func_809C8864_jp(void) {
+    extern void func_800BC394_jp(QuestErrand*);
+    func_800BC394_jp(mQst_GetFirstJobData());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C888C_jp.s")
+void func_809C888C_jp(void) {
+    extern void func_800BBF3C_jp(QuestErrand*);
+    func_800BBF3C_jp(mQst_GetFirstJobData());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C88B4_jp.s")
+void func_809C88B4_jp(void) {
+    extern void func_800BC14C_jp(QuestErrand*);
+    func_800BC14C_jp(mQst_GetFirstJobData());
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C88DC_jp.s")
 
@@ -73,11 +98,29 @@ ActorProfile Npc_Rcn_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C899C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8AA8_jp.s")
+void func_809C8AA8_jp(Npc_Rcn_Guide2* guide) {
+    extern void func_809C9224_jp(Npc_Rcn_Guide2*, s32);
+    func_8009DBA4_jp(mMsg_Get_base_window_p(), 0x837);
+    func_809C9224_jp(guide, 2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8AE4_jp.s")
+void func_809C8AE4_jp(Npc_Rcn_Guide2* guide) {
+    extern s32 func_8009DBB0_jp(MessageWindow*);
+    extern void func_809C899C_jp(Npc_Rcn_Guide2*);
+    if (func_8009DBB0_jp(mMsg_Get_base_window_p()) == 0x837) {
+        func_809C899C_jp(guide);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8B24_jp.s")
+void func_809C8B24_jp(Npc_Rcn_Guide2* guide) {
+    extern void func_809C9224_jp(Npc_Rcn_Guide2*, s32);
+    if (mQst_GetFirstJobData()->base.progress == 1) {
+        guide->jobState = 5;
+    } else {
+        guide->jobState = 4;
+    }
+    func_809C9224_jp(guide, 4);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8B78_jp.s")
 
@@ -103,9 +146,16 @@ ActorProfile Npc_Rcn_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9114_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C91FC_jp.s")
+void func_809C91FC_jp(Npc_Rcn_Guide2* guide) {
+    extern void func_809C9224_jp(Npc_Rcn_Guide2*, s32);
+    guide->jobState = 6;
+    func_809C9224_jp(guide, 4);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9224_jp.s")
+void func_809C9224_jp(Npc_Rcn_Guide2* guide, s32 action) {
+    extern Npc_Rcn_Guide2ActionFunc D_809CA064_jp[];
+    guide->action = D_809CA064_jp[action];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9240_jp.s")
 
@@ -117,19 +167,33 @@ ActorProfile Npc_Rcn_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9430_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C94EC_jp.s")
+void func_809C94EC_jp(Npc_Rcn_Guide2* guide, Game_Play* game_play UNUSED) {
+    extern void func_809C9430_jp(Actor*);
+    mDemo_Request(8, &guide->actor, func_809C9430_jp);
+    guide->demoState = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9524_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C95B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9654_jp.s")
+s32 func_809C9654_jp(Npc_Rcn_Guide2* guide, Game_Play* game_play UNUSED) {
+    guide->listenProc = none_proc1;
+    mDemo_Set_ListenAble();
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9684_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C96FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9768_jp.s")
+s32 func_809C9768_jp(Npc_Rcn_Guide2* guide) {
+    s32 result = 0x15;
+    if (guide->unk_95C == 1) {
+        result = 0x2B;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C978C_jp.s")
 
@@ -139,11 +203,21 @@ ActorProfile Npc_Rcn_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C98B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9918_jp.s")
+s32 func_809C9918_jp(Npc_Rcn_Guide2* guide) {
+    s32 result = 0x1F;
+    if (guide->unk_95C == 1) {
+        result = 0x2B;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C993C_jp.s")
+s32 func_809C993C_jp(Npc_Rcn_Guide2* guide UNUSED) {
+    return 0x20;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C994C_jp.s")
+s32 func_809C994C_jp(Npc_Rcn_Guide2* guide UNUSED) {
+    return 0x21;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C995C_jp.s")
 
@@ -153,7 +227,11 @@ ActorProfile Npc_Rcn_Guide2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9A9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9ADC_jp.s")
+void func_809C9ADC_jp(Npc_Rcn_Guide2* guide) {
+    if (guide->unk_7C6 == 0xFF) {
+        guide->talkProc(guide);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9B10_jp.s")
 
