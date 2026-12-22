@@ -43,11 +43,31 @@ void aINS_actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A102B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10314_jp.s")
+void func_80A10314_jp(Insect* manager, Game_Play* game_play) {
+    struct { s32 bank; s32 unused; } data;
+    data.bank = game_play->objectExchangeBank.num;
+
+    if (mSc_secure_exchange_keep_bank(&game_play->objectExchangeBank, 0, 0x2400)) {
+        manager->objectBank = data.bank;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A1035C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A103F8_jp.s")
+void func_80A103F8_jp(ObjectExchangeBank* bank) {
+    extern Insect* D_80A11690_jp;
+    extern void func_80A1035C_jp(u8*, InsectSlot*);
+    Insect* manager = D_80A11690_jp;
+    InsectSlot* slot = manager->slots;
+    u8* segment = bank->status[manager->objectBank].segment;
+    s32 i;
+
+    for (i = 0; i < 3; i++, segment += 0xC00, slot++) {
+        if (slot->active == TRUE) {
+            func_80A1035C_jp(segment, slot);
+        }
+    }
+}
 
 void func_80A10494_jp(InsectSlot* slot, Game_Play* game_play) {
     if (slot->type == 27) {
