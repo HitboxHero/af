@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`63bcf6ebaf0dd4a108814e9cd503bc972ce3ac2a`](https://github.com/HitboxHero/af/commit/63bcf6ebaf0dd4a108814e9cd503bc972ce3ac2a) on `ai-decomp` matched **736,552 / 2,515,744 code bytes**. The generated report gives 29.2777%, which the README badge rounds to 29.28%.
+On December 22, 2026, the verified Japanese build of [`819aef1120a30398043b214d7758a5c37f16d4fd`](https://github.com/HitboxHero/af/commit/819aef1120a30398043b214d7758a5c37f16d4fd) on `ai-decomp` matched **739,160 / 2,515,744 code bytes**. The generated report gives 29.3814%, which the README badge rounds to 29.38%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/quest-manager-final-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/mailbox-douzou-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
