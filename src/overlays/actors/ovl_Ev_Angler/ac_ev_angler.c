@@ -41,7 +41,7 @@ extern u8* func_800808E0_jp(s32,s32);
 extern void func_809D5A58_jp(Actor*);
 extern s32 func_8009DBB0_jp(MessageWindow*);
 typedef struct AnglerFishClip { s32 (*msg)(u16); void* unk_04; void (*cancel)(void); s32 (*measure)(s32); } AnglerFishClip;
-#define FISH_CLIP (*(AnglerFishClip**)&common_data.clip.unk_0DC[4])
+#define FISH_CLIP (common_data.clip.anglerFishClip)
 void aEANG_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEANG_actor_dt(Actor* thisx, Game_Play* game_play);
 s32 func_809D5928_jp(void);

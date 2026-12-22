@@ -8,6 +8,55 @@ void aSTA_actor_dt(Actor* thisx, Game_Play* game_play);
 void aSTA_actor_init(Actor* thisx, Game_Play* game_play);
 void aSTA_actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_demo.h"
+#include "m_field_info.h"
+#include "m_bgm.h"
+#include "m_msg_main.h"
+#include "m_choice_main.h"
+#include "m_cpak.h"
+#include "s_cpak.h"
+#include "padmgr.h"
+#include "sys_matrix.h"
+#include "../ovl_Npc_Station_Master/ac_npc_station_master.h"
+
+typedef struct StationClip {
+    s32 (*changeTalkProc)(Npc_Station_Master*, s32);
+} StationClip;
+
+extern StationClip B_80A10050_jp;
+extern void func_80A0F108_jp(void), func_80A0F12C_jp(void);
+extern BaseAnimationR* D_80A0FF98_jp[][2];
+extern ActorFunc D_80A0FFB0_jp[];
+extern u8 D_80A0FFD0_jp[], D_80A0FFD4_jp[];
+extern Npc_Station_MasterActionFunc D_80A0FFE4_jp[];
+extern void func_80A0F294_jp(Npc_Station_Master*, Game_Play*);
+extern s32 func_8009E990_jp(MessageWindow*), func_8009D274_jp(MessageWindow*);
+extern s32 func_8009D4F0_jp(MessageWindow*), func_8009D620_jp(MessageWindow*);
+extern void func_8009E9C0_jp(MessageWindow*);
+void func_80A0EE1C_jp(Actor* thisx, Game_Play* play);
+void func_80A0EE2C_jp(Station* station, s32 action);
+void func_80A0EECC_jp(Actor* thisx, Game_Play* play);
+void aSTA_actor_init(Actor* thisx, Game_Play* play);
+s32 func_80A0EF58_jp(Game_Play* play, SkeletonInfoR* keyframe, s32 joint, Gfx** shape, u8* flags, void* arg, s_xyz* rot, xyz_t* pos);
+s32 func_80A0F13C_jp(void);
+void func_80A0F184_jp(Npc_Station_Master* master, u8 sound);
+s32 func_80A0F20C_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0F484_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0F504_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0F548_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0F5B8_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0F634_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0F90C_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0F98C_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0FAF0_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0FB3C_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0FBDC_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0FC84_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0FD98_jp(Npc_Station_Master* master, Game_Play* play);
+void func_80A0FE04_jp(Npc_Station_Master* master, Game_Play* play);
+s32 func_80A0FE60_jp(Npc_Station_Master* master, s32 action);
+
 #if 0
 ActorProfile Station_Profile = {
     /* */ ACTOR_STATION,
@@ -26,27 +75,85 @@ ActorProfile Station_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/aSTA_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/aSTA_actor_dt.s")
+void aSTA_actor_dt(Actor* thisx, Game_Play* play) {
+    Station* station = (Station*)thisx;
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable, 8, (s16)station->structure_type, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->paletteSegmentTable, 9, (s16)station->structure_pal, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->shadowSegmentTable, 8, (s16)station->structure_type, thisx);
+    cKF_SkeletonInfo_R_dt(&station->keyframe);
+    thisx->world.pos.x -= -20.0f;
+    thisx->world.pos.z -= 0.0f;
+    func_80A0F12C_jp();
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0EE1C_jp.s")
+void func_80A0EE1C_jp(Actor* thisx, Game_Play* play) {
+    // No action while waiting.
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0EE2C_jp.s")
+void func_80A0EE2C_jp(Station* station, s32 action) {
+    s32 winter = common_data.time.season == 3;
+    cKF_SkeletonInfo_R_init(&station->keyframe, station->keyframe.skeleton,
+                           D_80A0FF98_jp[station->station_type][winter], 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, ANIMATION_STOP, NULL);
+    station->action_proc = D_80A0FFB0_jp[action];
+    station->action = action;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0EECC_jp.s")
+void func_80A0EECC_jp(Actor* thisx, Game_Play* play) {
+    ((Station*)thisx)->action_proc(thisx, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/aSTA_actor_init.s")
+void aSTA_actor_init(Actor* thisx, Game_Play* play) {
+    mFI_SetFG_common(0xF0EC, thisx->home.pos, FALSE);
+    func_80A0EECC_jp(thisx, play);
+    thisx->update = func_80A0EECC_jp;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0EF58_jp.s")
+s32 func_80A0EF58_jp(Game_Play* play, SkeletonInfoR* keyframe, s32 joint, Gfx** shape, u8* flags, void* arg, s_xyz* rot, xyz_t* pos) {
+    switch (joint) {
+        case 4:
+            Matrix_RotateZ(-common_data.time.radHour, 1);
+            break;
+        case 2:
+            Matrix_RotateZ(-common_data.time.radMin, 1);
+            break;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/aSTA_actor_draw.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F108_jp.s")
+void func_80A0F108_jp(void) {
+    B_80A10050_jp.changeTalkProc = func_80A0FE60_jp;
+    common_data.clip.stationClip = &B_80A10050_jp;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F12C_jp.s")
+void func_80A0F12C_jp(void) {
+    common_data.clip.stationClip = NULL;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F13C_jp.s")
+s32 func_80A0F13C_jp(void) {
+    PakInfo* pak = mCPk_get_pkinfo();
+    OSMesgQueue* queue = padmgr_LockSerialMesgQ();
+    s32 result = sCPk_RepairID(&pak->pfsInfo);
+    padmgr_UnlockSerialMesgQ(queue);
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F184_jp.s")
+void func_80A0F184_jp(Npc_Station_Master* master, u8 sound) {
+    if (master->sound != sound) {
+        switch (master->sound) {
+            case 0x3F:
+            case 0x47:
+                mBGMPsComp_delete_ps_demo(master->sound, 0x168);
+                break;
+        }
+        mBGMPsComp_make_ps_demo(sound, 0x168);
+        if (master->sound == 1) {
+            mBGMPsComp_delete_ps_quiet();
+        }
+        master->sound = sound;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F20C_jp.s")
 
@@ -54,36 +161,161 @@ ActorProfile Station_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F424_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F484_jp.s")
+void func_80A0F484_jp(Npc_Station_Master* master, Game_Play* play) {
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                func_80A0FE60_jp(master, 1);
+                break;
+            case 1:
+                func_80A0FE60_jp(master, 0x10);
+                break;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F504_jp.s")
+void func_80A0F504_jp(Npc_Station_Master* master, Game_Play* play) {
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        func_80A0F294_jp(master, play);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F548_jp.s")
+void func_80A0F548_jp(Npc_Station_Master* master, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (order != 0 && func_8009E908_jp(window) == TRUE) {
+        mDemo_Set_OrderValue(4, 9, 0);
+        func_80A0F294_jp(master, play);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F5B8_jp.s")
+void func_80A0F5B8_jp(Npc_Station_Master* master, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (func_8009E908_jp(window) == TRUE) {
+        s32 idx = func_80A0F20C_jp(master, play);
+        func_8009DBA4_jp(window, 0x943 + D_80A0FFD4_jp[idx]);
+        func_80A0FE60_jp(master, D_80A0FFD0_jp[idx]);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F634_jp.s")
+void func_80A0F634_jp(Npc_Station_Master* master, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (func_8009E908_jp(window) == TRUE) {
+        func_8009DBA4_jp(window, 0x94F);
+        func_80A0FE60_jp(master, 8);
+        func_80A0F184_jp(master, 0x47);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F694_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F76C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F90C_jp.s")
+void func_80A0F90C_jp(Npc_Station_Master* master, Game_Play* play) {
+    if (!mDemo_Check(8, (Actor*)master) && !mDemo_Check(7, (Actor*)master)) {
+        switch (master->happeningSound) {
+            case 0x2F:
+                mBGMPsComp_delete_ps_happening(0x2F, 0x168);
+                mBGMPsComp_make_ps_happening(0x48, 0x168);
+                master->happeningSound = 0x48;
+                break;
+        }
+        mBGMPsComp_delete_ps_quiet();
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F98C_jp.s")
+void func_80A0F98C_jp(Npc_Station_Master* master, Game_Play* play) {
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                master->nextThink = 8;
+                func_80A0FE60_jp(master, 0x10);
+                break;
+            case 1:
+                func_80A0FE60_jp(master, 6);
+                func_80A0F184_jp(master, 0x47);
+                break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FA20_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FAF0_jp.s")
+void func_80A0FAF0_jp(Npc_Station_Master* master, Game_Play* play) {
+    if (func_8009E990_jp(mMsg_Get_base_window_p())) {
+        mBGMPsComp_scene_mode(7);
+        func_80A0F184_jp(master, 0x40);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FB3C_jp.s")
+void func_80A0FB3C_jp(Npc_Station_Master* master, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (func_8009E908_jp(window) == TRUE) {
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                func_80A0FE60_jp(master, 4);
+                func_8009D4F0_jp(mMsg_Get_base_window_p());
+                break;
+            case 1:
+                func_80A0FE60_jp(master, 0x10);
+                func_8009DBA4_jp(window, 0x94C);
+                break;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FBDC_jp.s")
+void func_80A0FBDC_jp(Npc_Station_Master* master, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (order != 0 && func_8009E908_jp(window) == TRUE) {
+        mDemo_Set_OrderValue(4, 9, 0);
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                func_80A0FE60_jp(master, 0xE);
+                break;
+            case 1:
+                func_80A0FE60_jp(master, 0x10);
+                break;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FC84_jp.s")
+void func_80A0FC84_jp(Npc_Station_Master* master, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    MessageWindow* window = mMsg_Get_base_window_p();
+    PakInfo* pak = mCPk_get_pkinfo();
+    if (order != 0 && func_8009E908_jp(window) == TRUE) {
+        mDemo_Set_OrderValue(4, 9, 0);
+        if (func_80A0F13C_jp()) {
+            func_8009DBA4_jp(window, 0x955);
+            func_80A0FE60_jp(master, 0xF);
+        } else if (pak->pfsInfo.err == 10 ||
+                   (mCPk_PakOpen(mCPk_get_pkinfo(), 0) != 1 && pak->pfsInfo.err == 10)) {
+            func_8009DBA4_jp(window, 0x956);
+            func_80A0FE60_jp(master, 0xD);
+        } else {
+            func_8009DBA4_jp(window, 0x957);
+            func_80A0FE60_jp(master, 0x10);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FD98_jp.s")
+void func_80A0FD98_jp(Npc_Station_Master* master, Game_Play* play) {
+    if (func_8009D274_jp(mMsg_Get_base_window_p()) == TRUE) {
+        func_80A0FE60_jp(master, 5);
+        mSM_open_submenu(&play->submenu, 0x13, 1, 0);
+        func_8009D620_jp(mMsg_Get_base_window_p());
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FE04_jp.s")
+void func_80A0FE04_jp(Npc_Station_Master* master, Game_Play* play) {
+    if (play->submenu.unk_DC == 0 && mMsg_Check_not_series_main_wait(mMsg_Get_base_window_p()) == TRUE) {
+        func_80A0FE60_jp(master, 1);
+        func_8009E9C0_jp(mMsg_Get_base_window_p());
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FE60_jp.s")
+s32 func_80A0FE60_jp(Npc_Station_Master* master, s32 action) {
+    master->talkProc = D_80A0FFE4_jp[action];
+    return TRUE;
+}

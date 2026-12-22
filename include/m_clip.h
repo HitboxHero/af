@@ -337,7 +337,9 @@ typedef struct Clip {
     /* 0x0D0 */ Clip_unk_0D0 unk_0D0; 
     /* 0x0D4 */ struct TotakekePerformanceClip* totakekePerformance;
     /* 0x0D8 */ Clip_unk_0D8* unk_0D8; 
-    /* 0x0DC */ u8 unk_0DC[0x24];
+    /* 0x0DC */ struct StationClip* stationClip;
+    /* 0x0E0 */ struct AnglerFishClip* anglerFishClip;
+    /* 0x0E4 */ u8 unk_0E4[0x1C];
 } Clip; // size = 0x100
 
 void clip_clear(void);
