@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`dacebc7950e7059c8ebce328905d69a79d6ac04c`](https://github.com/HitboxHero/af/commit/dacebc7950e7059c8ebce328905d69a79d6ac04c) on `ai-decomp` matched **623,116 / 2,515,744 code bytes**. The generated report gives 24.768656%, which the README badge rounds to 24.77%.
+On December 21, 2026, the verified Japanese build of [`7340fcaaab33648065fca4dbdf59942948a45d7e`](https://github.com/HitboxHero/af/commit/7340fcaaab33648065fca4dbdf59942948a45d7e) on `ai-decomp` matched **623,308 / 2,515,744 code bytes**. The generated report gives 24.776289%, which the README badge rounds to 24.78%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/npc-manager-lifecycle-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/house-clock-core-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
