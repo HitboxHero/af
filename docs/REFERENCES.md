@@ -73,3 +73,14 @@ Previous localization IDs were also condensed; current LOC-001 through LOC-016 a
 ## Regional localization comparison
 
 See [Animal Forest 64 - regional localization reference and implementation matrix](REGIONAL_LOCALIZATION_REFERENCE.md) for a source-linked version comparison covering original N64, GameCube +/US/e+, and the iQue Chinese port. It distinguishes English localization from later gameplay additions, records the keyboard and unknown iQue name limits, and gives asset/dialogue verification priorities.
+
+## e+ Enhanced Edition inspiration (December 22, 2026)
+
+- [Nintendo e+ official homepage](https://www.nintendo.co.jp/ngc/gaej/index.html) - original feature and historical service pages.
+- [Nintendo SD town-lending instructions](https://www.nintendo.co.jp/ngc/gaej/sdcard/index.html) - PC-mediated asynchronous lending/return; home town becomes an empty shell while lent, with pocket inventory retained.
+- [Nintendo e+ features](https://www.nintendo.co.jp/ngc/gaej/tasai/index.html) and [screenshots](https://www.nintendo.co.jp/ngc/gaej/shot/index.html) - content additions, private island without GBA, SD features.
+- [Nintendo Object Delivery Center](https://www.nintendo.co.jp/ngc/gaej/obje/index.html) - original service page explicitly says object distribution ended. [Item exchange](https://www.nintendo.co.jp/ngc/gaej/exchange/index.html) ended as well; [code instructions](https://www.nintendo.co.jp/ngc/gaej/aikotoba/index.html) remain historical reference.
+- [Analogue 3D Controller Pak guide](https://www.analogue.co/support/3d/guide/compatible-media) - player 1 virtual Pak requires SD and flushes at quit/power-off.
+- [Analogue 3D firmware 1.6.0](https://www.analogue.co/support/3d/firmware/1.6.0) - Wi-Fi OS updates, time synchronization and optional analytics, not a documented game-facing networking API. Verify real supported interfaces before planning a feature.
+
+Supplied e+ deep-dive transcript: multiple letters (1:39); new creatures, errands, delivery outcomes, lost items and medicine (3:52-5:05); best friends and live K.K. recordings/new secret songs (5:05-5:55); after-hours shop and reset center (6:05-6:39); island after mortgage payoff (7:02); outdoor objects (9:48-10:58); SD lending (21:12-23:04). Secondary evidence; check game/reference code before implementing exact prices, cooldowns, code lengths or state. E+ removed direct player-requested errands; we explicitly retain them from original N64. See ROADMAP.md and ENHANCED_EDITION.md for selected features and order.

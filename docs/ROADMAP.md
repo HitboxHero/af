@@ -39,9 +39,27 @@
 3. **Deliver one playable translation loop:** Rover/train intro, Nook, villager dialogue, inventory, mail, save/reload and English sound; run structural control-code validation (`BUG-029`) from day one.
 4. **Prioritize real fixes:** tackle reproduced P0/P1 risks, then deterministic RNG/lookup mistakes with small, reviewable commits.
 5. **Stabilize English and milestone it:** do not block the first working release on the museum, GBA, whale, online mode or fully matching 100% decomp.
-6. **Prototype Enhanced content in vertical slices:** museum + fossils first; inventory/storage second; Able Sisters/island next; follow with the feasible e+/cut-content experiments.
+6. **Prototype Enhanced content in vertical slices:** use the Enhanced roadmap waves below; daily-life and museum/fossils first, then commerce, island and creative features. Networking is optional research.
 7. **Publish honest progress:** count *confirmed N64 defects*, *patched defects*, *passed regressions*, and *accepted Enhanced features* separately from raw notes or work-in-progress code.
 
+
+## Enhanced roadmap waves (e+ inspiration)
+
+**Release boundary:** matching -> complete and test English Edition 1.0 -> Enhanced technical foundation. These owner-requested Enhanced goals are not stock-code changes or a second release deadline. Each needs a separate feature design, feasibility and real-hardware test.
+
+| Wave | Theme | Canonical work |
+|---|---|---|
+| E0 | Foundation | TECH-002/003/004/005/007/008/012: save schema, IDs, geometry, budgets, fixtures. |
+| E1 | Daily village life (high priority) | QOL-007 multiple letters; CONTENT-017 best friends, medicine, fleas; CONTENT-029 direct requests, new errands, consequences; QOL-009 feedback. |
+| E2 | Museum and collections (flagship) | CONTENT-001 museum/Blathers feasibility first; QOL-008 identify fossils locally; CONTENT-005 additional fish/bugs; QOL-005 encyclopedia; CONTENT-027 painting policy. |
+| E3 | Commerce, music and secrets | CONTENT-018 Nook after-hours opening; CONTENT-020 OG K.K. songs, live recordings and curated e+ tracks; CONTENT-019 rare Reset Surveillance Center. |
+| E4 | Island and town objects | CONTENT-003 native island purchase after mortgage, Kapp'n boat without GBA; CONTENT-004 optional minigame; CONTENT-030 outdoor decoration research. |
+| E5 | Creative features | CONTENT-002 Able Sisters/patterns and CONTENT-028 optional resident import; not English 1.0 blockers. |
+| E6 | Town sharing | CONTENT-021 offline versioned lending first (SD/file exchange, email or manual upload/download); TECH-010 hardware interface feasibility; CONTENT-025 Wi-Fi convenience if supported. Live co-presence deferred, not promised. |
+
+**Tentative post-1.0 community support:** consider Patreon-style voluntary support after stable 1.0 and legal/platform review, for original project work only. This is not a launch commitment or authorization to sell/distribute ROMs, Nintendo content, or access. No service/account to set up now.
+
+**Town lending approach:** Nintendo itself supported PC-mediated asynchronous town loans, not simultaneous online play. Use one outstanding loan, explicit backup/restore/cancel, and validate original N64 travel/save hardware. Prefer Wi-Fi for convenience only if a safe game-visible interface is proven. [Original Nintendo SD town lending](https://www.nintendo.co.jp/ngc/gaej/sdcard/index.html); [original Object Delivery Center](https://www.nintendo.co.jp/ngc/gaej/obje/index.html) (distribution ended). See REFERENCES.md.
 
 ## Documentation and status
 

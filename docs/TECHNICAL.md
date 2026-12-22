@@ -50,8 +50,8 @@
 - **Status:** Planned (reference work may already be in progress; verify against repo).
 
 ### TECH-010 — Optional networking interface
-- **Work:** After offline/export works, prototype network round-trip using an optional compatible flashcart; validate all remote input and preserve offline boots.
-- **Acceptance:** reproduction/instrumentation logged, any relevant N64 build and original-hardware regression passed.
+- **Work:** After offline snapshot/export CONTENT-021 works, prove documented Analogue 3D or flashcart game-visible interface using disposable copies. Vendor guide documents player-1 virtual Pak saved to SD at quit/power-off; firmware 1.6.0 documents Wi-Fi OS updates/time sync, not N64 game networking. Neither proves direct filesystem access or town export. Prefer manual file exchange first; optional Wi-Fi transport after validation. No proprietary firmware changes, unverified network API, automatic upload or required online boot.
+- **Acceptance:** device/firmware/interface evidence, schema/checksum, capacity, replay/power-loss and safe rollback logged, any relevant N64 build and original-hardware regression passed.
 - **Status:** Planned (reference work may already be in progress; verify against repo).
 
 ### TECH-011 — Protected localization catalogs and incremental builds

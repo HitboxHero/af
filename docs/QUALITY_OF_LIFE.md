@@ -33,13 +33,13 @@ These are **deliberate changes to user experience**, not existing N64 bugs. The 
 - **Status:** Proposed. **Priority:** P3.
 
 ### QOL-007 — Mailbox and draft management
-- **Plan:** Organize, archive and send multiple letters safely, preview attachments and reply states. Reuse bounded English score and original delivery semantics.
-- **Definition of done:** Repeated send/cancel/reload keeps attachment ownership; no wrong recipient.
+- **Plan:** Owner-priority: select several completed letters and mail in one post-office visit. Preview recipient, count and attachments, confirm/cancel, handle partial queue capacity and retain rejected entries; organize/archive drafts and reply states. Reuse bounded English score and original delivery semantics.
+- **Definition of done:** Single and multiple sends, mixed recipients, attachments, full queue, cancel/reload: each valid letter and item leaves once; no wrong recipient, loss or duplication.
 - **Status:** Proposed. **Priority:** P2.
 
 ### QOL-008 — Blathers assesses fossils locally
-- **Plan:** Replace obligatory distant fossil assessment with visit-to-Blathers, identify and donate in one loop. Preserve a deliberate translated faraway museum letter event if chosen; discovery flag must trigger even when fossil was reburied before next boot.
-- **Definition of done:** Dig, rebury, restart, assess, donate, check mail all work and flag occurs once.
+- **Plan:** Required with museum: direct Blathers fossil identification instead of compulsory mail; give identified fossil back to player to keep/sell/display or offer a separate donation choice. Bulk assessment only after single-item flow works. Preserve a deliberate translated faraway museum letter event if chosen; discovery flag must trigger even when fossil was reburied before next boot.
+- **Definition of done:** Dig, rebury, restart, assess without losing item, keep/sell or donate, duplicate/full pockets, check mail and reload; discovery flag once.
 - **Status:** Proposed. **Priority:** P1.
 
 ### QOL-009 — Better quest and collection feedback
