@@ -74,6 +74,13 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`a56d6e46e8a59e1d0e83502529b583839bd02ec2`](https://github.com/HitboxHero/af/commit/a56d6e46e8a59e1d0e83502529b583839bd02ec2) on `ai-decomp` matched **710,484 / 2,515,744 code bytes**. The generated report gives 28.241507%, which the README badge rounds to 28.24%.
+On December 22, 2026, the verified Japanese build of [`ff704facaf20dc440252ceab713292ee1c380566`](https://github.com/HitboxHero/af/commit/ff704facaf20dc440252ceab713292ee1c380566) on `ai-decomp` matched **711,980 / 2,515,744 code bytes**. The generated report gives 28.300970%, which the README badge rounds to 28.30%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/haniwa-mikan-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/event-handlers-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+
+
+### Independent matching audit
+
+After building the revision, run `python3 tools/verify_decomp_delta.py 86669aa` (the December 21 verified 25% milestone). The tool identifies assembly fallback pragmas removed since that revision, confirms each function has the original linked address and size, checks the absence of its NON_MATCHING marker, and compares every original function instruction against both locally extracted and rebuilt ROM bytes. It checks the full compressed and decompressed ROMs and flags added inline assembly. It does not change source, ROMs, or the progress metric.
+
+On December 22, the audit independently verified 951 reconstructed functions, 82,780 instruction bytes, zero exceptions, and no added inline assembly. Instruction-byte totals exclude padding and may differ slightly from the standard progress report. A reversible negative-control test changed a freshly matched music callback return constant from 1 to 2; the regular build's checksum correctly rejected the resulting one-byte ROM difference at offset 0x96487B. Restoring the source restored both exact ROMs. This confirms the reconstructed source is actually being compiled, rather than merely reusing a stock output. Byte identity establishes compiled equivalence, not proof of Nintendo's original variable names, comments, or exact source spelling.
