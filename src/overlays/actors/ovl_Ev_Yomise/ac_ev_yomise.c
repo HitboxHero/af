@@ -9,6 +9,50 @@ void aEYMS_actor_dt(Actor* thisx, Game_Play* game_play);
 void aEYMS_actor_init(Actor* thisx, Game_Play* game_play);
 void aEYMS_actor_save(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_event.h"
+#include "m_demo.h"
+#include "m_msg_main.h"
+#include "m_choice_main.h"
+#include "m_player_lib.h"
+#include "m_private.h"
+#include "unknown_structs.h"
+#include "6B3DC0.h"
+#include "6E3240.h"
+#include "libc64/qrand.h"
+extern void func_8009D620_jp(MessageWindow*),func_8009D4F0_jp(MessageWindow*),func_8009E9C0_jp(MessageWindow*),func_8009E9F8_jp(MessageWindow*),func_8009E9E8_jp(MessageWindow*);
+extern s32 func_8009D274_jp(MessageWindow*);
+extern s32 func_8009E658_jp(MessageWindow*,s32);
+#define HANDOVER_BUSY ((*(s32**)((u8*)&common_data+0x10094))[4])
+
+extern u32 D_80A73AC8_jp[];
+extern u16 D_80A73AD8_jp[],D_80A73AE0_jp[],D_80A73AE8_jp[];
+extern Ev_YomiseActionFunc D_80A73AF0_jp[];
+extern void func_80A72BD8_jp(u16*);
+extern s32 func_80A72DB8_jp(s32,s32);
+void aEYMS_actor_dt(Actor* thisx, Game_Play* game_play);
+u16* func_80A72AE8_jp(void);
+s32 func_80A72B0C_jp(s32 start);
+void func_80A72D78_jp(void);
+void func_80A72FA4_jp(u32 value,s32 idx);
+s32 func_80A72FF8_jp(s32 price);
+s32 func_80A730C8_jp(s32 balance);
+void func_80A731B0_jp(s32 price);
+void func_80A7325C_jp(Ev_Yomise* actor);
+s32 func_80A732E0_jp(Ev_Yomise* actor,s32 idx);
+void func_80A73360_jp(Ev_Yomise* actor, Game_Play* game_play);
+void func_80A73420_jp(Ev_Yomise* actor, Game_Play* game_play);
+void func_80A736B0_jp(Ev_Yomise* actor, Game_Play* game_play);
+void func_80A73758_jp(Ev_Yomise* actor, Game_Play* game_play);
+void func_80A737F8_jp(Actor* thisx);
+void func_80A7389C_jp(Actor* thisx, Game_Play* game_play);
+s32 func_80A73914_jp(Ev_Yomise* actor, Game_Play* game_play);
+s32 func_80A73944_jp(Ev_Yomise* actor, Game_Play* game_play);
+extern void func_80A731F8_jp(Actor*,Game_Play*);
+void func_80A739D0_jp(Actor* thisx, Game_Play* game_play);
+void func_80A73A18_jp(Ev_Yomise* actor,s32 idx);
+void func_80A73A38_jp(Actor* thisx, Game_Play* game_play);
+
 #if 0
 ActorProfile Ev_Yomise_Profile = {
     /* */ ACTOR_EV_YOMISE,
@@ -31,15 +75,25 @@ void aEYMS_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/aEYMS_actor_dt.s")
+void aEYMS_actor_dt(Actor* thisx, Game_Play* game_play) {
+    if(mEv_check_status(0xB,4))func_800814B8_jp(0xB,thisx);
+    common_data.clip.unk_040->unk_C4(thisx,game_play);
+}
 
 void aEYMS_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72AE8_jp.s")
+u16* func_80A72AE8_jp(void) {
+    return (u16*)mEv_get_save_area(0xB,0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72B0C_jp.s")
+s32 func_80A72B0C_jp(s32 start) {
+    u16* save=func_80A72AE8_jp();
+    s32 count=0,i;
+    for(i=start;i<8;i++)if(save[i]!=0)count++;
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72BD8_jp.s")
 
@@ -47,7 +101,11 @@ void aEYMS_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72DB8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72FA4_jp.s")
+void func_80A72FA4_jp(u32 value,s32 idx) {
+    char text[8];
+    mFont_UnintToString(text,value,5,1,0);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(),idx,text,5);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72FF8_jp.s")
 
@@ -57,30 +115,56 @@ void aEYMS_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A731F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A7325C_jp.s")
+void func_80A7325C_jp(Ev_Yomise* actor) {
+    s32 count=func_80A72B0C_jp(actor->start_idx);
+    actor->item_idx=func_80A72DB8_jp(actor->start_idx,3);
+    if(count<4)func_8009DBA4_jp(mMsg_Get_base_window_p(),0x1761);else func_8009DBA4_jp(mMsg_Get_base_window_p(),0x1762);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A732E0_jp.s")
+s32 func_80A732E0_jp(Ev_Yomise* actor,s32 idx) {
+    u16* save=func_80A72AE8_jp();
+    s32 i;
+    if(idx==3)return -1;
+    for(i=actor->start_idx;i<8;i++){if(save[i]!=0){if(idx==0)return i;idx--;}}
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73360_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73420_jp.s")
+void func_80A73420_jp(Ev_Yomise* actor, Game_Play* game_play) {
+    if(func_8009E908_jp(mMsg_Get_base_window_p()))func_80A73A18_jp(actor,actor->action+1);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73464_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A736B0_jp.s")
+void func_80A736B0_jp(Ev_Yomise* actor, Game_Play* game_play) {
+    if(mDemo_Get_OrderValue(4,9)==1){mDemo_Set_OrderValue(4,9,0);switch(mChoice_Get_ChoseNum(mChoice_Get_base_window_p())){case 0:func_8009DBA4_jp(mMsg_Get_base_window_p(),0x175C);func_80A73A18_jp(actor,3);func_80A72DB8_jp(0,4);break;case 1:func_80A73A18_jp(actor,4);break;}}
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73758_jp.s")
+void func_80A73758_jp(Ev_Yomise* actor, Game_Play* game_play) {
+    if(mDemo_Get_OrderValue(4,9)==1){mDemo_Set_OrderValue(4,9,0);switch(mChoice_Get_ChoseNum(mChoice_Get_base_window_p())){case 0:func_80A72FA4_jp(actor->price,0);func_80A7325C_jp(actor);func_80A73A18_jp(actor,3);break;case 1:func_80A73A18_jp(actor,4);break;}}
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A737F8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A7389C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73914_jp.s")
+s32 func_80A73914_jp(Ev_Yomise* actor, Game_Play* game_play) {
+    func_80A73A18_jp(actor,actor->next_action);
+    mDemo_Set_ListenAble();return 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73944_jp.s")
+s32 func_80A73944_jp(Ev_Yomise* actor, Game_Play* game_play) {
+    s32 unused[2];s32 ret=0;actor->talk_proc(actor,game_play);if(!mDemo_Check(7,&actor->actor)){ret=1;common_data.clip.unk_040->unk_10C(&actor->actor,actor->dst_x,actor->dst_z);}return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A739D0_jp.s")
+void func_80A739D0_jp(Actor* thisx, Game_Play* game_play) {
+    func_80A731F8_jp(thisx,game_play);
+    common_data.clip.unk_040->unk_D0(thisx,game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73A18_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73A38_jp.s")
+void func_80A73A38_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_E4(thisx,game_play);
+}

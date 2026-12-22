@@ -9,6 +9,52 @@ void aEPK_actor_dt(Actor* thisx, Game_Play* game_play);
 void aEPK_actor_init(Actor* thisx, Game_Play* game_play);
 void aEPK_actor_save(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_event.h"
+#include "m_demo.h"
+#include "m_msg_main.h"
+#include "m_choice_main.h"
+#include "m_player_lib.h"
+#include "m_private.h"
+#include "unknown_structs.h"
+#include "6B3DC0.h"
+#include "6E3240.h"
+#include "libc64/qrand.h"
+extern void func_8009D620_jp(MessageWindow*),func_8009D4F0_jp(MessageWindow*),func_8009E9C0_jp(MessageWindow*),func_8009E9F8_jp(MessageWindow*),func_8009E9E8_jp(MessageWindow*);
+extern s32 func_8009D274_jp(MessageWindow*);
+extern s32 func_8009E658_jp(MessageWindow*,s32);
+#define HANDOVER_BUSY ((*(s32**)((u8*)&common_data+0x10094))[4])
+
+extern struct_809AEFA4 D_809E7044_jp;
+extern Ev_PumpkinActionFunc D_809E7068_jp[];
+extern s32 func_809E6530_jp(void);
+extern void func_800B2B60_jp(Game_Play*,u16,s32);
+void aEPK_actor_ct(Actor* thisx, Game_Play* game_play);
+void aEPK_actor_dt(Actor* thisx, Game_Play* game_play);
+void func_809E6504_jp(Actor* thisx, Game_Play* game_play);
+void func_809E6FE8_jp(Actor* thisx, Game_Play* game_play);
+void func_809E66CC_jp(s32 msg);
+void func_809E6718_jp(Ev_Pumpkin* actor);
+void func_809E67AC_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E67EC_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6880_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E68E8_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E69E0_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6A70_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6AF4_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6B54_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6BE0_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6C38_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6C98_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6CFC_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6D4C_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6DF8_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+void func_809E6E58_jp(Ev_Pumpkin* actor,s32 idx);
+void func_809E6E74_jp(Actor* thisx);
+void func_809E6EFC_jp(Actor* thisx, Game_Play* game_play);
+s32 func_809E6F30_jp(Actor* thisx, Game_Play* game_play);
+s32 func_809E6F5C_jp(Ev_Pumpkin* actor, Game_Play* game_play);
+
 #if 0
 ActorProfile Ev_Pumpkin_Profile = {
     /* */ ACTOR_EV_PUMPKIN,
@@ -25,39 +71,72 @@ ActorProfile Ev_Pumpkin_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/aEPK_actor_ct.s")
+void aEPK_actor_ct(Actor* thisx, Game_Play* game_play) {
+    Ev_Pumpkin* actor=(Ev_Pumpkin*)thisx;
+    if(common_data.clip.unk_040->unk_BC(thisx,game_play)==1){common_data.clip.unk_040->unk_C0(thisx,game_play,&D_809E7044_jp);actor->ignore_timer=-1;}
+}
 
 void aEPK_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/aEPK_actor_dt.s")
+void aEPK_actor_dt(Actor* thisx, Game_Play* game_play) {
+    func_800814B8_jp(0xD,thisx);
+    common_data.clip.unk_040->unk_C4(thisx,game_play);
+}
 
 void aEPK_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6504_jp.s")
+void func_809E6504_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_D0(thisx,game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6530_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E66CC_jp.s")
+void func_809E66CC_jp(s32 msg) {
+    MessageWindow* window=mMsg_Get_base_window_p();
+    func_8009D620_jp(window);
+    func_8009E658_jp(window,msg);
+    func_8009E9C0_jp(window);
+    func_8009E9F8_jp(window);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6718_jp.s")
+void func_809E6718_jp(Ev_Pumpkin* actor) {
+    u16 present;
+    switch((s32)(fqrand()*12.0f)){case 0:present=0x2611;break;case 1:present=0x2711;break;default:mSP_SelectRandomItem_New(NULL,&present,1,NULL,0,0,6);break;}
+    actor->present=present;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E67AC_jp.s")
+void func_809E67AC_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    func_8009DBA4_jp(mMsg_Get_base_window_p(),0x9B5);
+    func_809E6E58_jp(actor,1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E67EC_jp.s")
+void func_809E67EC_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    MessageWindow* window=mMsg_Get_base_window_p();
+    if(mDemo_Get_OrderValue(4,9)!=0&&func_8009E908_jp(window)==1){s32 next;if(mChoice_Get_ChoseNum(mChoice_Get_base_window_p())==0){func_8009D4F0_jp(window);next=2;}else next=7;func_809E6E58_jp(actor,next);mDemo_Set_OrderValue(4,9,0);}
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6880_jp.s")
+void func_809E6880_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    MessageWindow* window=mMsg_Get_base_window_p();
+    if(func_8009D274_jp(window)==1){mSM_open_submenu(&game_play->submenu,SUBMENU_PROGRAM_1,6,0);func_8009E9E8_jp(window);func_809E6E58_jp(actor,3);}
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E68E8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E69E0_jp.s")
+void func_809E69E0_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if(HANDOVER_BUSY==0){s32 next=7;u16 item=actor->item;s32 msg=0x9B8;if(((item&0xF000)>>12)==2&&((item&0xF00)>>8)==2){mDemo_Set_OrderValue(4,1,0);msg=0x9BB;next=5;}func_809E66CC_jp(msg);func_809E6E58_jp(actor,next);}
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6A70_jp.s")
+void func_809E6A70_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if(mDemo_Get_OrderValue(4,1)==2){mDemo_Set_OrderValue(5,0,actor->item);mDemo_Set_OrderValue(5,1,7);mDemo_Set_OrderValue(5,2,1);func_8009E9E8_jp(mMsg_Get_base_window_p());func_809E6E58_jp(actor,6);}
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6AF4_jp.s")
+void func_809E6AF4_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if(mDemo_Get_OrderValue(4,1)==0&&HANDOVER_BUSY==0){func_8009E9F8_jp(mMsg_Get_base_window_p());func_809E6E58_jp(actor,7);}
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6B54_jp.s")
 
@@ -65,22 +144,47 @@ void aEPK_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6C38_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6C98_jp.s")
+void func_809E6C98_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if(mDemo_Get_OrderValue(4,1)==3&&HANDOVER_BUSY!=0){func_8009E9E8_jp(mMsg_Get_base_window_p());func_809E6E58_jp(actor,11);}
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6CFC_jp.s")
+void func_809E6CFC_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if(HANDOVER_BUSY==0){func_8009E9F8_jp(mMsg_Get_base_window_p());func_809E6E58_jp(actor,12);}
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6D4C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6DF8_jp.s")
+void func_809E6DF8_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if(HANDOVER_BUSY==0){MessageWindow* window=mMsg_Get_base_window_p();func_8009E9F8_jp(window);func_8009DBA4_jp(window,0x9BA);func_809E6E58_jp(actor,14);}
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6E58_jp.s")
+void func_809E6E58_jp(Ev_Pumpkin* actor,s32 idx) {
+    actor->talk_proc=D_809E7068_jp[idx];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6E74_jp.s")
+void func_809E6E74_jp(Actor* thisx) {
+    Ev_Pumpkin* actor=(Ev_Pumpkin*)thisx;
+    s32 msg,next;
+    mEv_set_status(0xD,0x40);
+    if(!actor->talked){actor->talked=1;msg=0x98A;next=0;}else{msg=(s32)(fqrand()*6.0f)+0x9BC;next=14;}
+    mDemo_Set_msg_num(msg);func_809E6E58_jp(actor,next);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6EFC_jp.s")
+void func_809E6EFC_jp(Actor* thisx, Game_Play* game_play) {
+    mDemo_Request(7,thisx,func_809E6E74_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6F30_jp.s")
+s32 func_809E6F30_jp(Actor* thisx, Game_Play* game_play) {
+    mDemo_Set_ListenAble();return 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6F5C_jp.s")
+s32 func_809E6F5C_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    s32 unused[2];s32 ret=0;
+    actor->talk_proc(actor,game_play);
+    if(!mDemo_Check(8,&actor->actor)&&!mDemo_Check(7,&actor->actor)){((void (*)(Actor*,Game_Play*,s32))(*(void**)&common_data.clip.unk_040->unk_108))(&actor->actor,game_play,4);ret=1;}
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6FE8_jp.s")
+void func_809E6FE8_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_E4(thisx,game_play);
+}
