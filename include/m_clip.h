@@ -331,7 +331,7 @@ typedef struct Clip {
     /* 0x0C8 */ struct TokyosoClip* tokyosoClip;
     /* 0x0CC */ s8 unk_0CC[4];
     /* 0x0D0 */ Clip_unk_0D0 unk_0D0; 
-    /* 0x0D4 */ s8 unk_0D4[0x4];
+    /* 0x0D4 */ struct TotakekePerformanceClip* totakekePerformance;
     /* 0x0D8 */ Clip_unk_0D8* unk_0D8; 
     /* 0x0DC */ u8 unk_0DC[0x24];
 } Clip; // size = 0x100
