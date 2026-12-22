@@ -8,6 +8,44 @@ void aID_actor_ct(Actor* thisx, Game_Play* game_play);
 void aID_actor_dt(Actor* thisx, Game_Play* game_play);
 void aID_actor_move(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_demo.h"
+#include "m_bgm.h"
+#include "audio.h"
+#include "m_player_lib.h"
+#include "m_quest.h"
+#include "m_time.h"
+#include "683030.h"
+#include "../ovl_Train1/ac_train1.h"
+
+extern Intro_DemoActionFunc D_80953650_jp[],D_80953684_jp[];
+extern xyz_t D_80953644_jp;
+extern void func_800B2C3C_jp(Game_Play*,s32,void*),func_800B21D0_jp(s32),func_800741DC_jp(s32),func_8007D734_jp(void);
+void aID_actor_dt(Actor* thisx, Game_Play* play);
+void func_80952ACC_jp(Game_Play* play);
+void func_80952B0C_jp(Intro_Demo* intro);
+void func_80952B48_jp(Intro_Demo* intro);
+void func_80952B8C_jp(Intro_Demo* intro, Game_Play* play);
+void func_80952BD0_jp(Intro_Demo* intro, Game_Play* play);
+void func_80952C34_jp(Intro_Demo* intro, Game_Play* play);
+void func_80952C8C_jp(Intro_Demo* intro, Game_Play* play);
+void func_80952D04_jp(Intro_Demo* intro, Game_Play* play);
+void func_80952D70_jp(Intro_Demo* intro, Game_Play* play);
+void func_80952F84_jp(Intro_Demo* intro, Game_Play* play);
+void func_8095305C_jp(Intro_Demo* intro, Game_Play* play);
+void func_809531C8_jp(Intro_Demo* intro, Game_Play* play);
+void func_80953238_jp(Intro_Demo* intro, Game_Play* play);
+void func_80953288_jp(Intro_Demo* intro, Game_Play* play);
+void func_809532F0_jp(Intro_Demo* intro, Game_Play* play);
+void func_8095337C_jp(Intro_Demo* intro, Game_Play* play);
+void func_809533B8_jp(Intro_Demo* intro, Game_Play* play);
+void func_809533F0_jp(Intro_Demo* intro, Game_Play* play);
+void func_80953444_jp(Intro_Demo* intro, Game_Play* play);
+void func_80953474_jp(Intro_Demo* intro, Game_Play* play);
+void func_80953550_jp(Intro_Demo* intro, Game_Play* play,s32 idx);
+void func_80953580_jp(Intro_Demo* intro, Game_Play* play,s32 idx);
+void aID_actor_move(Actor* thisx, Game_Play* play);
+
 #if 0
 ActorProfile Intro_Demo_Profile = {
     /* */ ACTOR_INTRO_DEMO,
@@ -26,58 +64,114 @@ ActorProfile Intro_Demo_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/aID_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/aID_actor_dt.s")
+void aID_actor_dt(Actor* thisx, Game_Play* play) {
+    Intro_Demo* intro=(Intro_Demo*)thisx;
+    if(common_data.clip.demo_clip!=NULL)common_data.clip.demo_clip=NULL;
+    if(intro->first_field_bgm_state==2)mBGMPsComp_delete_ps_fieldSuddenEv(0x33,0x168);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952ACC_jp.s")
+void func_80952ACC_jp(Game_Play* play) {
+    if((mPlib_get_player_actor_main_index(play)==0x4E)!=TRUE)func_800B2D74_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952B0C_jp.s")
+void func_80952B0C_jp(Intro_Demo* intro) {
+    mBGMPsComp_make_ps_fieldSuddenEv(0x33,0x168,0);
+    mBGMPsComp_scene_mode(1);
+    intro->first_field_bgm_state=2;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952B48_jp.s")
+void func_80952B48_jp(Intro_Demo* intro) {
+    if(intro->first_field_bgm_state==1&&sAdo_BgmFadeoutCheck()==1)func_80952B0C_jp(intro);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952B8C_jp.s")
+void func_80952B8C_jp(Intro_Demo* intro, Game_Play* play) {
+    common_data.train_coming_flag=3;
+    func_80952ACC_jp(play);
+    func_80953580_jp(intro,play,1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952BD0_jp.s")
+void func_80952BD0_jp(Intro_Demo* intro, Game_Play* play) {
+    Train1* train=(Train1*)Actor_info_fgName_search(&play->actorInfo,0x580B,0);
+    func_80952ACC_jp(play);
+    if(train!=NULL){intro->train=train;train->arg0=1;func_80953580_jp(intro,play,2);}
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952C34_jp.s")
+void func_80952C34_jp(Intro_Demo* intro, Game_Play* play) {
+    Train1* train=intro->train;
+    func_80952ACC_jp(play);
+    if(train->action==5)func_80953580_jp(intro,play,3);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952C8C_jp.s")
+void func_80952C8C_jp(Intro_Demo* intro, Game_Play* play) {
+    Actor* station_master=intro->station_master;
+    if(intro->speaking==0){if(mDemo_Check(8,station_master)==1)intro->speaking=1;}else if(!mDemo_Check(8,station_master))func_80953580_jp(intro,play,4);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952D04_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952D70_jp.s")
+void func_80952D70_jp(Intro_Demo* intro, Game_Play* play) {
+    Actor* player=(Actor*)get_player_actor_withoutCheck(play);
+    if(player!=NULL&&player->world.pos.z>=970.0f){func_800B2C3C_jp(play,0,NULL);intro->next_action=7;func_80953580_jp(intro,play,6);}
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952DE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952F84_jp.s")
+void func_80952F84_jp(Intro_Demo* intro, Game_Play* play) {
+    if(intro->talk_flag==1){intro->talk_flag=0;func_80953580_jp(intro,play,8);}
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952FB8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_8095305C_jp.s")
+void func_8095305C_jp(Intro_Demo* intro, Game_Play* play) {
+    if(intro->talk_flag==1)func_80953580_jp(intro,play,11);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_8095308C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_809531C8_jp.s")
+void func_809531C8_jp(Intro_Demo* intro, Game_Play* play) {
+    if(intro->first_job_done==1){mQst_ClearErrand(mQst_GetFirstJobData(),1);func_8007D734_jp();mTM_off_renew_time(1);Actor_delete(&intro->actor);((u8*)&common_data)[0x107DF]=1;}else func_80952B48_jp(intro);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80953238_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80953288_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_809532F0_jp.s")
+void func_809532F0_jp(Intro_Demo* intro, Game_Play* play) {
+    Train1* train=intro->train;
+    intro->station_master=Actor_info_fgName_search(&play->actorInfo,0xD00E,3);train->arg0=0;func_800B2D18_jp(play);intro->speaking=0;func_80073C38_jp(D_80953644_jp,7);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_8095337C_jp.s")
+void func_8095337C_jp(Intro_Demo* intro, Game_Play* play) {
+    func_800B2C80_jp(play,2220.0f,840.0f,2.5f,0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_809533B8_jp.s")
+void func_809533B8_jp(Intro_Demo* intro, Game_Play* play) {
+    mPlib_request_main_wait_type3(play);Camera2_request_main_normal(play,0,9);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_809533F0_jp.s")
+void func_809533F0_jp(Intro_Demo* intro, Game_Play* play) {
+    Actor* guide=intro->guide;
+    func_800B2C80_jp(play,guide->world.pos.x,guide->world.pos.z,guide->speed*0.6f,0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80953444_jp.s")
+void func_80953444_jp(Intro_Demo* intro, Game_Play* play) {
+    func_800B21D0_jp(1);func_800741DC_jp(1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80953474_jp.s")
+void func_80953474_jp(Intro_Demo* intro, Game_Play* play) {
+    func_800B2C3C_jp(play,0,NULL);mBGMPsComp_delete_ps_demo(0x32,0x168);mBGMPsComp_make_ps_co_quiet(0x33C,0xC8);intro->first_field_bgm_state=1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_809534C4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80953550_jp.s")
+void func_80953550_jp(Intro_Demo* intro, Game_Play* play,s32 idx) {
+    D_80953650_jp[idx](intro,play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80953580_jp.s")
+void func_80953580_jp(Intro_Demo* intro, Game_Play* play,s32 idx) {
+    intro->action_proc=D_80953684_jp[idx];intro->action=idx;func_80953550_jp(intro,play,idx);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/aID_actor_move.s")
+void aID_actor_move(Actor* thisx, Game_Play* play) {
+    ((Intro_Demo*)thisx)->action_proc((Intro_Demo*)thisx,play);
+}
