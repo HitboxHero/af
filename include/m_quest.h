@@ -25,7 +25,8 @@ typedef struct mQst_not_saved_c {
 } mQst_not_saved_c; // size = 0x5
 
 typedef struct mQst_delivery_c {
-    /* 0x00 */ char unk00[0x24];
+    /* 0x00 */ QuestBase base;
+    /* 0x0C */ u8 unk0C[0x18];
 } mQst_delivery_c; // size = 0x24
 
 typedef struct QuestFirstJob {

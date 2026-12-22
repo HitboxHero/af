@@ -25,15 +25,9 @@ extern QuestTalkCallback D_80957A50_jp[];
 void func_80956E4C_jp(Quest_Manager* manager, u8 step);
 s32 func_80955D8C_jp(void);
 s32 func_80955DD8_jp(u16 messageId, Quest_Manager* manager);
-void func_80955E88_jp(void);
+s32 func_80955E88_jp(void);
 s32 func_8009E94C_jp(MessageWindow* window);
 
-typedef struct QuestRegistration {
-    /* 0x00 */ u8 unk00[8];
-    /* 0x08 */ QuestContest* contest;
-    /* 0x0C */ u8 unk0C[0x20];
-    /* 0x2C */ s32 animalIdx;
-} QuestRegistration;
 
 s32 func_809553C0_jp(QuestContest* contest);
 s32 func_8095619C_jp(QuestContest* contest);
@@ -45,6 +39,34 @@ void aQMgr_actor_ct(Actor* thisx, Game_Play* game_play);
 void aQMgr_actor_dt(Actor* thisx, Game_Play* game_play);
 void aQMgr_actor_move_main(Actor* thisx, Game_Play* game_play);
 void aQMgr_actor_save(Actor* thisx, Game_Play* game_play);
+
+#include "m_event.h"
+#include "m_malloc.h"
+#include "m_common_data.h"
+
+extern void (*D_80957A88_jp[])(Quest_Manager*);
+extern void (*D_80957AA0_jp[])(QuestRegistration*);
+extern void func_80955468_jp(Quest_Manager*, s32*, QuestBase*, s32);
+extern s32 func_8009D274_jp(MessageWindow*);
+extern void func_8009E9E8_jp(MessageWindow*);
+s32 func_809553C0_jp(QuestContest* contest);
+s32 func_80955408_jp(Quest_Manager* manager, s32 start);
+void func_80955990_jp(Quest_Manager* manager);
+void func_80955AAC_jp(Quest_Manager* manager);
+void func_80955B14_jp(Quest_Manager* manager);
+void func_80955B6C_jp(Quest_Manager* manager);
+s32 func_80955BC0_jp(s32 base, s32 looks);
+s32 func_80955BFC_jp(QuestTarget* target, s32 category);
+s32 func_80955C14_jp(Quest_Manager* manager);
+s32 func_80955D4C_jp(Quest_Manager* manager);
+s32 func_80955DD8_jp(u16 messageId, Quest_Manager* manager);
+void func_8095613C_jp(Quest_Manager* manager, QuestRegistration* registration);
+s32 func_809567C0_jp(Quest_Manager* manager);
+s32 func_8095687C_jp(Quest_Manager* manager);
+void func_80956B58_jp(Quest_Manager* manager);
+void aQMgr_actor_move_main(Actor* thisx, Game_Play* play);
+void aQMgr_actor_dt(Actor* thisx, Game_Play* play);
+void aQMgr_actor_save(Actor* thisx, Game_Play* play);
 
 #if 0
 ActorProfile Quest_Manager_Profile = {
@@ -107,7 +129,7 @@ void func_80954F5C_jp(Actor* actor) {
     ((u8*)actor)[0x934] = animal->mood;
     func_80954E0C_jp(animal);
     if (animal != NULL) {
-        *(u16*)((u8*)manager + 0x8C8) = animal->cloth;
+        manager->cloth = animal->cloth;
     }
     mNpc_SetTalkAnimalIdx_fdebug(&animal->id);
 }
@@ -183,12 +205,12 @@ void func_80955224_jp(Quest_Manager* manager) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955264_jp.s")
 
 void func_809552E8_jp(Quest_Manager* manager) {
-    u8 state = ((u8*)manager)[0x8CB];
+    u8 state = manager->talkChangeType;
     if (state < 3) {
-        ((u8*)manager)[0x8CA] = state;
+        manager->talkType = state;
         if ((*(s32 (**)(Quest_Manager*, s32))((char*)manager + 0x8B8))(manager, 8) == TRUE) {
-            ((u8*)manager)[0x8CB] = 3;
-            ((u8*)manager)[0x185] = 8;
+            manager->talkChangeType = 3;
+            manager->subTalkState = 8;
         }
     }
 }
@@ -197,7 +219,20 @@ void func_809552E8_jp(Quest_Manager* manager) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809553C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955408_jp.s")
+s32 func_80955408_jp(Quest_Manager* manager, s32 start) {
+    QuestRegistration* registration = &manager->registrations[start];
+    s32 result = -1;
+    if (manager->registCount < 35) {
+        s32 i;
+        for (i = start; i < 35; i++, registration++) {
+            if (registration->questInfo == NULL) {
+                result = i;
+                break;
+            }
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955468_jp.s")
 
@@ -214,23 +249,94 @@ void func_80955658_jp(u16* data) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955940_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955990_jp.s")
+void func_80955990_jp(Quest_Manager* manager) {
+    mQst_delivery_c* delivery = common_data.privateInfo->deliveries;
+    QuestErrand* errand = common_data.privateInfo->errands;
+    Animal_c* animal = common_data.save.animals;
+    s32 idx = 0;
+    s32 i;
+    for (i = 0; i < 15; i++, delivery++) {
+        if (idx == -1) {
+            break;
+        }
+        func_80955468_jp(manager, &idx, &delivery->base, i);
+    }
+    for (i = 0; i < 5; i++, errand++) {
+        if (idx == -1) {
+            break;
+        }
+        func_80955468_jp(manager, &idx, &errand->base, i);
+    }
+    for (i = 0; i < 15; i++, animal++) {
+        if (idx == -1) {
+            break;
+        }
+        func_80955468_jp(manager, &idx, &animal->contestQuest.base, i);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955AAC_jp.s")
+void func_80955AAC_jp(Quest_Manager* manager) {
+    QuestRegistration* registration = manager->registrations;
+    s32 i;
+    for (i = 35; i != 0; i--, registration++) {
+        if (registration->questInfo != NULL && registration->checkLimit != NULL) {
+            registration->checkLimit(manager, registration);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955B14_jp.s")
+void func_80955B14_jp(Quest_Manager* manager) {
+    func_80955990_jp(manager);
+    func_80955AAC_jp(manager);
+    manager->clearRegist(manager->registrations, 35);
+    manager->registIdx = -1;
+    manager->registCount = 0;
+    mNpc_TalkInfoMove();
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955B6C_jp.s")
+void func_80955B6C_jp(Quest_Manager* manager) {
+    func_80955990_jp(manager);
+    func_80955AAC_jp(manager);
+    manager->clearRegist(manager->registrations, 35);
+    manager->registIdx = -1;
+    manager->registCount = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955BC0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955BFC_jp.s")
+s32 func_80955BFC_jp(QuestTarget* target, s32 category) {
+    QuestSetData* data = target->setData;
+    return data->messageStart[category];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955C14_jp.s")
+s32 func_80955C14_jp(Quest_Manager* manager) {
+    s32 base, msg;
+    if (manager->category != 13) {
+        manager->categoryStart = func_80955BFC_jp(&manager->target, manager->category);
+    }
+    base = manager->categoryStart;
+    if (base != 15 && base != 0) {
+        s32 looks = mNpc_GetNpcLooks(*manager->client);
+        msg = func_80955BC0_jp(base, looks);
+    } else {
+        msg = base;
+    }
+    manager->message = msg;
+    manager->category = 13;
+    manager->categoryStart = 0;
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955CA8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955D4C_jp.s")
+s32 func_80955D4C_jp(Quest_Manager* manager) {
+    manager->talkState = 0;
+    manager->talkChangeType = 2;
+    manager->talkStep = 0;
+    manager->choice.action = -1;
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+    return TRUE;
+}
 
 s32 func_80955D8C_jp(void) {
     s32 result = FALSE;
@@ -244,12 +350,12 @@ s32 func_80955D8C_jp(void) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955DD8_jp.s")
 
 s32 func_80955E38_jp(Quest_Manager* manager) {
-    func_80955DD8_jp(*(u16*)((u8*)manager + 0x1D8), manager);
+    func_80955DD8_jp(manager->target.item, manager);
     return TRUE;
 }
 
 s32 func_80955E60_jp(Quest_Manager* manager) {
-    func_80955DD8_jp(*(u16*)((u8*)manager + 0x1E0), manager);
+    func_80955DD8_jp(manager->target.reward, manager);
     return TRUE;
 }
 
@@ -267,12 +373,17 @@ s32 func_80955F08_jp(Quest_Manager* manager, s32 index) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956028_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095613C_jp.s")
+void func_8095613C_jp(Quest_Manager* manager, QuestRegistration* registration) {
+    QuestBase* quest = registration->questInfo;
+    if (quest->progress == 2 && mNpc_CheckFriendAllAnimal(&common_data.privateInfo->playerId) == TRUE) {
+        quest->progress = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095619C_jp.s")
 
 s32 func_809561D4_jp(Quest_Manager* manager, QuestRegistration* registration) {
-    return func_8095619C_jp(registration->contest);
+    return func_8095619C_jp((QuestContest*)registration->questInfo);
 }
 
 s32 func_809561F8_jp(QuestContest* contest) {
@@ -339,7 +450,7 @@ s32 func_80956638_jp(QuestContest* contest, s32 unused) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956668_jp.s")
 
 void func_809566F4_jp(QuestRegistration* registration) {
-    s32 kind = registration->contest->base.questKind;
+    s32 kind = registration->questInfo->questKind;
     (*D_80957A34_jp[kind])(registration);
 }
 
@@ -353,7 +464,13 @@ s32 func_80956750_jp(Quest_Manager* manager) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956760_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809567C0_jp.s")
+s32 func_809567C0_jp(Quest_Manager* manager) {
+    s32 result = FALSE;
+    if (func_8009D274_jp(mMsg_Get_base_window_p()) == TRUE) {
+        result = TRUE;
+    }
+    return result;
+}
 
 s32 func_80956800_jp(Quest_Manager* manager) {
     s32 result = FALSE;
@@ -371,7 +488,15 @@ s32 func_80956840_jp(Quest_Manager* manager) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095687C_jp.s")
+s32 func_8095687C_jp(Quest_Manager* manager) {
+    Submenu* submenu = manager->submenu;
+    s32 result = FALSE;
+    if (submenu->unk_DC == 0) {
+        manager->handoverItem = submenu->unk_E0;
+        result = TRUE;
+    }
+    return result;
+}
 
 void func_809568A8_jp(Quest_Manager* manager) {
     func_80955D8C_jp();
@@ -389,7 +514,20 @@ void func_809568CC_jp(Quest_Manager* manager) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956AC0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956B58_jp.s")
+void func_80956B58_jp(Quest_Manager* manager) {
+    u32 event = common_data.playerNumber + 0x20000012U;
+    func_80955990_jp(manager);
+    func_80956730_jp(manager->waitFlags);
+    if (mLd_PlayerManKindCheck() == 0 && func_8007D318_jp(event) == TRUE) {
+        manager->talkType = 0;
+    } else if (mEv_CheckFirstJob() == TRUE) {
+        manager->talkType = 1;
+    } else {
+        manager->talkType = 0;
+    }
+    *manager->mode = 2;
+    manager->talkCommon(manager, 8);
+}
 
 s32 func_80956C10_jp(Quest_Manager* manager) {
     QuestTalkCallback callback = *(QuestTalkCallback*)((char*)manager + 0x8B4);
@@ -402,10 +540,10 @@ s32 func_80956C10_jp(Quest_Manager* manager) {
 }
 
 s32 func_80956C48_jp(Quest_Manager* manager) {
-    s32 index = ((u8*)manager)[0x185];
+    s32 index = manager->subTalkState;
     s32 result = D_80957A50_jp[index](manager);
     if (result == TRUE) {
-        ((u8*)manager)[0x184] = 0;
+        manager->talkState = 0;
     }
     return result;
 }
@@ -413,10 +551,10 @@ s32 func_80956C48_jp(Quest_Manager* manager) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956C98_jp.s")
 
 void func_80956E4C_jp(Quest_Manager* manager, u8 step) {
-    func_80956730_jp((char*)manager + 0x1B0);
-    **(u8**)((char*)manager + 0x180) = 2;
-    ((u8*)manager)[0x186] = step;
-    ((u8*)manager)[0x8CA] = 2;
+    func_80956730_jp(manager->waitFlags);
+    *manager->mode = 2;
+    manager->talkStep = step;
+    manager->talkType = 2;
     (*(QuestTalkCommon*)((char*)manager + 0x8B8))(manager, 8);
     func_80956C10_jp(manager);
 }
@@ -429,10 +567,36 @@ void func_80956EC8_jp(Quest_Manager* manager) {
     func_80956E4C_jp(manager, 9);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/aQMgr_actor_move_main.s")
+void aQMgr_actor_move_main(Actor* thisx, Game_Play* play) {
+    Quest_Manager* manager = (Quest_Manager*)thisx;
+    u8 mode = *manager->mode;
+    if (mEv_CheckTitleDemo() <= 0) {
+        D_80957A88_jp[mode](manager);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/aQMgr_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/aQMgr_actor_dt.s")
+void aQMgr_actor_dt(Actor* thisx, Game_Play* play) {
+    Quest_Manager* manager = (Quest_Manager*)thisx;
+    if (common_data.clip.unk_06C != NULL) {
+        zelda_free(common_data.clip.unk_06C);
+        common_data.clip.unk_06C = NULL;
+    }
+    if (manager->overlay != NULL) {
+        zelda_free(manager->overlay);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/aQMgr_actor_save.s")
+void aQMgr_actor_save(Actor* thisx, Game_Play* play) {
+    Quest_Manager* manager = (Quest_Manager*)thisx;
+    QuestRegistration* registration = manager->registrations;
+    s32 i;
+    func_80955990_jp(manager);
+    for (i = 0; i < 35; i++, registration++) {
+        if (registration->questInfo != NULL) {
+            s32 type = registration->questInfo->questType;
+            if (type >= 0 && type < 3) D_80957AA0_jp[type](registration);
+        }
+    }
+}
