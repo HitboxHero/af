@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`26921a9d1676a9e465670a9d1bf52d228c2c989c`](https://github.com/HitboxHero/af/commit/26921a9d1676a9e465670a9d1bf52d228c2c989c) on `ai-decomp` matched **669,232 / 2,515,744 code bytes**. The generated report gives 26.601753%, which the README badge rounds to 26.60%.
+On December 22, 2026, the verified Japanese build of [`699a6cf9da2438417901359d19696e40ca9095f2`](https://github.com/HitboxHero/af/commit/699a6cf9da2438417901359d19696e40ca9095f2) on `ai-decomp` matched **672,956 / 2,515,744 code bytes**. The generated report gives 26.749781%, which the README badge rounds to 26.75%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/hatumode-control-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/countdown-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
