@@ -2,12 +2,16 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "audio.h"
+#include "m_event.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aTKN1_actor_ct(Actor* thisx, Game_Play* game_play);
 void aTKN1_actor_dt(Actor* thisx, Game_Play* game_play);
 void aTKN1_actor_init(Actor* thisx, Game_Play* game_play);
 void aTKN1_actor_save(Actor* thisx, Game_Play* game_play);
+
+extern void func_80A75CDC_jp(Tokyoso_Npc1* actor, Game_Play* play, u8 index);
 
 #if 0
 ActorProfile Tokyoso_Npc1_Profile = {
@@ -31,9 +35,13 @@ void aTKN1_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
     mNpc_RenewalSetNpc(thisx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/aTKN1_actor_dt.s")
+void aTKN1_actor_dt(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_C4(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/aTKN1_actor_init.s")
+void aTKN1_actor_init(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_CC(thisx, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A74BDC_jp.s")
 
@@ -41,9 +49,23 @@ void aTKN1_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A74D0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A74D50_jp.s")
+void func_80A74D50_jp(Actor* thisx, Game_Play* game_play) {
+    extern void func_80A74D0C_jp(Actor*);
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
+    if (!actor->changeFlag) {
+        mDemo_Request(7, thisx, func_80A74D0C_jp);
+    } else {
+        actor->changeFlag = FALSE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A74D9C_jp.s")
+s32 func_80A74D9C_jp(Actor* thisx, Game_Play* game_play) {
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
+    actor->talkRequest = (ActorFunc)none_proc1;
+    mDemo_Set_ListenAble();
+    mDemo_Start(thisx);
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A74DDC_jp.s")
 
@@ -57,7 +79,11 @@ void aTKN1_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75184_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A751F8_jp.s")
+void func_80A751F8_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    if (actor->actionIndex == 3) {
+        func_80A75CDC_jp(actor, play, ++actor->thinkIndex);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75234_jp.s")
 
@@ -67,11 +93,20 @@ void aTKN1_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75580_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A755FC_jp.s")
+void func_80A755FC_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    u16* event = (u16*)mEv_get_save_area(0xA, 8);
+    if (event[1] & 0x400) {
+        func_80A75CDC_jp(actor, play, 0x14);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75648_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75714_jp.s")
+void func_80A75714_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    if (actor->actionIndex == 3) {
+        func_80A75CDC_jp(actor, play, 0x11);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75744_jp.s")
 
@@ -85,16 +120,50 @@ void aTKN1_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75AF0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75C94_jp.s")
+void func_80A75C94_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    actor->actor.colStatus.mass = 0xFE;
+    actor->hideRequest = FALSE;
+    func_80A75CDC_jp(actor, play, 0);
+    actor->thinkState = 0;
+    actor->demoFlags = 3;
+    actor->turnStep = 0x800;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75CDC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75D84_jp.s")
+void func_80A75D84_jp(Tokyoso_Npc1* actor, Game_Play* play, s32 type) {
+    extern void func_80A75C94_jp(Tokyoso_Npc1* actor, Game_Play* play);
+    extern void func_80A75AF0_jp(Tokyoso_Npc1* actor, Game_Play* play);
+    switch (type) {
+        case 0:
+            func_80A75C94_jp(actor, play);
+            break;
+        case 1:
+            func_80A75AF0_jp(actor, play);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75DCC_jp.s")
+void func_80A75DCC_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    actor->thinkProc = func_80A75D84_jp;
+    common_data.clip.unk_040->unk_110(&actor->actor, play, 8, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75E0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75EC4_jp.s")
+void func_80A75EC4_jp(Tokyoso_Npc1* actor, Game_Play* play, s32 type) {
+    extern void func_80A75DCC_jp(Tokyoso_Npc1* actor, Game_Play* play);
+    extern void func_80A75E0C_jp(Tokyoso_Npc1* actor, Game_Play* play);
+    switch (type) {
+        case 0:
+            func_80A75DCC_jp(actor, play);
+            break;
+        case 1:
+            func_80A75E0C_jp(actor, play);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75F0C_jp.s")
+void func_80A75F0C_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_E4(thisx, game_play);
+}
