@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`40b56191275d4db355e8bc642766eca6add2a9a4`](https://github.com/HitboxHero/af/commit/40b56191275d4db355e8bc642766eca6add2a9a4) on `ai-decomp` matched **654,532 / 2,515,744 code bytes**. The generated report gives 26.017433%, which the README badge rounds to 26.02%.
+On December 22, 2026, the verified Japanese build of [`4920ad92f7d4e7166893d36d9c003a254aa3de0a`](https://github.com/HitboxHero/af/commit/4920ad92f7d4e7166893d36d9c003a254aa3de0a) on `ai-decomp` matched **657,204 / 2,515,744 code bytes**. The generated report gives 26.123642%, which the README badge rounds to 26.12%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/tokyoso-control-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/tokyoso-runner-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
