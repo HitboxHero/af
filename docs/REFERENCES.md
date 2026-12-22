@@ -69,3 +69,7 @@ Previous localization IDs were also condensed; current LOC-001 through LOC-016 a
 
 - [N64 to GameCube additions](https://nookipedia.com/wiki/Doubutsu_no_Mori%2B).
 - [Supplied upstream CI badge endpoint](https://github.com/zeldaret/af/actions/workflows/ci.yml/badge.svg?branch=main) (upstream only; README retains the original badge URL).
+
+## Regional localization comparison
+
+See [Animal Forest 64 - regional localization reference and implementation matrix](REGIONAL_LOCALIZATION_REFERENCE.md) for a source-linked version comparison covering original N64, GameCube +/US/e+, and the iQue Chinese port. It distinguishes English localization from later gameplay additions, records the keyboard and unknown iQue name limits, and gives asset/dialogue verification priorities.
