@@ -34,7 +34,10 @@ typedef struct Tokyoso_Npc1 {
     /* 0x80C */ s32 demoFlags;
     /* 0x810 */ u8 unk_810[0x50];
     /* 0x860 */ ToolActor* rightHandItem;
-    /* 0x864 */ u8 unk_864[0x58];
+    /* 0x864 */ u8 unk_864[0x4C];
+    /* 0x8B0 */ f32 maxSpeed;
+    /* 0x8B4 */ u8 unk_8B4[0x4];
+    /* 0x8B8 */ f32 deceleration;
     /* 0x8BC */ f32 moveTargetX;
     /* 0x8C0 */ f32 moveTargetZ;
     /* 0x8C4 */ u8 unk_8C4[0x1A];
@@ -43,7 +46,10 @@ typedef struct Tokyoso_Npc1 {
     /* 0x912 */ u8 talkState;
     /* 0x913 */ u8 unk_913[0x9];
     /* 0x91C */ ActorFunc talkRequest;
-    /* 0x920 */ u8 unk_920[0x18];
+    /* 0x920 */ u8 unk_920[0xB];
+    /* 0x92B */ u8 talkAnimMode;
+    /* 0x92C */ s16 talkAnimation;
+    /* 0x92E */ u8 unk_92E[0xA];
     /* 0x938 */ Tokyoso_Npc1ActionFunc actionProc;
     /* 0x93C */ Tokyoso_Npc1ActionFunc talkProc;
     /* 0x940 */ s32 baseMsg;

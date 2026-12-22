@@ -2,11 +2,39 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_event.h"
+#include "m_field_info.h"
+#include "sys_math_atan.h"
+#include "overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aTKC_actor_ct(Actor* thisx, Game_Play* game_play);
 void aTKC_actor_dt(Actor* thisx, Game_Play* game_play);
 void aTKC_actor_move(Actor* thisx, Game_Play* game_play);
+
+extern void func_80A77C70_jp(Tokyoso_Control*, s32);
+extern void func_80A783AC_jp(Actor*);
+extern void func_80A78698_jp(Actor*);
+extern s16 func_80A78630_jp(Actor*);
+extern s16 func_80A78730_jp(Actor*);
+extern s16 func_80A78804_jp(Actor*);
+extern s16 func_80A788B4_jp(Actor*);
+extern void func_80A78374_jp(Actor*, Game_Play*, u8);
+extern void func_80A7892C_jp(Actor*, s32);
+extern void func_80A78990_jp(Actor*);
+extern void func_80A78A68_jp(Actor*);
+
+typedef struct {
+    u16 state;
+    u16 flags;
+    s16 center[2];
+    u8 unk_08[2];
+    s16 pos[2][2];
+    s16 angle[2];
+    s16 nextAngle[2];
+    u8 lap[2];
+    u8 goal[2];
+} RaceEvent;
 
 #if 0
 ActorProfile Tokyoso_Control_Profile = {
@@ -28,71 +56,246 @@ ActorProfile Tokyoso_Control_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/aTKC_actor_dt.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/aTKC_actor_move.s")
+void aTKC_actor_move(Actor* thisx, Game_Play* game_play) {
+    Tokyoso_Control* actor = (Tokyoso_Control*)thisx;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (event->state == 3 && actor->action != 1) {
+        func_80A77C70_jp(actor, 1);
+    } else {
+        actor->actionProc(actor, game_play);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A777C0_jp.s")
+void func_80A777C0_jp(Tokyoso_Control* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (!(event->flags & 0x800)) {
+        func_80A77C70_jp(actor, 2);
+        actor->timer = 300;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77814_jp.s")
+void func_80A77814_jp(Tokyoso_Control* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (!(event->flags & 0x1000)) {
+        func_80A77C70_jp(actor, 8);
+        event->flags |= 0x20;
+        event->flags |= 0x800;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77878_jp.s")
+void func_80A77878_jp(Tokyoso_Control* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if ((event->flags & 0x6000) == 0x6000) {
+        if (actor->timer > 0) {
+            actor->timer--;
+        } else {
+            func_80A77C70_jp(actor, 7);
+            event->flags |= 0x40;
+            event->flags |= 0x1000;
+            event->flags &= ~0x400;
+            event->flags &= ~0x6000;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A7790C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77A40_jp.s")
+void func_80A77A40_jp(Tokyoso_Control* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (!(event->flags & 0x380)) {
+        func_80A77C70_jp(actor, 5);
+        event->flags |= 0x400;
+        event->lap[0] = event->lap[1] = 0;
+        event->goal[0] = event->goal[1] = 0;
+        func_80A77C70_jp(actor, 5);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77AB8_jp.s")
+void func_80A77AB8_jp(Tokyoso_Control* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (!(event->flags & 0x380)) {
+        if (actor->timer > 0) {
+            actor->timer--;
+        } else {
+            func_80A77C70_jp(actor, 4);
+            event->flags |= 0x380;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77B34_jp.s")
+void func_80A77B34_jp(Tokyoso_Control* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (!(event->flags & 0x60)) {
+        if (actor->timer > 0) {
+            actor->timer--;
+        } else {
+            actor->timer = 60;
+            func_80A77C70_jp(actor, 3);
+            event->flags |= 0x380;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77BB8_jp.s")
+void func_80A77BB8_jp(Tokyoso_Control* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (event->state == 0) {
+        event->state = 1;
+        func_80A77C70_jp(actor, 2);
+        actor->timer = 300;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77C10_jp.s")
+void func_80A77C10_jp(Tokyoso_Control* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (func_8008E8E0_jp(event->center)) {
+        event->state = 1;
+        func_80A77C70_jp(actor, 2);
+        actor->timer = 300;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77C70_jp.s")
+void func_80A77C70_jp(Tokyoso_Control* actor, s32 action) {
+    extern Tokyoso_ControlActionFunc D_80A78B14_jp[];
+    actor->action = action;
+    actor->actionProc = D_80A78B14_jp[action];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77C90_jp.s")
+s32 func_80A77C90_jp(Tokyoso_Npc1* actor, u8 prio, u8 action, u8 type, u16 obj, s16 x, s16 z) {
+    s32 result = FALSE;
+    if (prio >= actor->requestPriority) {
+        u16 args[6];
+        bzero(args, sizeof(args));
+        args[0] = obj;
+        args[2] = x;
+        args[3] = z;
+        actor->requestPriority = prio;
+        actor->requestAction = action;
+        actor->requestType = type;
+        mem_copy(actor->requestArgs, (u8*)args, sizeof(args));
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77D2C_jp.s")
+void func_80A77D2C_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77C90_jp(actor, 4, 0, 0, 0, 0, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77D64_jp.s")
+void func_80A77D64_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    actor->actionIndex = 0;
+    func_80A77D2C_jp(actor, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77D84_jp.s")
+void func_80A77D84_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77C90_jp(actor, 4, 2, 3, 0, actor->targetX, actor->targetZ);
+    actor->actor.colStatus.mass = 0xFA;
+    actor->talkAnimation = 0x66;
+    actor->talkAnimMode = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77DE0_jp.s")
+void func_80A77DE0_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77C90_jp(actor, 4, 3, 3, 0, (s32)actor->actor.world.pos.x, (s32)(actor->actor.world.pos.z - 10.0f));
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77E40_jp.s")
+void func_80A77E40_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77C90_jp(actor, 4, 3, 3, 0, (s32)actor->actor.world.pos.x, (s32)(actor->actor.world.pos.z + 10.0f));
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77EA0_jp.s")
+void func_80A77EA0_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77C90_jp(actor, 4, 3, 3, 0, (s32)(actor->actor.world.pos.x - 10.0f), (s32)actor->actor.world.pos.z);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77F00_jp.s")
+void func_80A77F00_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77C90_jp(actor, 4, 3, 3, 0, actor->targetX, actor->targetZ);
+    actor->demoFlags &= ~0x14;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77F54_jp.s")
+void func_80A77F54_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A783AC_jp(&actor->actor);
+    func_80A77F00_jp(actor, play);
+    actor->talkAnimation = 0x66;
+    actor->talkAnimMode = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A77F94_jp.s")
+void func_80A77F94_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x64, 0);
+    event->flags &= ~(0x20 << ((actor->actor.fgName - 0xD02D) & 1));
+    actor->timer = 110;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78020_jp.s")
+void func_80A78020_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77D64_jp(actor, play);
+    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x65, 0);
+    actor->talkAnimation = 0x65;
+    actor->talkAnimMode = 2;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78078_jp.s")
+void func_80A78078_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x67, 0);
+    actor->frame.mode = 0;
+    actor->maxSpeed = 0.0f;
+    actor->deceleration = 0.2f;
+    actor->turnStep = 0;
+    actor->talkAnimation = 0x67;
+    actor->talkAnimMode = 2;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A780E4_jp.s")
+void func_80A780E4_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x68, 0);
+    actor->frame.mode = 0;
+    actor->deceleration = 0.6f;
+    actor->talkAnimation = 0x68;
+    actor->talkAnimMode = 2;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78144_jp.s")
+void func_80A78144_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    actor->actor.colStatus.mass = 0xFE;
+    func_80A77E40_jp(actor, play);
+    actor->talkAnimation = 5;
+    actor->talkAnimMode = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78178_jp.s")
+void func_80A78178_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77D64_jp(actor, play);
+    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x42, 0);
+    actor->frame.mode = 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A781C4_jp.s")
+void func_80A781C4_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77D64_jp(actor, play);
+    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x69, 0);
+    actor->frame.mode = 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78210_jp.s")
+void func_80A78210_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77D2C_jp(actor, play);
+    actor->demoFlags |= 0x14;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A7823C_jp.s")
+void func_80A7823C_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77D64_jp(actor, play);
+    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x43, 0);
+    actor->frame.mode = 1;
+    actor->demoFlags |= 0x14;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78290_jp.s")
+void func_80A78290_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    actor->actionIndex = 2;
+    func_80A77D2C_jp(actor, play);
+    actor->demoFlags |= 0x14;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A782C4_jp.s")
+void func_80A782C4_jp(Tokyoso_Npc1* actor, Game_Play* play) {
+    func_80A77C90_jp(actor, 4, 1, 3, 0, actor->targetX, actor->targetZ);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78304_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78374_jp.s")
+void func_80A78374_jp(Actor* thisx, Game_Play* play, u8 type) {
+    extern void (*D_80A78B38_jp[])(Actor*, Game_Play*, u8);
+    D_80A78B38_jp[type](thisx, play, type);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A783AC_jp.s")
 
@@ -104,10 +307,29 @@ ActorProfile Tokyoso_Control_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78804_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A788B4_jp.s")
+s16 func_80A788B4_jp(Actor* thisx) {
+    s32 index = (thisx->fgName - 0xD02D) & 1;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (!(event->flags & 0x400)) {
+        return FALSE;
+    }
+    if (event->goal[index] == 0) {
+        return FALSE;
+    }
+    return event->goal[index];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A7892C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78990_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78A68_jp.s")
+void func_80A78A68_jp(Actor* thisx) {
+    typedef struct { s32 message; u8 turn, camera; } TalkData;
+    extern TalkData D_80A78BA8_jp[];
+    extern f32 fqrand(void);
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
+    TalkData* data = &D_80A78BA8_jp[actor->talkIndex];
+    mDemo_Set_msg_num(actor->baseMsg + (s32)(fqrand() * 2.0f) + data->message);
+    mDemo_Set_talk_turn(data->turn);
+    mDemo_Set_camera(data->camera);
+}

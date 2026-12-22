@@ -12,7 +12,22 @@ typedef void (*Tokyoso_ControlActionFunc)(struct Tokyoso_Control*, struct Game_P
 
 typedef struct Tokyoso_Control {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x34];
+    /* 0x174 */ struct TokyosoClip {
+        void (*nextRun)(Actor*);
+        s16 (*getAngle)(Actor*);
+        void (*runProc)(Actor*);
+        s16 (*runCheck)(Actor*);
+        s16 (*topCheck)(Actor*);
+        s16 (*goalCheck)(Actor*);
+        void (*thinkInit)(Actor*, struct Game_Play*, u8);
+        void (*nextPos)(Actor*, s32);
+        void (*nextWarmup)(Actor*);
+        void (*talkRequest)(Actor*);
+    } clip;
+    /* 0x19C */ Tokyoso_ControlActionFunc actionProc;
+    /* 0x1A0 */ s32 action;
+    /* 0x1A4 */ s16 timer;
+    /* 0x1A6 */ u8 unk_1A6[2];
 } Tokyoso_Control; // size = 0x1A8
 
 #endif
