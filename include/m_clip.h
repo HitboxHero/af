@@ -313,7 +313,8 @@ typedef struct Clip {
     /* 0x078 */ struct WeatherClip* weatherClip;
     /* 0x07C */ Clip_unk_07C* unk_07C; 
     /* 0x080 */ MyRoomClip* myRoomClip;
-    /* 0x084 */ s8 unk_084[0x8];
+    /* 0x084 */ s8 unk_084[0x4];
+    /* 0x088 */ struct HandoverClip* handoverClip;
     /* 0x08C */ struct StructureClip* structureClip; 
     /* 0x090 */ Clip_unk_090* unk_090;
     /* 0x094 */ struct ToolClip* toolClip;
@@ -325,7 +326,7 @@ typedef struct Clip {
     /* 0x0AC */ s8 unk_0AC[0x8];
     /* 0x0B4 */ Clip_unk_0B4* unk_0B4;
     /* 0x0B8 */ Arrange_RoomClip* arrangeRoomClip;
-    /* 0x0BC */ s8 unk_0BC[4];
+    /* 0x0BC */ struct GaragaraClip* garagaraClip;
     /* 0x0C0 */ struct HatumodeClip* hatumodeClip;
     /* 0x0C4 */ struct ShrineClip* shrineClip;
     /* 0x0C8 */ struct TokyosoClip* tokyosoClip;
