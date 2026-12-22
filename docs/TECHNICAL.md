@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`110f2b3d6ef474407d378944e3608192c2c2d3ef`](https://github.com/HitboxHero/af/commit/110f2b3d6ef474407d378944e3608192c2c2d3ef) on `ai-decomp` matched **715,368 / 2,515,744 code bytes**. The generated report gives 28.435644%, which the README badge rounds to 28.44%.
+On December 22, 2026, the verified Japanese build of [`18a098ea83af8dd06d713f1e001378f9c09c3445`](https://github.com/HitboxHero/af/commit/18a098ea83af8dd06d713f1e001378f9c09c3445) on `ai-decomp` matched **716,192 / 2,515,744 code bytes**. The generated report gives 28.468397%, which the README badge rounds to 28.47%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/gyoei-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/animal-logo-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
