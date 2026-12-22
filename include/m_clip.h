@@ -325,7 +325,9 @@ typedef struct Clip {
     /* 0x0AC */ s8 unk_0AC[0x8];
     /* 0x0B4 */ Clip_unk_0B4* unk_0B4;
     /* 0x0B8 */ Arrange_RoomClip* arrangeRoomClip;
-    /* 0x0BC */ s8 unk_0BC[0xC];
+    /* 0x0BC */ s8 unk_0BC[4];
+    /* 0x0C0 */ struct HatumodeClip* hatumodeClip;
+    /* 0x0C4 */ s8 unk_0C4[4];
     /* 0x0C8 */ struct TokyosoClip* tokyosoClip;
     /* 0x0CC */ s8 unk_0CC[4];
     /* 0x0D0 */ Clip_unk_0D0 unk_0D0; 
