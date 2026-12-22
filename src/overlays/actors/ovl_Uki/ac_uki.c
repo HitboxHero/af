@@ -33,13 +33,30 @@ CollisionCheck_Status_Init aUKI_StatusData = { 0, 8, 8, 0, 50, };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/aUKI_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/aUKI_actor_dt.s")
+void aUKI_actor_dt(Actor* thisx, Game_Play* game_play) {
+    Uki* uki = (Uki*)thisx;
+
+    ClObjPipe_dt(game_play, &uki->collider);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64B20_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64B68_jp.s")
+void func_80A64B68_jp(Uki* uki, const xyz_t* pos, const xyz_t* speed, s32 yawSpeed, s32 command) {
+    uki->rightHandPos = *pos;
+    uki->handSpeed = *speed;
+    uki->handYawSpeed = yawSpeed;
+    uki->command = command;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64BAC_jp.s")
+u16 func_80A64BAC_jp(Uki* uki) {
+    extern u16 D_80A66E00_jp[];
+    s32 fishType = uki->fishType;
+
+    if (fishType >= 0 && fishType < 36) {
+        return D_80A66E00_jp[fishType];
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64BDC_jp.s")
 
@@ -59,7 +76,14 @@ CollisionCheck_Status_Init aUKI_StatusData = { 0, 8, 8, 0, 50, };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A655F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65714_jp.s")
+void func_80A65714_jp(Actor* thisx, f32 height, f32 velocity, f32 gravity) {
+    if (thisx->world.pos.y < height) {
+        thisx->terminalVelocity = velocity;
+    } else {
+        thisx->terminalVelocity = -velocity;
+    }
+    thisx->gravity = gravity;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65754_jp.s")
 
@@ -83,9 +107,36 @@ CollisionCheck_Status_Init aUKI_StatusData = { 0, 8, 8, 0, 50, };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A66434_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A66624_jp.s")
+void func_80A66624_jp(Uki* uki, Game_Play* game_play UNUSED) {
+    uki->actor.world.pos = uki->rightHandPos;
+    uki->floatPos = uki->leftHandPos;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A666AC_jp.s")
+    if (uki->command == 1) {
+        uki->fishCommand = 0;
+        uki->fishStatus = 8;
+        uki->status = 1;
+        uki->action = 0;
+        uki->frameTimer = 2;
+        uki->actor.velocity.y = 0.0f;
+    } else if (uki->command == 5) {
+        uki->fishStatus = 7;
+        uki->action = 9;
+    }
+}
+
+void func_80A666AC_jp(Uki* uki, Game_Play* game_play UNUSED) {
+    uki->actor.world.pos = uki->rightHandPos;
+    uki->floatPos = uki->leftHandPos;
+
+    if (uki->command == 1) {
+        uki->fishCommand = 0;
+        uki->fishStatus = 0;
+        uki->status = 1;
+        uki->action = 0;
+        uki->frameTimer = 2;
+        uki->actor.velocity.y = 0.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A66714_jp.s")
 
