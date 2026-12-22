@@ -8,6 +8,43 @@ void aBGY_actor_dt(Actor* thisx, Game_Play* game_play);
 void aBGY_actor_init(Actor* thisx, Game_Play* game_play);
 void aBGY_actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_demo.h"
+#include "m_field_info.h"
+#include "m_event.h"
+#include "m_bgm.h"
+#include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
+#include "code_variables.h"
+
+enum {
+    BUGGY_ACTION_WAIT,
+    BUGGY_ACTION_OPEN_WAIT,
+    BUGGY_ACTION_CLOSE_DOOR,
+    BUGGY_ACTION_OPEN_DOOR
+};
+
+extern void func_809FFDA8_jp(Actor*, s32);
+extern void func_8007D58C_jp(void);
+extern s32 func_800B5F18_jp(Game_Play*);
+extern DoorData D_80A00C80_jp;
+extern ActorFunc D_80A00CF4_jp[];
+extern BaseAnimationR* D_80A00D04_jp[];
+extern f32 D_FLT_80A00D0C_jp[], D_FLT_80A00D1C_jp[], D_FLT_80A00D2C_jp[];
+void aBGY_actor_dt(Actor* thisx, Game_Play* play);
+void func_80A00190_jp(Actor* thisx, Game_Play* play);
+s32 func_80A0024C_jp(Game_Play* play);
+s32 func_80A002A8_jp(Actor* thisx, Game_Play* play);
+s32 func_80A00378_jp(void);
+void func_80A003A4_jp(Actor* thisx);
+void func_80A00400_jp(Actor* thisx, Game_Play* play);
+void func_80A004A4_jp(Actor* thisx, Game_Play* play);
+void func_80A005CC_jp(Actor* thisx, Game_Play* play);
+void func_80A00600_jp(Actor* thisx, Game_Play* play);
+void func_80A00634_jp(Actor* thisx, s32 action);
+void func_80A006F0_jp(Actor* thisx, Game_Play* play);
+void aBGY_actor_init(Actor* thisx, Game_Play* play);
+
 #if 0
 ActorProfile Buggy_Profile = {
     /* */ ACTOR_BUGGY,
@@ -26,7 +63,14 @@ ActorProfile Buggy_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/aBGY_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/aBGY_actor_dt.s")
+void aBGY_actor_dt(Actor* thisx, Game_Play* play) {
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable, 8, 0x18, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->paletteSegmentTable, 9, 0x41, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->shadowSegmentTable, 8, 0x18, thisx);
+    func_809FFDA8_jp(thisx, FALSE);
+    cKF_SkeletonInfo_R_dt(&((Buggy*)thisx)->keyframe);
+    func_8007D58C_jp();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_809FFDA8_jp.s")
 
@@ -38,23 +82,48 @@ ActorProfile Buggy_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A002A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00378_jp.s")
+// Return the original event-open state for the fortune teller tent.
+s32 func_80A00378_jp(void) {
+    if (func_8007D318_jp(5)) return 2;
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A003A4_jp.s")
+// Configure the original closed-tent dialogue.
+void func_80A003A4_jp(Actor* thisx) {
+    Color_RGBA8 color;
+    mDemo_Set_msg_num(0x7D5);
+    mDemo_Set_talk_display_name(0);
+    mDemo_Set_ListenAble();
+    color.r = 145;
+    color.g = 60;
+    color.b = 40;
+    color.a = 255;
+    mDemo_Set_talk_window_color(&color);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00400_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A004A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A005CC_jp.s")
+// Wait for the closing animation, then return to closed waiting.
+void func_80A005CC_jp(Actor* thisx, Game_Play* play) {
+    if (((Buggy*)thisx)->keyframe_state == 1) func_80A00634_jp(thisx, BUGGY_ACTION_WAIT);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00600_jp.s")
+// Wait for the opening animation, then return to open waiting.
+void func_80A00600_jp(Actor* thisx, Game_Play* play) {
+    if (((Buggy*)thisx)->keyframe_state == 1) func_80A00634_jp(thisx, BUGGY_ACTION_OPEN_WAIT);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00634_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A006F0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/aBGY_actor_init.s")
+void aBGY_actor_init(Actor* thisx, Game_Play* play) {
+    mFI_SetFG_common(0xF0F1, thisx->home.pos, FALSE);
+    func_80A006F0_jp(thisx, play);
+    thisx->update = func_80A006F0_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00874_jp.s")
 

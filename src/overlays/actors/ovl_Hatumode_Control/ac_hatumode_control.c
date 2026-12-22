@@ -15,7 +15,6 @@ void aHTC_actor_ct(Actor* thisx, Game_Play* game_play);
 void aHTC_actor_dt(Actor* thisx, Game_Play* game_play);
 void aHTC_actor_move(Actor* thisx, Game_Play* game_play);
 
-typedef struct ShrineClip { void (*notify)(void); } ShrineClip;
 
 typedef void (*HatumodeAnimationInitProc)(Actor*, s32, s32);
 extern void func_80A8DDE4_jp(Hatumode_Control*, s16);

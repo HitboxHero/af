@@ -301,6 +301,11 @@ typedef struct BrokerDesignClip {
     /* 0x04 */ BrokerDesignReportSalesProc reportSales;
 } BrokerDesignClip; // size = 0x8
 
+typedef struct ShrineClip {
+    void (*notify)(void);
+    s32 playFlag;
+} ShrineClip;
+
 typedef struct Clip {
     /* 0x000 */ Clip_BoxTrickData boxTrickData[4];
     /* 0x020 */ s32 unk_020;

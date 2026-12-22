@@ -8,6 +8,35 @@ void aSHR_actor_dt(Actor* thisx, Game_Play* game_play);
 void aSHR_actor_init(Actor* thisx, Game_Play* game_play);
 void aSHR_actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_field_info.h"
+#include "m_demo.h"
+#include "audio.h"
+#include "code_variables.h"
+
+enum {
+    SHRINE_ACTION_WAIT,
+    SHRINE_ACTION_TALK
+};
+
+extern ShrineClip B_80A0B2D0_jp;
+extern ActorFunc D_80A0B260_jp[];
+extern BaseAnimationR* D_80A0B270_jp[];
+extern s32 func_80A0A61C_jp(Actor*, Game_Play*);
+s32 func_80A0A1F0_jp(s32 value);
+void aSHR_actor_dt(Actor* thisx, Game_Play* play);
+void func_80A0A3F8_jp(void);
+void func_80A0A410_jp(void);
+void func_80A0A448_jp(void);
+void func_80A0A468_jp(Actor* thisx, s32 sound);
+void func_80A0A6CC_jp(Actor* thisx);
+void func_80A0A730_jp(Actor* thisx, Game_Play* play);
+void func_80A0AB08_jp(Actor* thisx, Game_Play* play);
+void func_80A0AB44_jp(Actor* thisx, s32 action);
+void func_80A0AB64_jp(Actor* thisx, f32 speed);
+void func_80A0ABE4_jp(Actor* thisx, Game_Play* play);
+void aSHR_actor_init(Actor* thisx, Game_Play* play);
+
 #if 0
 ActorProfile Shrine_Profile = {
     /* */ ACTOR_SHRINE,
@@ -24,17 +53,42 @@ ActorProfile Shrine_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A1F0_jp.s")
+// Select the shrine variant from the seasonal term.
+s32 func_80A0A1F0_jp(s32 value) {
+    if (common_data.time.termIdx == 15) return 2;
+    if (common_data.time.termIdx == 16) return 2;
+    if (common_data.time.termIdx == 4) return 3;
+    return value;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/aSHR_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/aSHR_actor_dt.s")
+void aSHR_actor_dt(Actor* thisx, Game_Play* play) {
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable, 8, 0x16, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->paletteSegmentTable, 9, 0x3F, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->shadowSegmentTable, 8, 0x16, thisx);
+    func_80A0A448_jp();
+    cKF_SkeletonInfo_R_dt(&((Shrine*)thisx)->keyframe);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A3F8_jp.s")
+// Request the shrine animation via its shared clip.
+void func_80A0A3F8_jp(void) {
+    common_data.clip.shrineClip->playFlag = TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A410_jp.s")
+// Register the shrine animation callback and clear the request flag.
+void func_80A0A410_jp(void) {
+    if (common_data.clip.shrineClip == NULL) {
+        common_data.clip.shrineClip = &B_80A0B2D0_jp;
+        common_data.clip.shrineClip->notify = func_80A0A3F8_jp;
+        common_data.clip.shrineClip->playFlag = FALSE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A448_jp.s")
+// Release the shared shrine callback.
+void func_80A0A448_jp(void) {
+    if (common_data.clip.shrineClip != NULL) common_data.clip.shrineClip = NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A468_jp.s")
 
@@ -42,23 +96,62 @@ ActorProfile Shrine_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A61C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A6CC_jp.s")
+// Configure the original shrine talk message, camera and window color.
+void func_80A0A6CC_jp(Actor* thisx) {
+    Color_RGBA8 color;
+    mDemo_Set_msg_num(0x1124);
+    mDemo_Set_camera(TRUE);
+    mDemo_Set_talk_display_name(FALSE);
+    mDemo_Set_ListenAble();
+    color.r = 205;
+    color.g = 80;
+    color.b = 40;
+    color.a = 255;
+    mDemo_Set_talk_window_color(&color);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A730_jp.s")
+// Wait for talk or request a new dialogue when eligible.
+void func_80A0A730_jp(Actor* thisx, Game_Play* play) {
+    if (mDemo_Check(7, thisx) == TRUE) {
+        mDemo_Set_ListenAble();
+        func_80A0AB44_jp(thisx, SHRINE_ACTION_TALK);
+    } else if (func_80A0A61C_jp(thisx, play)) {
+        mDemo_Request(7, thisx, func_80A0A6CC_jp);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A7A4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A928_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AB08_jp.s")
+// Return to waiting when the dialogue has ended.
+void func_80A0AB08_jp(Actor* thisx, Game_Play* play) {
+    if (!mDemo_Check(7, thisx)) func_80A0AB44_jp(thisx, SHRINE_ACTION_WAIT);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AB44_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AB64_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0ABE4_jp.s")
+// Advance the keyframe and action, play the sound cue and consume the animation request.
+void func_80A0ABE4_jp(Actor* thisx, Game_Play* play) {
+    Shrine* shrine = (Shrine*)thisx;
+    SegmentBaseAddress[6] = (u32)common_data.clip.structureClip->getObjectSegment(0x16) + 0x80000000U;
+    shrine->keyframe_state = cKF_SkeletonInfo_R_play(&shrine->keyframe);
+    shrine->saved_frame = shrine->keyframe.frameControl.currentFrame;
+    shrine->action_proc(thisx, play);
+    if (shrine->saved_frame == 18) func_80A0A468_jp(thisx, 0x14D);
+    if (common_data.clip.shrineClip->playFlag != 0) {
+        func_80A0AB64_jp(thisx, 1.0f);
+        common_data.clip.shrineClip->playFlag = FALSE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/aSHR_actor_init.s")
+void aSHR_actor_init(Actor* thisx, Game_Play* play) {
+    mFI_SetFG_common(0xF0EF, thisx->home.pos, FALSE);
+    func_80A0ABE4_jp(thisx, play);
+    thisx->update = func_80A0ABE4_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AD14_jp.s")
 
