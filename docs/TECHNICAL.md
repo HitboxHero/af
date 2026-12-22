@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`bfa15b131bacb0846b36bced276f85bfb9675a37`](https://github.com/HitboxHero/af/commit/bfa15b131bacb0846b36bced276f85bfb9675a37) on `ai-decomp` matched **695,220 / 2,515,744 code bytes**. The generated report gives 27.634768%, which the README badge rounds to 27.63%.
+On December 22, 2026, the verified Japanese build of [`5e2c3df5628bfddc3ad35fefa0dd08a54eb4a758`](https://github.com/HitboxHero/af/commit/5e2c3df5628bfddc3ad35fefa0dd08a54eb4a758) on `ai-decomp` matched **698,916 / 2,515,744 code bytes**. The generated report gives 27.781683%, which the README badge rounds to 27.78%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/designer-angler-board-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/police-family-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
