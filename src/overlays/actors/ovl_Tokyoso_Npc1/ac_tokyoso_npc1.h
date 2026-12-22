@@ -16,10 +16,14 @@ typedef struct Tokyoso_Npc1 {
     /* 0x000 */ Actor actor;
     /* 0x174 */ u8 unk_174[0x24];
     /* 0x198 */ FrameControl frame;
-    /* 0x1B0 */ u8 unk_1B0[0x5F4];
+    /* 0x1B0 */ u8 unk_1B0[0x554];
+    /* 0x704 */ s32 animationIndex;
+    /* 0x708 */ u8 unk_708[0x9C];
     /* 0x7A4 */ void (*thinkProc)(struct Tokyoso_Npc1*, struct Game_Play*, s32);
     /* 0x7A8 */ s32 thinkState;
-    /* 0x7AC */ u8 unk_7AC[0x19];
+    /* 0x7AC */ u8 unk_7AC[0x14];
+    /* 0x7C0 */ void (*scheduleProc)(struct Tokyoso_Npc1*, struct Game_Play*, s32);
+    /* 0x7C4 */ u8 unk_7C4[0x1];
     /* 0x7C5 */ u8 actionIndex;
     /* 0x7C6 */ u8 actionStep;
     /* 0x7C7 */ u8 unk_7C7[0xD];
@@ -34,13 +38,17 @@ typedef struct Tokyoso_Npc1 {
     /* 0x80C */ s32 demoFlags;
     /* 0x810 */ u8 unk_810[0x50];
     /* 0x860 */ ToolActor* rightHandItem;
-    /* 0x864 */ u8 unk_864[0x4C];
+    /* 0x864 */ u8 unk_864[0x12];
+    /* 0x876 */ u8 headLock;
+    /* 0x877 */ u8 unk_877[0x35];
+    /* 0x8AC */ s32 ignoreTimer;
     /* 0x8B0 */ f32 maxSpeed;
     /* 0x8B4 */ u8 unk_8B4[0x4];
     /* 0x8B8 */ f32 deceleration;
     /* 0x8BC */ f32 moveTargetX;
     /* 0x8C0 */ f32 moveTargetZ;
-    /* 0x8C4 */ u8 unk_8C4[0x1A];
+    /* 0x8C4 */ u8 unk_8C4[0x18];
+    /* 0x8DC */ s16 turnTarget;
     /* 0x8DE */ s16 turnStep;
     /* 0x8E0 */ u8 unk_8E0[0x32];
     /* 0x912 */ u8 talkState;
@@ -53,7 +61,7 @@ typedef struct Tokyoso_Npc1 {
     /* 0x938 */ Tokyoso_Npc1ActionFunc actionProc;
     /* 0x93C */ Tokyoso_Npc1ActionFunc talkProc;
     /* 0x940 */ s32 baseMsg;
-    /* 0x944 */ u8 unk_944[0x4];
+    /* 0x944 */ f32 runSpeed;
     /* 0x948 */ s16 timer;
     /* 0x94A */ s16 targetX;
     /* 0x94C */ s16 targetZ;
@@ -62,7 +70,8 @@ typedef struct Tokyoso_Npc1 {
     /* 0x950 */ u8 nextAction;
     /* 0x951 */ u8 talkIndex;
     /* 0x952 */ u8 changeFlag;
-    /* 0x953 */ u8 unk_953[0x5];
+    /* 0x953 */ u8 raceFlags;
+    /* 0x954 */ u8 unk_954[0x4];
 } Tokyoso_Npc1; // size = 0x958
 
 #endif

@@ -52,9 +52,33 @@ ActorProfile Tokyoso_Control_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/aTKC_actor_ct.s")
+void aTKC_actor_ct(Actor* thisx, Game_Play* game_play) {
+    Tokyoso_Control* actor = (Tokyoso_Control*)thisx;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    if (event == NULL) {
+        func_80080080_jp(0xA, 8);
+        event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+        event->state = 0;
+        event->flags = 0;
+    }
+    actor->clip.nextRun = func_80A783AC_jp;
+    actor->clip.getAngle = func_80A78630_jp;
+    actor->clip.runProc = func_80A78698_jp;
+    actor->clip.runCheck = func_80A78730_jp;
+    actor->clip.topCheck = func_80A78804_jp;
+    actor->clip.goalCheck = func_80A788B4_jp;
+    actor->clip.thinkInit = func_80A78374_jp;
+    actor->clip.nextPos = func_80A7892C_jp;
+    actor->clip.nextWarmup = func_80A78990_jp;
+    actor->clip.talkRequest = func_80A78A68_jp;
+    common_data.clip.tokyosoClip = &actor->clip;
+    func_80A77C70_jp(actor, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/aTKC_actor_dt.s")
+void aTKC_actor_dt(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.tokyosoClip = NULL;
+    func_800814B8_jp(0xA, thisx);
+}
 
 void aTKC_actor_move(Actor* thisx, Game_Play* game_play) {
     Tokyoso_Control* actor = (Tokyoso_Control*)thisx;
