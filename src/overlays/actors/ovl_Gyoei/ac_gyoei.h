@@ -3,6 +3,7 @@
 
 #include "ultra64.h"
 #include "m_actor.h"
+#include "m_collision_obj.h"
 #include "unk.h"
 
 struct Game_Play;
@@ -10,9 +11,36 @@ struct Gyoei;
 
 typedef void (*GyoeiActionFunc)(struct Gyoei*, struct Game_Play*);
 
+typedef struct GyoeiCtrl {
+    /* 0x000 */ Actor actor;
+    /* 0x174 */ u8 unk_174[0x58];
+    /* 0x1CC */ s32 exist;
+    /* 0x1D0 */ s32 draw_type;
+    /* 0x1D4 */ s32 fish_type;
+    /* 0x1D8 */ u8 unk_1D8[0x10];
+    /* 0x1E8 */ f32 acceleration;
+    /* 0x1EC */ f32 target_speed;
+    /* 0x1F0 */ f32 radius;
+    /* 0x1F4 */ u8* segment;
+    /* 0x1F8 */ ClObjPipe collider;
+    /* 0x214 */ u8 unk_214[0x16];
+    /* 0x22A */ s16 timer;
+    /* 0x22C */ u8 unk_22C[0x10];
+    /* 0x23C */ u16 fish_flags;
+    /* 0x23E */ u8 unk_23E;
+    /* 0x23F */ u8 escape_flag;
+    /* 0x240 */ u8 unk_240[4];
+    /* 0x244 */ u8* overlay;
+} GyoeiCtrl; // size = 0x248
+
 typedef struct Gyoei {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x4C8];
+    /* 0x174 */ GyoeiCtrl ctrl[2];
+    /* 0x604 */ s32 keep_bank;
+    /* 0x608 */ u8 exist[4];
+    /* 0x60C */ s32 segment_type[4];
+    /* 0x61C */ u8* segment[4];
+    /* 0x62C */ u8* keep_segment[4];
 } Gyoei; // size = 0x63C
 
 #endif
