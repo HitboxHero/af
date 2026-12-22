@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`5fd84747dd68f4a06488aff5b44f73e7d72f7480`](https://github.com/HitboxHero/af/commit/5fd84747dd68f4a06488aff5b44f73e7d72f7480) on `ai-decomp` matched **623,616 / 2,515,744 code bytes**. The generated report gives 24.788532%, which the README badge rounds to 24.79%.
+On December 21, 2026, the verified Japanese build of [`2ceaa6e764783f27109f22e92fa07cb65df61302`](https://github.com/HitboxHero/af/commit/2ceaa6e764783f27109f22e92fa07cb65df61302) on `ai-decomp` matched **624,080 / 2,515,744 code bytes**. The generated report gives 24.806976%, which the README badge rounds to 24.81%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/house-clock-flow-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/uki-float-core-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
