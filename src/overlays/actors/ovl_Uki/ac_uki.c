@@ -1,6 +1,8 @@
 #include "ac_uki.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "audio.h"
+#include "sys_math_atan.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aUKI_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -62,7 +64,15 @@ u16 func_80A64BAC_jp(Uki* uki) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64C34_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64EB4_jp.s")
+s16 func_80A64EB4_jp(Actor* thisx) {
+    struct {
+        xyz_t flow;
+        f32 unused;
+    } water;
+
+    mCoBG_GetWaterFlow(&water.flow, thisx->colCheck.colResult.unk5);
+    return atans_table(water.flow.z, water.flow.x);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64EF0_jp.s")
 
@@ -97,7 +107,21 @@ void func_80A65714_jp(Actor* thisx, f32 height, f32 velocity, f32 gravity) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65F4C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65FC4_jp.s")
+void func_80A65FC4_jp(Uki* uki, Game_Play* game_play) {
+    extern void func_80A655F8_jp(Uki*, s32);
+    extern void func_80A64EF0_jp(Uki*, Game_Play*, s32);
+
+    func_80A655F8_jp(uki, 1);
+    if (uki->actor.colCheck.colResult.inWater) {
+        uki->frameTimer = 6;
+        uki->splashFlag = 1;
+        func_80A64EF0_jp(uki, game_play, 3);
+        uki->status = 4;
+        sAdo_OngenTrgStart(0x10B, &uki->actor.world.pos);
+        uki->fishStatus = 1;
+        uki->action = 4;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A66048_jp.s")
 
