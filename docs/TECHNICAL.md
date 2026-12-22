@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`42f100fe04f27555d1d3870639bd1067e10a9c65`](https://github.com/HitboxHero/af/commit/42f100fe04f27555d1d3870639bd1067e10a9c65) on `ai-decomp` matched **701,476 / 2,515,744 code bytes**. The generated report gives 27.883440%, which the README badge rounds to 27.88%.
+On December 22, 2026, the verified Japanese build of [`d5e5f4a1b0d40aa42c369bf67d3c28b5d6dcfcbb`](https://github.com/HitboxHero/af/commit/d5e5f4a1b0d40aa42c369bf67d3c28b5d6dcfcbb) on `ai-decomp` matched **705,400 / 2,515,744 code bytes**. The generated report gives 28.039420%, which the README badge rounds to 28.04%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/totakeke-npc-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/shop-mastersp-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
