@@ -1,6 +1,7 @@
 #include "ac_insect.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aINS_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -26,7 +27,19 @@ ActorProfile Insect_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/aINS_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/aINS_actor_dt.s")
+void aINS_actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
+    extern void func_80A10A10_jp(void);
+    Insect* manager = (Insect*)thisx;
+    InsectSlot* slot = manager->slots;
+    s32 i;
+
+    for (i = 0; i < 3; i++, slot++) {
+        if (slot->bank != NULL) {
+            slot->bank = NULL;
+        }
+    }
+    func_80A10A10_jp();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A102B8_jp.s")
 
@@ -36,9 +49,36 @@ ActorProfile Insect_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A103F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10494_jp.s")
+void func_80A10494_jp(InsectSlot* slot, Game_Play* game_play) {
+    if (slot->type == 27) {
+        if (slot->hasLight != FALSE) {
+            Global_light_list_delete(&game_play->glight, slot->light);
+            slot->hasLight = FALSE;
+        }
+    }
+    slot->active = FALSE;
+    ClObjPipe_dt(game_play, &slot->collider);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A104F8_jp.s")
+s32 func_80A104F8_jp(s32 special) {
+    extern Insect* D_80A11690_jp;
+    Insect* manager = D_80A11690_jp;
+    s32 i;
+    InsectSlot* slot;
+
+    if (special == 0) {
+        for (i = 0, slot = manager->slots; i < 2; i++, slot++) {
+            if (slot->active == FALSE) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    if (manager->slots[2].active == FALSE) {
+        return 2;
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10558_jp.s")
 
@@ -46,11 +86,25 @@ ActorProfile Insect_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A109A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10A10_jp.s")
+void func_80A10A10_jp(void) {
+    common_data.clip.unk_07C = NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10A20_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10ADC_jp.s")
+void func_80A10ADC_jp(InsectSlot* slot) {
+    switch (slot->collisionMode) {
+        case 1:
+            mCoBG_BgCheckControll(NULL, &slot->actor, 12.0f, slot->collisionRadius, 1, 0, 0);
+            break;
+        case 2:
+            mCoBG_BgCheckControll(NULL, &slot->actor, 12.0f, slot->collisionRadius, 0, 0, 0);
+            break;
+        case 3:
+            mCoBG_BgCheckControll(NULL, &slot->actor, 6.0f, slot->collisionRadius, 1, 0, 0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10B88_jp.s")
 
