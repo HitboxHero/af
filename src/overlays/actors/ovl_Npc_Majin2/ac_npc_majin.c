@@ -2,6 +2,10 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_demo.h"
+#include "m_bgm.h"
+#include "m_player_lib.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aMJN2_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -25,39 +29,100 @@ ActorProfile Npc_Majin2_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/aMJN2_actor_ct.s")
+void aMJN2_actor_ct(Actor* thisx, Game_Play* game_play) {
+    extern struct struct_809AEFA4 D_809B4784_jp;
+    extern void func_809B4700_jp(Npc_Majin2* actor, Game_Play* game_play, s32);
+    Npc_Majin2* actor = (Npc_Majin2*)thisx;
+    if (common_data.clip.unk_040->unk_BC(thisx, game_play) == TRUE) {
+        actor->scheduleProc = func_809B4700_jp;
+        common_data.clip.unk_040->unk_C0(thisx, game_play, &D_809B4784_jp);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/aMJN2_actor_save.s")
+void aMJN2_actor_save(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_C8(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/aMJN2_actor_dt.s")
+void aMJN2_actor_dt(Actor* thisx, Game_Play* game_play) {
+    extern void func_800B21D0_jp(s32);
+    common_data.clip.unk_040->unk_C4(thisx, game_play);
+    common_data.unk_10A68 = 0;
+    common_data.clip.unk_090->effect_kill_proc(0x5E, 0xFFFF);
+    *((u8*)game_play + 0x1D9E) = 0;
+    func_800B21D0_jp(0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/aMJN2_actor_init.s")
+void aMJN2_actor_init(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_CC(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3D70_jp.s")
+void func_809B3D70_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_D0(thisx, game_play);
+    thisx->shape.drawShadow = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3DA8_jp.s")
+void func_809B3DA8_jp(Npc_Majin2* actor, s32 index) {
+    extern s16 D_809B47A0_jp[];
+    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, D_809B47A0_jp[index], 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3DE8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3E5C_jp.s")
+void func_809B3E5C_jp(Npc_Majin2* actor, s32 index) {
+    extern ActorFunc D_809B47B0_jp[];
+    actor->extraTalk = D_809B47B0_jp[index];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3E78_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3F10_jp.s")
+void func_809B3F10_jp(Actor* thisx, Game_Play* game_play UNUSED) {
+    extern void func_809B3E78_jp(Actor*);
+    mDemo_Request(8, thisx, func_809B3E78_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3F44_jp.s")
+void func_809B3F44_jp(Actor* thisx) {
+    typedef struct {
+        s32 message;
+        ActorFunc proc;
+    } TalkData;
+    extern TalkData D_809B47D0_jp[];
+    Npc_Majin2* actor = (Npc_Majin2*)thisx;
+    TalkData* data = &D_809B47D0_jp[actor->talkIndex];
+    mDemo_Set_msg_num(data->message);
+    mDemo_Set_talk_turn(TRUE);
+    actor->extraTalk = data->proc;
+    mPlib_Set_able_hand_all_item_in_demo(TRUE);
+    mBGMPsComp_make_ps_quiet(0);
+    actor->nextThink = 6;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3FB4_jp.s")
+void func_809B3FB4_jp(Actor* thisx, Game_Play* game_play UNUSED) {
+    extern void func_809B3F44_jp(Actor*);
+    mDemo_Request(7, thisx, func_809B3F44_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B3FE8_jp.s")
+s32 func_809B3FE8_jp(Npc_Majin2* actor, Game_Play* game_play UNUSED) {
+    actor->talkRequest = (ActorFunc)none_proc1;
+    mDemo_Set_ListenAble();
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4018_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B40B8_jp.s")
+void func_809B40B8_jp(Npc_Majin2* actor) {
+    actor->requestPriority = 1;
+    actor->requestAction = 0x12;
+    actor->requestType = 2;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B40D8_jp.s")
+void func_809B40D8_jp(Npc_Majin2* actor, Game_Play* game_play UNUSED) {
+    actor->actionStep = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B40E8_jp.s")
+void func_809B40E8_jp(Npc_Majin2* actor, Game_Play* game_play, s32 index) {
+    extern void (*D_809B47D8_jp[])(Npc_Majin2* actor, Game_Play* game_play, s32);
+    D_809B47D8_jp[index](actor, game_play, index);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4118_jp.s")
 
@@ -67,22 +132,68 @@ ActorProfile Npc_Majin2_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4294_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4360_jp.s")
+void func_809B4360_jp(Npc_Majin2* actor, Game_Play* game_play UNUSED) {
+    if (actor->animationState == 1) {
+        Actor_delete(&actor->actor);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4394_jp.s")
+void func_809B4394_jp(Npc_Majin2* actor, Game_Play* game_play) {
+    if (actor->actionIndex == 0x12) {
+        actor->actionProc(actor, game_play);
+    } else if (actor->actionStep == 0xFF) {
+        func_809B40B8_jp(actor);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B43E8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B44FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4594_jp.s")
+void func_809B4594_jp(Npc_Majin2* actor, Game_Play* game_play, s32 index) {
+    typedef struct {
+        Npc_Majin2ActionFunc action;
+        Npc_Majin2ActionFunc init;
+        ActorFunc request;
+        s8 talk; s8 otherTalk; u8 next;
+    } ThinkData;
+    extern ThinkData D_809B4824_jp[];
+    ThinkData* data = &D_809B4824_jp[index];
+    actor->thinkIndex = index;
+    actor->actionProc = data->action;
+    actor->talkRequest = data->request;
+    if (data->talk >= 0) {
+        actor->talkIndex = data->talk;
+    }
+    if (data->otherTalk >= 0) {
+        actor->otherTalkIndex = data->otherTalk;
+    }
+    actor->nextThink = data->next;
+    func_809B3DA8_jp(actor, index);
+    data->init(actor, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4624_jp.s")
+void func_809B4624_jp(Npc_Majin2* actor, Game_Play* game_play, s32 index) {
+    extern void (*D_809B4894_jp[])(Npc_Majin2* actor, Game_Play* game_play, s32);
+    D_809B4894_jp[index](actor, game_play, index);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4654_jp.s")
+void func_809B4654_jp(Npc_Majin2* actor, Game_Play* game_play) {
+    actor->thinkProc = func_809B4624_jp;
+    common_data.clip.unk_040->unk_110(&actor->actor, game_play, 8, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4694_jp.s")
+void func_809B4694_jp(Npc_Majin2* actor, Game_Play* game_play) {
+    if (common_data.clip.unk_040->unk_110(&actor->actor, game_play, -1, 1) == 0) {
+        common_data.clip.unk_040->unk_110(&actor->actor, game_play, -1, 2);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4700_jp.s")
+void func_809B4700_jp(Npc_Majin2* actor, Game_Play* game_play, s32 index) {
+    extern void (*D_809B489C_jp[])(Npc_Majin2* actor, Game_Play* game_play, s32);
+    D_809B489C_jp[index](actor, game_play, index);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4730_jp.s")
+void func_809B4730_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_E4(thisx, game_play);
+}
