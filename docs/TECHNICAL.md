@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`dc18d945ad5a5fd3aa89f1634d09c42a1a793b24`](https://github.com/HitboxHero/af/commit/dc18d945ad5a5fd3aa89f1634d09c42a1a793b24) on `ai-decomp` matched **728,452 / 2,515,744 code bytes**. The generated report gives 28.955729%, which the README badge rounds to 28.96%.
+On December 22, 2026, the verified Japanese build of [`9c8077a00897a2df9dcd28f43c0558df2dbfe526`](https://github.com/HitboxHero/af/commit/9c8077a00897a2df9dcd28f43c0558df2dbfe526) on `ai-decomp` matched **730,560 / 2,515,744 code bytes**. The generated report gives 29.039520%, which the README badge rounds to 29.04%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/shop-building-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/post-office-indoor-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
