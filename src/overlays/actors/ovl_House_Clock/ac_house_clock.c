@@ -2,7 +2,28 @@
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_malloc.h"
+#include "m_common_data.h"
+#include "m_rcp.h"
+#include "c_keyframe.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+typedef struct HouseClockPosition {
+    s32 scene;
+    xyz_t position;
+} HouseClockPosition;
+
+typedef struct HouseClockDrawInfo {
+    BaseSkeletonR* skeleton;
+    BaseAnimationR* animation;
+    s16 hourJoint;
+    s16 minuteJoint;
+    Gfx* hourModel;
+    Gfx* minuteModel;
+    s16 envMapType;
+} HouseClockDrawInfo;
+
+extern HouseClockPosition D_80A91630_jp[];
+extern HouseClockDrawInfo D_80A91588_jp[];
 
 void House_Clock_Actor_ct(Actor* thisx, Game_Play* game_play);
 void House_Clock_Actor_dt(Actor* thisx, Game_Play* game_play);
@@ -52,7 +73,21 @@ uintptr_t func_80A90D14_jp(s16 index) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A90DCC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/House_Clock_Actor_ct.s")
+void House_Clock_Actor_ct(Actor* thisx, Game_Play* game_play UNUSED) {
+    extern s32 func_80A90B90_jp(Actor*);
+    extern s32 func_80A90D4C_jp(Actor*);
+    extern void func_80A90DCC_jp(Actor*);
+    House_Clock* clock = (House_Clock*)thisx;
+
+    if (func_80A90B90_jp(thisx)) {
+        func_80A90D4C_jp(thisx);
+        func_80A90DCC_jp(thisx);
+        clock->position = D_80A91630_jp[clock->clockIndex].position;
+        if (*(s32*)((u8*)&common_data + 0x10AA4) == 3) {
+            thisx->draw = func_80A90B70_jp;
+        }
+    }
+}
 
 void House_Clock_Actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
     House_Clock* clock = (House_Clock*)thisx;
@@ -62,7 +97,20 @@ void House_Clock_Actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A90F80_jp.s")
+void func_80A90F80_jp(Actor* thisx, Game_Play* game_play) {
+    House_Clock* clock = (House_Clock*)thisx;
+
+    switch (D_80A91588_jp[clock->clockIndex].envMapType) {
+        case 1:
+            _texture_z_light_fog_prim(game_play->state.gfxCtx);
+            Setpos_HiliteReflect_init(&clock->position, game_play);
+            break;
+        case 2:
+            _texture_z_light_fog_prim_xlu(game_play->state.gfxCtx);
+            Setpos_HiliteReflect_xlu_init(&clock->position, game_play);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A9101C_jp.s")
 
