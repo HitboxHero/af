@@ -3,10 +3,96 @@
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+#include "m_common_data.h"
+#include "m_field_info.h"
+#include "sys_math.h"
+#include "sys_math3d.h"
+#include "683030.h"
+
 void eEC_actor_ct(Actor* thisx, Game_Play* game_play);
 void eEC_actor_dt(Actor* thisx, Game_Play* game_play);
 void eEC_actor_move(Actor* thisx, Game_Play* game_play);
 void eEC_actor_draw(Actor* thisx, Game_Play* game_play);
+
+// The original N64 controller has 80 0x58-byte effect records.
+typedef struct EffectInstance {
+    s16 timer;
+    s16 name;
+    s16 prog_idx;
+    s16 arg0;
+    s16 arg1;
+    s16 unk_0A;
+    u16 item_name;
+    u8 prio;
+    u8 state;
+    xyz_t position;
+    xyz_t velocity;
+    xyz_t acceleration;
+    xyz_t scale;
+    xyz_t offset;
+    s16 specific[6];
+} EffectInstance; // size = 0x58
+
+typedef struct EffectMorphData {
+    u8 start_frame;
+    u8 end_frame;
+    u8 morph_flag;
+    f32 start_val;
+    f32 end_val;
+} EffectMorphData;
+
+typedef struct EffectLightData {
+    s16 ctr;
+    Color_RGBA8 start_color;
+    Color_RGBA8 target_color;
+    s16 max_frame;
+    s16 n_frames;
+    s32 light_state;
+    s32 shadow_flag;
+} EffectLightData;
+
+typedef struct EffectProgramInfo {
+    void* buffer;
+    s16 name;
+    s16 unk_06;
+    void (*init_proc)(void);
+    void (*ct_proc)(void);
+    void (*move_proc)(void);
+    void (*draw_proc)(void);
+    s16 end_frame;
+    s16 child;
+    f32 max_dist;
+} EffectProgramInfo; // size = 0x20
+
+typedef struct EffectTextureInfo {
+    void* buffer;
+    u32 segment;
+    s16 name;
+    s16 pending;
+} EffectTextureInfo; // size = 0xC
+
+typedef struct EffectWork {
+    /* 0x0000 */ EffectTextureInfo textures[6];
+    /* 0x0048 */ s32 texture_count;
+    /* 0x004C */ EffectProgramInfo programs[12];
+    /* 0x01CC */ s32 program_count;
+    /* 0x01D0 */ s32 active_effect_num;
+    /* 0x01D4 */ EffectInstance effects[80];
+    /* 0x1D54 */ u8 active_flags[80];
+    /* 0x1DA4 */ Lights light_info;
+    /* 0x1DB4 */ LightNode* light_list;
+} EffectWork; // size = 0x1DB8
+
+extern EffectWork B_80A1A8E8_jp;
+extern EffectLightData B_80A1A8D0_jp;
+extern const EffectLightData RO_80A1A880_jp;
+extern Lights B_80A1C68C_jp;
+extern LightNode* B_80A1C69C_jp;
+extern s32 B_80A1AAB8_jp;
+extern u8 B_80A1C63C_jp[80];
+extern xyz_t D_80A1A824_jp, D_80A1A854_jp;
+
+void func_80A189F0_jp(void);
 
 #if 0
 ActorProfile Effect_Control_Profile = {
@@ -24,35 +110,123 @@ ActorProfile Effect_Control_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17190_jp.s")
+void func_80A17190_jp(u8* dest, s32 count, u8 val) {
+    s32 i;
+    for (i = 0; i < count; i++) {
+        *dest++ = val;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A171E4_jp.s")
+void func_80A171E4_jp(xyz_t* vec, f32 angle) {
+    xyz_t src = *vec;
+    f32 cos = cosf_table(angle);
+    f32 sin = sinf_table(angle);
+    vec->x = src.x * cos + src.z * sin;
+    vec->z = -src.x * sin + src.z * cos;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17278_jp.s")
+s16 func_80A17278_jp(xyz_t* speed, f32 y, f32 max_z, f32 max_x) {
+    xyz_t vec = D_80A1A824_jp;
+    f32 angle = 0.0f;
+    vec.y = y;
+    if (max_z != 0.0f) {
+        f32 rnd_z = RANDOM_F(max_z) - max_z * 0.5f;
+        angle = rnd_z;
+        sMath_RotateZ(&vec, 0.01745329238f * rnd_z);
+    }
+    if (max_x != 0.0f) {
+        f32 rnd_x = RANDOM_F(max_x) - max_x * 0.5f;
+        sMath_RotateX(&vec, 0.01745329238f * rnd_x);
+    }
+    if (speed != NULL) {
+        *speed = vec;
+    }
+    return (s16)(s32)(0.01745329238f * angle * 10430.37793f);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A173C4_jp.s")
+void func_80A173C4_jp(EffectInstance* effect, s16 unused, s16 timer) {
+    if (effect->state == 0) {
+        if (effect->timer <= 1) {
+            effect->state = 1;
+            effect->timer = timer;
+        }
+    } else if (effect->state == 1) {
+        if (effect->timer <= 1) {
+            effect->state = 1;
+            effect->timer = timer;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17430_jp.s")
+f32 func_80A17430_jp(s16 now, s16 start, s16 end, f32 start_val, f32 end_val) {
+    if (start == end) {
+        return start_val;
+    }
+    if (now <= start) {
+        return start_val;
+    }
+    if (now >= end) {
+        return end_val;
+    }
+    return (f32)(now - start) * ((end_val - start_val) / (f32)(end - start)) + start_val;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A174BC_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A175C4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17710_jp.s")
+void func_80A17710_jp(u8* result, EffectMorphData* morph, s16 timer) {
+    s32 i;
+    for (i = 0; i < 9; i++) {
+        if (morph[i].morph_flag) {
+            result[i] = (s32)func_80A17430_jp(timer, morph[i].start_frame, morph[i].end_frame, morph[i].start_val, morph[i].end_val);
+        } else {
+            result[i] = (s32)morph[i].start_val;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A177C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A1786C_jp.s")
+s32 func_80A1786C_jp(Color_RGBA8* color, s32* shadow_flag) {
+    color->r = B_80A1A8E8_jp.light_info.lights.diffuse.color[0];
+    color->g = B_80A1A8E8_jp.light_info.lights.diffuse.color[1];
+    color->b = B_80A1A8E8_jp.light_info.lights.diffuse.color[2];
+    color->a = 0;
+    *shadow_flag = B_80A1A8D0_jp.shadow_flag;
+    return B_80A1A8D0_jp.light_state;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A178AC_jp.s")
+void func_80A178AC_jp(void) {
+    B_80A1A8D0_jp = RO_80A1A880_jp;
+    B_80A1A8D0_jp.n_frames = 10;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A178FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17C14_jp.s")
+void func_80A17C14_jp(Color_RGBA8 color, s16 max_frame, s16 n_frames, s32 shadow_flag) {
+    B_80A1A8D0_jp.start_color.r = B_80A1A8E8_jp.light_info.lights.diffuse.color[0];
+    B_80A1A8D0_jp.start_color.g = B_80A1A8E8_jp.light_info.lights.diffuse.color[1];
+    B_80A1A8D0_jp.start_color.b = B_80A1A8E8_jp.light_info.lights.diffuse.color[2];
+    B_80A1A8D0_jp.ctr = 0;
+    B_80A1A8D0_jp.target_color = color;
+    B_80A1A8D0_jp.max_frame = max_frame;
+    B_80A1A8D0_jp.n_frames = n_frames;
+    B_80A1A8D0_jp.shadow_flag = shadow_flag;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17C84_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17DF0_jp.s")
+s32 func_80A17DF0_jp(xyz_t pos) {
+    xyz_t* lookat = Camera2_getCenterPos_p();
+    s32 bx, bz, look_bx, look_bz;
+    if (mFI_Wpos2BlockNum(&bx, &bz, pos) && mFI_Wpos2BlockNum(&look_bx, &look_bz, *lookat)) {
+        if (bx == look_bx && bz == look_bz) {
+            return true;
+        }
+    }
+    return false;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17EAC_jp.s")
 
@@ -66,7 +240,29 @@ ActorProfile Effect_Control_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18490_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18594_jp.s")
+void func_80A18594_jp(void) {
+    EffectWork* work = &B_80A1A8E8_jp;
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        work->textures[i].buffer = NULL;
+        work->textures[i].name = -1;
+        work->textures[i].segment = 0;
+        work->textures[i].pending = 0;
+    }
+    for (i = 0; i < 12; i++) {
+        work->programs[i].buffer = NULL;
+        work->programs[i].name = -1;
+        work->programs[i].init_proc = NULL;
+        work->programs[i].ct_proc = NULL;
+        work->programs[i].move_proc = NULL;
+        work->programs[i].draw_proc = NULL;
+        work->programs[i].end_frame = -1;
+        work->programs[i].child = 255;
+        work->programs[i].max_dist = 800.0f;
+    }
+    func_80A17190_jp(B_80A1C63C_jp, 80, 0);
+    B_80A1AAB8_jp = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A186AC_jp.s")
 
@@ -74,15 +270,24 @@ ActorProfile Effect_Control_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A187F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A188E4_jp.s")
+void func_80A188E4_jp(Game_Play* play) {
+    Light_diffuse_ct(&B_80A1C68C_jp, 0, 127, 0, 0, 0, 0);
+    B_80A1C69C_jp = Global_light_list_new(play, &play->glight, &B_80A1C68C_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18940_jp.s")
+void func_80A18940_jp(Game_Play* play) {
+    Global_light_list_delete(&play->glight, B_80A1C69C_jp);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/eEC_actor_ct.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A189F0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/eEC_actor_dt.s")
+void eEC_actor_dt(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_090 = NULL;
+    func_80A189F0_jp();
+    func_80A18940_jp(play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18A8C_jp.s")
 
@@ -108,11 +313,43 @@ ActorProfile Effect_Control_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A19304_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A1950C_jp.s")
+s32 func_80A1950C_jp(s32 prio) {
+    s32 now_idx = B_80A1AAB8_jp;
+    u8* active_flags = B_80A1C63C_jp;
+    s32 i;
+    for (i = now_idx; i < 80; i++) {
+        if (active_flags[i] == 0) {
+            return i;
+        }
+    }
+    for (i = 0; i < now_idx - 1; i++) {
+        if (active_flags[i] == 0) {
+            return i;
+        }
+    }
+    for (i = now_idx; i < 80; i++) {
+        if (active_flags[i] < prio) {
+            return i;
+        }
+    }
+    for (i = 0; i < now_idx - 1; i++) {
+        if (active_flags[i] != 2) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A19770_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A198D4_jp.s")
+void func_80A198D4_jp(EffectInstance* effect, xyz_t* ofs) {
+    if (ofs != NULL) {
+        effect->offset = D_80A1A854_jp;
+        effect->offset = *ofs;
+    } else {
+        effect->offset = D_80A1A854_jp;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A19940_jp.s")
 
