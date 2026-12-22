@@ -2,12 +2,77 @@
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_common_data.h"
+#include "m_demo.h"
+#include "m_npc.h"
+#include "m_event.h"
+#include "m_msg_main.h"
+#include "m_choice_main.h"
+#include "m_player_lib.h"
+#include "unknown_structs.h"
+#include "audio.h"
+#include "libc64/qrand.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aHWN_actor_ct(Actor* thisx, Game_Play* game_play);
 void aHWN_actor_dt(Actor* thisx, Game_Play* game_play);
 void aHWN_actor_init(Actor* thisx, Game_Play* game_play);
 void aHWN_actor_save(Actor* thisx, Game_Play* game_play);
+
+typedef struct HalloweenTalkInfo {
+    u8 unk_0[4];
+    u16 npc_id;
+} HalloweenTalkInfo;
+extern struct_809AEFA4 D_809A5864_jp;
+extern s32 func_8009D274_jp(MessageWindow*);
+extern void func_8009D4F0_jp(MessageWindow*);
+extern void func_8009D620_jp(MessageWindow*);
+extern void func_8009E658_jp(MessageWindow*, s32);
+extern void func_8009E9C0_jp(MessageWindow*);
+extern void func_8009E9E8_jp(MessageWindow*);
+extern void func_8009E9F8_jp(MessageWindow*);
+extern void func_800B2B60_jp(Game_Play*, s32, s32);
+extern void (*D_809A5888_jp[])(Halloween_Npc*, Game_Play*);
+extern s32 D_809A58E4_jp[];
+typedef struct HalloweenThinkInfo {
+    void (*action)(Halloween_Npc*, Game_Play*);
+    void (*init)(Halloween_Npc*, Game_Play*);
+    ActorFunc talk;
+    u8 range;
+} HalloweenThinkInfo;
+extern HalloweenThinkInfo D_809A58BC_jp[];
+extern s32 func_809A4884_jp(Halloween_Npc* actor, u8 prio, u8 idx, u8 type, u16 obj, s16 x, s16 z);
+extern s32 func_809A4954_jp(void);
+void func_809A4928_jp(Actor* thisx, Game_Play* game_play);
+void func_809A5810_jp(Actor* thisx, Game_Play* game_play);
+void func_809A4AF0_jp(Halloween_Npc* actor, s32 msg);
+void func_809A4B70_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A4BD0_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A4C64_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A4E58_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A4F3C_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A4FE4_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A503C_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A5178_jp(Halloween_Npc* actor, s32 idx);
+void func_809A5194_jp(Actor* thisx);
+void func_809A52CC_jp(Actor* thisx);
+void func_809A530C_jp(Actor* thisx, Game_Play* game_play);
+s32 func_809A5340_jp(Actor* thisx, Game_Play* game_play);
+s32 func_809A536C_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A53F0_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A5470_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A54E8_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A550C_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A5548_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A5584_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A55C0_jp(Halloween_Npc* actor, Game_Play* game_play, s32 idx);
+extern ActorFunc D_809A58DC_jp[];
+void func_809A5610_jp(Actor* thisx, Game_Play* game_play, s32 idx);
+extern ActorFunc D_809A58F0_jp[];
+void func_809A57E0_jp(Actor* thisx, Game_Play* game_play, s32 idx);
+void func_809A5640_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A5680_jp(Halloween_Npc* actor, Game_Play* game_play);
+void func_809A56C8_jp(Halloween_Npc* actor, Game_Play* game_play);
 
 #if 0
 ActorProfile Halloween_Npc_Profile = {
@@ -25,7 +90,14 @@ ActorProfile Halloween_Npc_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/aHWN_actor_ct.s")
+void aHWN_actor_ct(Actor* thisx, Game_Play* game_play) {
+    if (common_data.clip.unk_040->unk_BC(thisx, game_play) == 1) {
+        Halloween_Npc* actor = (Halloween_Npc*)thisx;
+        actor->schedule_proc = func_809A57E0_jp;
+        common_data.clip.unk_040->unk_C0(thisx, game_play, &D_809A5864_jp);
+        actor->palActorIgnoreTimer = -1;
+    }
+}
 
 void aHWN_actor_dt(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C4(thisx, game_play);
@@ -41,23 +113,47 @@ void aHWN_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4884_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4928_jp.s")
+void func_809A4928_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_D0(thisx, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4954_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4AF0_jp.s")
+void func_809A4AF0_jp(Halloween_Npc* actor, s32 msg) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    s32 looks = mNpc_GetLooks(actor->talk_info->npc_id);
+    func_8009D620_jp(window);
+    func_8009E658_jp(window, looks * 6 + msg);
+    func_8009E9C0_jp(window);
+    func_8009E9F8_jp(window);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4B70_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4BD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4C64_jp.s")
+void func_809A4C64_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (func_8009D274_jp(window) == 1) {
+        mSM_open_submenu(&game_play->submenu, 1, 6, 0);
+        func_8009E9E8_jp(window);
+        func_809A5178_jp(actor, 3);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4CCC_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4DC8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4E58_jp.s")
+void func_809A4E58_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    if (mDemo_Get_OrderValue(4, 1) == 2) {
+        mDemo_Set_OrderValue(5, 0, actor->received_item);
+        mDemo_Set_OrderValue(5, 1, 7);
+        mDemo_Set_OrderValue(5, 2, 1);
+        func_8009E9E8_jp(mMsg_Get_base_window_p());
+        func_809A5178_jp(actor, 6);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4EDC_jp.s")
 
@@ -71,17 +167,32 @@ void aHWN_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5128_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5178_jp.s")
+void func_809A5178_jp(Halloween_Npc* actor, s32 idx) {
+    actor->talk_proc = D_809A5888_jp[idx];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5194_jp.s")
+void func_809A5194_jp(Actor* thisx) {
+    mDemo_Set_msg_num(0x98A);
+    mDemo_Set_talk_turn(1);
+    func_809A5178_jp((Halloween_Npc*)thisx, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A51CC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A52CC_jp.s")
+void func_809A52CC_jp(Actor* thisx) {
+    Halloween_Npc* actor = (Halloween_Npc*)thisx;
+    mDemo_Set_msg_num(mNpc_GetLooks(actor->talk_info->npc_id) + 0x9AF);
+    func_809A5178_jp(actor, 12);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A530C_jp.s")
+void func_809A530C_jp(Actor* thisx, Game_Play* game_play) {
+    mDemo_Request(7, thisx, func_809A52CC_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5340_jp.s")
+s32 func_809A5340_jp(Actor* thisx, Game_Play* game_play) {
+    mDemo_Set_ListenAble();
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A536C_jp.s")
 
@@ -89,24 +200,57 @@ void aHWN_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5470_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A54E8_jp.s")
+void func_809A54E8_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    actor->action_proc(actor, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A550C_jp.s")
+void func_809A550C_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    func_809A55C0_jp(actor, game_play, 0);
+    actor->hide_request = 0;
+    actor->interrupt_flags = 12;
+    actor->demo_flg = 2;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5548_jp.s")
+void func_809A5548_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    func_809A4884_jp(actor, 4, 2, 2, 1, 0, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5584_jp.s")
+void func_809A5584_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    func_809A4884_jp(actor, 4, 0, 2, 1, 0, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A55C0_jp.s")
+void func_809A55C0_jp(Halloween_Npc* actor, Game_Play* game_play, s32 idx) {
+    HalloweenThinkInfo* info;
+    actor->action = idx;
+    info = &D_809A58BC_jp[idx];
+    actor->action_proc = info->action;
+    actor->talk_request = info->talk;
+    actor->talk_range = info->range;
+    info->init(actor, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5610_jp.s")
+void func_809A5610_jp(Actor* thisx, Game_Play* game_play, s32 idx) {
+    D_809A58DC_jp[idx](thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5640_jp.s")
+void func_809A5640_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_110(&actor->actor, game_play, D_809A58E4_jp[actor->think_index], 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5680_jp.s")
+void func_809A5680_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    s32 idx = 1;
+    actor->think_proc = func_809A5610_jp;
+    if (actor->animal->isHome == 1) idx = 0;
+    actor->think_index = idx;
+    func_809A5640_jp(actor, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A56C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A57E0_jp.s")
+void func_809A57E0_jp(Actor* thisx, Game_Play* game_play, s32 idx) {
+    D_809A58F0_jp[idx](thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5810_jp.s")
+void func_809A5810_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_E4(thisx, game_play);
+}
