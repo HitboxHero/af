@@ -8,6 +8,34 @@ void aDOU_actor_dt(Actor* thisx, Game_Play* game_play);
 void aDOU_actor_init(Actor* thisx, Game_Play* game_play);
 void aDOU_actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_field_info.h"
+#include "m_land.h"
+#include "m_event.h"
+#include "m_private.h"
+#include "m_police_box.h"
+#include "m_lib.h"
+#include "m_demo.h"
+#include "m_msg_main.h"
+#include "m_player_lib.h"
+#include "code_variables.h"
+
+extern s32 func_80094C10_jp(s32);
+extern f32 D_FLT_80AA6EB4_jp[], D_FLT_80AA6EA4_jp[];
+extern BaseAnimationR* D_80AA6F68_jp[];
+extern ActorFunc D_80AA6F70_jp[];
+extern void func_80AA6164_jp(Actor*, Game_Play*);
+void aDOU_actor_dt(Actor* thisx, Game_Play* play);
+s32 func_80AA5C30_jp(s32 houseNo);
+s32 func_80AA5D94_jp(s32 houseNo);
+void func_80AA5E28_jp(xyz_t pos);
+void func_80AA5ED8_jp(Actor* thisx);
+void func_80AA6304_jp(Actor* thisx, s32 height);
+void func_80AA63E4_jp(Actor* thisx);
+void func_80AA6744_jp(Actor* thisx, s32 action);
+void func_80AA67DC_jp(Actor* thisx, Game_Play* play);
+void aDOU_actor_init(Actor* thisx, Game_Play* play);
+
 #if 0
 ActorProfile Douzou_Profile = {
     /* */ ACTOR_DOUZOU,
@@ -26,23 +54,81 @@ ActorProfile Douzou_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/aDOU_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/aDOU_actor_dt.s")
+void aDOU_actor_dt(Actor* thisx, Game_Play* play) {
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable, 8, 0x2C, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->paletteSegmentTable, 9, 0x59, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->shadowSegmentTable, 8, 0x2C, thisx);
+    cKF_SkeletonInfo_R_dt(&((Douzou*)thisx)->keyframe);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA5C30_jp.s")
+// Check whether the resident has an eligible statue at this house.
+s32 func_80AA5C30_jp(s32 houseNo) {
+    s32 playerNo = func_80094C10_jp(houseNo);
+    PrivateInfo* priv = &common_data.save.saveFilePrivateInfo[playerNo];
+    mHm_hs_c* house;
+    if (mEv_CheckTitleDemo() != 0 && mEv_CheckTitleDemo() != -1 && mEv_CheckTitleDemo() != -9) return FALSE;
+    if (mLd_PlayerManKindCheckNo(playerNo) || !mPr_CheckPrivate(priv)) return FALSE;
+    house = &common_data.save.homes[houseNo];
+    if (!mPr_NullCheckPersonalID(&house->ownerID) && house->unk_022.unk_22_2 == 3) return TRUE;
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA5D54_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA5D94_jp.s")
+// Select the statue model using the resident sex and face.
+s32 func_80AA5D94_jp(s32 houseNo) {
+    s32 playerNo = func_80094C10_jp(houseNo);
+    PrivateInfo* priv = &common_data.save.saveFilePrivateInfo[playerNo];
+    s8 sex = 0, face = 0;
+    if (!mLd_PlayerManKindCheckNo(playerNo) && mPr_CheckPrivate(priv)) {
+        sex = priv->gender;
+        face = priv->face;
+    }
+    return sex * 8 + face;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA5E28_jp.s")
+// Move an obstructing ground item to lost-and-found.
+void func_80AA5E28_jp(xyz_t pos) {
+    u16* item = mFI_GetUnitFG(pos);
+    if (item != NULL) {
+        mFI_Wpos2DepositOFF(pos);
+        mPB_keep_item(*item);
+        mFI_SetFG_common(0, pos, TRUE);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA5ED8_jp.s")
+// Clear the ground beneath each eligible statue.
+void func_80AA5ED8_jp(Actor* thisx) {
+    xyz_t pos;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (func_80AA5C30_jp(i)) {
+            xyz_t_move(&pos, &thisx->world.pos);
+            pos.x = D_FLT_80AA6EB4_jp[i] + pos.x;
+            pos.z = D_FLT_80AA6EA4_jp[i] + pos.z;
+            func_80AA5E28_jp(pos);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA5FAC_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA6164_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA6304_jp.s")
+// Set collision height offsets beneath each eligible statue.
+void func_80AA6304_jp(Actor* thisx, s32 height) {
+    xyz_t pos;
+    s16 offset = height == 0 ? 9 : 9;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (func_80AA5C30_jp(i)) {
+            xyz_t_move(&pos, &thisx->home.pos);
+            pos.x += D_FLT_80AA6EB4_jp[i];
+            pos.z += D_FLT_80AA6EA4_jp[i];
+            mCoBG_SetPlussOffset(pos, offset, 100);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA63E4_jp.s")
 
@@ -50,9 +136,21 @@ ActorProfile Douzou_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA6744_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA67DC_jp.s")
+// Refresh the statue segment, advance animation, run action and effects.
+void func_80AA67DC_jp(Actor* thisx, Game_Play* play) {
+    Douzou* statue = (Douzou*)thisx;
+    SegmentBaseAddress[6] = (u32)common_data.clip.structureClip->getObjectSegment(0x2C) + 0x80000000U;
+    statue->keyframe_state = cKF_SkeletonInfo_R_play(&statue->keyframe);
+    statue->saved_frame = statue->keyframe.frameControl.currentFrame;
+    statue->action_proc(thisx, play);
+    func_80AA6164_jp(thisx, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/aDOU_actor_init.s")
+void aDOU_actor_init(Actor* thisx, Game_Play* play) {
+    mFI_SetFG_common(0xF109, thisx->home.pos, FALSE);
+    func_80AA67DC_jp(thisx, play);
+    thisx->update = func_80AA67DC_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA68D0_jp.s")
 
