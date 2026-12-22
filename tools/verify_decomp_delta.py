@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Audit newly reconstructed Japanese functions against the linked stock ROM.
+
+Run from the repository root after a checked Japanese ROM build:
+    python3 tools/verify_decomp_delta.py BASE_COMMIT
+
+Requires the locally extracted asm, original ROMs, and MIPS binutils. No ROM
+data is written or published. This complements, rather than replaces, the
+project's progress report and full-ROM checksum tests.
+"""
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def audit(base):
+    diff = subprocess.check_output(
+        ["git", "diff", "--no-ext-diff", base, "--", "src"], text=True
+    )
+    removed = re.findall(r'^-\s*#pragma GLOBAL_ASM\("([^"]+)"\)', diff, re.M)
+    added = set(re.findall(r'^\+\s*#pragma GLOBAL_ASM\("([^"]+)"\)', diff, re.M))
+    removed = [path for path in removed if path not in added]
+    nm = subprocess.check_output(
+        ["mips-linux-gnu-nm", "-S", "build/animalforest-jp.elf"], text=True
+    )
+    symbols = {}
+    names = set()
+    for line in nm.splitlines():
+        if line.split():
+            names.add(line.split()[-1])
+        match = re.fullmatch(r"([0-9a-fA-F]+) ([0-9a-fA-F]+) [Tt] (\S+)", line)
+        if match:
+            symbols[match[3]] = (int(match[1], 16), int(match[2], 16))
+
+    stock = Path("baseroms/jp/baserom-decompressed.z64").read_bytes()
+    rom = Path("build/animalforest-jp.z64").read_bytes()
+    problems = []
+    count = total = 0
+    for path in removed:
+        original = Path(path).read_text()
+        name = Path(path).stem
+        # Exclude separate late rodata and trailing alignment padding.
+        start = "glabel " + name + "\n"
+        end = "endlabel " + name
+        if start not in original or end not in original:
+            problems.append((name, "no original function boundaries"))
+            continue
+        body = original.split(start, 1)[1].split(end, 1)[0]
+        entries = re.findall(
+            r"^\s*/\* ([0-9a-fA-F]+) ([0-9a-fA-F]+) ([0-9a-fA-F]{8}) \*/",
+            body, re.M
+        )
+        if not entries:
+            problems.append((name, "no original instruction comments"))
+            continue
+        offset, address = (int(value, 16) for value in entries[0][:2])
+        code = b"".join(bytes.fromhex(entry[2]) for entry in entries)
+        if any(
+            int(entry[0], 16) != offset + 4 * i
+            or int(entry[1], 16) != address + 4 * i
+            for i, entry in enumerate(entries)
+        ):
+            problems.append((name, "noncontiguous original instructions"))
+            continue
+        if symbols.get(name) != (address, len(code)):
+            problems.append((name, "linked symbol address or size differs"))
+            continue
+        if name + ".NON_MATCHING" in names:
+            problems.append((name, "assembly fallback marker remains"))
+            continue
+        if stock[offset:offset + len(code)] != code or rom[offset:offset + len(code)] != code:
+            problems.append((name, "ROM instruction bytes differ"))
+            continue
+        count += 1
+        total += len(code)
+
+    raw_asm = len(re.findall(r"^\+.*\b(?:asm|__asm__|__asm)\s*\(", diff, re.M))
+    decompressed_match = stock == rom
+    compressed_match = (
+        Path("baseroms/jp/baserom.z64").read_bytes()
+        == Path("build/animalforest-jp-compressed.z64").read_bytes()
+    )
+    print(f"Removed ASM stubs: {len(removed)}; verified: {count}; instruction bytes: {total}")
+    print(f"Exceptions: {len(problems)}; added inline-assembly expressions: {raw_asm}")
+    for name, reason in problems:
+        print(f"  {name}: {reason}")
+    print(f"Full decompressed ROM exact: {decompressed_match}")
+    print(f"Full compressed ROM exact: {compressed_match}")
+    return not problems and not raw_asm and decompressed_match and compressed_match
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", help="Git revision before the source changes")
+    sys.exit(0 if audit(parser.parse_args().base) else 1)
