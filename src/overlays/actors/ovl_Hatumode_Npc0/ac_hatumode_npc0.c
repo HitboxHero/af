@@ -15,22 +15,6 @@ void func_8052ac90(Actor* thisx, Game_Play* game_play);
 void func_8052ad14(Actor* thisx, Game_Play* game_play);
 void func_8052ac70(Actor* thisx, Game_Play* game_play);
 
-typedef struct HatumodeSave {
-    u16 state;
-    u16 flags0;
-    u16 flags1;
-    s16 yashiro_pos[3];
-    u8 cur_npc_idx;
-} HatumodeSave;
-
-typedef struct HatumodeClip {
-    void (*talk_info_proc)(Actor*, s32);
-    s32 (*setup_think_proc)(Hatumode_Npc0*, Game_Play*, u8);
-    s32 (*set_start_proc)(Actor*);
-    s32 (*player_move_proc)(Game_Play*, u8);
-    void (*look_player_proc)(Actor*);
-} HatumodeClip;
-
 extern u8 D_80A897B8_jp[], D_80A897BC_jp[];
 extern Hatumode_Npc0ActionFunc D_80A897C0_jp[];
 extern ActorFunc D_80A89804_jp[];
@@ -329,7 +313,7 @@ void func_80A89510_jp(Actor* thisx, Game_Play* game_play) {
 void func_80A8954C_jp(Hatumode_Npc0* actor, Game_Play* game_play, u8 think_idx) {
     actor->think_idx = think_idx;
     if (common_data.clip.hatumodeClip != NULL) {
-        actor->talk_request_proc = D_80A89804_jp[common_data.clip.hatumodeClip->setup_think_proc(actor, game_play, think_idx)];
+        actor->talk_request_proc = D_80A89804_jp[common_data.clip.hatumodeClip->setup_think_proc(actor, game_play)];
     } else {
         actor->talk_request_proc = (ActorFunc)none_proc1;
         actor->think_proc_idx = 1;

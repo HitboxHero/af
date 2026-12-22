@@ -3,6 +3,7 @@
 
 #include "ultra64.h"
 #include "m_actor.h"
+#include "overlays/actors/ovl_Hatumode_Npc0/ac_hatumode_npc0.h"
 #include "unk.h"
 
 struct Game_Play;
@@ -12,7 +13,8 @@ typedef void (*Hatumode_ControlActionFunc)(struct Hatumode_Control*, struct Game
 
 typedef struct Hatumode_Control {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x18];
+    /* 0x174 */ HatumodeClip clip;
+    /* 0x188 */ Hatumode_ControlActionFunc move_proc;
 } Hatumode_Control; // size = 0x18C
 
 #endif
