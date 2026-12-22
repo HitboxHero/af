@@ -9,6 +9,8 @@
 typedef struct AnglerSaveRecord {
     s32 size;
     PersonalID_c playerId;
+    s16 pos_x, pos_z;
+    u8 talk_flags;
 } AnglerSaveRecord;
 
 AnglerSaveRecord* func_809D5978_jp(void);
@@ -17,6 +19,60 @@ void aEANG_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEANG_actor_dt(Actor* thisx, Game_Play* game_play);
 void aEANG_actor_init(Actor* thisx, Game_Play* game_play);
 void aEANG_actor_save(Actor* thisx, Game_Play* game_play);
+
+#include "m_demo.h"
+#include "m_event.h"
+#include "m_msg_main.h"
+#include "m_choice_main.h"
+#include "m_submenu.h"
+#include "m_player_lib.h"
+#include "m_string.h"
+#include "6E3240.h"
+#include "unknown_structs.h"
+#include "libc64/qrand.h"
+
+extern void func_8007D42C_jp(void);
+extern void func_800814B8_jp(s32, Actor*);
+extern s32 func_8009D274_jp(MessageWindow*);
+extern void func_8009D4F0_jp(MessageWindow*), func_8009D620_jp(MessageWindow*), func_8009E9E8_jp(MessageWindow*), func_8009E9F8_jp(MessageWindow*);
+extern struct_809AEFA4 D_809D6A34_jp;
+extern Ev_AnglerActionFunc D_809D6A50_jp[], D_809D6A78_jp[];
+extern u8* func_800808E0_jp(s32,s32);
+extern void func_809D5A58_jp(Actor*);
+extern s32 func_8009DBB0_jp(MessageWindow*);
+typedef struct AnglerFishClip { s32 (*msg)(u16); void* unk_04; void (*cancel)(void); s32 (*measure)(s32); } AnglerFishClip;
+#define FISH_CLIP (*(AnglerFishClip**)&common_data.clip.unk_0DC[4])
+void aEANG_actor_ct(Actor* thisx, Game_Play* game_play);
+void aEANG_actor_dt(Actor* thisx, Game_Play* game_play);
+s32 func_809D5928_jp(void);
+u8* func_809D59E8_jp(void);
+void func_809D5B80_jp(Actor* thisx);
+s32 func_809D5C28_jp(void);
+void func_809D5C7C_jp(void);
+s32 func_809D5DB4_jp(u16 item);
+u16 func_809D5E14_jp(void);
+s32 func_809D5E9C_jp(u16 item);
+s32 func_809D5F1C_jp(u16 item);
+void func_809D60EC_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D616C_jp(Ev_Angler* actor, Game_Play* game_play);
+typedef struct AnglerHandover {u8 pad[0x10]; Actor* master_actor;} AnglerHandover;
+#define HANDOVER (*(AnglerHandover**)&common_data.clip.unk_084[4])
+void func_809D6200_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D6298_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D6374_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D63C4_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D6588_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D65E4_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D6614_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D6658_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D6694_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D6760_jp(Ev_Angler* actor, Game_Play* game_play, s32 idx);
+void func_809D6790_jp(Ev_Angler* actor, Game_Play* game_play, s32 idx);
+void func_809D67C0_jp(Actor* thisx);
+void func_809D6814_jp(Actor* thisx, Game_Play* game_play);
+s32 func_809D6848_jp(Ev_Angler* actor, Game_Play* game_play);
+void func_809D69B8_jp(Actor* thisx, Game_Play* game_play);
+void func_809D69E4_jp(Actor* thisx, Game_Play* game_play);
 
 #if 0
 ActorProfile Ev_Angler_Profile = {
@@ -34,19 +90,36 @@ ActorProfile Ev_Angler_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/aEANG_actor_ct.s")
+void aEANG_actor_ct(Actor* thisx, Game_Play* game_play) {
+    Ev_Angler* actor = (Ev_Angler*)thisx;
+    if (common_data.clip.unk_040->unk_BC(thisx, game_play) == 1) {
+        common_data.clip.unk_040->unk_C0(thisx, game_play, &D_809D6A34_jp);
+        actor->setup_action = func_809D6790_jp;
+        func_809D5A58_jp(thisx);
+        common_data.clip.unk_040->unk_10C(thisx, thisx->world.pos.x, thisx->world.pos.z + 10.0f);
+        thisx->colStatus.mass = 254;
+    }
+}
 
 void aEANG_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/aEANG_actor_dt.s")
+void aEANG_actor_dt(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_C4(thisx, game_play);
+    func_8007D42C_jp();
+    func_809D5B80_jp(thisx);
+}
 
 void aEANG_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5928_jp.s")
+s32 func_809D5928_jp(void) {
+    lbRTC_time_c now = common_data.time.rtcTime;
+    if (now.hour < 6 || now.hour >= 18) return 1;
+    return 0;
+}
 
 AnglerSaveRecord* func_809D5978_jp(void) {
     lbRTC_time_c now = common_data.time.rtcTime;
@@ -60,11 +133,24 @@ AnglerSaveRecord* func_809D5978_jp(void) {
     return record;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D59E8_jp.s")
+u8* func_809D59E8_jp(void) {
+    lbRTC_time_c now = common_data.time.rtcTime;
+    u8* record;
+    if (now.month == lbRTC_JUNE) record = func_800808E0_jp(20, 13);
+    else record = func_800808E0_jp(2, 13);
+    return record;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5A58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5B80_jp.s")
+void func_809D5B80_jp(Actor* thisx) {
+    lbRTC_time_c now = common_data.time.rtcTime;
+    AnglerSaveRecord* record = func_809D5978_jp();
+    if (now.month == lbRTC_JUNE) func_800814B8_jp(20, thisx);
+    else func_800814B8_jp(2, thisx);
+    record->pos_x = (s16)thisx->world.pos.x;
+    record->pos_z = (s16)thisx->world.pos.z;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5C28_jp.s")
 
@@ -92,52 +178,130 @@ s32 func_809D5D84_jp(void) {
     return mPr_CheckCmpPersonalID(&common_data.privateInfo->playerId, func_809D5CD8_jp());
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5DB4_jp.s")
+s32 func_809D5DB4_jp(u16 item) {
+    s32 cat = (item & 0xF00) >> 8;
+    if (cat == 3) {
+        switch (item) { case 0x2305: case 0x2306: case 0x2307: return 0; default: return 1; }
+    } else if (cat == 2) return 3;
+    return 2;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5E14_jp.s")
+u16 func_809D5E14_jp(void) {
+    u16 item;
+    if (fqrand() > 0.5f) mSP_SelectRandomItem_New(NULL, &item, 1, NULL, 0, 2, 8);
+    else mSP_SelectRandomItem_New(NULL, &item, 1, NULL, 0, 0, 8);
+    return item;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5E9C_jp.s")
+s32 func_809D5E9C_jp(u16 item) {
+    if (func_809D5D84_jp()) {
+        switch (item) { case 0x2305: return 0x111F; case 0x2306: return 0x1120; case 0x2307: return 0x1121; }
+    }
+    return FISH_CLIP->msg(item) + 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5F1C_jp.s")
+s32 func_809D5F1C_jp(u16 item) {
+    if (func_809D5D84_jp()) return 0x1122;
+    return FISH_CLIP->msg(item) + 2;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5F68_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D60EC_jp.s")
+void func_809D60EC_jp(Ev_Angler* actor, Game_Play* game_play) {
+    if (mDemo_Get_OrderValue(4, 1) == 2) {
+        mDemo_Set_OrderValue(5, 0, actor->fish);
+        mDemo_Set_OrderValue(5, 1, 7);
+        mDemo_Set_OrderValue(5, 2, 0);
+        actor->setup_action(actor, game_play, 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D616C_jp.s")
+void func_809D616C_jp(Ev_Angler* actor, Game_Play* game_play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    s32 msg = func_8009DBB0_jp(window);
+    if (msg == 0x10F4 || msg == 0x1110) {
+        if (HANDOVER->master_actor == NULL) {
+            func_8009E9F8_jp(mMsg_Get_base_window_p());
+            actor->setup_action(actor, game_play, 0);
+        } else func_8009E9E8_jp(window);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6200_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6298_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6374_jp.s")
+void func_809D6374_jp(Ev_Angler* actor, Game_Play* game_play) {
+    if (func_8009D274_jp(mMsg_Get_base_window_p()) == 1) actor->setup_action(actor, game_play, 2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D63C4_jp.s")
+void func_809D63C4_jp(Ev_Angler* actor, Game_Play* game_play) {
+    if (!game_play->submenu.unk_DC) actor->setup_action(actor, game_play, 3);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D63F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6588_jp.s")
+void func_809D6588_jp(Ev_Angler* actor, Game_Play* game_play) {
+    if (mDemo_Get_OrderValue(4, 9) == 2) {
+        actor->setup_action(actor, game_play, 1);
+        mDemo_Set_OrderValue(4, 9, 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D65E4_jp.s")
+void func_809D65E4_jp(Ev_Angler* actor, Game_Play* game_play) {
+    func_8009D4F0_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6614_jp.s")
+void func_809D6614_jp(Ev_Angler* actor, Game_Play* game_play) {
+    mSM_open_submenu_new2(&game_play->submenu, 1, 8, 0, 0, 2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6658_jp.s")
+void func_809D6658_jp(Ev_Angler* actor, Game_Play* game_play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    func_8009D620_jp(window);
+    func_8009E9F8_jp(window);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6694_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6760_jp.s")
+void func_809D6760_jp(Ev_Angler* actor, Game_Play* game_play, s32 idx) {
+    D_809D6A50_jp[idx](actor, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6790_jp.s")
+void func_809D6790_jp(Ev_Angler* actor, Game_Play* game_play, s32 idx) {
+    actor->action_proc = D_809D6A78_jp[idx];
+    func_809D6760_jp(actor, game_play, idx);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D67C0_jp.s")
+void func_809D67C0_jp(Actor* thisx) {
+    s32 msg;
+    if (func_809D5928_jp()) msg = 0x10EE;
+    else if (func_809D5C28_jp()) msg = 0x10EF;
+    else msg = 0x10E8;
+    mDemo_Set_msg_num(msg);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6814_jp.s")
+void func_809D6814_jp(Actor* thisx, Game_Play* game_play) {
+    mDemo_Request(7, thisx, func_809D67C0_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6848_jp.s")
+s32 func_809D6848_jp(Ev_Angler* actor, Game_Play* game_play) {
+    s32 unused[2];
+    s32 action;
+    if (func_809D5928_jp()) action = 0;
+    else if (func_809D5C28_jp()) action = 4;
+    else { action = 0; func_809D5C7C_jp(); }
+    actor->setup_action(actor, game_play, action);
+    mDemo_Set_ListenAble();
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D68C4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D69B8_jp.s")
+void func_809D69B8_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_D0(thisx, game_play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D69E4_jp.s")
+void func_809D69E4_jp(Actor* thisx, Game_Play* game_play) {
+    common_data.clip.unk_040->unk_E4(thisx, game_play);
+}

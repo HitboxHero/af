@@ -9,12 +9,17 @@
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 struct BoardOverlay {
-    /* 0x00 */ u8 unk_00[2];
+    /* 0x00 */ u8 page;
+    /* 0x01 */ u8 unk_01;
     /* 0x02 */ u8 promptState;
-    /* 0x03 */ u8 unk_03[3];
-    /* 0x06 */ u8 bodyLength;
-    /* 0x07 */ u8 unk_07[0x28];
+    /* 0x03 */ u8 unk_03[2];
+    /* 0x05 */ u8 lengths[3];
+    /* 0x08 */ u8 unk_08[0x27];
     /* 0x2F */ u8 headerCursor;
+    /* 0x30 */ u8 unk_30[2];
+    /* 0x32 */ u8 header[10];
+    /* 0x3C */ u8 body[0x60];
+    /* 0x9C */ u8 footer[1]; // start of footer buffer; full extent not yet known
 };
 
 extern s32 D_808885B4_jp[];
@@ -22,6 +27,10 @@ extern u8* D_808885C8_jp[];
 extern s32 D_808885DC_jp[];
 extern s16 D_808885F0_jp[];
 extern u8 D_80888710_jp[];
+
+extern s16 D_80888810_jp[];
+extern void (*D_80888818_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
+void func_80886588_jp(Editor*, struct BoardOverlay*);
 
 extern void (*D_80888824_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
 
@@ -268,7 +277,7 @@ void func_8088587C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
         editor->nowStrLen = mMl_strlen((char*)editor->inputStr, editor->inputLength * editor->maxLines, ' ');
     } else if (menuInfo->unk_38 == 0) {
         editor->inputLength = 16;
-        editor->nowStrLen = submenu->unk_2C->board->bodyLength;
+        editor->nowStrLen = submenu->unk_2C->board->lengths[1];
     }
 
     editor->cursorIdx = 0;
@@ -660,7 +669,39 @@ void func_80886490_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886588_jp.s")
+void func_80886588_jp(Editor* editor, struct BoardOverlay* board) {
+    s32 section = board->page;
+    s32 nextSection;
+    s32 up;
+    if (section == 0 && board->promptState == 1) return;
+    if (editor->command == 3) {
+        up = 1;
+        nextSection = section - 1;
+    } else {
+        up = 0;
+        if (editor->command != 4) return;
+        nextSection = section + 1;
+    }
+    if (nextSection >= 0 && nextSection < 3) {
+        editor->commandProcessed = 1;
+        board->page = nextSection;
+        board->promptState = 0;
+        editor->inputLength = D_80888810_jp[nextSection];
+        if (nextSection == 1) {
+            editor->maxLines = 6;
+            editor->inputStr = board->body;
+            if (up == 1) editor->cursorIdx = -1;
+            else editor->cursorIdx = 0;
+        } else {
+            editor->maxLines = 1;
+            editor->cursorIdx = 0;
+            if (nextSection == 0) editor->inputStr = board->header;
+            else editor->inputStr = board->footer;
+        }
+        editor->nowStrLen = board->lengths[nextSection];
+        if (editor->cursorIdx == -1) editor->cursorIdx = editor->nowStrLen;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886674_jp.s")
 
