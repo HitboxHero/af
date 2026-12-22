@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 21, 2026, the verified Japanese build of [`953bf5f649e28ba51af9859fc15a4b383a31614f`](https://github.com/HitboxHero/af/commit/953bf5f649e28ba51af9859fc15a4b383a31614f) on `ai-decomp` matched **629,040 / 2,515,744 code bytes**. The generated report gives 25.004133%, which the README badge rounds to 25.00%.
+On December 21, 2026, the verified Japanese build of [`996db96da08980c1a342c9571cbb0e20e1ec6998`](https://github.com/HitboxHero/af/commit/996db96da08980c1a342c9571cbb0e20e1ec6998) on `ai-decomp` matched **631,916 / 2,515,744 code bytes**. The generated report gives 25.118456%, which the README badge rounds to 25.12%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/rcn-guide-final-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/post-girl-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
