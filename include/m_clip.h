@@ -118,11 +118,14 @@ typedef struct Clip_unk_078 {
     /* 0x08 */ Clip_unk_06C_unk_08 unk_08;
 } Clip_unk_06C; // size >= 0xC
 
-typedef s32 (*Clip_unk_070_unk_0C)(void);
+typedef void (*Clip_unk_070_unk_0C)(void);
 typedef struct Clip_unk_070 {
-    /* 0x00 */ UNK_TYPE1 unk_0[0xC]; 
-    /* 0x04 */ Clip_unk_070_unk_0C unk_C;
-} Clip_unk_070; // size >= 0x10
+    /* 0x00 */ struct Actor* actor;
+    /* 0x04 */ s32 (*changeWall)(u16);
+    /* 0x08 */ s32 (*changeCarpet)(u16);
+    /* 0x0C */ Clip_unk_070_unk_0C unk_C;
+    /* 0x10 */ void (*restoreDefaults)(void);
+} Clip_unk_070; // size = 0x14
 
 typedef void (*Clip_unk_074_unk_04)(struct Game_Play* game_play, struct ShadowData* shadowData, s32 unk2);
 typedef void (*Clip_unk_074_unk_30)(UNK_TYPE, UNK_TYPE, UNK_TYPE, UNK_TYPE);
