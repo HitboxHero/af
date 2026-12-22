@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`fb3068e3b83cdfe3ce4744764f2bf6c5d8982a14`](https://github.com/HitboxHero/af/commit/fb3068e3b83cdfe3ce4744764f2bf6c5d8982a14) on `ai-decomp` matched **708,660 / 2,515,744 code bytes**. The generated report gives 28.169003%, which the README badge rounds to 28.17%.
+On December 22, 2026, the verified Japanese build of [`a56d6e46e8a59e1d0e83502529b583839bd02ec2`](https://github.com/HitboxHero/af/commit/a56d6e46e8a59e1d0e83502529b583839bd02ec2) on `ai-decomp` matched **710,484 / 2,515,744 code bytes**. The generated report gives 28.241507%, which the README badge rounds to 28.24%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/pumpkin-yomise-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/haniwa-mikan-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
