@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`9fc3c83683d05f68aadb2e7f8b17637ffe7741d1`](https://github.com/HitboxHero/af/commit/9fc3c83683d05f68aadb2e7f8b17637ffe7741d1) on `ai-decomp` matched **718,820 / 2,515,744 code bytes**. The generated report gives 28.572860%, which the README badge rounds to 28.57%.
+On December 22, 2026, the verified Japanese build of [`0b0852c163e27d73307f4195379d0f8f158dc1c8`](https://github.com/HitboxHero/af/commit/0b0852c163e27d73307f4195379d0f8f158dc1c8) on `ai-decomp` matched **721,928 / 2,515,744 code bytes**. The generated report gives 28.696404%, which the README badge rounds to 28.70%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/effect-control-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/holiday-santa-tukimi-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
