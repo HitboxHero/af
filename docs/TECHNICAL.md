@@ -74,6 +74,6 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`9cdc2d9913198cef8c4f366495331b71b236cf7a`](https://github.com/HitboxHero/af/commit/9cdc2d9913198cef8c4f366495331b71b236cf7a) on `ai-decomp` matched **686,032 / 2,515,744 code bytes**. The generated report gives 27.269548%, which the README badge rounds to 27.27%.
+On December 22, 2026, the verified Japanese build of [`223759cf5cab15b390de3f51b2ed34bd260acb3d`](https://github.com/HitboxHero/af/commit/223759cf5cab15b390de3f51b2ed34bd260acb3d) on `ai-decomp` matched **690,716 / 2,515,744 code bytes**. The generated report gives 27.455734%, which the README badge rounds to 27.46%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/broker-family-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/carpet-dozaemon-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
