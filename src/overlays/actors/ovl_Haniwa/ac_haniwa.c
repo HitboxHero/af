@@ -12,6 +12,31 @@ void aHNW_actor_ct(Actor* thisx, Game_Play* game_play);
 void aHNW_actor_dt(Actor* thisx, Game_Play* game_play);
 void aHNW_actor_init(Actor* thisx, Game_Play* game_play);
 
+#include "m_bgm.h"
+#include "m_choice_main.h"
+#include "m_private.h"
+
+extern HaniwaActionFunc D_8096C510_jp[];
+extern s32 func_8096ACB8_jp(void);
+extern s32 func_8009D274_jp(MessageWindow*),func_8009E990_jp(MessageWindow*),func_8009E658_jp(MessageWindow*,s32);
+extern void func_8009D4F0_jp(MessageWindow*),func_8009D620_jp(MessageWindow*),func_8009E9C0_jp(MessageWindow*);
+void aHNW_actor_dt(Actor* thisx, Game_Play* play);
+void func_8096B754_jp(Haniwa* haniwa, Game_Play* play);
+void func_8096B900_jp(Haniwa* haniwa, Game_Play* play);
+void func_8096B88C_jp(Haniwa* haniwa, Game_Play* play);
+void func_8096B958_jp(Haniwa* haniwa, Game_Play* play);
+void func_8096BD00_jp(Haniwa* haniwa, Game_Play* play);
+void func_8096BD30_jp(Haniwa* haniwa, Game_Play* play);
+void func_8096BD60_jp(Haniwa* haniwa, Game_Play* play);
+void func_8096BDD0_jp(Haniwa* haniwa, Actor* actor);
+void func_8096BDE8_jp(Haniwa* haniwa, Game_Play* play, s32 idx);
+void func_8096B6A4_jp(Haniwa* haniwa, Game_Play* play);
+void func_8096B7AC_jp(Haniwa* haniwa, Game_Play* play);
+
+struct HaniwaAngles { s16 angle[4]; };
+extern struct HaniwaAngles D_8096C450_jp;
+extern s32 D_8096C458_jp[];
+extern s32 func_8096B1A4_jp(Haniwa*);
 #if 0
 ActorProfile Haniwa_Profile = {
     /* */ ACTOR_HANIWA,
@@ -40,7 +65,14 @@ CollisionCheck_Status_Init AcHaniwaStatusData = { 0, 0x14, 0x1E, 0, MASS_HEAVY, 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/aHNW_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/aHNW_actor_dt.s")
+void aHNW_actor_dt(Actor* thisx, Game_Play* play) {
+    Haniwa* haniwa = (Haniwa*)thisx;
+    if (haniwa->playing_save_bgm) {
+        mBGMPsComp_delete_ps_demo(0x41, 0x168);
+    }
+    cKF_SkeletonInfo_R_dt(&haniwa->keyframe);
+    ClObjPipe_dt(play, &haniwa->collider);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096ACB8_jp.s")
 
@@ -48,7 +80,10 @@ void func_8096AD94_jp(Haniwa* haniwa) {
     chase_angle(&haniwa->actor.shape.rot.y, haniwa->actor.yawTowardsPlayer, 0x600);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096ADC0_jp.s")
+void func_8096ADC0_jp(Haniwa* haniwa, s32 idx) {
+    struct HaniwaAngles angles = D_8096C450_jp;
+    chase_angle(&haniwa->actor.shape.rot.y, angles.angle[idx], 0x600);
+}
 
 s32 func_8096AE18_jp(Haniwa* haniwa) {
     Haniwa_Item_c* item = common_data.save.homes[((u8*)haniwa)[0x283]].haniwa.items;
@@ -85,7 +120,16 @@ void func_8096B168_jp(Haniwa* haniwa, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B1A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B2D8_jp.s")
+void func_8096B2D8_jp(Actor* thisx) {
+    Haniwa* haniwa = (Haniwa*)thisx;
+    Haniwa_c* house = &common_data.save.homes[haniwa->house_idx].haniwa;
+    s32 msg = func_8096B1A4_jp(haniwa);
+    switch (msg) {
+        case 1: func_8096AE88_jp(house); break;
+        case 3: mMsg_Set_mail_str(mMsg_Get_base_window_p(), 0, (char*)house->message, 0x40); break;
+    }
+    mDemo_Set_msg_num(D_8096C458_jp[msg]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B398_jp.s")
 
@@ -101,15 +145,39 @@ void func_8096B664_jp(Haniwa* haniwa, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B6A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B754_jp.s")
+void func_8096B754_jp(Haniwa* haniwa, Game_Play* play) {
+    if (play->submenu.unk_DC == 0 && mMsg_Check_not_series_main_wait(mMsg_Get_base_window_p()) == 1) {
+        func_8096BE18_jp(haniwa, play, 3);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B7AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B88C_jp.s")
+void func_8096B88C_jp(Haniwa* haniwa, Game_Play* play) {
+    MessageWindow* msg = mMsg_Get_base_window_p();
+    if (func_8009D274_jp(msg) == 1) {
+        mSM_open_submenu(&play->submenu, SUBMENU_PROGRAM_1, 3, haniwa->house_idx);
+        func_8009E658_jp(msg, 0x92B);
+        func_8096BE18_jp(haniwa, play, 9);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B900_jp.s")
+void func_8096B900_jp(Haniwa* haniwa, Game_Play* play) {
+    if (play->submenu.unk_DC == 0 && mMsg_Check_not_series_main_wait(mMsg_Get_base_window_p()) == 1) {
+        func_8096BE18_jp(haniwa, play, 4);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B958_jp.s")
+void func_8096B958_jp(Haniwa* haniwa, Game_Play* play) {
+    if (!haniwa->playing_save_bgm && func_8009E990_jp(mMsg_Get_base_window_p())) {
+        haniwa->playing_save_bgm = 1;
+        mBGMPsComp_make_ps_demo(0x41, 0x168);
+    }
+    if (!mDemo_Check(7, &haniwa->actor)) {
+        func_8096BE18_jp(haniwa, play, 11);
+        func_8096ACB8_jp();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B9DC_jp.s")
 
@@ -117,15 +185,24 @@ void func_8096B664_jp(Haniwa* haniwa, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BC3C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BD00_jp.s")
+void func_8096BD00_jp(Haniwa* haniwa, Game_Play* play) {
+    func_8009D4F0_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BD30_jp.s")
+void func_8096BD30_jp(Haniwa* haniwa, Game_Play* play) {
+    func_8009D620_jp(mMsg_Get_base_window_p());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BD60_jp.s")
+void func_8096BD60_jp(Haniwa* haniwa, Game_Play* play) {
+    PersonalID_c* pid = &common_data.save.homes[haniwa->house_idx].ownerID;
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 2, pid, 6);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BDD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BDE8_jp.s")
+void func_8096BDE8_jp(Haniwa* haniwa, Game_Play* play, s32 idx) {
+    D_8096C510_jp[idx](haniwa, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BE18_jp.s")
 
