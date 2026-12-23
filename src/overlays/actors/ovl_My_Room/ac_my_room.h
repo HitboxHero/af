@@ -15,10 +15,17 @@ struct Actor;
 
 typedef void (*My_RoomActionFunc)(struct My_Room*, struct Game_Play*);
 
+typedef struct RoomReserveEntry {
+    u8 existFlag;
+    u8 unk_01[0x1F];
+} RoomReserveEntry;
+
 typedef struct My_Room {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ s16 unk_174;
-    /* 0x176 */ u8 unk_176[0x358 - 0x176];
+    /* 0x174 */ s16 state;
+    /* 0x176 */ u8 unk_176[0x1D0 - 0x176];
+    u8 allowRotationFlag;
+    u8 unk_1D1[0x358 - 0x1D1];
     /* 0x358 */ s32 unk_358;
     /* 0x35C */ xyz_t unk_35C;
     /* 0x368 */ f32 unk_368;
@@ -27,12 +34,16 @@ typedef struct My_Room {
     /* 0x374 */ xyz_t leafPos;
     /* 0x380 */ s32 pickingUpFlag;
     /* 0x384 */ s16 leafLayer;
-    /* 0x386 */ u8 unk_386[0x3E8 - 0x386];
+    /* 0x386 */ u8 unk_386[2];
+    RoomReserveEntry reservedFurniture[3];
     /* 0x3E8 */ s16 interactionState;
     /* 0x3EA */ u8 unk_3EA[6];
     /* 0x3F0 */ s16 furnitureInteraction;
     /* 0x3F2 */ s16 selectedFurniture;
-    /* 0x3F4 */ u8 unk_3F4[0x424 - 0x3F4];
+    /* 0x3F4 */ u8 unk_3F4[4];
+    s16 pullTimer;
+    s16 pushTimer;
+    u8 unk_3FC[0x424 - 0x3FC];
     /* 0x424 */ s32 haniwaOnTable[14];
     /* 0x45C */ s32 recordIndex;
     /* 0x460 */ s32 previousRecordIndex;
@@ -49,7 +60,8 @@ typedef struct My_Room {
     /* 0x484 */ s32 unk_484;
     /* 0x488 */ u8 unk_488[0x4AC - 0x488];
     /* 0x4AC */ s32 furnitureCount;
-    /* 0x4B0 */ u8 unk_4B0[0x20];
+    /* 0x4B0 */ u8 unk_4B0[0x1E];
+    s16 forceOpenDemoFlag;
     /* 0x4D0 */ void* roomBuffer;
     /* 0x4D4 */ u8 unk_4D4[4];
     /* 0x4D8 */ u32 unk_4D8;

@@ -1,15 +1,43 @@
 #include "ac_my_room.h"
+#include "libc/stddef.h"
 #include "audio.h"
 #include "m_bgm.h"
 #include "m_malloc.h"
+#include "m_std_dma.h"
 #include "m_private.h"
 #include "m_choice_main.h"
 #include "m_cockroach.h"
 #include "m_demo.h"
 #include "m_msg_main.h"
 #include "m_room_type.h"
+#define aMR_RequestForceOpenDemo func_8093DB4C_jp
+#define aMR_GokiburiPos_Rotate func_8093E5C8_jp
+#define aMR_GokiburiPos_Pull func_8093E608_jp
+#define aMR_GokiburiPos_Push func_8093E628_jp
+#define aMR_SetBubu func_8093E984_jp
+#define aMR_ConvertDirectLevel func_8093EA34_jp
+#define aMR_SetRotateSE func_8093EAD0_jp
+#define aMR_GetPullSlip func_8093EB10_jp
+#define aMR_SetTargetAngle func_8093F854_jp
+#define aMR_GetRotateForbidData func_8093F894_jp
+#define aMR_TypeChangeByRotate func_8093FCD0_jp
+#define aMR_CheckSlidePullJudgeType func_8093EBA4_jp
+#define aMR_DecideKurukuruDirect func_8093F7A0_jp
+#define aMR_GetDustAngle func_8093C2E0_jp
+#define aMR_CheckReserveFlag func_8093C348_jp
+#define aMR_CheckFtrAndGoki func_8093B360_jp
+#define aMR_GetBitSwitchTable func_80936A60_jp
+#define aMR_GetHaniwaStepSaveData func_80936ADC_jp
+#define aMR_MiniDiskCommonCt func_80938310_jp
+#define aMR_MiniDiskCommonDt func_8093837C_jp
 
 /* GameCube source names, retaining the original N64 linker identities. */
+#define aMR_PointDist2 func_8093E204_jp
+#define aMR_ClearSwitchSaveData func_8093A6E4_jp
+/* Native overlay/ROM-table helpers; no direct GameCube counterpart required. */
+#define aMR_InitFurnitureOverlayTables func_80936710_jp
+#define aMR_GetFurnitureRomRange func_80937414_jp
+#define aMR_DmaFurnitureModel func_809376B4_jp
 #define aMR_GetLayerTopFg func_80936A10_jp
 #define aMR_ClearBitSwitch func_80936B68_jp
 #define aMR_OperateSwitchBit func_80936E74_jp
@@ -91,6 +119,11 @@ typedef enum RoomFurnitureDirection {
 #define N64_FURNITURE_CONTIGUOUS_BANK_MAX 35
 #define N64_HANIWA_ON_TABLE_NUM 14
 
+enum {
+    aFTR_STATE_WAIT_RROTATE = 7,
+    aFTR_STATE_WAIT_LROTATE = 8
+};
+
 typedef struct RoomFurnitureEdge {
     f32 start[2];
     f32 end[2];
@@ -103,7 +136,9 @@ typedef struct RoomFurnitureEntry {
     u8 unk_002[2];
     s32 slot;
     xyz_t position;
-    u8 unk_014[0x3C - 0x14];
+    u8 unk_014[0x20];
+    f32 angleY;
+    f32 targetAngleY;
     s16 state;
     u8 shapeType;
     u8 originalShapeType;
@@ -115,13 +150,44 @@ typedef struct RoomFurnitureEntry {
     u8 switchState;
     u8 switchChanged;
     s8 haniwaStep;
-    u8 unk_12F[0x728 - 0x12F];
+    u8 unk_12F;
+    s16 haniwaState;
+    u8 unk_132[0x728 - 0x132];
     s16 stateTimer;
-    u8 unk_72A[0x73A - 0x72A];
+    u8 unk_72A[0xE];
+    s16 layer;
     u16 item;
     s16 interaction;
     u8 unk_73E[2];
 } RoomFurnitureEntry;
+
+typedef struct RoomContactInfo {
+    s32 contact;
+    s32 furnitureId;
+    s32 direction;
+    u8 unk_00C[0x1C];
+    s32 contactDirection;
+} RoomContactInfo;
+
+typedef struct RoomRotateForbid {
+    s_xyz left[2];
+    s_xyz right[2];
+} RoomRotateForbid;
+
+/* Native IDO checks: the save layout, room actor and furniture ABI are unchanged. */
+typedef char RoomHomeSizeCheck[(sizeof(mHm_hs_c) == 0xB48) ? 1 : -1];
+typedef char RoomHomeSwitchOffsetCheck[(offsetof(mHm_hs_c, furnitureSwitchBits) == 0x28) ? 1 : -1];
+typedef char RoomHomeStepOffsetCheck[(offsetof(mHm_hs_c, haniwaStepBits) == 0x438) ? 1 : -1];
+typedef char RoomHomeMailboxOffsetCheck[(offsetof(mHm_hs_c, mailbox) == 0x478) ? 1 : -1];
+typedef char RoomActorSizeCheck[(sizeof(My_Room) == 0x4E0) ? 1 : -1];
+typedef char RoomReserveOffsetCheck[(offsetof(My_Room, reservedFurniture) == 0x388) ? 1 : -1];
+typedef char RoomRotationFlagCheck[(offsetof(My_Room, allowRotationFlag) == 0x1D0) ? 1 : -1];
+typedef char RoomForceDemoFlagCheck[(offsetof(My_Room, forceOpenDemoFlag) == 0x4CE) ? 1 : -1];
+typedef char RoomFurnitureSizeCheck[(sizeof(RoomFurnitureEntry) == 0x740) ? 1 : -1];
+typedef char RoomFurnitureAngleCheck[(offsetof(RoomFurnitureEntry, angleY) == 0x34) ? 1 : -1];
+typedef char RoomFurnitureStateTimerCheck[(offsetof(RoomFurnitureEntry, stateTimer) == 0x728) ? 1 : -1];
+typedef char RoomFurnitureLayerCheck[(offsetof(RoomFurnitureEntry, layer) == 0x738) ? 1 : -1];
+typedef char RoomContactDirectionCheck[(offsetof(RoomContactInfo, contactDirection) == 0x28) ? 1 : -1];
 
 extern RoomFurnitureEntry* D_80947560_jp;
 s32 func_80937DB0_jp(My_Room*, s32);
@@ -257,7 +323,14 @@ ActorProfile My_Room_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80936710_jp.s")
+void aMR_InitFurnitureOverlayTables(void) {
+    extern void* B_8094D320_jp[FTR_NUM];
+    s32 i;
+    for (i = 0; i < FTR_NUM; i++) {
+        B_8094D320_jp[i] = NULL;
+        B_8094E1F0_jp[i] = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093678C_jp.s")
 
@@ -273,9 +346,21 @@ u16* aMR_GetLayerTopFg(s16 layer) {
     return fg;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80936A60_jp.s")
+u64* aMR_GetBitSwitchTable(void) {
+    if ((mFI_GetFieldId() & 0xF000) == 0x6000) {
+        s32 index = (mFI_GetFieldId() - 0x6000) & 3;
+        return common_data.save.homes[index].furnitureSwitchBits;
+    }
+    return NULL;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80936ADC_jp.s")
+u32* aMR_GetHaniwaStepSaveData(s16 layer) {
+    if ((mFI_GetFieldId() & 0xF000) == 0x6000) {
+        s32 index = (mFI_GetFieldId() - 0x6000) & 3;
+        return common_data.save.homes[index].haniwaStepBits[layer];
+    }
+    return NULL;
+}
 
 void aMR_ClearBitSwitch(RoomFurnitureEntry* entry) {
     entry->switchState = FALSE;
@@ -321,7 +406,21 @@ s32 aMR_WeightPossible(My_Room* room, u8 type) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937414_jp.s")
+void aMR_GetFurnitureRomRange(RomOffset* start, u32* size, s16 id) {
+    FurnitureActorProfile** profileSlot = &B_8094E1F0_jp[id];
+    FurnitureActorProfile* profile = *profileSlot;
+    if (profile != NULL) {
+        RomOffset romStart = profile->objectRomStart;
+        RomOffset romEnd = profile->objectRomEnd;
+        if (romStart != 0 && romEnd != 0) {
+            *start = romStart;
+            *size = (u32)(*profileSlot)->objectSegmentEnd - (u32)(*profileSlot)->objectSegmentStart;
+            return;
+        }
+    }
+    *start = 0;
+    *size = 0;
+}
 
 s32 aMR_CheckFurnitureBankExist(u16 objectId) {
     extern u8 B_8094F0C0_jp[];
@@ -394,7 +493,12 @@ s32 aMR_SearchFreeFurnitureBankIdx(void) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809376B4_jp.s")
+const char RO_STR_8094D140_jp[16] = "../ac_my_room.c";
+void aMR_DmaFurnitureModel(void* dst, RomOffset rom, size_t size) {
+    if (rom != 0 && dst != NULL && size != 0) {
+        DmaMgr_RequestSyncDebug(dst, rom, size, RO_STR_8094D140_jp, 0x838);
+    }
+}
 
 s32 aMR_SearchFreeFurnitureActorNumber(void) {
     s32 i;
@@ -581,9 +685,27 @@ void aMR_ClearHaniwaSwitch(My_Room* room, FurnitureActor* furniture) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809381FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80938310_jp.s")
+void aMR_MiniDiskCommonCt(RoomFurnitureEntry* entry, s16 placed) {
+    FurnitureActorProfile* profile = B_8094E1F0_jp[entry->name];
+    if (profile != NULL && (((u16)profile->unk3E >> 3) & 1)) {
+        if (placed == FALSE) {
+            if (entry->switchState == TRUE) {
+                entry->haniwaState = 1;
+            }
+        } else {
+            entry->switchChanged = TRUE;
+            entry->switchState = FALSE;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093837C_jp.s")
+void aMR_MiniDiskCommonDt(RoomFurnitureEntry* entry, My_Room* room) {
+    FurnitureActorProfile* profile = B_8094E1F0_jp[entry->name];
+    if (profile != NULL && (((u16)profile->unk3E >> 3) & 1) && entry->switchState == TRUE) {
+        mBGMPsComp_delete_ps_room((u8)room->recordIndex, 0);
+        mBGMPsComp_MDPlayerPos_delete();
+    }
+}
 
 void func_809383EC_jp(My_Room* room, RoomFurnitureEntry* entry) {
     if (room->recordActive == 1) {
@@ -970,7 +1092,7 @@ void func_80939EA4_jp(My_Room* room, Game_Play* play) {
         RoomFurnitureEntry* entry = &D_80947560_jp[index];
 
         if (entry->interaction == 0) {
-            room->unk_174 = 0;
+            room->state = 0;
             room->furnitureInteraction = 0;
             room->interactionState = 0;
         }
@@ -1074,7 +1196,14 @@ void func_8093A2E8_jp(My_Room* room) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A530_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A6E4_jp.s")
+void aMR_ClearSwitchSaveData(void) {
+    extern u64* aMR_GetBitSwitchTable(void);
+    u64* bits = aMR_GetBitSwitchTable();
+    if (bits != NULL) {
+        bits[0] = 0;
+        bits[1] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A728_jp.s")
 
@@ -1151,7 +1280,22 @@ s32 aMR_CheckFtrAndGoki2(RoomFurnitureEdge* edge, const xyz_t* pos) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B360_jp.s")
+void aMR_CheckFtrAndGoki(Actor* room, RoomFurnitureEntry* entry, Game_Play* play) {
+    Actor* actor = play->actorInfo.actorLists[4].head;
+    s32 count = 0;
+    while (actor != NULL) {
+        if (actor->name == ACTOR_HOUSE_GOKI) {
+            if (aMR_CheckFtrAndGoki2(entry->edgeCollision, &actor->world.pos)) {
+                actor->params = 2;
+            }
+            count++;
+            if (count >= 3) {
+                break;
+            }
+        }
+        actor = actor->next;
+    }
+}
 
 void func_8093B3F4_jp(u8* melody) {
     mRmTp_MakeMelodyData();
@@ -1317,9 +1461,31 @@ void aMR_GetFtrShapeCenter(xyz_t* center, RoomFurnitureEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C188_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C2E0_jp.s")
+s16 aMR_GetDustAngle(xyz_t* vec) {
+    if (vec->x > 0.0f) {
+        if (vec->z > 0.0f) {
+            return 0x2000;
+        } else {
+            return 0x6000;
+        }
+    } else {
+        if (vec->z > 0.0f) {
+            return -0x4000;
+        } else {
+            return -0x6000;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C348_jp.s")
+s32 aMR_CheckReserveFlag(My_Room* room, s32 flag) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        if (room->reservedFurniture[i].existFlag == flag) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 void func_8093C380_jp(xyz_t position) {
     sAdo_OngenTrgStart(0x58, &position);
@@ -1393,15 +1559,27 @@ u8 aMR_JudgeStickFull(s32 direct, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D9C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093DB4C_jp.s")
+void aMR_RequestForceOpenDemo(My_Room* room) {
+    room->state = 8;
+    room->forceOpenDemoFlag = TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093DB64_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E178_jp.s")
+s32 func_8093E178_jp(s32 direction) {
+    extern s32 D_8094CF2C_jp[];
+    return D_8094CF2C_jp[direction];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E190_jp.s")
+s32 func_8093E190_jp(RoomContactInfo* contact) {
+    extern s32 func_8093C5C0_jp(RoomFurnitureEntry*);
+    if (contact->contact == TRUE && contact->furnitureId >= 0 && contact->furnitureId < D_80947568_jp) {
+        return func_8093C5C0_jp(&D_80947560_jp[contact->furnitureId]);
+    }
+    return FALSE;
+}
 
-f32 func_8093E204_jp(const xyz_t* p0, const xyz_t* p1) {
+f32 aMR_PointDist2(const xyz_t* p0, const xyz_t* p1) {
     f32 x = p0->x - p1->x;
     f32 z = p0->z - p1->z;
     return x*x + z*z;
@@ -1409,25 +1587,77 @@ f32 func_8093E204_jp(const xyz_t* p0, const xyz_t* p1) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E234_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E5C8_jp.s")
+s32 aMR_GokiburiPos_Rotate(xyz_t* pos, RoomFurnitureEntry* entry, Actor* player) {
+    extern s32 func_8093E234_jp(xyz_t*, RoomFurnitureEntry*, Actor*, s32);
+    if (entry->originalShapeType == aFTR_SHAPE_TYPEA || entry->originalShapeType == aFTR_SHAPE_TYPEC) {
+        return FALSE;
+    }
+    return func_8093E234_jp(pos, entry, player, TRUE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E608_jp.s")
+s32 aMR_GokiburiPos_Pull(xyz_t* pos, RoomFurnitureEntry* entry, Actor* player) {
+    extern s32 func_8093E234_jp(xyz_t*, RoomFurnitureEntry*, Actor*, s32);
+    return func_8093E234_jp(pos, entry, player, TRUE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E628_jp.s")
+s32 aMR_GokiburiPos_Push(xyz_t* pos, RoomFurnitureEntry* entry, Actor* player) {
+    extern s32 func_8093E234_jp(xyz_t*, RoomFurnitureEntry*, Actor*, s32);
+    return func_8093E234_jp(pos, entry, player, FALSE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E648_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E984_jp.s")
+void aMR_SetBubu(Actor* player, My_Room* room, Game* game, s16* bubu) {
+    if (common_data.clip.unk_090 != NULL) {
+        common_data.clip.unk_090->unk_00(0x2E, player->world.pos, 2, 0, game, 0xFFFF, 0, 0);
+    }
+    room->pullTimer = 0;
+    room->pushTimer = 0;
+    if (bubu != NULL) {
+        *bubu = TRUE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093EA34_jp.s")
+s32 aMR_ConvertDirectLevel(s32 direction) {
+    extern s16 D_8094CF58_jp[];
+    if (direction >= 0 && direction < 4) {
+        return D_8094CF58_jp[direction];
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093EA60_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093EAD0_jp.s")
+void aMR_SetRotateSE(RoomFurnitureEntry* entry) {
+    if ((mFI_GetFieldId() & 0xF000) == 0x6000) {
+        sAdo_OngenTrgStart(0x41A, &entry->position);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093EB10_jp.s")
+void aMR_GetPullSlip(xyz_t* pos, xyz_t target, s32 x, s32 z, s32 direction) {
+    *pos = target;
+    switch (direction) {
+        case aMR_DIRECT_UP:
+        case aMR_DIRECT_DOWN:
+            pos->x = (f32)x * 40.0f + 20.0f;
+            break;
+        default:
+            pos->z = (f32)z * 40.0f + 20.0f;
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093EBA4_jp.s")
+s32 aMR_CheckSlidePullJudgeType(RoomContactInfo* contact, FurnitureActorProfile* profile) {
+    if ((u8)profile->unk38 == aFTR_SHAPE_TYPEC) {
+        return TRUE;
+    }
+    if ((u8)profile->unk38 < aFTR_SHAPE_TYPEA) {
+        if (contact->contactDirection == 2 || contact->contactDirection == 0) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093EBF4_jp.s")
 
@@ -1437,11 +1667,48 @@ f32 func_8093E204_jp(const xyz_t* p0, const xyz_t* p1) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093F438_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093F7A0_jp.s")
+s32 aMR_DecideKurukuruDirect(My_Room* room, s16* state, RoomContactInfo* contact, RoomFurnitureEntry* entry, Game* game) {
+    typedef struct RotateDirection {
+        s32 left;
+        s32 right;
+    } RotateDirection;
+    extern RotateDirection D_8094C660_jp[];
+    s32 direct = contact->direction;
+    s32 left = D_8094C660_jp[direct].left;
+    s32 right = D_8094C660_jp[direct].right;
+    if (room->allowRotationFlag) {
+        if (aMR_JudgeStickFull(left, game)) {
+            *state = aFTR_STATE_WAIT_LROTATE;
+            entry->stateTimer = 3;
+            return TRUE;
+        }
+        if (aMR_JudgeStickFull(right, game)) {
+            *state = aFTR_STATE_WAIT_RROTATE;
+            entry->stateTimer = 3;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093F854_jp.s")
+void aMR_SetTargetAngle(RoomFurnitureEntry* entry) {
+    if (entry->state == aFTR_STATE_WAIT_RROTATE) {
+        entry->targetAngleY = entry->angleY - 90.0f;
+    } else {
+        entry->targetAngleY = entry->angleY + 90.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093F894_jp.s")
+s_xyz* aMR_GetRotateForbidData(s16 state, u8 shape) {
+    extern RoomRotateForbid D_8094C880_jp[];
+    s_xyz* result;
+    if (state == aFTR_STATE_WAIT_RROTATE) {
+        result = D_8094C880_jp[shape].right;
+    } else {
+        result = D_8094C880_jp[shape].left;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093F8F4_jp.s")
 
@@ -1451,7 +1718,14 @@ f32 func_8093E204_jp(const xyz_t* p0, const xyz_t* p1) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093FBE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093FCD0_jp.s")
+void aMR_TypeChangeByRotate(RoomFurnitureEntry* entry) {
+    extern u8 D_8094CFF4_jp[], D_8094CFF0_jp[];
+    if (entry->state == aFTR_STATE_WAIT_LROTATE) {
+        entry->shapeType = D_8094CFF4_jp[entry->shapeType];
+    } else {
+        entry->shapeType = D_8094CFF0_jp[entry->shapeType];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093FD14_jp.s")
 

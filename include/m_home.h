@@ -77,7 +77,9 @@ typedef struct mHm_hs_c {
     /* 0x024 */ u8 unk_024;
     /* 0x025 */ u8 nextOutlookColor;
     /* 0x026 */ UNK_TYPE1 unk_026[2];
-    /* 0x028 */ UNK_TYPE1 unk_028[0x450];
+    /* 0x028 */ u64 furnitureSwitchBits[2];
+    /* 0x038 */ u8 unk_038[0x400];
+    /* 0x438 */ u32 haniwaStepBits[2][8];
     /* 0x478 */ Mail_c mailbox[HOME_MAILBOX_SIZE];
     /* 0xAE0 */ Haniwa_c haniwa;
     /* 0xB3C */ mHm_goki_c goki;
