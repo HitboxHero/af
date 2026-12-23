@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`b65032d2db2d7b6238e156e3e2b73bd4c030bc45`](https://github.com/HitboxHero/af/commit/b65032d2db2d7b6238e156e3e2b73bd4c030bc45) on `ai-decomp` matched **769,868 / 2,515,744 code bytes**. The generated report gives 30.6020%, which the README badge rounds to 30.60%.
+On December 22, 2026, the verified Japanese build of [`2adf9e467794e3d35c24a5406bfef3b6b61b3e88`](https://github.com/HitboxHero/af/commit/2adf9e467794e3d35c24a5406bfef3b6b61b3e88) on `ai-decomp` matched **771,016 / 2,515,744 code bytes**. The generated report gives 30.6476%, which the README badge rounds to 30.65%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/npc2-walk-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-item-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
@@ -84,3 +84,8 @@ To reproduce the snapshot after building that revision, run `python3 -m mapfile_
 After building the revision, run `python3 tools/verify_decomp_delta.py 86669aa` (the December 21 verified 25% milestone). The tool identifies assembly fallback pragmas removed since that revision, confirms each function has the original linked address and size, checks the absence of its NON_MATCHING marker, and compares every original function instruction against both locally extracted and rebuilt ROM bytes. It checks the full compressed and decompressed ROMs and flags added inline assembly. It does not change source, ROMs, or the progress metric.
 
 On December 22, the audit independently verified 951 reconstructed functions, 82,780 instruction bytes, zero exceptions, and no added inline assembly. Instruction-byte totals exclude padding and may differ slightly from the standard progress report. A reversible negative-control test changed a freshly matched music callback return constant from 1 to 2; the regular build's checksum correctly rejected the resulting one-byte ROM difference at offset 0x96487B. Restoring the source restored both exact ROMs. This confirms the reconstructed source is actually being compiled, rather than merely reusing a stock output. Byte identity establishes compiled equivalence, not proof of Nintendo's original variable names, comments, or exact source spelling.
+
+
+### Shared function naming and binary verification
+
+Prefer the established GameCube decompilation names when the N64 instructions, data flow, tables, and callsites establish the same role. The original N64 code remains authoritative for signatures, values, timing, memory layout, and behavior. For example, [the player item, net, and fishing helpers](../src/overlays/actors/player_actor/m_player.c) now use the source spellings from [ACreTeam/ac-decomp](https://github.com/ACreTeam/ac-decomp/tree/09ca8e8b/src/game), while retaining an explicit C name-to-N64-linked-symbol cross-reference. This interim mapping preserves all assembly references and historical audit identities; it is not a new compiled implementation or an indication that a remaining assembly function is decompiled. The N64 uses 36 item kinds and original net interpolation parameters, rather than importing the larger GameCube tables and revised interpolation. The unmodified audit still verifies each removed fallback's actual address, instruction bytes and size, plus both complete original ROMs. Native field and enum names should remain unknown where evidence is uncertain.
