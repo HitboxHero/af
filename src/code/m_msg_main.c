@@ -9,8 +9,10 @@
 #include "libc64/qrand.h"
 #include "m_house.h"
 #include "6DA460.h"
+#include "6B3DC0.h"
 #include "m_lib.h"
 #include "m_bgm.h"
+#include "libu64/gfxprint.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 /* Established GameCube source names for corresponding native message functions.
@@ -79,6 +81,25 @@ void func_800A49E8_jp(u16* dst, u16* mask);
 void func_800A4A84_jp(u16* dst, u16* mask, u8* enabled);
 
 /* Native message roles and controls; keep original linker identities. */
+#define mMsg_Set_client_actor_p func_8009D308_jp
+#define mMsg_Main_Cursol_Check_ControlCursol func_800A05A8_jp
+#define mMsg_Main_Cursol_Proc_ControlCursol func_800A21C0_jp
+#define mMsg_Main_Cursol_SetNextMessage_ControlCursol func_800A0A60_jp
+#define mMsg_MainSetup_Appear_wait func_800A27FC_jp
+#define mMsg_MainSetup_Wait func_800A289C_jp
+#define mMsg_MainSetup_Disappear_wait func_800A2948_jp
+#define mMsg_DrawWindowClientName func_800A2BB0_jp
+#define mMsg_DrawWindowTurnButton func_800A2C4C_jp
+#define mMsg_debug_draw func_800A332C_jp
+#define mMsg_Main_Cursol func_800A24D0_jp
+#define mMsg_request_main_index_fromCursol func_800A24A8_jp
+#define mMsg_Main_Appear_wait func_800A2784_jp
+#define mMsg_Main_Wait func_800A287C_jp
+#define mMsg_request_main_index_fromDisappear_wait func_800A28DC_jp
+enum { MSG_NATIVE_CONTROL_PREFIX = 0x7F, MSG_NATIVE_CONTROL_COUNT = 97 };
+extern s32 (*D_80107CB8_jp[MSG_NATIVE_CONTROL_COUNT])(MessageWindow*, s32*);
+extern char RO_STR_80117290_jp[];
+
 #define mMsg_sound_voice_mode func_8009FCB8_jp
 #define mMsg_Main_Appear func_8009FF68_jp
 #define mMsg_request_main_index_fromNormal func_800A01C8_jp
@@ -1161,7 +1182,14 @@ s32 func_800A054C_jp(MessageWindow* window) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A05A8_jp.s")
+s32 mMsg_Main_Cursol_Check_ControlCursol(MessageWindow* window, s32 index) {
+    u8* data = (u8*)(window->messageData + 1);
+    s32 code = data[index];
+    if (code == MSG_NATIVE_CONTROL_PREFIX) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 mMsg_Main_Cursol_Last_ControlCursol(MessageWindow* window, s32* cursor) {
     window->savedCursor = *cursor;
@@ -1779,11 +1807,24 @@ s32 mMsg_Main_Cursol_GiveClose_ControlCursol(MessageWindow* window, s32* cursor)
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A21C0_jp.s")
+s32 mMsg_Main_Cursol_Proc_ControlCursol(MessageWindow* window, s32* cursor) {
+    u8* data = (u8*)(window->messageData + 1);
+    u8* control = data + *cursor;
+    s32 prefix = control[0];
+    if (prefix == MSG_NATIVE_CONTROL_PREFIX) {
+        s32 type = control[1];
+        if (type < 0 || type >= MSG_NATIVE_CONTROL_COUNT || D_80107CB8_jp[type] == NULL) {
+            return 0;
+        } else {
+            return D_80107CB8_jp[type](window, cursor);
+        }
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A223C_jp.s")
 
-void func_800A24A8_jp(MessageWindow* window, s32 result) {
+void mMsg_request_main_index_fromCursol(MessageWindow* window, s32 result) {
     if (result == 0) {
         func_8009D640_jp(window, 0, 5);
     }
@@ -1792,8 +1833,8 @@ void func_800A24A8_jp(MessageWindow* window, s32 result) {
 s32 func_800A223C_jp(MessageWindow*);
 void func_800A3190_jp(MessageWindow*, struct Game_Play*);
 
-void func_800A24D0_jp(MessageWindow* window, struct Game_Play* play) {
-    func_800A24A8_jp(window, func_800A223C_jp(window));
+void mMsg_Main_Cursol(MessageWindow* window, struct Game_Play* play) {
+    mMsg_request_main_index_fromCursol(window, func_800A223C_jp(window));
     func_800A3190_jp(window, play);
     if (window->mainIndex != 3) {
         window->flags &= ~0x100;
@@ -1867,7 +1908,7 @@ void mMsg_MainSetup_Disappear(MessageWindow* window, struct Game_Play* play) {
 void func_8009FCB8_jp(MessageWindow*);
 s32 func_8009FE90_jp(MessageWindow*, struct Game_Play*);
 
-void func_800A2784_jp(MessageWindow* window, struct Game_Play* play) {
+void mMsg_Main_Appear_wait(MessageWindow* window, struct Game_Play* play) {
     if (!(window->flags & 4)) {
         window->flags |= 4;
         func_8009F9F8_jp();
@@ -1878,26 +1919,58 @@ void func_800A2784_jp(MessageWindow* window, struct Game_Play* play) {
     func_800A3190_jp(window, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A27FC_jp.s")
+void mMsg_MainSetup_Appear_wait(MessageWindow* window, Game_Play* play UNUSED) {
+    if (window->requestData1 & 1) {
+        func_8009E344_jp(window);
+    }
+    window->lastMainIndex = window->requestData0;
+    window->mainIndex = 5;
+    window->drawFlag = TRUE;
+    window->flags &= ~4;
+    window->requestedMainIndex = -1;
+    window->requestedPriority = 4;
+    window->windowScale = 0.0f;
+    window->textScale = 0.0f;
+    window->timer = 0.0f;
+}
 
-void func_800A287C_jp(MessageWindow* window, struct Game_Play* play) {
+void mMsg_Main_Wait(MessageWindow* window, struct Game_Play* play) {
     func_800A3190_jp(window, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A289C_jp.s")
+void mMsg_MainSetup_Wait(MessageWindow* window, Game_Play* play UNUSED) {
+    window->lastMainIndex = window->requestData0;
+    window->mainIndex = 6;
+    window->drawFlag = FALSE;
+    window->windowScale = 0.0f;
+    window->textScale = 0.0f;
+    window->timer = 0.0f;
+    window->requestedMainIndex = -1;
+    window->requestedPriority = 4;
+}
 
-void func_800A28DC_jp(MessageWindow* window, s32 result) {
+void mMsg_request_main_index_fromDisappear_wait(MessageWindow* window, s32 result) {
     if (result != 0) {
         func_8009D530_jp(window, window->lastMainIndex, 5);
     }
 }
 
 void mMsg_Main_Disappear_wait(MessageWindow* window, struct Game_Play* play) {
-    func_800A28DC_jp(window, func_800A2588_jp(window, play));
+    mMsg_request_main_index_fromDisappear_wait(window, func_800A2588_jp(window, play));
     func_800A3190_jp(window, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2948_jp.s")
+void mMsg_MainSetup_Disappear_wait(MessageWindow* window, Game_Play* play UNUSED) {
+    window->lastMainIndex = window->requestData0;
+    window->mainIndex = 7;
+    window->drawFlag = TRUE;
+    window->windowScale = 1.0f;
+    window->textScale = 1.0f;
+    window->timer = 0.0f;
+    func_8009FA18_jp();
+    window->requestedMainIndex = -1;
+    window->requestedPriority = 4;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A29B0_jp.s")
 
@@ -1907,9 +1980,21 @@ void func_800A2AB0_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2AD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2BB0_jp.s")
+void mMsg_DrawWindowClientName(MessageWindow* window, Game* game, s32 mode) {
+    char name[ANIMAL_NAME_LEN];
+    mNpc_GetNpcWorldName(name, (Npc*)window->speaker);
+    mFont_SetLineStrings_AndSpace(game, name, window->speakerNameLength, window->nameplateX, window->nameplateY,
+        window->speakerNameColor.r, window->speakerNameColor.g, window->speakerNameColor.b, window->speakerNameColor.a,
+        FALSE, FALSE, TRUE, 1.0f, 1.0f, mode);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2C4C_jp.s")
+void mMsg_DrawWindowTurnButton(MessageWindow* window, Game* game, s32 mode) {
+    if (window->showContinueButton != FALSE && window->lockContinue == FALSE) {
+        mFont_SetMarkChar(game, 3, 257.0f, 136.0f,
+            window->continueButtonColor.r, window->continueButtonColor.g, window->continueButtonColor.b,
+            window->continueButtonColor.a, FALSE, 1.0f, 1.0f, mode);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2CE4_jp.s")
 
@@ -1961,7 +2046,13 @@ void func_800A3304_jp(struct Game_Play* play) {
     mChoice_dt(&B_801425C0_jp, (struct Game*)play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A332C_jp.s")
+void mMsg_debug_draw(gfxprint* printer) {
+    if (B_80142410_jp.messageData != NULL) {
+        gfxprint_color(printer, 245, 255, 250, 255);
+        gfxprint_locate8x8(printer, 3, 6);
+        gfxprint_printf(printer, RO_STR_80117290_jp, B_80142410_jp.messageData->messageId);
+    }
+}
 
 void func_800A31D8_jp(MessageWindow*, struct Game_Play*);
 
