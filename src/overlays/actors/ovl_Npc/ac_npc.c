@@ -1282,7 +1282,7 @@ void func_80977970_jp(NpcFrameCollisionView* npc, Game_Play* play) {
     s32 unusedStack; /* Retain the original IDO stack layout. */
     ClObjPipe* collider;
 
-    func_80975954_jp(&npc->actor);
+    func_80975954_jp((NpcRangeView*)npc);
     func_80977644_jp(&npc->actor);
     func_809774DC_jp((Npc*)&npc->actor);
     func_8097755C_jp(&npc->actor);
@@ -1685,7 +1685,7 @@ void aNPC_act_greeting_approach(Npc* npc, Game_Play* play) {
 }
 
 void aNPC_act_greeting_wait(Npc* npc, Game_Play* play) {
-    Npc* pal = npc->palActor;
+    Npc* pal = (Npc*)npc->palActor;
     if (pal->actionStep == 2) {
         aNPC_act_greeting_chg_step(pal, aNPC_get_greeting_step(&pal->actor));
         aNPC_act_greeting_chg_step(npc, aNPC_get_greeting_step(&npc->actor));
@@ -1702,7 +1702,7 @@ void aNPC_act_greeting_chg_cloth(Npc* npc, Game_Play* play) {
 }
 
 void aNPC_act_greeting_main_proc(Npc* npc, Game_Play* play) {
-    Npc* pal = npc->palActor;
+    Npc* pal = (Npc*)npc->palActor;
     if (pal == NULL) {
         func_8097965C_jp(npc);
     } else if (pal->palActor != &npc->actor) {

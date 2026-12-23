@@ -92,7 +92,7 @@ void aAp_GroundFriction(Airplane* this, Game_Play* game_play) {
             this->speed = 0.0f;
             if (this->groundTimer >= 5) {
                 this->groundTimer = 0;
-                common_data.clip.unk_090->unk_00(1, this->actor.world.pos, 1, this->actor.world.rot.y, game_play,
+                common_data.clip.unk_090->unk_00(1, this->actor.world.pos, 1, this->actor.world.rot.y, &game_play->state,
                                                  this->actor.fgName, 0, 8);
             }
             this->groundTimer++;
@@ -202,7 +202,7 @@ void aAp_FallFlyMove(Airplane* this, Game_Play* game_play) {
     aAp_RubberMove(&this->speed, 5.0f, 0.02f);
     this->actor.world.pos.y -= 0.15f;
     if (this->actor.colCheck.colResult.onGround) {
-        common_data.clip.unk_090->unk_00(1, this->actor.world.pos, 1, this->actor.world.rot.y, game_play,
+        common_data.clip.unk_090->unk_00(1, this->actor.world.pos, 1, this->actor.world.rot.y, &game_play->state,
                                          this->actor.fgName, 0, 8);
         this->state = Ap_STATE_STOP_FLY_MOVE;
     }
@@ -213,7 +213,7 @@ void aAp_FallFlyMove2(Airplane* this, Game_Play* game_play) {
     aAp_RubberMove(&this->speed, 10.0f, 0.02f);
     this->actor.world.pos.y -= 0.15f;
     if (this->actor.colCheck.colResult.onGround) {
-        common_data.clip.unk_090->unk_00(1, this->actor.world.pos, 1, this->actor.world.rot.y, game_play,
+        common_data.clip.unk_090->unk_00(1, this->actor.world.pos, 1, this->actor.world.rot.y, &game_play->state,
                                          this->actor.fgName, 0, 8);
         this->state = Ap_STATE_STOP_FLY_MOVE;
     }

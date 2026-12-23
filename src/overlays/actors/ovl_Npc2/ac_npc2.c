@@ -1058,7 +1058,7 @@ void func_80999634_jp(NpcFrameCollisionView* npc, Game_Play* play) {
     s32 unusedStack; /* Retain the original IDO stack layout. */
     ClObjPipe* collider;
 
-    func_80997E78_jp(&npc->actor);
+    func_80997E78_jp((NpcRangeView*)npc);
     aNPC_set_body_angle(&npc->actor);
     func_8099937C_jp((NpcFollowTimerView*)&npc->actor);
     Actor_world_to_eye(&npc->actor, npc->eyeOffset);

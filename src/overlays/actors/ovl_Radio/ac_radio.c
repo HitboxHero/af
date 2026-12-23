@@ -74,7 +74,7 @@ void aRAD_wait(Radio* this, Game_Play* game_play) {
                          this->structureActor.actor.world.pos.z, 0);
         Matrix_Position(&offsetLocal, &offsetWorld);
         Matrix_pull();
-        common_data.clip.unk_090->unk_00(0x20, offsetWorld, 1, DEG_TO_BINANG(135), game_play, 0x582B, 1, 0);
+        common_data.clip.unk_090->unk_00(0x20, offsetWorld, 1, DEG_TO_BINANG(135), &game_play->state, 0x582B, 1, 0);
     }
     this->structureActor.unk_2B8 += 1;
 }

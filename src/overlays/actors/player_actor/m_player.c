@@ -1320,7 +1320,7 @@ void func_808B7E6C_jp(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
 
     if (func_808B5844_jp(&player->skeletonInfo0.frameControl, 12.0f)) {
-        common_data.clip.unk_090->unk_00(0x3E, actor->world.pos, 2, actor->shape.rot.y, (Game_Play*)game,
+        common_data.clip.unk_090->unk_00(0x3E, actor->world.pos, 2, actor->shape.rot.y, game,
                                        0xFFFF, actor->colCheck.colResult.unk5, 1);
     }
 }

@@ -304,7 +304,7 @@ void aHG_actor_move(Actor* thisx, Game_Play* game_play) {
     } else if (common_data.clip.myRoomClip != NULL) {
         if (this->processIndex != 2 && this->unk_190 == 0xFF) {
             if (common_data.clip.myRoomClip->unk_68(&this->actor.world.pos)) {
-                common_data.clip.unk_090->unk_00(0x5F, this->actor.world.pos, 1, 0, game_play, 0, 0, 0);
+                common_data.clip.unk_090->unk_00(0x5F, this->actor.world.pos, 1, 0, &game_play->state, 0, 0, 0);
                 mCkRh_CalcCanLookGokiCount(-1);
                 sAdo_OngenTrgStart(0x5B, &this->actor.world.pos);
                 aHG_setup_action(this, 2, game_play);
@@ -324,7 +324,7 @@ void aHG_actor_move(Actor* thisx, Game_Play* game_play) {
 
     if (this->unk_190 == 0xFF && this->processIndex != 2) {
         if (this->actor.colCheck.colResult.unk9 || this->actor.colCheck.colResult.unk10) {
-            common_data.clip.unk_090->unk_00(0x5F, this->actor.world.pos, 1, 0, game_play, 0, 0, 0);
+            common_data.clip.unk_090->unk_00(0x5F, this->actor.world.pos, 1, 0, &game_play->state, 0, 0, 0);
             mCkRh_CalcCanLookGokiCount(-1);
             sAdo_OngenTrgStart(0x5B, &this->actor.world.pos);
             aHG_setup_action(this, 2, game_play);
@@ -340,7 +340,7 @@ void aHG_actor_move(Actor* thisx, Game_Play* game_play) {
         if (this->actor.params == 2 ||
             (this->unk_190 == 0xFF && player->actor.speed != 0.0f && this->actor.xzDistToPlayer < 9.0f &&
              this->actor.world.pos.y == this->actor.home.pos.y)) {
-            common_data.clip.unk_090->unk_00(0x5F, this->actor.world.pos, 1, 0, game_play, 0, 0, 0);
+            common_data.clip.unk_090->unk_00(0x5F, this->actor.world.pos, 1, 0, &game_play->state, 0, 0, 0);
             mCkRh_CalcCanLookGokiCount(-1);
             sAdo_OngenTrgStart(0x5B, &this->actor.world.pos);
             aHG_setup_action(this, 2, game_play);

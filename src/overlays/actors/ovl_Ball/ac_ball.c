@@ -540,7 +540,7 @@ void aBALL_process_ground(Ball* this, Game_Play* game_play) {
                 var_v0 = 0;
             }
 
-            common_data.clip.unk_090->unk_00(0x33, this->actor.world.pos, 1, this->actor.world.rot.y, game_play,
+            common_data.clip.unk_090->unk_00(0x33, this->actor.world.pos, 1, this->actor.world.rot.y, &game_play->state,
                                              this->actor.fgName, 0, var_v0);
         }
     }
@@ -580,7 +580,7 @@ void aBALL_set_spd_relations_in_water(Ball* this, Game_Play* game_play) {
     if (this->waterTimer < 0x20) {
         if ((!(game_play->state.frameCounter & 3) && (this->waterTimer < 0x10)) ||
             !(game_play->state.frameCounter & 7)) {
-            common_data.clip.unk_090->unk_00(0x45, this->actor.world.pos, 1, this->actor.world.rot.y, game_play,
+            common_data.clip.unk_090->unk_00(0x45, this->actor.world.pos, 1, this->actor.world.rot.y, &game_play->state,
                                              this->actor.fgName, 1, 0);
         }
         this->waterTimer++;
@@ -732,10 +732,10 @@ void aBALL_status_check(Ball* this, Game_Play* game_play) {
                 common_data.clip.unk_0A8->unk_0C(&this->actor.world.pos, 20.0f, 0);
             }
             this->collider.attribute.dim.unk_2 = 0xA;
-            common_data.clip.unk_090->unk_00(0x3A, this->actor.world.pos, 1, 0, game_play, this->actor.fgName, 1, 0);
+            common_data.clip.unk_090->unk_00(0x3A, this->actor.world.pos, 1, 0, &game_play->state, this->actor.fgName, 1, 0);
 
             for (i = 2; i < 6; i++) {
-                common_data.clip.unk_090->unk_00(0x3B, this->actor.world.pos, 1, this->actor.world.rot.y, game_play,
+                common_data.clip.unk_090->unk_00(0x3B, this->actor.world.pos, 1, this->actor.world.rot.y, &game_play->state,
                                                  this->actor.fgName, 0, i | 0x3000);
             }
         }

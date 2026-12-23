@@ -51,7 +51,7 @@ void aNMJ5_actor_ct(Actor* actorx, Game_Play* game_play) {
         majin5_actor->demo_flg = -1;
         majin5_actor->actor.world.pos.x = majin5_actor->actor.home.pos.x - 80.0f;
         majin5_actor->actor.world.pos.z = majin5_actor->actor.home.pos.z + 480.0f;
-        ((NpcMajin5EffectMakeProc)common_data.clip.unk_090->unk_00)(0x5E, majin5_actor->actor.world.pos, 3, 31000,
+        common_data.clip.unk_090->unk_00(0x5E, majin5_actor->actor.world.pos, 3, 31000,
                                                  &game_play->state, 0xFFFF, 0, 0);
     }
 }

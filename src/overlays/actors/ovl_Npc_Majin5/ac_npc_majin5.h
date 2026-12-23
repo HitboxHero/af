@@ -13,8 +13,6 @@ typedef void (*Npc_Majin5ActionFunc)(struct Npc_Majin5*, struct Game_Play*);
 
 typedef void (*NpcMajin5ThinkProc)(struct Npc_Majin5*, struct Game_Play*, s32);
 typedef void (*NpcMajin5AnimationInitProc)(Actor*, s32, s32);
-typedef void (*NpcMajin5EffectMakeProc)(s32 effect_id, xyz_t position, s32 prio, s16 angle,
-                                       struct Game* game, u16 item_name, s16 arg0, s16 arg1);
 
 typedef struct NpcMajin5Request {
     /* 0x00 */ u8 act_priority;

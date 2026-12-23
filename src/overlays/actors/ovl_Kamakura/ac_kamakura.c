@@ -78,7 +78,7 @@ s32 aKKR_check_player(Actor* thisx, Game_Play* play) {
 
 void func_80A05690_jp(Actor* thisx, Game_Play* play) {
     xyz_t pos;
-    if (get_player_actor_withoutCheck(gamePT)->unk_122C(gamePT) == thisx) {
+    if (get_player_actor_withoutCheck((Game_Play*)gamePT)->unk_122C((Game_Play*)gamePT) == thisx) {
         func_80A054F4_jp(thisx, play);
         goto_other_scene(play, &D_80A05BBC_jp, 1);
     } else if (aKKR_check_player(thisx, play)) {
