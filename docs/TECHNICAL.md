@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`7f0dbc5bcd5ecd56361a2cd2175ac1b4e5b4c2cd`](https://github.com/HitboxHero/af/commit/7f0dbc5bcd5ecd56361a2cd2175ac1b4e5b4c2cd) on `ai-decomp` matched **758,176 / 2,515,744 code bytes**. The generated report gives 30.1372%, which the README badge rounds to 30.14%.
+On December 22, 2026, the verified Japanese build of [`f9eb4e80855986bc9b1e851e04f98ce9938ea7cc`](https://github.com/HitboxHero/af/commit/f9eb4e80855986bc9b1e851e04f98ce9938ea7cc) on `ai-decomp` matched **759,904 / 2,515,744 code bytes**. The generated report gives 30.2059%, which the README badge rounds to 30.21%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/spawn-manager-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/artist-kabu-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
