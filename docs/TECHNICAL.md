@@ -74,11 +74,11 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`826dca15cebfc6ca9ec1f68a69f00389403e7392`](https://github.com/HitboxHero/af/commit/826dca15cebfc6ca9ec1f68a69f00389403e7392) on `ai-decomp` matched **881,676 / 2,515,744 code bytes**. The generated report gives 35.0463%, which the README badge rounds to 35.05%. The separately sized C-function-body count is 868,264 bytes (34.51%), including 44,892 bytes of library C.
+On December 23, 2026, the verified Japanese build of [`1b81805574b6ff21e37827121f997c1a5d73ee79`](https://github.com/HitboxHero/af/commit/1b81805574b6ff21e37827121f997c1a5d73ee79) on `ai-decomp` matched **882,884 / 2,515,744 code bytes**. The generated report gives 35.09435%, which the README badge rounds to 35.09%. The separately sized C-function-body count is 869,472 bytes (34.56%), including 44,892 bytes of library C.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/reserve-train-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`. Run `python3 tools/measure_c_function_bodies.py build/reserve-train-native-report.json` for the conservative C-body count.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/mushroom-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`. Run `python3 tools/measure_c_function_bodies.py build/mushroom-native-report.json` for the conservative C-body count.
 
-Four additional native functions (900 instruction bytes) cover reserve-sign message setup and train steam effects, rear-car motion, and actor deletion. The original N64 message IDs, timing and signed block-coordinate checks are preserved. Both complete ROMs were compared to the originals. The aggregate independent audit verified 2,837 of 2,837 reconstructed functions since 25%, totaling 252,356 instruction bytes, with zero exceptions or added inline assembly.
+Eight additional native functions (1,208 instruction bytes) cover masked item placement, item-bit counting, mushroom timestamp conversion, mushroom-season event checks, clearable mushroom counting, and randomized mushroom placement. Native saved time layout and original item counts are preserved. Both complete ROMs were compared to the originals. The independent aggregate audit verified 2,845 of 2,845 reconstructed functions since 25%, totaling 253,564 instruction bytes, with zero exceptions or added inline assembly.
 
 ### Clean extraction and conservative C-body measurement
 
