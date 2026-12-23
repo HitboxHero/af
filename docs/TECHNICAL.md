@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`ad3dd323e0b4992c0b86a3147d28c502e421fc24`](https://github.com/HitboxHero/af/commit/ad3dd323e0b4992c0b86a3147d28c502e421fc24) on `ai-decomp` matched **796,572 / 2,515,744 code bytes**. The generated report gives 31.6635%, which the README badge rounds to 31.66%.
+On December 23, 2026, the verified Japanese build of [`be4772760591d298fca3baee5353eed14a95a1c9`](https://github.com/HitboxHero/af/commit/be4772760591d298fca3baee5353eed14a95a1c9) on `ai-decomp` matched **801,028 / 2,515,744 code bytes**. The generated report gives 31.8406%, which the README badge rounds to 31.84%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-fishing-scoop-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-scoop-talk-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
