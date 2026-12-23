@@ -2,6 +2,7 @@
 #include "m_common_data.h"
 #include "m_field_info.h"
 #include "m_kankyo.h"
+#include "libc64/qrand.h"
 #include "overlays/actors/ovl_Set_Manager/ac_set_manager.h"
 
 #include "overlays/managers/spawn_manager.h"
@@ -116,7 +117,25 @@ s32 func_8092E3B4_jp(u8 area, s32* block) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E5F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E920_jp.s")
+/* Native special fish type 0x1F: excluded during the daytime period 9-15. */
+s32 func_8092E920_jp(s32 hour) {
+    s16 weather = mEnv_NowWeather();
+    f32 rate = 0.0f;
+
+    if (hour >= 21 || hour < 4) {
+        rate = 10.0f;
+    } else if (hour >= 4 && hour < 9) {
+        rate = 10.0f;
+    } else if (hour >= 9 && hour < 16) {
+        return FALSE;
+    } else if (hour >= 16 && hour < 21) {
+        rate = 10.0f;
+    }
+    if (fqrand() * rate < 1.0f && (weather == 1 || weather == 2)) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 func_8092EA18_jp(Set_Manager* manager, s32 month, s32 day, s32 hour) {
     if (func_8092E920_jp(hour)) return 0x1F;
