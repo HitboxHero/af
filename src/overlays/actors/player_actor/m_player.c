@@ -1,4 +1,7 @@
 #include "m_player.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "sys_math3d.h"
 #include "m_player_lib.h"
 #include "game.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -2848,25 +2851,169 @@ s32 func_808BF360_jp(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF494_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF6C8_jp.s")
+/* Native player draw and wash-car view, checked against N64 offsets.
+ * The remainder of Player is intentionally not redefined here.
+ */
+enum {
+    PLAYER_DRAW_JOINT_COUNT = 26,
+    PLAYER_WASH_CAR_STATE = 82,
+    PLAYER_WASH_CAR_EFFECT = 0x1E
+};
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF77C_jp.s")
+typedef struct Player_MainWashCar {
+    s32 animationIndex;
+    s32 changeAnimation;
+    s32 counter;
+    xyz_t returnPosition;
+    s16 returnAngle;
+    u8 unk_1A[2];
+    Actor* controlActor;
+    s32 returnOrder;
+    s32 effectFlag;
+} Player_MainWashCar;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF7E8_jp.s")
+typedef struct Player_RequestWashCar {
+    xyz_t carPosition;
+    xyz_t originalPosition;
+    s16 originalAngle;
+    Actor* parentActor;
+} Player_RequestWashCar;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF824_jp.s")
+typedef struct PlayerDrawWashView {
+    /* 0x0000 */ Actor actor;
+    /* 0x0174 */ SkeletonInfoR skeletonInfo0;
+    /* 0x01E4 */ u8 unk_01E4[0xD10 - 0x1E4];
+    /* 0x0D10 */ Player_MainWashCar washCar;
+    /* 0x0D38 */ u8 unk_0D38[0x20];
+    /* 0x0D58 */ Player_RequestWashCar requestWashCar;
+    /* 0x0D78 */ u8 unk_0D78[0x1024 - 0xD78];
+    /* 0x1024 */ xyz_t headPosition;
+    /* 0x1030 */ xyz_t feelPosition;
+    /* 0x103C */ xyz_t rightHandPosition;
+    /* 0x1048 */ xyz_t leftHandPosition;
+    /* 0x1054 */ MtxF rightHandMatrix;
+    /* 0x1094 */ MtxF leftHandMatrix;
+    /* 0x10D4 */ xyz_t rightFootPosition;
+    /* 0x10E0 */ xyz_t leftFootPosition;
+    /* 0x10EC */ s_xyz rightFootAngle;
+    /* 0x10F2 */ s_xyz leftFootAngle;
+    /* 0x10F8 */ s32 drawEffectIndex;
+    /* 0x10FC */ u8 unk_10FC[0x1C];
+    /* 0x1118 */ s32 itemMatrixSet;
+    /* 0x111C */ u8 unk_111C[0x1A];
+    /* 0x1136 */ s_xyz headAngle;
+} PlayerDrawWashView;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF858_jp.s")
+typedef struct HandoverMatrixView {
+    Actor actor;
+    u8 unk_174[4];
+    MtxF itemMatrix;
+    s32 initMatrix;
+} HandoverMatrixView;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF890_jp.s")
+#define Player_actor_draw_Before_head func_808BF6C8_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF91C_jp.s")
+void Player_actor_draw_Before_head(Actor* actor, Game_Play* play UNUSED, SkeletonInfoR* kf UNUSED,
+                                        Gfx** gfx UNUSED, u8* flag UNUSED, s_xyz* rot, xyz_t* pos UNUSED) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    s_xyz* headAngle = &player->headAngle;
+
+    if (headAngle->x != 0 || headAngle->y != 0 || headAngle->z != 0) {
+        Matrix_push();
+        Matrix_mult(&MtxF_clear, MTXMODE_NEW);
+        Matrix_softcv3_mult(&ZeroVec, rot);
+        Matrix_RotateX(headAngle->x, MTXMODE_APPLY);
+        Matrix_RotateY(headAngle->y, MTXMODE_APPLY);
+        Matrix_to_rotate2_new(get_Matrix_now(), rot, 0);
+        Matrix_pull();
+    }
+}
+
+#define Player_actor_draw_Before func_808BF77C_jp
+typedef void (*PlayerDrawJointProc)(Actor*, Game_Play*, SkeletonInfoR*, Gfx**, u8*, s_xyz*, xyz_t*);
+extern PlayerDrawJointProc D_808DF8A0_jp[];
+s32 Player_actor_draw_Before(Game_Play* play, SkeletonInfoR* kf, s32 joint, Gfx** gfx,
+                             u8* flag, void* arg, s_xyz* rot, xyz_t* pos) {
+    Actor* actor = (Actor*)arg;
+
+    if (joint >= 0 && joint < PLAYER_DRAW_JOINT_COUNT && D_808DF8A0_jp[joint] != NULL) {
+        D_808DF8A0_jp[joint](actor, play, kf, gfx, flag, rot, pos);
+    }
+    return TRUE;
+}
+
+#define Player_actor_draw_After_Culc_FootMarkPos func_808BF7E8_jp
+
+void Player_actor_draw_After_Culc_FootMarkPos(xyz_t* pos, s_xyz* rot) {
+    Matrix_Position_Zero(pos);
+    Matrix_to_rotate_new(get_Matrix_now(), rot, 0);
+}
+
+#define Player_actor_draw_After_head func_808BF824_jp
+
+void Player_actor_draw_After_head(Actor* actor, Game_Play* play UNUSED, SkeletonInfoR* kf UNUSED,
+                                        Gfx** gfx UNUSED, u8* flag UNUSED, s_xyz* rot UNUSED, xyz_t* pos UNUSED) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    Matrix_Position_Zero(&player->headPosition);
+}
+
+#define Player_actor_draw_After_Lfoot3 func_808BF858_jp
+
+void Player_actor_draw_After_Lfoot3(Actor* actor, Game_Play* play UNUSED, SkeletonInfoR* kf UNUSED,
+                                        Gfx** gfx UNUSED, u8* flag UNUSED, s_xyz* rot UNUSED, xyz_t* pos UNUSED) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    Player_actor_draw_After_Culc_FootMarkPos(&player->leftFootPosition, &player->leftFootAngle);
+}
+
+#define Player_actor_draw_After_Larm2 func_808BF890_jp
+
+void Player_actor_draw_After_Larm2(Actor* actor, Game_Play* play UNUSED, SkeletonInfoR* kf UNUSED,
+                                        Gfx** gfx UNUSED, u8* flag UNUSED, s_xyz* rot UNUSED, xyz_t* pos UNUSED) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+
+    if (player->itemMatrixSet) {
+        HandoverMatrixView* item = (HandoverMatrixView*)common_data.clip.handoverClip->actor;
+        if (item != NULL) {
+            Matrix_get(&item->itemMatrix);
+            item->initMatrix = TRUE;
+        }
+        player->itemMatrixSet = FALSE;
+    }
+    Matrix_Position_VecX(1100.0f, &player->leftHandPosition);
+    Matrix_get(&player->leftHandMatrix);
+}
+
+#define Player_actor_draw_After_Rfoot3 func_808BF91C_jp
+
+void Player_actor_draw_After_Rfoot3(Actor* actor, Game_Play* play UNUSED, SkeletonInfoR* kf UNUSED,
+                                        Gfx** gfx UNUSED, u8* flag UNUSED, s_xyz* rot UNUSED, xyz_t* pos UNUSED) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    Player_actor_draw_After_Culc_FootMarkPos(&player->rightFootPosition, &player->rightFootAngle);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF954_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BFA84_jp.s")
+#define Player_actor_draw_After_hand func_808BFA84_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BFAC4_jp.s")
+/* Unlike the later GameCube callback, N64 only records position and matrix. */
+void Player_actor_draw_After_hand(Actor* actor, Game_Play* play UNUSED, SkeletonInfoR* kf UNUSED,
+                                        Gfx** gfx UNUSED, u8* flag UNUSED, s_xyz* rot UNUSED, xyz_t* pos UNUSED) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    Matrix_Position_Zero(&player->rightHandPosition);
+    Matrix_get(&player->rightHandMatrix);
+}
+
+#define Player_actor_draw_After func_808BFAC4_jp
+extern PlayerDrawJointProc D_808DF908_jp[];
+s32 Player_actor_draw_After(Game_Play* play, SkeletonInfoR* kf, s32 joint, Gfx** gfx,
+                             u8* flag, void* arg, s_xyz* rot, xyz_t* pos) {
+    Actor* actor = (Actor*)arg;
+
+    if (joint >= 0 && joint < PLAYER_DRAW_JOINT_COUNT && D_808DF908_jp[joint] != NULL) {
+        D_808DF908_jp[joint](actor, play, kf, gfx, flag, rot, pos);
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BFB30_jp.s")
 
@@ -8500,19 +8647,88 @@ void Player_actor_main_Release_creature(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRelease_creature(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7904_jp.s")
+#define Player_actor_request_main_wash_car_all func_808D7904_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D79BC_jp.s")
+s32 Player_actor_request_main_wash_car_all(Game* game, const xyz_t* carPosition, const xyz_t* originalPosition,
+                                          s16 originalAngle, Actor* parentActor, s32 priority) {
+    if (func_808B8874_jp(game, PLAYER_WASH_CAR_STATE, priority)) {
+        PlayerDrawWashView* player = (PlayerDrawWashView*)get_player_actor_withoutCheck((Game_Play*)game);
+        Player_RequestWashCar* request = &player->requestWashCar;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7A7C_jp.s")
+        func_808B3334_jp((Game_Play*)game, PLAYER_WASH_CAR_STATE, priority);
+        request->carPosition = *carPosition;
+        request->originalPosition = *originalPosition;
+        request->parentActor = parentActor;
+        request->originalAngle = originalAngle;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+#define Player_actor_setup_main_Wash_car func_808D79BC_jp
+extern void func_808B4A44_jp(Actor*, Game*, s32, s32, f32, f32, f32, f32, s32, s32);
+void Player_actor_setup_main_Wash_car(Actor* actor, Game* game) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    Player_RequestWashCar* request = &player->requestWashCar;
+    Player_MainWashCar* state = &player->washCar;
+
+    actor->world.pos = request->carPosition;
+    state->returnPosition = request->originalPosition;
+    state->returnAngle = request->originalAngle;
+    state->controlActor = request->parentActor;
+    state->animationIndex = 0;
+    state->changeAnimation = 0;
+    state->counter = 0;
+    state->returnOrder = FALSE;
+    state->effectFlag = FALSE;
+    actor->shape.rot.y = 0;
+    actor->world.rot.y = actor->shape.rot.y;
+    func_808B4A44_jp(actor, game, 0x62, 0x62, 1.0f, 1.0f, 0.0f, 0.0f, 0, 0);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+}
+
+#define Player_actor_settle_main_Wash_car func_808D7A7C_jp
+
+void Player_actor_settle_main_Wash_car(Actor* actor, Game* game UNUSED) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    Player_MainWashCar* state = &player->washCar;
+
+    actor->world.pos = state->returnPosition;
+    actor->world.rot.y = actor->shape.rot.y = state->returnAngle;
+    common_data.clip.unk_090->effect_kill_proc(PLAYER_WASH_CAR_EFFECT, 0xFFFF);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7ADC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7C0C_jp.s")
+#define Player_actor_SetEffect_Wash_car func_808D7C0C_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7C74_jp.s")
+void Player_actor_SetEffect_Wash_car(Actor* actor, f32 frame) {
+    if (func_808B5698_jp(actor, frame) == FALSE) {
+        PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+        if (player->washCar.changeAnimation == FALSE) {
+            player->washCar.effectFlag = TRUE;
+        }
+    } else {
+        common_data.clip.unk_090->effect_kill_proc(PLAYER_WASH_CAR_EFFECT, 0xFFFF);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7CAC_jp.s")
+#define Player_actor_SearchAnimation_Wash_car func_808D7C74_jp
+void Player_actor_SearchAnimation_Wash_car(Actor* actor, f32 frame) {
+    func_808B5698_jp(actor, frame);
+    Player_actor_SetEffect_Wash_car(actor, frame);
+}
+
+#define Player_actor_request_proc_index_fromWash_car func_808D7CAC_jp
+
+void Player_actor_request_proc_index_fromWash_car(Actor* actor, Game* game) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    s32 returnOrder = player->washCar.returnOrder;
+    if (returnOrder) {
+        func_808B3648_jp(actor);
+        Player_actor_request_main_tired_all(game, 19);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7CE8_jp.s")
 
