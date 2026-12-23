@@ -339,7 +339,18 @@ s32 func_809C9768_jp(Npc_Rcn_Guide2* guide) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C978C_jp.s")
+s32 func_809C978C_jp(Npc_Rcn_Guide2* guide) {
+    extern s32 func_800BBD90_jp(QuestErrand*);
+    QuestErrand* errand = mQst_GetFirstJobData();
+    s32 result = 0x16;
+
+    if (func_800BBD90_jp(errand) == TRUE) {
+        result = 0x17;
+    } else if (guide->canAskAgain == TRUE) {
+        result = 0x2B;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C97EC_jp.s")
 

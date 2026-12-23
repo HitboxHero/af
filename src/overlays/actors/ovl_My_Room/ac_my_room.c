@@ -1401,7 +1401,11 @@ u8 aMR_JudgeStickFull(s32 direct, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E190_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E204_jp.s")
+f32 func_8093E204_jp(const xyz_t* p0, const xyz_t* p1) {
+    f32 x = p0->x - p1->x;
+    f32 z = p0->z - p1->z;
+    return x*x + z*z;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093E234_jp.s")
 

@@ -1069,7 +1069,25 @@ s32 func_8095FEFC_jp(Event_Manager* manager, EventManagerControl* control) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809600C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809601AC_jp.s")
+extern void func_8095E49C_jp(s32 eventType);
+
+s32 func_809601AC_jp(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+
+    if (func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 9, 0)) {
+            func_80080000_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D1E0_jp(control, 6);
+        func_8095E49C_jp(0x2B);
+    }
+    return result;
+}
 
 s32 func_80960240_jp(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DFF0_jp(Event_Manager*, EventManagerControl*, u8);
