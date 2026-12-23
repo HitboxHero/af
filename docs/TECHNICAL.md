@@ -79,6 +79,33 @@ On December 23, 2026, the verified Japanese build of [`5cae4dfb058e3fc3b3fbe7e99
 To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/field-occupancy-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
+### Clean extraction and conservative C-body measurement
+
+An independent audit of the earlier `4ee8bf6` checkpoint identified a fresh-extraction linker defect: `RO_STR_80117A80_jp` was emitted once in the remaining title-demo assembly function and once in the standalone title-demo rodata segment. On December 23, a separate private source-only checkout of `2a444bd` reproduced both definitions. The symbol declaration now specifies `force_not_migration:True`, preserving the existing standalone rodata and leaving the original reference and instructions intact.
+
+After the correction, a fresh extraction from the authorized original compressed ROM, compilation and link, followed by compression, all succeeded with the normal toolchain and checksum settings. Both complete outputs compared byte-for-byte with the original references. A separate comparison of all 318 linked project C objects against the previous incremental build found zero differences in text sections or text relocations. The ordinary report remained at 873,104 / 2,515,744 bytes. No ROM, compiler, build flags, checksum files or progress accounting were modified. The audit was a real fresh build, not a reuse of existing generated assembly or linked output.
+
+The ordinary matched-code percentage follows the upstream reporting convention. It is not exactly the percentage of original instructions recovered as C, because it credits some alignment and library assembly. To expose the distinction without changing the ordinary metric, the separate read-only measurement counts individually sized code symbols in linked C objects, excludes assembly fallback markers, and determines library archive member source languages from the actual built object files.
+
+```sh
+python3 -m mapfile_parser objdiff_report build/strict-report.json --version jp
+python3 tools/measure_c_function_bodies.py build/strict-report.json
+```
+
+At the December 23 clean build the conservative measurement was:
+
+| Classification | Bytes |
+|---|---:|
+| Project C-function bodies (7,420) | 814,800 |
+| Library C-function bodies | 44,892 |
+| Combined individually sized C bodies | **859,692 (34.1725%)** |
+| Library assembly (31 linked members) | 5,936 |
+| Remaining library C-section bytes outside individually sized function symbols | 5,972 |
+| Other credited project bytes | 1,504 |
+| Ordinary project matched-code measure | **873,104 (34.7056%)** |
+
+The strict count deliberately excludes unsized or otherwise unattributed bytes; they are not necessarily non-C or padding. The measurement was identical on the fresh and incremental builds. It complements the original instruction-range audit and full-ROM comparison; it is not a raw compiler-output audit, and byte identity cannot determine Nintendo's exact original source text. Compiler warnings, including incompatible pointer declarations, remain a source-quality backlog and must be resolved with native type/callsite evidence and exact ROM verification, not suppressed. Upstream CI does not independently certify this fork; clean builds should be repeated on a separate checkout at milestones and after extraction configuration changes.
+
 ### Independent matching audit
 
 After building the revision, run `python3 tools/verify_decomp_delta.py 86669aa` (the December 21 verified 25% milestone). The tool identifies assembly fallback pragmas removed since that revision, confirms each function has the original linked address and size, checks the absence of its NON_MATCHING marker, and compares every original function instruction against both locally extracted and rebuilt ROM bytes. It checks the full compressed and decompressed ROMs and flags added inline assembly. It does not change source, ROMs, or the progress metric.
