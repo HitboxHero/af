@@ -13,7 +13,7 @@ There is a decompilation project for the GameCube versions (*Animal Crossing*, e
 
 This fork builds upon the original [zeldaret/af](https://github.com/zeldaret/af) project, with additional matching decompilation work and longer-term goals for localization, bug fixes, and improvements inspired by the GameCube releases.
 
-**Fork progress snapshot (December 23, 2026)** — 895,148 / 2,515,744 matched code bytes (35.58%) under the standard project metric. A separate conservative count of individually sized C-function bodies is 881,736 bytes (35.05%), including library C. Both original ROMs matched in a clean extraction and rebuild on December 23. The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance).
+**Fork progress snapshot (December 23, 2026)** — 895,148 / 2,515,744 matched code bytes (35.58%) under the standard project metric. A separate conservative count of individually sized C-function bodies is 881,736 bytes (35.05%), including library C. Both original ROMs matched in a clean extraction and rebuild on December 23. The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance). The [matching and maintainability strategy](docs/DECOMP_MAINTAINABILITY.md) and [technical-debt register](docs/DECOMP_TECHNICAL_DEBT.md) track semantic work separately.
 
 ```diff
 - WARNING! -
