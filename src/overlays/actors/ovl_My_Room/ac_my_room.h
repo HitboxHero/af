@@ -55,10 +55,11 @@ typedef struct My_Room {
     /* 0x470 */ s32 recordPlaying;
     /* 0x474 */ s32 shopFlag;
     /* 0x478 */ s32 unk_478;
-    /* 0x47C */ u8 unk_47C[4];
+    /* 0x47C */ s32 emuRequestFlag;
     /* 0x480 */ s32 emuGameIndex;
     /* 0x484 */ s32 unk_484;
-    /* 0x488 */ u8 unk_488[0x4AC - 0x488];
+    /* 0x488 */ s32 emuSlot;
+    u8 unk_48C[0x4AC - 0x48C];
     /* 0x4AC */ s32 furnitureCount;
     /* 0x4B0 */ u8 unk_4B0[0x1E];
     s16 forceOpenDemoFlag;
