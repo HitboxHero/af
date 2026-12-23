@@ -15,13 +15,20 @@ import subprocess
 import sys
 
 
+def removed_fallback_paths(diff):
+    # Match a pragma on the changed line only. \s includes newlines and
+    # can mistake an unchanged context pragma after a deleted blank line
+    # for a removed fallback (or the reverse for an added blank line).
+    removed = re.findall(r'^-[ \t]*#pragma GLOBAL_ASM\("([^"]+)"\)', diff, re.M)
+    added = set(re.findall(r'^\+[ \t]*#pragma GLOBAL_ASM\("([^"]+)"\)', diff, re.M))
+    return [path for path in removed if path not in added]
+
+
 def audit(base):
     diff = subprocess.check_output(
         ["git", "diff", "--no-ext-diff", base, "--", "src"], text=True
     )
-    removed = re.findall(r'^-\s*#pragma GLOBAL_ASM\("([^"]+)"\)', diff, re.M)
-    added = set(re.findall(r'^\+\s*#pragma GLOBAL_ASM\("([^"]+)"\)', diff, re.M))
-    removed = [path for path in removed if path not in added]
+    removed = removed_fallback_paths(diff)
     nm = subprocess.check_output(
         ["mips-linux-gnu-nm", "-S", "build/animalforest-jp.elf"], text=True
     )
