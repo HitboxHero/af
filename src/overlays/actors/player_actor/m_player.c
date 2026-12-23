@@ -3043,7 +3043,26 @@ typedef struct PlayerReturnView {
     /* 0x0D58 */ Player_RequestReturnDemo returnRequest;
 } PlayerReturnView;
 
+/* Original overlapping requested-action fields at 0xD58. */
+typedef struct PlayerRequestView {
+    Actor actor;
+    u8 unk_0174[0xD58 - 0x174];
+    union {
+        struct {
+            s32 type;
+            s32 startDemo;
+        } outdoor;
+        struct {
+            s32 umbrellaFlag;
+            s32 label;
+        } demoWait;
+        s32 noticeNetAlreadyCollected;
+    } request;
+} PlayerRequestView;
+
 /* Original player startup and return-state routines; N64 state indices and timing retained. */
+#define Player_actor_request_main_demo_wait_all func_808D5848_jp
+#define Player_actor_request_main_notice_net func_808CD46C_jp
 #define Player_actor_request_main_dma func_808BFEB8_jp
 #define Player_actor_request_main_intro_all func_808C0188_jp
 #define Player_actor_request_main_refuse func_808C0408_jp
@@ -3105,7 +3124,7 @@ extern s32 func_808BF410_jp(Actor*, Game*);
 extern void func_808B846C_jp(Actor*, s32, f32, s32*, s32*);
 extern void func_808B4924_jp(Actor*, Game*, s32, s32, f32, f32, f32, f32, s32);
 extern s32 func_808C1064_jp(Game*, f32, s32, s32);
-extern s32 func_808D5848_jp(Game*, s32, s32, s32);
+extern s32 Player_actor_request_main_demo_wait_all(Game*, s32, s32, s32);
 extern s32 func_80060D58_jp(Game_Play*, s32);
 extern s32 Camera2_request_main_normal(Game_Play*, s32, s32);
 s32 Player_actor_request_main_dma(Game* game, s32 priority);
@@ -4401,7 +4420,18 @@ void Player_actor_main_Door(Actor* actor, Game* game) {
     func_808BF410_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C479C_jp.s")
+#define Player_actor_request_main_outdoor func_808C479C_jp
+
+s32 Player_actor_request_main_outdoor(Game* game, s32 type, s32 startDemo, s32 priority) {
+    if (func_808B8874_jp(game, 17, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        player->request.outdoor.type = type;
+        player->request.outdoor.startDemo = startDemo;
+        func_808B3334_jp((Game_Play*)game, 17, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4810_jp.s")
 
@@ -4443,7 +4473,16 @@ s32 Player_actor_request_main_invade(Game* game, s32 priority) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4AF8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4B24_jp.s")
+#define Player_actor_setup_main_Invade func_808C4B24_jp
+
+void Player_actor_setup_main_Invade(Actor* actor, Game* game) {
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0, -5.0f, &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0, animIndex, 1.0f, 1.0f, 1.0, -5.0f, partTableIndex);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Invade(Actor* actor) {
     func_808B3C74_jp(actor);
@@ -4783,7 +4822,14 @@ s32 Player_actor_CulcAnimation_Lie_bed(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6C58_jp.s")
+#define Player_actor_SetSound_Lie_bed func_808C6C58_jp
+
+void Player_actor_SetSound_Lie_bed(Actor* actor) {
+    Player* player = (Player*)actor;
+    if (func_808B5844_jp(&player->skeletonInfo0.frameControl, 20.0f)) {
+        Player_actor_sound_BED_IN(actor);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6C94_jp.s")
 
@@ -6143,7 +6189,19 @@ void Player_actor_SearchAnimation_Pull_net(Actor* actor, Game* game, f32 frame) 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CD0EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CD188_jp.s")
+typedef struct PlayerPullNetView {
+    Actor actor;
+    u8 unk_0174[0xD10 - 0x174];
+    f32 timer;
+    s32 alreadyCollected;
+} PlayerPullNetView;
+extern s32 Player_actor_request_main_notice_net(Game*, s32, s32);
+void Player_actor_request_proc_index_fromPull_net(Actor* actor, Game* game, s32 end, s32 pull) {
+    PlayerPullNetView* player = (PlayerPullNetView*)actor;
+    if (end && pull) {
+        Player_actor_request_main_notice_net(game, player->alreadyCollected, 27);
+    }
+}
 
 void Player_actor_main_Pull_net(Actor* actor, Game* game) {
     f32 frame;
@@ -6206,7 +6264,15 @@ void Player_actor_main_Stop_net(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromStop_net(game, func_808BF410_jp(actor, game));
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CD46C_jp.s")
+s32 Player_actor_request_main_notice_net(Game* game, s32 alreadyCollected, s32 priority) {
+    if (func_808B8874_jp(game, 46, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        player->request.noticeNetAlreadyCollected = alreadyCollected;
+        func_808B3334_jp((Game_Play*)game, 46, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CD4D4_jp.s")
 
@@ -7545,11 +7611,42 @@ void Player_actor_SearchAnimation_Putaway_scoop(Actor* actor, Game* game, f32 fr
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D2A3C_jp.s")
+#define Player_actor_Set_Item_Putaway_scoop func_808D2A3C_jp
+typedef struct PlayerPutawayScoopView {
+    Actor actor;
+    u8 unk_0174[0xD10 - 0x174];
+    xyz_t targetPosition;
+    u16 item;
+    u8 unk_0D1E[2];
+    f32 scale;
+    s32 submenuFlag;
+} PlayerPutawayScoopView;
+void Player_actor_Set_Item_Putaway_scoop(Actor* actor) {
+    PlayerPutawayScoopView* player = (PlayerPutawayScoopView*)actor;
+    /* N64 item shrink rate; later GameCube uses a different factor. */
+    player->scale *= 0.75f;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D2A58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D2AD4_jp.s")
+#define Player_actor_main_Putaway_scoop func_808D2AD4_jp
+#define Player_actor_request_proc_index_fromPutaway_scoop func_808D2A58_jp
+extern void Player_actor_request_proc_index_fromPutaway_scoop(Actor*, Game*, s32);
+void Player_actor_main_Putaway_scoop(Actor* actor, Game* game) {
+    f32 frame;
+    s32 end;
+    Player_actor_Movement_Putaway_scoop(actor);
+    Player_actor_Reinput_force_position_angle(actor, game);
+    end = Player_actor_CulcAnimation_Putaway_scoop(actor, &frame);
+    Player_actor_SearchAnimation_Putaway_scoop(actor, game, frame);
+    Player_actor_recover_lean_angle(actor);
+    func_808B3828_jp(actor);
+    Player_actor_ObjCheck_Putaway_scoop(actor, game);
+    Player_actor_BGcheck_Putaway_scoop(actor);
+    Player_actor_Set_Item_Putaway_scoop(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromPutaway_scoop(actor, game, end);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D2B7C_jp.s")
 
@@ -7972,7 +8069,16 @@ void Player_actor_main_Putin_item(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPutin_item(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D5848_jp.s")
+s32 Player_actor_request_main_demo_wait_all(Game* game, s32 umbrellaFlag, s32 label, s32 priority) {
+    if (func_808B8874_jp(game, 73, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        player->request.demoWait.umbrellaFlag = umbrellaFlag;
+        player->request.demoWait.label = label;
+        func_808B3334_jp((Game_Play*)game, 73, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D58BC_jp.s")
 
@@ -8589,7 +8695,7 @@ void Player_actor_Movement_Demo_getoff_train(Actor* actor) {
 void Player_actor_request_proc_index_fromDemo_getoff_train(Actor* actor, Game* game, s32 end) {
     if (end) {
         func_808B3648_jp(actor);
-        if (func_808D5848_jp(game, FALSE, 0, 19)) {
+        if (Player_actor_request_main_demo_wait_all(game, FALSE, 0, 19)) {
             if (Player_actor_Get_DemoOrder() == 3) {
                 Player_actor_Set_DemoOrder(0);
             }
@@ -8618,7 +8724,16 @@ s32 Player_actor_request_main_demo_standing_train_all(Game* game, s32 priority) 
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D6BAC_jp.s")
+#define Player_actor_setup_main_Demo_standing_train func_808D6BAC_jp
+
+void Player_actor_setup_main_Demo_standing_train(Actor* actor, Game* game) {
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0, -5.0f, &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0, animIndex, 1.0f, 1.0f, 1.0, -5.0f, partTableIndex);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+}
 
 void Player_actor_CulcAnimation_Demo_standing_train(Actor* actor) {
     f32 frame;
@@ -8649,7 +8764,19 @@ void Player_actor_CulcAnimation_Demo_wade(Actor* actor) {
     func_808B488C_jp(actor, &frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D6F20_jp.s")
+
+void Player_actor_Movement_Demo_wade(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainWade* wade = &player->mainIndexData.wade;
+    xyz_t* start = &wade->startPos;
+    xyz_t* end = &wade->endPos;
+    xyz_t* pos = &actor->world.pos;
+    f32 percent = get_percent_forAccelBrake(wade->timer, 0.0f, 18.0f, 0.59999996f, 17.4f);
+    pos->x = start->x + percent * (end->x - start->x);
+    pos->y = start->y + percent * (end->y - start->y);
+    pos->z = start->z + percent * (end->z - start->z);
+    func_808B3D28_jp(actor, FALSE);
+}
 
 void Player_actor_ObjCheck_Demo_wade(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
@@ -9004,7 +9131,7 @@ void Player_actor_BGcheck_Pray(Actor* actor) {
 void Player_actor_request_proc_index_fromPray(Actor* actor, Game* game, s32 end) {
     if (end) {
         func_808B3648_jp(actor);
-        func_808D5848_jp(game, FALSE, 0, 19);
+        Player_actor_request_main_demo_wait_all(game, FALSE, 0, 19);
     }
 }
 
@@ -9715,7 +9842,18 @@ void Player_actor_SearchAnimation_Push_snowball(Actor* actor, Game* game, f32 fr
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC7A0_jp.s")
+typedef struct PlayerSnowballView {
+    Actor actor;
+    u8 unk_0174[0x1198 - 0x174];
+    s32 crashSnowballForWade;
+} PlayerSnowballView;
+void Player_actor_request_proc_index_fromPush_snowball(Actor* actor, Game* game) {
+    PlayerSnowballView* player = (PlayerSnowballView*)actor;
+    if (player->crashSnowballForWade) {
+        func_808B3648_jp(actor);
+        Player_actor_request_main_wait_all(game, -5.0f, 0, 1);
+    }
+}
 
 void Player_actor_main_Push_snowball(Actor* actor, Game* game) {
     f32 frame;
