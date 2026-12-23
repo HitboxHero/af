@@ -8,6 +8,22 @@ void Bg_Draw_Actor_dt(Actor* thisx, Game_Play* game_play);
 void Bg_Draw_Actor_move(Actor* thisx, Game_Play* game_play);
 void Bg_Draw_Actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_player_lib.h"
+
+#include "evw_anime.h"
+#include "m_lib.h"
+#include "gfx.h"
+extern EvwAnimeData D_8093590C_jp[];
+extern void func_80934EDC_jp(FieldDrawBlock*, Actor*, Game_Play*);
+void func_809347E0_jp(Actor* thisx, Game_Play* play);
+void func_80934B44_jp(Game* game);
+void func_80934B68_jp(void* data, Game* game);
+Gfx* func_80934BB0_jp(u8 r, u8 g, u8 b, u8 a, Game* game);
+void func_80934C38_jp(Actor* thisx, Game_Play* play, s32 bx, s32 bz);
+void func_80934CE8_jp(Actor* thisx, Game_Play* play, s32 bx, s32 bz);
+void func_80934E2C_jp(Gfx* dl, Actor* thisx, Game_Play* play);
+void func_80934E5C_jp(Gfx* dl, Actor* thisx, Game_Play* play);
+
 #if 0
 ActorProfile Field_Draw_Profile = {
     /* */ ACTOR_FIELD_DRAW,
@@ -24,7 +40,13 @@ ActorProfile Field_Draw_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_809347E0_jp.s")
+/* Place the field actor above the player using the original vertical offset. */
+void func_809347E0_jp(Actor* thisx, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    thisx->world.pos.x = player->world.pos.x;
+    thisx->world.pos.y = player->world.pos.y + 1000.0f;
+    thisx->world.pos.z = player->world.pos.z;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/Bg_Draw_Actor_ct.s")
 
@@ -33,17 +55,39 @@ void Bg_Draw_Actor_dt(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/Bg_Draw_Actor_move.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934B44_jp.s")
+void func_80934B44_jp(Game* game) {
+    Evw_Anime_Set(game, D_8093590C_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934B68_jp.s")
+void func_80934B68_jp(void* data, Game* game) {
+    if (data != NULL) {
+        Evw_Anime_Set(game, Lib_SegmentedToVirtual(data));
+    } else {
+        func_80934B44_jp(game);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934BB0_jp.s")
+/* Allocate an environment-color display list and terminate it. */
+Gfx* func_80934BB0_jp(u8 r, u8 g, u8 b, u8 a, Game* game) {
+    Gfx* gfx = GRAPH_ALLOC(game->gfxCtx, 2 * sizeof(Gfx));
+    if (gfx != NULL) {
+        gDPSetEnvColor(gfx, r, g, b, a);
+        gSPEndDisplayList(gfx + 1);
+        return gfx;
+    }
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934C38_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934CE8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934E2C_jp.s")
+void func_80934E2C_jp(Gfx* dl, Actor* thisx, Game_Play* play) {
+    if (dl != NULL) {
+        GraphicsContext* gfx = play->state.gfxCtx;
+        gSPDisplayList(gfx->polyOpa.p++, dl);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934E5C_jp.s")
 
@@ -53,4 +97,11 @@ void Bg_Draw_Actor_dt(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_809356A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/Bg_Draw_Actor_draw.s")
+void Bg_Draw_Actor_draw(Actor* thisx, Game_Play* play) {
+    Field_Draw* field = (Field_Draw*)thisx;
+    FieldDrawBlock* block = field->blocks;
+    s32 i;
+    for (i = 0; i < 4; i++, block++) {
+        func_80934EDC_jp(block, thisx, play);
+    }
+}

@@ -250,9 +250,12 @@ typedef struct Clip_unk_090 {
 
 typedef void (*Clip_unk_09C_unk_C)(void);
 typedef struct Clip_unk_09C {
-    /* 0x00 */ UNK_TYPE1 unk_00[0xC];
+    /* 0x00 */ struct Actor* actor;
+    /* 0x04 */ u16 (*changeWall)(u16);
+    /* 0x08 */ u16 (*changeFloor)(u16);
     /* 0x0C */ Clip_unk_09C_unk_C unk_C;
-} Clip_unk_09C; // size >= 0x10
+    /* 0x10 */ void (*restoreDefaults)(void);
+} Clip_unk_09C; // size = 0x14
 
 typedef void (*Clip_unk_0A4_unk_4)(void);
 

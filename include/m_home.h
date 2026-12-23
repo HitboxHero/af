@@ -68,7 +68,8 @@ typedef struct mHm_hs_c {
     /* 0x000 */ PersonalID_c ownerID;
     /* 0x010 */ UNK_TYPE1 unk_010[0x4];
     /* 0x014 */ u8 roomId;
-    /* 0x015 */ UNK_TYPE1 unk_015[9];
+    /* 0x015 */ u8 wallIdx;
+    /* 0x016 */ UNK_TYPE1 unk_016[8];
     /* 0x01E */ lbRTC_day_t renovationDay;
     /* 0x01F */ lbRTC_month_t renovationMonth;
     /* 0x020 */ lbRTC_year_t renovationYear;
