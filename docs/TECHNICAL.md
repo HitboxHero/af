@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`3dcd7e99949091949d787eed322c289ba293447b`](https://github.com/HitboxHero/af/commit/3dcd7e99949091949d787eed322c289ba293447b) on `ai-decomp` matched **861,328 / 2,515,744 code bytes**. The generated report gives 34.2375%, which the README badge rounds to 34.24%.
+On December 23, 2026, the verified Japanese build of [`9b00dbc5b0bfbc67a1baed5c30202be27fe49523`](https://github.com/HitboxHero/af/commit/9b00dbc5b0bfbc67a1baed5c30202be27fe49523) on `ai-decomp` matched **863,952 / 2,515,744 code bytes**. The generated report gives 34.3418%, which the README badge rounds to 34.34%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/rcn-guide2-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/actor-native-cross-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
