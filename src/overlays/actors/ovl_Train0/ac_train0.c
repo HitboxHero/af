@@ -15,6 +15,15 @@
 #include "sys_matrix.h"
 #include "libc/math.h"
 
+// GameCube role names, with original N64 linker symbols.
+#define aTR0_steam_work_sub func_80A0C990_jp
+#define aTR0_ctrl_back_car func_80A0CBC0_jp
+#define aTR0_delcheck func_80A0CD8C_jp
+#define aTR0_ctrl_engineer func_80A0C7A4_jp
+#define aTR0_set_effect func_80A0C874_jp
+#define aTR0_steam_work func_80A0CAA0_jp
+#define aTR0_move func_80A0CD20_jp
+
 extern BaseSkeletonR D_6083374;
 extern BaseAnimationR D_60834A4;
 extern Gfx D_60832E8[];
@@ -122,7 +131,18 @@ void func_80A0C874_jp(Actor* actor, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Train0/ac_train0/func_80A0C990_jp.s")
+void aTR0_steam_work_sub(Actor* actor, Game_Play* game_play, s32 x_idx) {
+    s32 counter = ((Train0*)actor)->arg2;
+    xyz_t pos;
+
+    pos.x = D_FLT_80A0D184_jp[x_idx] + actor->world.pos.x;
+    pos.y = actor->world.pos.y + 21.0f;
+    pos.z = actor->world.pos.z + 42.0f;
+    if (mEv_CheckTitleDemo() == 0) {
+        common_data.clip.unk_090->unk_00(0x3F, pos, 1, D_80A0D18C_jp[x_idx], (Game*)game_play, actor->fgName, 0, 0);
+    }
+    ((Train0*)actor)->arg2 = (counter + 1) % 4;
+}
 
 void func_80A0CAA0_jp(Actor* actor, Game_Play* game_play) {
     Train0* train0 = (Train0*)actor;
@@ -160,7 +180,26 @@ f32 func_80A0CB84_jp(Actor* actor) {
     return speed;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Train0/ac_train0/func_80A0CBC0_jp.s")
+void aTR0_ctrl_back_car(Actor* actor) {
+    f32 rearPosition = ((Train0*)actor)->arg0_f;
+    f32 basePosition = actor->world.pos.x + -125.0f;
+    f32 gap;
+
+    // N64 advances a full step; GameCube uses half the speed per update.
+    rearPosition += ((Train0*)actor)->arg1_f;
+    gap = rearPosition - basePosition;
+
+    if (gap > 2.0f) {
+        ((Train0*)actor)->arg1_f = func_80A0CB84_jp(actor);
+        ((Train0*)actor)->arg0_f = basePosition + 2.0f;
+    } else if (gap <= 0.0f) {
+        ((Train0*)actor)->arg1_f = func_80A0CB14_jp(actor);
+        ((Train0*)actor)->arg0_f = basePosition;
+    } else {
+        chase_f(&((Train0*)actor)->arg1_f, 0.0f, 0.005f);
+        ((Train0*)actor)->arg0_f = rearPosition;
+    }
+}
 
 void func_80A0CC90_jp(Train0* train0) {
     s32 av = 0;
@@ -189,7 +228,22 @@ void func_80A0CD20_jp(Actor* actor) {
     actor->speed = common_data.train_speed;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Train0/ac_train0/func_80A0CD8C_jp.s")
+void aTR0_delcheck(Actor* actor, Game_Play* play) {
+    Train0* train0 = (Train0*)actor;
+    s32 x;
+    s32 z;
+
+    mFI_Wpos2BlockNum(&x, &z, actor->world.pos);
+    x -= play->unk_00E4;
+    if ((x >= 0 ? x : -x) >= 2 || z != play->unk_00E5 || train0->action == 0) {
+        // The original 32-bit actor handle is tested as an integer here.
+        if ((s32)train0->arg3 != 0) {
+            Actor_delete((Actor*)(s32)train0->arg3);
+        }
+        Actor_delete(actor->child);
+        Actor_delete(actor);
+    }
+}
 
 void func_805c03ec(Actor* actor, Game_Play* game_play) {
     Train0* train0 = (Train0*)actor;

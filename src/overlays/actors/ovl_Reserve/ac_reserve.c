@@ -14,6 +14,16 @@
 #include "m_rcp.h"
 #include "m_time.h"
 #include "unknown_structs.h"
+#include "m_item_name.h"
+#include "m_npc.h"
+#include "m_msg_main.h"
+
+// Shared GameCube roles, with native N64 message IDs and linker symbols.
+#define aRSV_set_talk_info func_80A0940C_jp
+#define aRSV_set_bgOffset func_80A093FC_jp
+#define aRSV_wait func_80A094EC_jp
+#define aRSV_setup_action func_80A09580_jp
+#define aRSV_actor_move func_80A095A0_jp
 
 void aRSV_actor_ct(Actor* thisx, Game_Play* game_play);
 void func_80A09370_jp(Actor* thisx, Game_Play* game_play);
@@ -59,7 +69,29 @@ void func_80A09370_jp(Actor* thisx, Game_Play* game_play) {
 void func_80A093FC_jp(Actor* thisx, s32 arg1) {
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Reserve/ac_reserve/func_80A0940C_jp.s")
+void aRSV_set_talk_info(Actor* thisx) {
+    StructureActor* reserve = (StructureActor*)thisx;
+    Color_RGBA8 windowColor;
+    char fruitName[10];
+    char shopkeeperName[6];
+
+    if (reserve->unk_2B8 >= 6 && reserve->unk_2B8 < 9) {
+        mIN_copy_name_str(fruitName, common_data.save.fruit);
+        mMsg_Set_free_str(mMsg_Get_base_window_p(), 0, fruitName, sizeof(fruitName));
+        mNpc_GetNpcWorldNameP(shopkeeperName, 0xD008);
+        mMsg_Set_free_str(mMsg_Get_base_window_p(), 1, shopkeeperName, sizeof(shopkeeperName));
+    }
+    mDemo_Set_msg_num(reserve->unk_2B8 + 0x2B2D);
+    mDemo_Set_talk_display_name(FALSE);
+    mDemo_Set_camera(TRUE);
+    mPlib_Set_able_hand_all_item_in_demo(TRUE);
+    mDemo_Set_ListenAble();
+    windowColor.r = 145;
+    windowColor.g = 60;
+    windowColor.b = 40;
+    windowColor.a = 255;
+    mDemo_Set_talk_window_color(&windowColor);
+}
 
 void func_80A0940C_jp(Actor* thisx);
 
