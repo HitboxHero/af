@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`93596aa9065feb77a46c15f3d30966be9c2fa5a9`](https://github.com/HitboxHero/af/commit/93596aa9065feb77a46c15f3d30966be9c2fa5a9) on `ai-decomp` matched **864,528 / 2,515,744 code bytes**. The generated report gives 34.3647%, which the README badge rounds to 34.36%.
+On December 23, 2026, the verified Japanese build of [`1c591b7d02a22ae9c0ad2ac0d6faef2e9d2afb7d`](https://github.com/HitboxHero/af/commit/1c591b7d02a22ae9c0ad2ac0d6faef2e9d2afb7d) on `ai-decomp` matched **865,628 / 2,515,744 code bytes**. The generated report gives 34.4084%, which the README badge rounds to 34.41%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/snowman-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/native-near-extra-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
