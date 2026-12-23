@@ -6,6 +6,22 @@
 #include "m_demo.h"
 #include "m_bgm.h"
 #include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
+#include "overlays/actors/ovl_Weather/ac_weather.h"
+
+/* Native Majin roles. */
+#define aMJN4_set_force_talk_info func_809B5B48_jp
+#define aMJN4_talk_init func_809B5C24_jp
+#define aMJN4_color_filter_end_wait_init func_809B61CC_jp
+#define aMJN4_color_filter_end_wait func_809B5F60_jp
+extern u8 B_809B6810_jp;
+extern void func_809B6394_jp(Actor*, Game_Play*);
+#define aMJN4_start_wait_st func_809B5E00_jp
+#define aMJN4_start_wait func_809B5D60_jp
+#define aMJN4_call_init func_809B6140_jp
+extern void func_809B6210_jp(Npc_Majin4*, Game_Play*, s32);
+extern s32 func_800B5FD0_jp(Game_Play*);
+
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aMJN4_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -66,20 +82,48 @@ void func_809B5B08_jp(Npc_Majin4* actor, s32 index) {
     ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, D_809B6720_jp[index], 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B5B48_jp.s")
+void aMJN4_set_force_talk_info(Actor* thisx) {
+    typedef struct {
+        s32 message;
+        Npc_Majin4ActionFunc proc;
+    } TalkData;
+    extern TalkData D_809B6730_jp[];
+    Npc_Majin4* actor = (Npc_Majin4*)thisx;
+    TalkData* data = &D_809B6730_jp[actor->talkIndex];
+    mDemo_Set_msg_num(data->message);
+    mDemo_Set_talk_turn(TRUE);
+    actor->talkProc = data->proc;
+    mPlib_Set_able_hand_all_item_in_demo(TRUE);
+    if (actor->talkIndex == 0) {
+        mBGMPsComp_make_ps_quiet(0);
+    }
+}
 
 void func_809B5BC0_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     extern void func_809B5B48_jp(Actor*);
     mDemo_Request(8, thisx, func_809B5B48_jp);
 }
 
-s32 func_809B5BF4_jp(Npc_Majin4* actor, Game_Play* game_play UNUSED) {
+s32 func_809B5BF4_jp(Actor* thisx, Game_Play* game_play UNUSED) {
+    Npc_Majin4* actor = (Npc_Majin4*)thisx;
     actor->talkRequest = (ActorFunc)none_proc1;
     mDemo_Set_ListenAble();
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B5C24_jp.s")
+s32 aMJN4_talk_init(Actor* thisx, Game_Play* play) {
+    Npc_Majin4* actor = (Npc_Majin4*)thisx;
+    s32 result = FALSE;
+    if (actor->animationIndex == 0x4F && actor->animationState == 1) {
+        s16 animation = 0x4E;
+        actor->animWait = animation;
+        actor->animTalk = animation;
+        actor->talkInit = func_809B5BF4_jp;
+        func_809B5BF4_jp(thisx, play);
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B5C80_jp.s")
 
@@ -98,13 +142,34 @@ void func_809B5D30_jp(Npc_Majin4* actor, Game_Play* game_play, s32 index) {
     D_809B6740_jp[index](actor, game_play, index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B5D60_jp.s")
+void aMJN4_start_wait(Npc_Majin4* actor, Game_Play* play) {
+    if (!func_800B5FD0_jp(play)) {
+        common_data.clip.unk_090->unk_00(0x5E, actor->actor.world.pos, 3, actor->actor.shape.rot.y,
+                                       (Game*)play, 0xFFFF, 0, 0);
+        func_809B6210_jp(actor, play, 2);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B5E00_jp.s")
+void aMJN4_start_wait_st(Npc_Majin4* actor, Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+    if (player != NULL && player->actor.world.pos.z > 970.0f) {
+        common_data.clip.unk_090->unk_00(0x5E, actor->actor.world.pos, 3, actor->actor.shape.rot.y,
+                                       (Game*)play, 0xFFFF, 0, 0);
+        func_809B6210_jp(actor, play, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B5EB8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B5F60_jp.s")
+void aMJN4_color_filter_end_wait(Npc_Majin4* actor, Game_Play* play) {
+    s32 alpha = B_809B6810_jp;
+    alpha -= 16;
+    if (alpha < 0) {
+        alpha = 0;
+        func_809B6210_jp(actor, play, 5);
+    }
+    B_809B6810_jp = alpha;
+}
 
 void func_809B5FA4_jp(Npc_Majin4* actor, Game_Play* game_play UNUSED) {
     if (actor->animationState == 1) {
@@ -122,11 +187,21 @@ void func_809B5FD8_jp(Npc_Majin4* actor, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B602C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B6140_jp.s")
+void aMJN4_call_init(Npc_Majin4* actor, Game_Play* play UNUSED) {
+    s16 animation = 0x4F;
+    actor->hideRequest = FALSE;
+    actor->animWait = animation;
+    actor->animTalk = animation;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B615C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B61CC_jp.s")
+void aMJN4_color_filter_end_wait_init(Npc_Majin4* actor UNUSED, Game_Play* play UNUSED) {
+    mBGMPsComp_scene_mode(1);
+    if (common_data.clip.weatherClip != NULL) {
+        common_data.clip.weatherClip->startSound();
+    }
+}
 
 void func_809B6210_jp(Npc_Majin4* actor, Game_Play* game_play, s32 index) {
     typedef struct {

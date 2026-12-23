@@ -23,7 +23,8 @@ typedef struct Npc_Majin3 {
     /* 0x7C4 */ u8 unk_7C4;
     /* 0x7C5 */ u8 actionIndex;
     /* 0x7C6 */ u8 actionStep;
-    /* 0x7C7 */ u8 unk_7C7[0xD];
+    /* 0x7C7 */ u8 unk_7C7[9];
+    /* 0x7D0 */ void (*specialActionProc)(struct Npc_Majin3*, struct Game_Play*, s32);
     /* 0x7D4 */ u8 requestPriority;
     /* 0x7D5 */ u8 requestAction;
     /* 0x7D6 */ u8 requestType;
@@ -42,7 +43,9 @@ typedef struct Npc_Majin3 {
     /* 0x940 */ Npc_Majin3ActionFunc actionProc;
     /* 0x944 */ s32 talkIndex;
     /* 0x948 */ Npc_Majin3ActionFunc talkProc;
-    /* 0x94C */ u8 unk_94C[0xC];
+    /* 0x94C */ u8 reply[10];
+    /* 0x956 */ u8 replyIndex;
+    /* 0x957 */ u8 unk_957;
 
 } Npc_Majin3; // size = 0x958
 

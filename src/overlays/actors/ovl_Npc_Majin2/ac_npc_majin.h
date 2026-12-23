@@ -23,7 +23,8 @@ typedef struct Npc_Majin2 {
     /* 0x7C4 */ u8 unk_7C4;
     /* 0x7C5 */ u8 actionIndex;
     /* 0x7C6 */ u8 actionStep;
-    /* 0x7C7 */ u8 unk_7C7[0xD];
+    /* 0x7C7 */ u8 unk_7C7[9];
+    /* 0x7D0 */ void (*specialActionProc)(struct Npc_Majin2*, struct Game_Play*, s32);
     /* 0x7D4 */ u8 requestPriority;
     /* 0x7D5 */ u8 requestAction;
     /* 0x7D6 */ u8 requestType;

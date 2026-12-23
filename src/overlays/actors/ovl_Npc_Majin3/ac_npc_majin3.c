@@ -6,6 +6,33 @@
 #include "m_demo.h"
 #include "m_bgm.h"
 #include "m_player_lib.h"
+#include "m_msg_main.h"
+#include "m_string.h"
+#include "overlays/actors/player_actor/m_player.h"
+
+/* Native Majin roles. */
+#define aMJN3_call_init func_809B549C_jp
+#define aMJN3_start_wait_st2 func_809B5214_jp
+#define aMJN3_start_wait func_809B5150_jp
+#define aMJN3_msg_win_open_wait_talk_proc func_809B4E84_jp
+#define aMJN3_menu_close_wait_talk_proc func_809B4E34_jp
+#define aMJN3_menu_open_wait_talk_proc func_809B4DB8_jp
+#define aMJN3_msg_win_close_wait_talk_proc func_809B4D68_jp
+#define aMJN3_check_word func_809B4D08_jp
+#define aMJN3_check_ng_word func_809B4C18_jp
+extern s32 func_809B4C18_jp(Npc_Majin3*);
+extern void func_809B4F0C_jp(Npc_Majin3*, s32);
+extern s32 D_809B572C_jp[];
+extern s32 D_809B5744_jp[], D_809B5750_jp[];
+#define aMJN3_check_good_word func_809B4BB8_jp
+#define aMJN3_start_wait_st func_809B51BC_jp
+extern void func_809B5530_jp(Npc_Majin3*, Game_Play*, s32);
+extern s32 func_8009D274_jp(MessageWindow*);
+extern s32 func_8009D4F0_jp(MessageWindow*);
+extern s32 func_8009D620_jp(MessageWindow*);
+extern s32 func_8009E658_jp(MessageWindow*, s32);
+extern void func_8009E9C0_jp(MessageWindow*);
+
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aMJN3_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -66,19 +93,91 @@ void func_809B4B78_jp(Npc_Majin3* actor, s32 index) {
     ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, D_809B5720_jp[index], 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B4BB8_jp.s")
+s32 aMJN3_check_good_word(Npc_Majin3* actor) {
+    u8 word[10];
+    s32 result = FALSE;
+    mString_Load_StringFromRom((char*)word, sizeof(word), actor->replyIndex + 0x484);
+    if (mem_cmp(actor->reply, word, sizeof(word)) == TRUE) {
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B4C18_jp.s")
+s32 aMJN3_check_ng_word(Npc_Majin3* actor) {
+    u8 word[10];
+    s32* changeLength = D_809B572C_jp;
+    u32 len = 2;
+    u8* reply;
+    s32 i, j;
+    s32 wordId = 0x4C0;
+    for (i = 0; i < 32; i++) {
+        if (i == *changeLength) {
+            len++;
+            changeLength++;
+        }
+        mString_Load_StringFromRom((char*)word, sizeof(word), wordId);
+        reply = actor->reply;
+        j = 11 - len;
+        if (j != 0) {
+            do {
+                if (mem_cmp(reply, word, len) == TRUE) {
+                    return TRUE;
+                }
+                reply++;
+                j--;
+            } while (j != 0);
+        }
+        wordId++;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B4D08_jp.s")
+s32 aMJN3_check_word(Npc_Majin3* actor) {
+    /* Native result table: accepted, disallowed substring, other response. */
+    s32 result = 2;
+    if (aMJN3_check_good_word(actor) == TRUE) {
+        result = 0;
+    } else if (aMJN3_check_ng_word(actor) == TRUE) {
+        result = 1;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B4D68_jp.s")
+void aMJN3_msg_win_close_wait_talk_proc(Npc_Majin3* actor, Game_Play* play UNUSED) {
+    if (mDemo_Get_OrderValue(4, 9) != 0) {
+        func_8009D4F0_jp(mMsg_Get_base_window_p());
+        func_809B4F0C_jp(actor, 1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B4DB8_jp.s")
+void aMJN3_menu_open_wait_talk_proc(Npc_Majin3* actor, Game_Play* play) {
+    if (func_8009D274_jp(mMsg_Get_base_window_p()) == TRUE) {
+        Submenu* submenu = &play->submenu;
+        submenu->unk_E2 = FALSE;
+        mSM_open_submenu_new(submenu, 4, 3, 0, (s32)actor->reply);
+        mDemo_Set_OrderValue(4, 9, 0);
+        func_809B4F0C_jp(actor, 2);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B4E34_jp.s")
+void aMJN3_menu_close_wait_talk_proc(Npc_Majin3* actor, Game_Play* play) {
+    if (!play->submenu.unk_DC) {
+        MessageWindow* window = mMsg_Get_base_window_p();
+        play->submenu.unk_E2 = TRUE;
+        func_8009D620_jp(window);
+        func_809B4F0C_jp(actor, 3);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B4E84_jp.s")
+void aMJN3_msg_win_open_wait_talk_proc(Npc_Majin3* actor, Game_Play* play UNUSED) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (mMsg_Check_not_series_main_wait(window) == TRUE) {
+        s32 result = aMJN3_check_word(actor);
+        func_8009E658_jp(window, D_809B5744_jp[result]);
+        func_8009E9C0_jp(window);
+        func_809B4F0C_jp(actor, D_809B5750_jp[result]);
+    }
+}
 
 void func_809B4F0C_jp(Npc_Majin3* actor, s32 index) {
     extern Npc_Majin3ActionFunc D_809B575C_jp[];
@@ -124,11 +223,47 @@ void func_809B5120_jp(Npc_Majin3* actor, Game_Play* game_play, s32 index) {
     D_809B5778_jp[index](actor, game_play, index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B5150_jp.s")
+void aMJN3_start_wait(Npc_Majin3* actor, Game_Play* play) {
+    s32 resetType = (u8)common_data.unk_10A69[0];
+    if (resetType == 0) {
+        if (actor->actor.xzDistToPlayer >= 120.0f) {
+            resetType = 2;
+        }
+    }
+    if (resetType != 0) {
+        actor->actor.shape.rot.y = actor->actor.yawTowardsPlayer;
+        func_809B5530_jp(actor, play, 3);
+        common_data.unk_10A69[0] = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B51BC_jp.s")
+void aMJN3_start_wait_st(Npc_Majin3* actor, Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+    if (player != NULL && player->actor.world.pos.z > 970.0f) {
+        func_809B5530_jp(actor, play, 2);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B5214_jp.s")
+void aMJN3_start_wait_st2(Npc_Majin3* actor, Game_Play* play) {
+    s32 resetType = (u8)common_data.unk_10A69[0];
+    if (resetType == 0) {
+        Player* player = get_player_actor_withoutCheck(play);
+        if (actor->actor.xzDistToPlayer > 120.0f) {
+            resetType = 2;
+        }
+        if (player != NULL) {
+            if (player->actor.world.pos.x >= 2280.0f && player->actor.world.pos.x < 2360.0f &&
+                player->actor.world.pos.z <= 970.0f) {
+                resetType = 2;
+            }
+        }
+    }
+    if (resetType != 0) {
+        actor->actor.shape.rot.y = actor->actor.yawTowardsPlayer;
+        func_809B5530_jp(actor, play, 3);
+        common_data.unk_10A69[0] = 0;
+    }
+}
 
 void func_809B5300_jp(Npc_Majin3* actor, Game_Play* game_play UNUSED) {
     if (actor->animationState == 1) {
@@ -146,7 +281,14 @@ void func_809B5334_jp(Npc_Majin3* actor, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B5388_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B549C_jp.s")
+void aMJN3_call_init(Npc_Majin3* actor, Game_Play* play) {
+    s16 animation = 0x4f;
+    actor->hideRequest = FALSE;
+    actor->animWait = animation;
+    actor->animTalk = animation;
+    common_data.clip.unk_090->unk_00(0x5E, actor->actor.world.pos, 3, actor->actor.shape.rot.y,
+                                   (Game*)play, 0xFFFF, 0, 0);
+}
 
 void func_809B5530_jp(Npc_Majin3* actor, Game_Play* game_play, s32 index) {
     typedef struct {

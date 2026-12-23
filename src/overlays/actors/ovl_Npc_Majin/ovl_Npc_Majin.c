@@ -6,6 +6,16 @@
 #include "m_demo.h"
 #include "m_bgm.h"
 #include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
+
+/* Native Majin roles. */
+#define aMJN_talk_init func_809B3464_jp
+#define aMJN_start_wait_st func_809B3630_jp
+#define aMJN_start_wait func_809B3590_jp
+#define aMJN_call_init func_809B3884_jp
+extern void func_809B38A0_jp(Npc_Majin*, Game_Play*, s32);
+extern s32 func_800B5FD0_jp(Game_Play*);
+
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aMJN_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -86,7 +96,19 @@ void func_809B3430_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     mDemo_Request(8, thisx, func_809B33C8_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin/ovl_Npc_Majin/func_809B3464_jp.s")
+s32 aMJN_talk_init(Actor* thisx, Game_Play* play UNUSED) {
+    Npc_Majin* actor = (Npc_Majin*)thisx;
+    s32 result = FALSE;
+    if (actor->animationIndex == 0x4F && actor->animationState == 1) {
+        s16 animation = 0x4E;
+        actor->animWait = animation;
+        actor->animTalk = animation;
+        actor->talkRequest = (ActorFunc)none_proc1;
+        mDemo_Set_ListenAble();
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin/ovl_Npc_Majin/func_809B34C4_jp.s")
 
@@ -105,9 +127,22 @@ void func_809B3560_jp(Npc_Majin* actor, Game_Play* game_play, s32 index) {
     D_809B3AA0_jp[index](actor, game_play, index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin/ovl_Npc_Majin/func_809B3590_jp.s")
+void aMJN_start_wait(Npc_Majin* actor, Game_Play* play) {
+    if (!func_800B5FD0_jp(play)) {
+        common_data.clip.unk_090->unk_00(0x5E, actor->actor.world.pos, 3, actor->actor.shape.rot.y,
+                                       (Game*)play, 0xFFFF, 0, 0);
+        func_809B38A0_jp(actor, play, 2);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin/ovl_Npc_Majin/func_809B3630_jp.s")
+void aMJN_start_wait_st(Npc_Majin* actor, Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+    if (player != NULL && player->actor.world.pos.z > 970.0f) {
+        common_data.clip.unk_090->unk_00(0x5E, actor->actor.world.pos, 3, actor->actor.shape.rot.y,
+                                       (Game*)play, 0xFFFF, 0, 0);
+        func_809B38A0_jp(actor, play, 2);
+    }
+}
 
 void func_809B36E8_jp(Npc_Majin* actor, Game_Play* game_play UNUSED) {
     if (actor->animationState == 1) {
@@ -125,7 +160,12 @@ void func_809B371C_jp(Npc_Majin* actor, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin/ovl_Npc_Majin/func_809B3770_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin/ovl_Npc_Majin/func_809B3884_jp.s")
+void aMJN_call_init(Npc_Majin* actor, Game_Play* play UNUSED) {
+    s16 animation = 0x4F;
+    actor->hideRequest = FALSE;
+    actor->animWait = animation;
+    actor->animTalk = animation;
+}
 
 void func_809B38A0_jp(Npc_Majin* actor, Game_Play* game_play, s32 index) {
     typedef struct {
