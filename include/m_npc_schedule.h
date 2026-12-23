@@ -2,7 +2,8 @@
 #define M_NPC_SCHEDULE_H
 
 #include "ultra64.h"
-#include "m_npc.h"
+#include "m_land.h"
+#include "m_npc_base.h"
 
 typedef enum NpsScheduleType{
     /* 0 */ NPS_SCHEDULE_FIELD, /* in same acre as their home */
