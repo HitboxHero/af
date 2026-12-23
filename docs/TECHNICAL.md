@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`e4952354e34463760e7826fcfc6099b4f9288942`](https://github.com/HitboxHero/af/commit/e4952354e34463760e7826fcfc6099b4f9288942) on `ai-decomp` matched **872,648 / 2,515,744 code bytes**. The generated report gives 34.6875%, which the README badge rounds to 34.69%.
+On December 23, 2026, the verified Japanese build of [`5cae4dfb058e3fc3b3fbe7e99826db25091cfd19`](https://github.com/HitboxHero/af/commit/5cae4dfb058e3fc3b3fbe7e99826db25091cfd19) on `ai-decomp` matched **873,104 / 2,515,744 code bytes**. The generated report gives 34.7056%, which the README badge rounds to 34.71%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-native-request-bed-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/field-occupancy-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
