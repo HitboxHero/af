@@ -84,3 +84,36 @@ See [Animal Forest 64 - regional localization reference and implementation matri
 - [Analogue 3D firmware 1.6.0](https://www.analogue.co/support/3d/firmware/1.6.0) - Wi-Fi OS updates, time synchronization and optional analytics, not a documented game-facing networking API. Verify real supported interfaces before planning a feature.
 
 Supplied e+ deep-dive transcript: multiple letters (1:39); new creatures, errands, delivery outcomes, lost items and medicine (3:52-5:05); best friends and live K.K. recordings/new secret songs (5:05-5:55); after-hours shop and reset center (6:05-6:39); island after mortgage payoff (7:02); outdoor objects (9:48-10:58); SD lending (21:12-23:04). Secondary evidence; check game/reference code before implementing exact prices, cooldowns, code lengths or state. E+ removed direct player-requested errands; we explicitly retain them from original N64. See ROADMAP.md and ENHANCED_EDITION.md for selected features and order.
+
+## Japanese GameCube e+ supplementary source and dialogue reference
+
+The optional [ACreTeam/afe-decomp repository](https://github.com/ACreTeam/afe-decomp) was cloned recursively and pinned to [56136b03437aa1e28a03cc496167f8051d3a6abe](https://github.com/ACreTeam/afe-decomp/tree/56136b03437aa1e28a03cc496167f8051d3a6abe), including the decomp-permuter submodule at efc5c5e7d9850f7267323b7dca6b41bc30a42d1f. The local reference uses the existing Japanese GameCube Rev 1 disc (GAEJ01_01). Its original image was left unchanged; the private working copy and extracted filesystem are outside the N64 checkout. Upstream's configure and Ninja build completed, and all five rebuilt executables (static.dol and foresta, forestd, foresti and foresto RELs) match the SHA-1 entries in [the revision manifest](https://github.com/ACreTeam/afe-decomp/blob/56136b03437aa1e28a03cc496167f8051d3a6abe/config/GAEJ01_01/build.sha1). The input RELs were Yaz0-compressed on disc and were separately decompressed for the build. No reference game files are included in this repository.
+
+### Evidence priority
+
+1. Original Japanese N64 Animal Forest: absolute authority for matching, behavior, memory layouts and binary accuracy.
+2. US GameCube Animal Crossing: primary external reference for English wording, established names, shared code and readable organization.
+3. Japanese GameCube Animal Forest e+: supplementary reference for Japanese-language ambiguities, later engine refinements, symbols and possible quality-of-life improvements.
+4. iQue and other identified versions: additional evidence where applicable.
+
+Agreement between two GameCube decompilations may reflect shared reverse engineering, not independent proof. Every N64 source change still requires the original N64 instruction-level audit and both full ROM comparisons. The e+ checkout is optional and is not a required N64 build dependency.
+
+### Local-only organization
+
+Paths are relative to the common external reference workspace, not the public checkout:
+
+- `afe-decomp/`: upstream source, headers, symbols and revision configuration.
+- `localization/extracts/gamecube_eplus_GAEJ01_01/`: private verified disc/executable/filesystem and archive extraction.
+- `localization/tools/index_eplus_reference.py`: repeatable private source and BMG index tool.
+- `localization/database/animal_forest.sqlite`: existing localization database, extended by eplus-specific tables without replacing N64 or US message tables.
+- `localization/research/eplus/`: index report, verification and private reference notes.
+
+Index snapshot: 6,674 source/header files, 65,559 declaration candidates, 77,932 upstream symbol entries (23,366 function symbols), and 80 literal message call sites. Eleven BMG banks contain 32,071 records, of which 22,328 are in the main dialogue bank. Raw payloads, IDs, offsets, control/tag bytes and names are preserved with round-trip validation. Kana readings and tag interpretations are provisional where glyph mappings or branch/speaker metadata are not yet proven. Same-numbered message IDs across releases must not be treated as matches. Raw dialogue, executable outputs, generated index data and assets remain private.
+
+### Initial confirmed engine differences
+
+- [Player name capacity](https://github.com/ACreTeam/afe-decomp/blob/56136b03437aa1e28a03cc496167f8051d3a6abe/include/m_personal_id.h) and [town name capacity](https://github.com/ACreTeam/afe-decomp/blob/56136b03437aa1e28a03cc496167f8051d3a6abe/include/m_land_h.h) are both six in e+, unlike the eight-character US GameCube limit. Its [editor](https://github.com/ACreTeam/afe-decomp/blob/56136b03437aa1e28a03cc496167f8051d3a6abe/src/game/m_editor_ovl.c) contains radial keyboard drawing, so e+ is not a drop-in English keyboard model.
+- [Choice string buffer](https://github.com/ACreTeam/afe-decomp/blob/56136b03437aa1e28a03cc496167f8051d3a6abe/include/m_choice.h): 66 bytes in e+. This is a useful later implementation reference, not proof of 66 displayable glyphs or an immediately safe N64 expansion.
+- e+ message archives contain BMG banks with encoded tags and Japanese glyph resources, not the US offset-table format. Retain release-specific control metadata and compare by scene, speaker, branch, substitutions, and page flow; uncertain relationships remain research candidates.
+
+For later optional features, the existing [Enhanced Edition roadmap](ENHANCED_EDITION.md) and private e+ research backlog carry inventory, input, dialogue, movement, menus, storage, map and NPC investigations. Do not implement later behavior as part of original Japanese matching decompilation.
