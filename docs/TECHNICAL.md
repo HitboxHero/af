@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`5cae4dfb058e3fc3b3fbe7e99826db25091cfd19`](https://github.com/HitboxHero/af/commit/5cae4dfb058e3fc3b3fbe7e99826db25091cfd19) on `ai-decomp` matched **873,104 / 2,515,744 code bytes**. The generated report gives 34.7056%, which the README badge rounds to 34.71%.
+On December 23, 2026, the verified Japanese build of [`39ddea519662ad8986680548177d9f5d7ce7cc90`](https://github.com/HitboxHero/af/commit/39ddea519662ad8986680548177d9f5d7ce7cc90) on `ai-decomp` matched **874,192 / 2,515,744 code bytes**. The generated report gives 34.7488%, which the README badge rounds to 34.75%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/field-occupancy-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/turi-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Clean extraction and conservative C-body measurement
