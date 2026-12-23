@@ -42,7 +42,7 @@ typedef struct Npc {
     /* 0x79C */ u8 thinkEnd;
     /* 0x79D */ u8 forceCallFlag;
     /* 0x79E */ u16 forceCallTimer;
-    /* 0x7A0 */ UNK_TYPE1 unk_7A0[4];
+    /* 0x7A0 */ s32 forceCallMessage;
     /* 0x7A4 */ NpcDispatchFunc specialThinkProc;
     /* 0x7A8 */ u32 thinkInterruptFlags;
     /* 0x7AC */ u8 scheduleType;
@@ -66,7 +66,12 @@ typedef struct Npc {
     /* 0x7D7 */ UNK_TYPE1 unk_7D7[1];
     /* 0x7D8 */ u16 requestActArgs[6];
     /* 0x7E4 */ u8 requestUmbFlag;
-    /* 0x7E5 */ UNK_TYPE1 unk_7E5[0x17];
+    /* 0x7E5 */ UNK_TYPE1 unk_7E5;
+    /* 0x7E6 */ u8 requestEventType;
+    /* 0x7E7 */ u8 requestEventPriority;
+    /* 0x7E8 */ u32 requestEventData;
+    /* 0x7EC */ xyz_t requestEventPos;
+    /* 0x7F8 */ UNK_TYPE1 unk_7F8[4];
     /* 0x7FC */ u8 hideFlag;
     /* 0x7FD */ u8 hideRequest;
     /* 0x7FE */ u8 conditionAction;
@@ -85,7 +90,7 @@ typedef struct Npc {
     /* 0x81C */ u32 actorStateSave;
     /* 0x820 */ UNK_TYPE1 unk_820[0xC];
     /* 0x82C */ s8* friendship;
-    /* 0x830 */ UNK_TYPE1 unk_830[4];
+    /* 0x830 */ s32 overFriendship;
     /* 0x834 */ u16* underFg;
     /* 0x838 */ s32 utX;
     /* 0x83C */ s32 utZ;
@@ -98,7 +103,8 @@ typedef struct Npc {
     /* 0x848 */ Actor* leftHandActor;
     /* 0x84C */ UNK_TYPE1 unk_84C[0xC];
     /* 0x858 */ u8 rightHandItemType;
-    /* 0x859 */ UNK_TYPE1 unk_859[5];
+    /* 0x859 */ u8 rightHandRequestType;
+    /* 0x85A */ UNK_TYPE1 unk_85A[4];
     /* 0x85E */ u8 umbrellaDisabled;
     /* 0x85F */ UNK_TYPE1 unk_85F[1];
     /* 0x860 */ Actor* rightHandActor;
@@ -131,7 +137,9 @@ typedef struct Npc {
     /* 0x90C */ UNK_TYPE1 unk_90C[4];
     /* 0x910 */ u8 collisionFlags;
     /* 0x911 */ u8 collisionCheckKind;
-    /* 0x912 */ UNK_TYPE1 unk_912[0x12];
+    /* 0x912 */ UNK_TYPE1 unk_912[0xA];
+    /* 0x91C */ ActorFunc talkRequestProc;
+    /* 0x920 */ UNK_TYPE1 unk_920[4];
     /* 0x924 */ s32 (*talkEndCheckProc)(Actor*, struct Game_Play*);
     /* 0x928 */ UNK_TYPE1 unk_928[3];
     /* 0x92B */ u8 talkTurn;
