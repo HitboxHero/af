@@ -74,10 +74,11 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`cc0c2b3c82dbda73b3c09dd3936b5356ffb705a2`](https://github.com/HitboxHero/af/commit/cc0c2b3c82dbda73b3c09dd3936b5356ffb705a2) on `ai-decomp` matched **880,776 / 2,515,744 code bytes**. The generated report gives 35.0106%, which the README badge rounds to 35.01%.
+On December 23, 2026, the verified Japanese build of [`826dca15cebfc6ca9ec1f68a69f00389403e7392`](https://github.com/HitboxHero/af/commit/826dca15cebfc6ca9ec1f68a69f00389403e7392) on `ai-decomp` matched **881,676 / 2,515,744 code bytes**. The generated report gives 35.0463%, which the README badge rounds to 35.05%. The separately sized C-function-body count is 868,264 bytes (34.51%), including 44,892 bytes of library C.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/majin-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/reserve-train-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`. Run `python3 tools/measure_c_function_bodies.py build/reserve-train-native-report.json` for the conservative C-body count.
 
+Four additional native functions (900 instruction bytes) cover reserve-sign message setup and train steam effects, rear-car motion, and actor deletion. The original N64 message IDs, timing and signed block-coordinate checks are preserved. Both complete ROMs were compared to the originals. The aggregate independent audit verified 2,837 of 2,837 reconstructed functions since 25%, totaling 252,356 instruction bytes, with zero exceptions or added inline assembly.
 
 ### Clean extraction and conservative C-body measurement
 
