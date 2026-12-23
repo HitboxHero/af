@@ -14,6 +14,42 @@
 #include "m_bgm.h"
 #include "sys_math_atan.h"
 #include "macros.h"
+#include "overlays/actors/ovl_Uki/ac_uki.h"
+#include "m_lib.h"
+
+/*
+ * GameCube source-name cross-reference (ACreTeam/ac-decomp, m_player_item_common,
+ * m_player_item_net, m_player_item_axe and m_player_lib).
+ * These are C source spellings only: retain the original N64 linked symbols and
+ * unchanged historical byte audit. A remaining GLOBAL_ASM stays unmatched.
+ * N64 item kinds, data tables, segment switching and timing remain authoritative.
+ */
+#define Player_actor_Get_ItemKind_from_submenu func_808BD3F8_jp
+#define mPlib_Get_BasicPlayerAnimeIndex_fromItemKind func_808BD668_jp
+#define Player_actor_Get_BasicItemMainIndex_fromItemKind func_808BD690_jp
+#define mPlib_Get_BasicItemShapeIndex_fromItemKind func_808BD6B8_jp
+#define mPlib_Get_BasicItemAnimeIndex_fromItemKind func_808BD6E0_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_common func_808BE1C8_jp
+#define Player_actor_Get_ItemKind_fromScene func_808BD584_jp
+#define Player_actor_birth_umbrella func_808BD708_jp
+#define Player_actor_Get_umbrella_p func_808BD7D8_jp
+#define Player_actor_Item_CulcAnimation_Base func_808BD81C_jp
+#define Player_actor_Item_CulcAnimation_Base2 func_808BD880_jp
+#define Player_actor_Item_Set_Command_forUki func_808BDACC_jp
+#define Player_actor_Item_Set_PosSpeed_forUki func_808BDD04_jp
+#define Player_actor_Item_Set_AngleSpeedY_forUki func_808BDD30_jp
+#define Player_actor_Item_main_axe_normal func_808BE000_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_base func_808BE0B0_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_reset func_808BE140_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_ready func_808BE184_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_zero func_808BE4EC_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_walk func_808BE4AC_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_ready_walk func_808BE530_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_turn func_808BE570_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net_slip func_808BE5A0_jp
+#define Player_actor_Item_net_CulcJointAngle_dummy_net func_808BE620_jp
+#define Player_actor_Item_main_net_normal func_808BE670_jp
+#define Player_actor_Item_main_net_stop func_808BE6A4_jp
 
 void func_808B8094_jp(Actor* actor);
 
@@ -1121,14 +1157,14 @@ s32 func_808B8204_jp(Actor* actor, Actor* target, xyz_t* position) {
 
 void func_808B856C_jp(Actor* actor, s32 animIndex, f32 rodSpeed, f32 morphSpeed, s32* animIndexOut,
                       s32* partTableIndexOut) {
-    extern s32 func_808BD6E0_jp(s32 itemKind);
+    extern s32 mPlib_Get_BasicItemAnimeIndex_fromItemKind(s32 itemKind);
     extern void func_808B83B4_jp(Actor* actor, s32 animIndex, s32 itemAnimIndex, f32 itemSpeed,
                                f32 morphSpeed, f32 startFrame, s32* animIndexOut, s32* partTableIndexOut);
     Player* player = (Player*)actor;
     s32 itemKind = Player_actor_Get_ItemKind(actor, player->unk_0D00);
 
     if (itemKind != Player_ITEM_KIND_ROD) {
-        s32 itemAnimIndex = func_808BD6E0_jp(itemKind);
+        s32 itemAnimIndex = mPlib_Get_BasicItemAnimeIndex_fromItemKind(itemKind);
 
         func_808B83B4_jp(actor, animIndex, itemAnimIndex, 1.0f, morphSpeed, -1.0f,
                          animIndexOut, partTableIndexOut);
@@ -2123,23 +2159,82 @@ void Player_actor_Item_main_other_func1(Actor* actor, Game* game) {
     Player_actor_SetActorUki(actor, game);
 }
 
+extern s8 Player_actor_Get_ItemKind_from_submenu(void);
+extern u8 D_808DF508_jp[];
+extern s8 D_808DF52C_jp[];
+extern s8 D_808DF550_jp[];
+extern s8 D_808DF574_jp[];
+extern s_xyz D_808DF598_jp;
+extern s_xyz D_808DF5A0_jp;
+extern s_xyz D_808DF5D8_jp;
+extern void Player_actor_Item_net_CulcJointAngle_dummy_net_common(Actor*, const xyz_t*, const xyz_t*, const xyz_t*, const xyz_t*);
+extern xyz_t D_808DF5C0_jp;
+extern xyz_t D_808DF5A8_jp;
+extern xyz_t D_808DF5CC_jp;
+extern xyz_t D_808DF5B4_jp;
+extern xyz_t D_808DF5E0_jp;
+extern xyz_t D_808DF5EC_jp;
+extern xyz_t D_808DF604_jp;
+extern xyz_t D_808DF5F8_jp;
+extern xyz_t D_808DF610_jp;
+extern xyz_t D_808DF61C_jp;
+extern void Player_actor_birth_umbrella(Actor* actor, Game* game);
+extern s32 Player_actor_Item_CulcAnimation_Base(Actor* actor);
+extern s32 Player_actor_Item_CulcAnimation_Base2(Actor* actor);
+extern void Player_actor_Item_net_CulcJointAngle_dummy_net(Actor* actor);
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD3F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD584_jp.s")
+s8 Player_actor_Get_ItemKind_fromScene(void) {
+    if (Player_actor_CheckScene_AbleOutItem(common_data.save.sceneNo)) {
+        return Player_actor_Get_ItemKind_from_submenu();
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_Get_ItemKind.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD668_jp.s")
+s32 mPlib_Get_BasicPlayerAnimeIndex_fromItemKind(s32 kind) {
+    if (Player_ITEM_IS_VALID(kind)) {
+        return D_808DF508_jp[kind];
+    }
+    return -1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD690_jp.s")
+s32 Player_actor_Get_BasicItemMainIndex_fromItemKind(s32 kind) {
+    if (Player_ITEM_IS_VALID(kind)) {
+        return D_808DF52C_jp[kind];
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD6B8_jp.s")
+s32 mPlib_Get_BasicItemShapeIndex_fromItemKind(s32 kind) {
+    if (Player_ITEM_IS_VALID(kind)) {
+        return D_808DF550_jp[kind];
+    }
+    return -1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD6E0_jp.s")
+s32 mPlib_Get_BasicItemAnimeIndex_fromItemKind(s32 kind) {
+    if (Player_ITEM_IS_VALID(kind)) {
+        return D_808DF574_jp[kind];
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD708_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD7D8_jp.s")
+Actor* Player_actor_Get_umbrella_p(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Actor* umbrella;
+    Player_actor_birth_umbrella(actor, game);
+    umbrella = player->umbrellaActor;
+    if (umbrella != NULL) {
+        umbrella->unk_149 = FALSE;
+        return umbrella;
+    }
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD81C_jp.s")
 
@@ -2149,15 +2244,39 @@ void Player_actor_Item_main_other_func1(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD934_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BDACC_jp.s")
+void Player_actor_Item_Set_Command_forUki(Actor* actor, s32 command) {
+    Uki* rod = (Uki*)((Player*)actor)->fishingRodActor;
+    if (rod != NULL) {
+        rod->command = command;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BDAE4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BDBF4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BDD04_jp.s")
+void Player_actor_Item_Set_PosSpeed_forUki(Actor* actor) {
+    Uki* rod = (Uki*)((Player*)actor)->fishingRodActor;
+    if (rod != NULL) {
+        rod->handSpeed = actor->velocity;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BDD30_jp.s")
+void Player_actor_Item_Set_AngleSpeedY_forUki(Actor* actor) {
+    Player* player = (Player*)actor;
+    Uki* rod = (Uki*)player->fishingRodActor;
+    if (rod != NULL) {
+        s32 y = player->shapeYawDelta;
+        if (y > 0) {
+            if (y > 32768) {
+                y = -(65536 - y);
+            }
+        } else if (y < -32768) {
+            y += 65536;
+        }
+        rod->handYawSpeed = y;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BDD88_jp.s")
 
@@ -2167,35 +2286,64 @@ void Player_actor_Item_main_other_func1(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BDF6C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE000_jp.s")
+s32 Player_actor_Item_main_axe_normal(Actor* actor, Game* game) {
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE014_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE0B0_jp.s")
+/* N64 passes the fraction and step directly; the later GC version adjusts both. */
+void Player_actor_Item_net_CulcJointAngle_dummy_net_base(s_xyz* angle, const s_xyz* base, f32 fraction, s16 step, s16 minStep) {
+    add_calc_short_angle2(&angle->x, base->x, fraction, step, minStep);
+    add_calc_short_angle2(&angle->y, base->y, fraction, step, minStep);
+    add_calc_short_angle2(&angle->z, base->z, fraction, step, minStep);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE140_jp.s")
+void Player_actor_Item_net_CulcJointAngle_dummy_net_reset(Actor* actor) {
+    Player_actor_Item_net_CulcJointAngle_dummy_net_base(&((Player*)actor)->netAngle, &D_808DF598_jp, 0.2f, 2730, 100);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE184_jp.s")
+void Player_actor_Item_net_CulcJointAngle_dummy_net_ready(Actor* actor) {
+    Player_actor_Item_net_CulcJointAngle_dummy_net_base(&((Player*)actor)->netAngle, &D_808DF5A0_jp, 0.2f, 2730, 100);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE1C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE4AC_jp.s")
+void Player_actor_Item_net_CulcJointAngle_dummy_net_walk(Actor* actor) {
+    Player_actor_Item_net_CulcJointAngle_dummy_net_common(actor, &D_808DF5A8_jp, &D_808DF5B4_jp, &D_808DF5C0_jp, &D_808DF5CC_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE4EC_jp.s")
+void Player_actor_Item_net_CulcJointAngle_dummy_net_zero(Actor* actor) {
+    Player_actor_Item_net_CulcJointAngle_dummy_net_base(&((Player*)actor)->netAngle, &D_808DF5D8_jp, 0.2f, 2730, 100);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE530_jp.s")
+void Player_actor_Item_net_CulcJointAngle_dummy_net_ready_walk(Actor* actor) {
+    Player_actor_Item_net_CulcJointAngle_dummy_net_common(actor, &D_808DF5E0_jp, &D_808DF5EC_jp, &D_808DF5F8_jp, &D_808DF604_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE570_jp.s")
+void Player_actor_Item_net_CulcJointAngle_dummy_net_turn(Actor* actor) {
+    Player_actor_Item_net_CulcJointAngle_dummy_net_common(actor, &D_808DF610_jp, &D_808DF610_jp, &D_808DF610_jp, &D_808DF610_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE5A0_jp.s")
+void Player_actor_Item_net_CulcJointAngle_dummy_net_slip(Actor* actor) {
+    Player_actor_Item_net_CulcJointAngle_dummy_net_common(actor, &D_808DF61C_jp, &D_808DF61C_jp, &D_808DF61C_jp, &D_808DF61C_jp);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE5D0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE620_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE670_jp.s")
+s32 Player_actor_Item_main_net_normal(Actor* actor, Game* game) {
+    Player_actor_Item_CulcAnimation_Base(actor);
+    Player_actor_Item_net_CulcJointAngle_dummy_net(actor);
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE6A4_jp.s")
+s32 Player_actor_Item_main_net_stop(Actor* actor, Game* game) {
+    s32 result = Player_actor_Item_CulcAnimation_Base2(actor);
+    Player_actor_Item_net_CulcJointAngle_dummy_net(actor);
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE6DC_jp.s")
 
