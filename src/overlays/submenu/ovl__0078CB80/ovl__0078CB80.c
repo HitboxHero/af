@@ -8,6 +8,38 @@
 #include "m_lib.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+/* Established corresponding GameCube editor roles. The native fixed-width
+ * limits, radial keyboard, glyph encoding, timing, and signatures are retained;
+ * these aliases preserve original N64 linker symbols and audit provenance.
+ */
+#define mED_init func_8088587C_jp
+#define mED_set_se func_8088596C_jp
+#define mED_output_code func_80885D2C_jp
+#define mED_input_single_line func_80885D94_jp
+#define mED_input_multi_line func_80885DD4_jp
+#define mED_move_cursol_right func_80885EC8_jp
+#define mED_move_cursol_left func_80885F4C_jp
+#define mED_move_cursol_upper func_80885F6C_jp
+#define mED_move_cursol_lower func_80885FCC_jp
+#define mED_end_edit_func func_808860A0_jp
+#define mED_backspace_func func_808860FC_jp
+#define mED_get_exchange_code func_80886168_jp
+#define mED_exchange_code_func func_808861AC_jp
+#define mED_all_space_check func_808861E0_jp
+#define mED_edit_func_multi_line func_808862EC_jp
+#define mED_edit_func_single_line func_808863B8_jp
+#define mED_edit_func_letter_header func_80886490_jp
+#define mED_move_letter_table func_80886588_jp
+#define mED_move_Move func_808866F4_jp
+#define mED_move_Play func_80886724_jp
+#define mED_move_End func_808869C0_jp
+#define mED_editor_ovl_move func_80886A00_jp
+#define mED_set_dl func_80888024_jp
+#define mED_endCode_draw func_808880E4_jp
+#define mED_editor_ovl_set_proc func_80888354_jp
+#define mED_editor_ovl_init func_80888384_jp
+#define mED_editor_ovl_destruct func_808884E4_jp
+
 struct BoardOverlay {
     /* 0x00 */ u8 page;
     /* 0x01 */ u8 unk_01;
@@ -30,13 +62,13 @@ extern u8 D_80888710_jp[];
 
 extern s16 D_80888810_jp[];
 extern void (*D_80888818_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
-void func_80886588_jp(Editor*, struct BoardOverlay*);
+void mED_move_letter_table(Editor*, struct BoardOverlay*);
 
 extern void (*D_80888824_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
 
 void func_808851D8_jp(Submenu* submenu);
-void func_8088596C_jp(Submenu* submenu);
-void func_80886A00_jp(Submenu* submenu);
+void mED_set_se(Submenu* submenu);
+void mED_editor_ovl_move(Submenu* submenu);
 void func_80888294_jp(Submenu* submenu, struct Game_Play* play);
 
 s32 func_80885140_jp(Editor* editor, s32 group, s32 key, s32 preview) {
@@ -257,7 +289,7 @@ void func_808857F8_jp(Submenu* submenu) {
     }
 }
 
-void func_8088587C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+void mED_init(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     Editor* editor = submenu->unk_2C->editor;
 
     editor->stickArea = 8;
@@ -290,7 +322,7 @@ extern u16 D_808885FC_jp[];
 extern u8 D_80888610_jp[];
 s32 func_8009F730_jp(s32 code);
 
-void func_8088596C_jp(Submenu* submenu) {
+void mED_set_se(Submenu* submenu) {
     Editor* editor = submenu->unk_2C->editor;
     s32 command = editor->command;
     s32 voice;
@@ -378,7 +410,7 @@ s32 func_80885CBC_jp(Editor* editor) {
     return i;
 }
 
-void func_80885D2C_jp(Editor* editor) {
+void mED_output_code(Editor* editor) {
     u8* dst = editor->inputStr + editor->nowStrLen;
     s32 i;
 
@@ -393,13 +425,13 @@ void func_80885D2C_jp(Editor* editor) {
     editor->commandProcessed = 1;
 }
 
-void func_80885D94_jp(Editor* editor) {
+void mED_input_single_line(Editor* editor) {
     if (editor->nowCode != 0xCD && editor->nowStrLen != editor->inputLength) {
-        func_80885D2C_jp(editor);
+        mED_output_code(editor);
     }
 }
 
-void func_80885DD4_jp(Editor* editor) {
+void mED_input_multi_line(Editor* editor) {
     u8 buf[100];
     u8* src;
     u8* dst;
@@ -425,12 +457,12 @@ void func_80885DD4_jp(Editor* editor) {
         func_80885AEC_jp(editor, &column, &line, editor->nowStrLen + 1);
         editor->inputStr = input;
         if (line < editor->maxLines) {
-            func_80885D2C_jp(editor);
+            mED_output_code(editor);
         }
     }
 }
 
-void func_80885EC8_jp(Editor* editor, s32 multiLine) {
+void mED_move_cursol_right(Editor* editor, s32 multiLine) {
     s16 cursor = editor->cursorIdx;
     s16 len = editor->nowStrLen;
 
@@ -440,9 +472,9 @@ void func_80885EC8_jp(Editor* editor, s32 multiLine) {
     } else if (len == cursor) {
         editor->nowCode = ' ';
         if (multiLine) {
-            func_80885DD4_jp(editor);
+            mED_input_multi_line(editor);
         } else {
-            func_80885D94_jp(editor);
+            mED_input_single_line(editor);
         }
         if (editor->commandProcessed) {
             editor->command = 8;
@@ -450,14 +482,14 @@ void func_80885EC8_jp(Editor* editor, s32 multiLine) {
     }
 }
 
-void func_80885F4C_jp(Editor* editor) {
+void mED_move_cursol_left(Editor* editor) {
     if (editor->cursorIdx > 0) {
         editor->cursorIdx--;
         editor->commandProcessed = 1;
     }
 }
 
-void func_80885F6C_jp(Editor* editor) {
+void mED_move_cursol_upper(Editor* editor) {
     s32 len;
 
     if (editor->line > 0) {
@@ -471,7 +503,7 @@ void func_80885F6C_jp(Editor* editor) {
     }
 }
 
-void func_80885FCC_jp(Editor* editor) {
+void mED_move_cursol_lower(Editor* editor) {
     s16 column;
     s16 line;
     s32 len;
@@ -491,19 +523,19 @@ void func_80885FCC_jp(Editor* editor) {
         editor->commandProcessed = 1;
     } else if (editor->cursorIdx == editor->nowStrLen) {
         editor->nowCode = 0xCD;
-        func_80885DD4_jp(editor);
+        mED_input_multi_line(editor);
         if (editor->commandProcessed) {
             editor->command = 8;
         }
     }
 }
 
-void func_808860A0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+void mED_end_edit_func(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menuInfo, 6);
     submenu->unk_2C->editor->commandProcessed = 1;
 }
 
-void func_808860FC_jp(Editor* editor) {
+void mED_backspace_func(Editor* editor) {
     u8* str;
     s32 i;
 
@@ -520,7 +552,7 @@ void func_808860FC_jp(Editor* editor) {
     }
 }
 
-s32 func_80886168_jp(Editor* editor) {
+s32 mED_get_exchange_code(Editor* editor) {
     s32 code;
     s32 ornament;
 
@@ -535,7 +567,7 @@ s32 func_80886168_jp(Editor* editor) {
     return ornament;
 }
 
-s32 func_808861AC_jp(Editor* editor) {
+s32 mED_exchange_code_func(Editor* editor) {
     if (editor->exchangeCode != -1) {
         editor->commandProcessed = 1;
         editor->inputStr[editor->cursorIdx - 1] = editor->exchangeCode;
@@ -544,7 +576,7 @@ s32 func_808861AC_jp(Editor* editor) {
     return editor->commandProcessed;
 }
 
-s32 func_808861E0_jp(Submenu* submenu, Editor* editor, struct_8085E9B0_unk_10088* menuInfo) {
+s32 mED_all_space_check(Submenu* submenu, Editor* editor, struct_8085E9B0_unk_10088* menuInfo) {
     struct_8085E9B0_unk_10088* ledit;
     u8* str;
     s32 clear;
@@ -584,67 +616,67 @@ s32 func_808861E0_jp(Submenu* submenu, Editor* editor, struct_8085E9B0_unk_10088
     return 1;
 }
 
-void func_808862EC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+void mED_edit_func_multi_line(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     Editor* editor = submenu->unk_2C->editor;
 
     switch (editor->command) {
         case 2:
-            func_80885F4C_jp(editor);
+            mED_move_cursol_left(editor);
             break;
         case 4:
-            func_80885FCC_jp(editor);
+            mED_move_cursol_lower(editor);
             break;
         case 3:
-            func_80885F6C_jp(editor);
+            mED_move_cursol_upper(editor);
             break;
         case 1:
-            func_80885EC8_jp(editor, 1);
+            mED_move_cursol_right(editor, 1);
             break;
         case 5:
-            func_808860A0_jp(submenu, menuInfo);
+            mED_end_edit_func(submenu, menuInfo);
             break;
         case 6:
-            func_808860FC_jp(editor);
+            mED_backspace_func(editor);
             break;
         case 7:
-            func_808861AC_jp(editor);
+            mED_exchange_code_func(editor);
             break;
         case 8:
-            func_80885DD4_jp(editor);
+            mED_input_multi_line(editor);
             break;
     }
 }
 
-void func_808863B8_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+void mED_edit_func_single_line(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     Editor* editor = submenu->unk_2C->editor;
 
     switch (editor->command) {
         case 2:
-            func_80885F4C_jp(editor);
+            mED_move_cursol_left(editor);
             break;
         case 1:
-            func_80885EC8_jp(editor, 0);
+            mED_move_cursol_right(editor, 0);
             break;
         case 5:
-            if (func_808861E0_jp(submenu, editor, menuInfo)) {
+            if (mED_all_space_check(submenu, editor, menuInfo)) {
                 sAdo_SysTrgStart(0x1003);
             } else {
-                func_808860A0_jp(submenu, menuInfo);
+                mED_end_edit_func(submenu, menuInfo);
             }
             break;
         case 6:
-            func_808860FC_jp(editor);
+            mED_backspace_func(editor);
             break;
         case 7:
-            func_808861AC_jp(editor);
+            mED_exchange_code_func(editor);
             break;
         case 8:
-            func_80885D94_jp(editor);
+            mED_input_single_line(editor);
             break;
     }
 }
 
-void func_80886490_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+void mED_edit_func_letter_header(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     Editor* editor = submenu->unk_2C->editor;
     struct BoardOverlay* board = submenu->unk_2C->board;
 
@@ -657,7 +689,7 @@ void func_80886490_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
             board->promptState = 1;
             editor->commandProcessed = 1;
         } else {
-            func_808863B8_jp(submenu, menuInfo);
+            mED_edit_func_single_line(submenu, menuInfo);
             if (board->promptState == 0) {
                 if (editor->nowStrLen < prevLength) {
                     board->headerCursor--;
@@ -669,7 +701,7 @@ void func_80886490_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     }
 }
 
-void func_80886588_jp(Editor* editor, struct BoardOverlay* board) {
+void mED_move_letter_table(Editor* editor, struct BoardOverlay* board) {
     s32 section = board->page;
     s32 nextSection;
     s32 up;
@@ -705,11 +737,11 @@ void func_80886588_jp(Editor* editor, struct BoardOverlay* board) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886674_jp.s")
 
-void func_808866F4_jp(Submenu* submenu, struct_mSM_move_Move_arg1* menuInfo) {
+void mED_move_Move(Submenu* submenu, struct_mSM_move_Move_arg1* menuInfo) {
     submenu->unk_2C->moveMove(submenu, menuInfo);
 }
 
-void func_80886724_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+void mED_move_Play(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     Editor* editor = submenu->unk_2C->editor;
 
     editor->commandProcessed = 0;
@@ -760,8 +792,8 @@ void func_80886724_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
         }
 
         if (editor->commandProcessed) {
-            func_8088596C_jp(submenu);
-            editor->exchangeCode = func_80886168_jp(editor);
+            mED_set_se(submenu);
+            editor->exchangeCode = mED_get_exchange_code(editor);
             if (editor->command == 1 || editor->command == 2 || editor->command == 3 || editor->command == 4 ||
                 editor->command == 6 || editor->command == 8) {
                 editor->cursorOpacityStep = 0;
@@ -772,14 +804,14 @@ void func_80886724_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
     func_80885AEC_jp(editor, &editor->column, &editor->line, editor->cursorIdx);
 }
 
-void func_808869C0_jp(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {
+void mED_move_End(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {
     submenu->unk_2C->editor->column = 0;
     submenu->unk_2C->moveEnd(submenu, menuInfo);
 }
 
 extern void (*D_80888838_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
 
-void func_80886A00_jp(Submenu* submenu) {
+void mED_editor_ovl_move(Submenu* submenu) {
     struct_8085E9B0_unk_10088* menuInfo = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_10];
 
     menuInfo->unk_0C(submenu);
@@ -932,7 +964,7 @@ void func_80887F48_jp(Submenu* submenu, Editor* editor, struct Game_Play* play, 
 
 void func_80886CC4_jp(Editor* editor, GraphicsContext* gfx, f32 x, f32 y);
 
-void func_80888024_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, struct Game_Play* play) {
+void mED_set_dl(Submenu* submenu, struct_8085E9B0_unk_10088* menu, struct Game_Play* play) {
     Editor* editor = submenu->unk_2C->editor;
     GraphicsContext* gfx = play->state.gfxCtx;
 
@@ -946,7 +978,7 @@ void func_80888024_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, struct 
 
 extern Gfx D_C000040[];
 
-void func_808880E4_jp(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
+void mED_endCode_draw(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
     GraphicsContext* gfx = play->state.gfxCtx;
     struct_8085E9B0_unk_10088* menuInfo = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_10];
 
@@ -963,14 +995,14 @@ void func_808880E4_jp(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80888294_jp.s")
 
-void func_80888354_jp(Submenu* submenu) {
+void mED_editor_ovl_set_proc(Submenu* submenu) {
     struct_8085E9B0_unk_10670* control = &submenu->unk_2C->unk_10670;
 
-    control->unk_00 = func_80886A00_jp;
+    control->unk_00 = mED_editor_ovl_move;
     control->unk_04 = func_80888294_jp;
 }
 
-void func_80888384_jp(Submenu* submenu) {
+void mED_editor_ovl_init(Submenu* submenu) {
     struct_8085E9B0_unk_10088* menuInfo = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_10];
 
     submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menuInfo, 7);
@@ -979,8 +1011,9 @@ void func_80888384_jp(Submenu* submenu) {
     }
 }
 
+/* Native mED_editor_ovl_construct role; assembly until exact C is recovered. */
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808883F8_jp.s")
 
-void func_808884E4_jp(Submenu* submenu) {
+void mED_editor_ovl_destruct(Submenu* submenu) {
     submenu->unk_2C->editor = NULL;
 }
