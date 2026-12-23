@@ -315,18 +315,11 @@ void func_809740AC_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809740D4_jp.s")
 
-typedef struct NpcMoodView {
-    Actor actor;
-    Animal_c* animal;
-    u8 unk_178[0x694];
-    u32 demoFlags;
-} NpcMoodView;
-
-s32 func_80974184_jp(NpcMoodView* npc) {
+s32 func_80974184_jp(Npc* npc) {
     s32 mood = 0;
 
     if (!(npc->demoFlags & 0x1000)) {
-        Animal_c* animal = npc->animal;
+        Animal_c* animal = npc->npcInfo.animal;
 
         if (animal != NULL) {
             mood = animal->mood;
@@ -682,7 +675,237 @@ void func_80975CBC_jp(NpcStateClearView* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975E20_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975F90_jp.s")
+/* Native NPC actions and schedules, named using corresponding GameCube routines. */
+#define aNPC_act_wait_main_proc func_80978F88_jp
+#define aNPC_act_walk_main_proc func_809790C8_jp
+#define aNPC_set_avoid_pos func_80977468_jp
+#define aNPC_set_dst_pos func_809774A0_jp
+#define aNPC_act_greeting_chg_step func_8097A0FC_jp
+#define aNPC_act_greeting_chg_cloth func_8097A2F8_jp
+#define aNPC_act_greeting_main_proc func_8097A334_jp
+#define aNPC_act_leave_house_init_proc func_8097AEA0_jp
+#define aNPC_act_umb_close_init_proc func_8097B0A0_jp
+#define aNPC_act_ensou_init_proc func_8097BB40_jp
+#define aNPC_act_pitfall_chg_step func_8097BBA0_jp
+#define aNPC_act_pitfall_fall func_8097BC78_jp
+#define aNPC_act_pitfall_init_proc func_8097BCF8_jp
+#define aNPC_set_hide_flg func_8097E8A0_jp
+#define aNPC_think_sleep_set_force_schedule func_8097E5F4_jp
+#define aNPC_think_init_proc func_8097E770_jp
+#define aNPC_think_main_proc func_8097E7BC_jp
+#define aNPC_check_chg_schedule func_8097E8E8_jp
+#define aNPC_schedule_init_proc func_8097F084_jp
+#define aNPC_set_schedule func_8097F0E4_jp
+#define aNPC_schedule_proc func_8097F108_jp
+#define aNPC_in_house_schedule_think_init func_8097EB24_jp
+#define aNPC_sleep_schedule_think_init func_8097ECF8_jp
+#define aNPC_stand_schedule_init_proc func_8097EF38_jp
+#define aNPC_wander_schedule_main_proc func_8097EFAC_jp
+#define aNPC_wander_schedule_init_proc func_8097EFF4_jp
+#define aNPC_act_greeting_init_proc func_8097A3A0_jp
+#define aNPC_think_wait_init_proc func_8097D400_jp
+#define aNPC_think_wait_proc func_8097D438_jp
+#define aNPC_think_into_house_init_proc func_8097DF0C_jp
+#define aNPC_think_wander_init_proc func_8097DB60_jp
+#define aNPC_act_wait_proc func_80979098_jp
+#define aNPC_act_walk_proc func_8097924C_jp
+#define aNPC_act_run_proc func_80979404_jp
+#define aNPC_act_turn_proc func_80979568_jp
+#define aNPC_act_greeting_proc func_8097A3D8_jp
+#define aNPC_act_talk_proc func_8097A740_jp
+#define aNPC_act_into_house_proc func_8097AAC8_jp
+#define aNPC_act_leave_house_proc func_8097AEE0_jp
+#define aNPC_act_umb_open_proc func_8097B000_jp
+#define aNPC_act_umb_close_proc func_8097B0CC_jp
+#define aNPC_act_trans_proc func_8097B47C_jp
+#define aNPC_act_get_proc func_8097BAE4_jp
+#define aNPC_act_ensou_proc func_8097BB70_jp
+#define aNPC_act_pitfall_proc func_8097BD54_jp
+#define aNPC_act_revive_proc func_8097BE3C_jp
+#define aNPC_think_wander_proc func_8097DBA0_jp
+#define aNPC_think_go_home_proc func_8097DEDC_jp
+#define aNPC_think_into_house_proc func_8097DF78_jp
+#define aNPC_think_leave_house_proc func_8097E080_jp
+#define aNPC_think_in_block_proc func_8097E434_jp
+#define aNPC_think_pitfall_proc func_8097E5C4_jp
+#define aNPC_think_sleep_proc func_8097E71C_jp
+#define aNPC_field_schedule_proc func_8097EAF4_jp
+#define aNPC_in_house_schedule_proc func_8097ECC8_jp
+#define aNPC_sleep_schedule_proc func_8097EE90_jp
+#define aNPC_stand_schedule_proc func_8097EF7C_jp
+#define aNPC_wander_schedule_proc func_8097F030_jp
+#define aNPC_act_talk_main_proc func_8097A670_jp
+#define aNPC_act_leave_house_main_proc func_8097AE6C_jp
+#define aNPC_act_pitfall_main_proc func_8097BCC4_jp
+#define aNPC_act_into_house_main_proc func_8097AA1C_jp
+#define aNPC_act_walk_chg_data_proc func_8097915C_jp
+#define aNPC_act_run_chg_data_proc func_80979310_jp
+#define aNPC_act_turn_chg_data_proc func_80979480_jp
+#define aNPC_act_wait_chg_data_proc func_80979004_jp
+#define aNPC_act_wait_init_proc func_80979050_jp
+#define aNPC_act_run_main_proc func_8097927C_jp
+#define aNPC_act_turn_main_proc func_80979434_jp
+#define aNPC_act_talk_chg_step func_8097A4BC_jp
+#define aNPC_act_into_house_chg_step func_8097A770_jp
+#define aNPC_act_leave_house_chg_step func_8097ACE0_jp
+#define aNPC_act_turn func_80978DE0_jp
+#define aNPC_act_anm_seq func_80978EE8_jp
+#define aNPC_act_talk_turn func_8097A4F0_jp
+#define aNPC_act_into_house_turn func_8097A7F0_jp
+#define aNPC_act_leave_house_out_of_door func_8097ADC4_jp
+#define aNPC_act_revive_main_proc func_8097BD84_jp
+#define aNPC_act_ensou_main_proc func_8097BB14_jp
+#define aNPC_think_demo_allways func_8097CC34_jp
+#define aNPC_check_home_block func_8097E928_jp
+
+extern s32 (*D_809832D0_jp[])(Npc*);
+extern u8 D_80983374_jp[];
+extern void func_8097B854_jp(Npc*, Game_Play*);
+extern void func_8097965C_jp(Npc*);
+extern void (*D_80983380_jp[])(Npc*, Game_Play*);
+extern u8 D_809834AC_jp[];
+extern void func_8097E860_jp(Npc*, u8);
+void aNPC_act_wait_main_proc(Npc* npc, Game_Play* play);
+void aNPC_act_walk_main_proc(Npc* npc, Game_Play* play);
+void aNPC_set_avoid_pos(Npc* npc, f32 x, f32 z, u8 direction);
+void aNPC_set_dst_pos(Npc* npc, f32 x, f32 z);
+void aNPC_act_greeting_chg_step(Npc* npc, u8 step);
+void aNPC_act_greeting_chg_cloth(Npc* npc, Game_Play* play);
+void aNPC_act_greeting_main_proc(Npc* npc, Game_Play* play);
+void aNPC_act_leave_house_init_proc(Npc* npc, Game_Play* play);
+void aNPC_act_umb_close_init_proc(Npc* npc, Game_Play* play);
+void aNPC_act_ensou_init_proc(Npc* npc, Game_Play* play);
+void aNPC_act_pitfall_chg_step(Npc* npc, u8 step);
+void aNPC_act_pitfall_fall(Npc* npc, Game_Play* play);
+void aNPC_act_pitfall_init_proc(Npc* npc, Game_Play* play);
+void aNPC_set_hide_flg(Npc* npc, u8 hide);
+void aNPC_think_sleep_set_force_schedule(Npc* npc);
+extern void (*D_809835F8_jp[])(Npc*, Game_Play*, s32);
+extern void (*D_80983678_jp[])(Npc*, Game_Play*, s32);
+extern s32 D_80983638_jp[];
+extern s32 D_80983650_jp[];
+extern void func_8097E8A0_jp(Npc*, u8);
+extern void func_80979F00_jp(Npc*, Game_Play*);
+extern void func_8097A0FC_jp(Npc*, u8);
+extern u16 D_80981940_jp[];
+extern s32 func_8097BF90_jp(Npc*, u8, u8, u8, u16*);
+extern void func_809774A0_jp(Npc*, f32, f32);
+extern void func_8097DBD0_jp(Npc*, Game_Play*);
+void aNPC_think_init_proc(Npc* npc, Game_Play* play, s32 idx);
+void aNPC_think_main_proc(Npc* npc, Game_Play* play);
+s32 aNPC_check_chg_schedule(Npc* npc, s32 step);
+void aNPC_schedule_init_proc(Npc* npc, Game_Play* play);
+void func_8097F0BC_jp(Npc* npc, Game_Play* play, u8 type);
+void aNPC_set_schedule(Npc* npc, Game_Play* play);
+void aNPC_schedule_proc(Actor* actor, Game_Play* play);
+void aNPC_in_house_schedule_think_init(Npc* npc, Game_Play* play);
+void aNPC_sleep_schedule_think_init(Npc* npc, Game_Play* play, u8 step);
+void aNPC_stand_schedule_init_proc(Npc* npc, Game_Play* play);
+void aNPC_wander_schedule_main_proc(Npc* npc, Game_Play* play);
+void aNPC_wander_schedule_init_proc(Npc* npc, Game_Play* play);
+void func_8097ED30_jp(Npc* npc, Game_Play* play);
+s32 aNPC_act_turn(Npc* npc);
+s32 aNPC_check_home_block(Npc* npc);
+void func_8097776C_jp(Npc* npc);
+void aNPC_act_greeting_init_proc(Npc* npc, Game_Play* play);
+void aNPC_think_wait_init_proc(Npc* npc, Game_Play* play);
+void aNPC_think_wait_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_think_into_house_init_proc(Npc* npc, Game_Play* play);
+void aNPC_think_wander_init_proc(Npc* npc, Game_Play* play);
+extern void (*D_809832BC_jp[])(Npc*, Game_Play*);
+extern void (*D_809832E0_jp[])(Npc*, Game_Play*);
+extern void (*D_80983304_jp[])(Npc*, Game_Play*);
+extern void (*D_80983320_jp[])(Npc*, Game_Play*);
+extern void (*D_809833A4_jp[])(Npc*, Game_Play*);
+extern void (*D_809833C0_jp[])(Npc*, Game_Play*);
+extern void (*D_809833E0_jp[])(Npc*, Game_Play*);
+extern void (*D_809833FC_jp[])(Npc*, Game_Play*);
+extern void (*D_80983408_jp[])(Npc*, Game_Play*);
+extern void (*D_80983414_jp[])(Npc*, Game_Play*);
+extern void (*D_80983444_jp[])(Npc*, Game_Play*);
+extern void (*D_80983494_jp[])(Npc*, Game_Play*);
+extern void (*D_809834A0_jp[])(Npc*, Game_Play*);
+extern void (*D_809834C0_jp[])(Npc*, Game_Play*);
+extern void (*D_809834CC_jp[])(Npc*, Game_Play*);
+extern void (*D_80983598_jp[])(Npc*, Game_Play*);
+extern void (*D_809835A0_jp[])(Npc*, Game_Play*);
+extern void (*D_809835A8_jp[])(Npc*, Game_Play*);
+extern void (*D_809835B0_jp[])(Npc*, Game_Play*);
+extern void (*D_809835E0_jp[])(Npc*, Game_Play*);
+extern void (*D_809835E8_jp[])(Npc*, Game_Play*);
+extern void (*D_809835F0_jp[])(Npc*, Game_Play*);
+extern void (*D_80983630_jp[])(Npc*, Game_Play*);
+extern void (*D_80983648_jp[])(Npc*, Game_Play*);
+extern void (*D_80983660_jp[])(Npc*, Game_Play*);
+extern void (*D_80983668_jp[])(Npc*, Game_Play*);
+extern void (*D_80983670_jp[])(Npc*, Game_Play*);
+extern void (*D_809833B4_jp[])(Npc*, Game_Play*);
+extern void (*D_809833F0_jp[])(Npc*, Game_Play*);
+extern void (*D_809834B0_jp[])(Npc*, Game_Play*);
+extern void (*D_809833D0_jp[])(Npc*, Game_Play*);
+extern u8 D_809832AC_jp[];
+extern u8 D_809832C8_jp[];
+extern u8 D_809832EC_jp[];
+extern void func_8097782C_jp(Npc*, u8);
+extern s32 (*D_809832F4_jp[])(Npc*);
+extern s32 (*D_80983310_jp[])(Npc*);
+extern u8 D_809833B0_jp[];
+extern u8 D_809833CC_jp[];
+extern u8 D_809833EC_jp[];
+extern s32 D_80982F18_jp[];
+void aNPC_act_wait_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_walk_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_run_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_turn_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_greeting_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_talk_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_into_house_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_leave_house_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_umb_open_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_umb_close_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_trans_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_get_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_ensou_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_pitfall_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_revive_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_think_wander_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_think_go_home_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_think_into_house_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_think_leave_house_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_think_in_block_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_think_pitfall_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_think_sleep_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_field_schedule_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_in_house_schedule_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_sleep_schedule_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_stand_schedule_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_wander_schedule_proc(Npc* npc, Game_Play* play, s32 type);
+void aNPC_act_talk_main_proc(Npc* npc, Game_Play* play);
+void aNPC_act_leave_house_main_proc(Npc* npc, Game_Play* play);
+void aNPC_act_pitfall_main_proc(Npc* npc, Game_Play* play);
+void aNPC_act_into_house_main_proc(Npc* npc, Game_Play* play);
+s32 func_80975F90_jp(Npc* npc);
+void aNPC_act_walk_chg_data_proc(Npc* npc, Game_Play* play);
+void aNPC_act_run_chg_data_proc(Npc* npc, Game_Play* play);
+void aNPC_act_turn_chg_data_proc(Npc* npc, Game_Play* play);
+void aNPC_act_wait_chg_data_proc(Npc* npc, Game_Play* play);
+void aNPC_act_wait_init_proc(Npc* npc, Game_Play* play);
+void aNPC_act_run_main_proc(Npc* npc, Game_Play* play);
+void aNPC_act_turn_main_proc(Npc* npc, Game_Play* play);
+void aNPC_act_talk_chg_step(Npc* npc, u8 step);
+void aNPC_act_into_house_chg_step(Npc* npc, u8 step);
+void aNPC_act_leave_house_chg_step(Npc* npc, u8 step);
+s32 aNPC_act_anm_seq(Npc* npc);
+void aNPC_act_talk_turn(Npc* npc, Game_Play* play);
+void aNPC_act_into_house_turn(Npc* npc, Game_Play* play);
+void aNPC_act_leave_house_out_of_door(Npc* npc, Game_Play* play);
+void aNPC_act_revive_main_proc(Npc* npc, Game_Play* play);
+void aNPC_act_ensou_main_proc(Npc* npc, Game_Play* play);
+void aNPC_think_demo_allways(Npc* npc, Game_Play* play);
+void func_8097F450_jp(Npc* npc);
+s32 func_80975F90_jp(Npc* npc) {
+    return func_80974184_jp(npc) != 4;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975FB8_jp.s")
 
@@ -779,23 +1002,23 @@ void func_80976838_jp(NpcDemoRequestView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097736C_jp.s")
 
-typedef struct NpcFacingView {
-    Actor actor;
-    u8 unk_174[0x750];
-    f32 targetX;
-    f32 targetZ;
-    u8 unk_8CC[0x10];
-    s16 targetYaw;
-    s16 turnStep;
-} NpcFacingView;
-
-void func_8097742C_jp(NpcFacingView* npc) {
-    npc->targetYaw = atans_table(npc->targetZ - npc->actor.world.pos.z, npc->targetX - npc->actor.world.pos.x);
+void func_8097742C_jp(Npc* npc) {
+    npc->movementAngle = atans_table(npc->avoidPosZ - npc->actor.world.pos.z, npc->avoidPosX - npc->actor.world.pos.x);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977468_jp.s")
+void aNPC_set_avoid_pos(Npc* npc, f32 x, f32 z, u8 direction) {
+    npc->avoidPosX = x;
+    npc->avoidPosZ = z;
+    npc->avoidDirection = direction;
+    func_8097742C_jp(npc);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809774A0_jp.s")
+void aNPC_set_dst_pos(Npc* npc, f32 x, f32 z) {
+    npc->dstPosX = x;
+    npc->dstPosZ = z;
+    npc->moveTimer = 0;
+    aNPC_set_avoid_pos(npc, x, z, 0);
+}
 
 typedef struct NpcFollowTimerTarget {
     u8 unk_000[0x51E];
@@ -863,8 +1086,8 @@ void func_8097755C_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977588_jp.s")
 
-void func_8097760C_jp(NpcFacingView* npc) {
-    chase_angle(&npc->actor.shape.rot.y, npc->targetYaw, npc->turnStep);
+void func_8097760C_jp(Npc* npc) {
+    chase_angle(&npc->actor.shape.rot.y, npc->movementAngle, npc->movementAngleAdd);
     npc->actor.world.rot.y = npc->actor.shape.rot.y;
 }
 
@@ -1039,25 +1262,16 @@ s32 func_809788E8_jp(Actor* actor) {
     return active;
 }
 
-typedef struct NpcTimerTestView {
-    u8 unk_000[0x188];
-    s32 state;
-    u8 unk_18C[0x59F];
-    u8 countdown;
-    u8 unk_72C[0xD6];
-    u16 elapsed;
-} NpcTimerTestView;
-
-s32 func_80978918_jp(NpcTimerTestView* npc) {
+s32 func_80978918_jp(Npc* npc) {
     s32 ready = 1;
 
-    if (npc->state == 2) {
-        if (npc->countdown == 0) {
-            if (npc->elapsed < 100) {
+    if (npc->mainAnimationState == 2) {
+        if (npc->unk_72B == 0) {
+            if (npc->fatigue < 100) {
                 ready = 0;
             }
         } else {
-            npc->countdown--;
+            npc->unk_72B--;
         }
     }
     return ready;
@@ -1071,47 +1285,150 @@ s32 func_80978918_jp(NpcTimerTestView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978D3C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978DE0_jp.s")
+s32 aNPC_act_turn(Npc* npc) {
+    s32 ret = TRUE;
+    if (npc->actor.shape.rot.y == npc->movementAngle) {
+        ret = FALSE;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978E04_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978E80_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978EE8_jp.s")
+s32 aNPC_act_anm_seq(Npc* npc) {
+    s32 ret = TRUE;
+    if (npc->mainAnimationState == 1) {
+        ret = FALSE;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978F0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978F88_jp.s")
+void aNPC_act_wait_main_proc(Npc* npc, Game_Play* play) {
+    if (npc->mainAnimationState == 2) {
+        u8 feel = func_80974184_jp(npc);
+        if (npc->actionFeel != feel) {
+            npc->actionFeel = feel;
+            func_8097782C_jp(npc, D_809832AC_jp[feel]);
+        }
+    }
+    if (!func_80978918_jp(npc)) {
+        npc->actionStep = 0xFF;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979004_jp.s")
+void aNPC_act_wait_chg_data_proc(Npc* npc, Game_Play* play) {
+    npc->actionObject = npc->requestActArgs[0];
+    npc->actionObjectId = npc->requestActArgs[1];
+    if (npc->actionFeel != (u8)func_80974184_jp(npc)) {
+        npc->actionStep = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979050_jp.s")
+void aNPC_act_wait_init_proc(Npc* npc, Game_Play* play) {
+    npc->actionStep = 0;
+    npc->actionFeel = func_80974184_jp(npc);
+    func_8097782C_jp(npc, D_809832AC_jp[func_80974184_jp(npc)]);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979098_jp.s")
+void aNPC_act_wait_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809832BC_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809790C8_jp.s")
+void aNPC_act_walk_main_proc(Npc* npc, Game_Play* play) {
+    if (npc->mainAnimationState == 2) {
+        u8 feel = func_80974184_jp(npc);
+        if (npc->actionFeel != feel) {
+            npc->actionFeel = feel;
+            func_8097782C_jp(npc, D_809832C8_jp[feel]);
+        }
+    }
+    if (!D_809832D0_jp[npc->actionType](npc)) {
+        npc->actionStep = 0xFF;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097915C_jp.s")
+void aNPC_act_walk_chg_data_proc(Npc* npc, Game_Play* play) {
+    u16* args = npc->requestActArgs;
+    s16 prevX = npc->actionMoveX;
+    s16 prevZ = npc->actionMoveZ;
+    npc->actionObject = args[0];
+    npc->actionObjectId = args[1];
+    npc->actionMoveX = args[2];
+    npc->actionMoveZ = args[3];
+    if (npc->actionStep == 0xFF &&
+        (npc->actionMoveX != prevX || npc->actionMoveZ != prevZ || npc->actionType == 2)) {
+        npc->actionStep = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809791C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097924C_jp.s")
+void aNPC_act_walk_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809832E0_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097927C_jp.s")
+void aNPC_act_run_main_proc(Npc* npc, Game_Play* play) {
+    if (npc->mainAnimationState == 2) {
+        u8 feel = func_80974184_jp(npc);
+        if (npc->actionFeel != feel) {
+            npc->actionFeel = feel;
+            func_8097782C_jp(npc, D_809832EC_jp[feel]);
+        }
+    }
+    if (!D_809832F4_jp[npc->actionType](npc)) {
+        npc->actionStep = 0xFF;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979310_jp.s")
+void aNPC_act_run_chg_data_proc(Npc* npc, Game_Play* play) {
+    u16* args = npc->requestActArgs;
+    s16 prevX = npc->actionMoveX;
+    s16 prevZ = npc->actionMoveZ;
+    npc->actionObject = args[0];
+    npc->actionObjectId = args[1];
+    npc->actionMoveX = args[2];
+    npc->actionMoveZ = args[3];
+    if (npc->actionStep == 0xFF &&
+        (npc->actionMoveX != prevX || npc->actionMoveZ != prevZ || npc->actionType == 2)) {
+        npc->actionStep = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097937C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979404_jp.s")
+void aNPC_act_run_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983304_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979434_jp.s")
+void aNPC_act_turn_main_proc(Npc* npc, Game_Play* play) {
+    if (!D_80983310_jp[npc->actionType](npc)) {
+        npc->actionStep = 0xFF;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979480_jp.s")
+void aNPC_act_turn_chg_data_proc(Npc* npc, Game_Play* play) {
+    u16* args = npc->requestActArgs;
+    s16 prevX = npc->actionMoveX;
+    s16 prevZ = npc->actionMoveZ;
+    npc->actionObject = args[0];
+    npc->actionObjectId = args[1];
+    npc->actionMoveX = args[2];
+    npc->actionMoveZ = args[3];
+    if (npc->actionStep == 0xFF &&
+        (npc->actionMoveX != prevX || npc->actionMoveZ != prevZ || npc->actionType == 2)) {
+        npc->actionStep = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809794EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979568_jp.s")
+void aNPC_act_turn_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983320_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80979598_jp.s")
 
@@ -1141,7 +1458,13 @@ s32 func_80978918_jp(NpcTimerTestView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A0D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A0FC_jp.s")
+void aNPC_act_greeting_chg_step(Npc* npc, u8 step) {
+    if (step == 1) {
+        npc->demoMoveTimer = 40;
+    }
+    npc->actionStep = step;
+    func_8097782C_jp(npc, D_80983374_jp[step]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A140_jp.s")
 
@@ -1151,13 +1474,35 @@ s32 func_80978918_jp(NpcTimerTestView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A290_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A2F8_jp.s")
+void aNPC_act_greeting_chg_cloth(Npc* npc, Game_Play* play) {
+    func_8097B854_jp(npc, play);
+    if (npc->actionStep == 0xFF) {
+        func_8097965C_jp(npc);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A334_jp.s")
+void aNPC_act_greeting_main_proc(Npc* npc, Game_Play* play) {
+    Npc* pal = npc->palActor;
+    if (pal == NULL) {
+        func_8097965C_jp(npc);
+    } else if (pal->palActor != npc) {
+        npc->palActor = NULL;
+        func_8097965C_jp(npc);
+    } else {
+        D_80983380_jp[npc->actionStep](npc, play);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A3A0_jp.s")
+void aNPC_act_greeting_init_proc(Npc* npc, Game_Play* play) {
+    npc->umbrellaDisabled = TRUE;
+    npc->requestUmbFlag = 0;
+    func_80979F00_jp(npc, play);
+    func_8097A0FC_jp(npc, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A3D8_jp.s")
+void aNPC_act_greeting_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809833A4_jp[type](npc, play);
+}
 
 void func_8097A408_jp(Actor* actor) {
     extern void func_80976588_jp(Actor*);
@@ -1171,25 +1516,43 @@ void func_8097A408_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A43C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A4BC_jp.s")
+void aNPC_act_talk_chg_step(Npc* npc, u8 step) {
+    npc->actionStep = step;
+    func_8097782C_jp(npc, D_809833B0_jp[step]);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A4F0_jp.s")
+void aNPC_act_talk_turn(Npc* npc, Game_Play* play) {
+    if (!aNPC_act_turn(npc)) {
+        aNPC_act_talk_chg_step(npc, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A528_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A61C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A670_jp.s")
+void aNPC_act_talk_main_proc(Npc* npc, Game_Play* play) {
+    D_809833B4_jp[npc->actionStep](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A6A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A740_jp.s")
+void aNPC_act_talk_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809833C0_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A770_jp.s")
+void aNPC_act_into_house_chg_step(Npc* npc, u8 step) {
+    npc->actionStep = step;
+    func_8097782C_jp(npc, D_809833CC_jp[step]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A7A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A7F0_jp.s")
+void aNPC_act_into_house_turn(Npc* npc, Game_Play* play) {
+    if (!aNPC_act_turn(npc)) {
+        aNPC_act_into_house_chg_step(npc, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A828_jp.s")
 
@@ -1197,11 +1560,17 @@ void func_8097A408_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A940_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AA1C_jp.s")
+void aNPC_act_into_house_main_proc(Npc* npc, Game_Play* play) {
+    if (npc->actionStep < 4) {
+        D_809833D0_jp[npc->actionStep](npc, play);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AA58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AAC8_jp.s")
+void aNPC_act_into_house_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809833E0_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AAF8_jp.s")
 
@@ -1209,31 +1578,55 @@ void func_8097A408_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AC60_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097ACE0_jp.s")
+void aNPC_act_leave_house_chg_step(Npc* npc, u8 step) {
+    npc->actionStep = step;
+    func_8097782C_jp(npc, D_809833EC_jp[step]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AD14_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097ADC4_jp.s")
+void aNPC_act_leave_house_out_of_door(Npc* npc, Game_Play* play) {
+    if (!aNPC_act_anm_seq(npc)) {
+        aNPC_act_leave_house_chg_step(npc, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097ADFC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AE6C_jp.s")
+void aNPC_act_leave_house_main_proc(Npc* npc, Game_Play* play) {
+    D_809833F0_jp[npc->actionStep](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AEA0_jp.s")
+void aNPC_act_leave_house_init_proc(Npc* npc, Game_Play* play) {
+    npc->palActorIgnoreTimer = -1;
+    npc->demoFlags = 0x3E7;
+    npc->arrivalAreaRadius = 72.0f;
+    aNPC_act_leave_house_chg_step(npc, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AEE0_jp.s")
+void aNPC_act_leave_house_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809833FC_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AF10_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097AF8C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B000_jp.s")
+void aNPC_act_umb_open_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983408_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B030_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B0A0_jp.s")
+void aNPC_act_umb_close_init_proc(Npc* npc, Game_Play* play) {
+    npc->actionStep = 0;
+    npc->subAnimType = 0;
+    func_8097782C_jp(npc, 0x1F);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B0CC_jp.s")
+void aNPC_act_umb_close_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983414_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B0FC_jp.s")
 
@@ -1249,18 +1642,15 @@ void func_8097A408_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B37C_jp.s")
 
-typedef struct NpcActionFlagView {
-    u8 unk_000[0x7C9];
-    u8 unk_7C9;
-} NpcActionFlagView;
-
-void func_8097B404_jp(NpcActionFlagView* actor, struct Game_Play* play) {
-    actor->unk_7C9 = 1;
+void func_8097B404_jp(Npc* actor, struct Game_Play* play) {
+    actor->actionObject = 1;
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B418_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B47C_jp.s")
+void aNPC_act_trans_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983444_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B4AC_jp.s")
 
@@ -1282,37 +1672,85 @@ void func_8097B404_jp(NpcActionFlagView* actor, struct Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B9C0_jp.s")
 
-void func_8097BA48_jp(NpcActionFlagView* actor, struct Game_Play* play) {
-    actor->unk_7C9 = 1;
+void func_8097BA48_jp(Npc* actor, struct Game_Play* play) {
+    actor->actionObject = 1;
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BA5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BAE4_jp.s")
+void aNPC_act_get_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983494_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BB14_jp.s")
+void aNPC_act_ensou_main_proc(Npc* npc, Game_Play* play) {
+    u8 step = 0;
+    if (npc->mainAnimationState == 2) {
+        npc->demoFlags = 0x100;
+        step = 0xFF;
+    }
+    npc->actionStep = step;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BB40_jp.s")
+void aNPC_act_ensou_init_proc(Npc* npc, Game_Play* play) {
+    npc->demoFlags = 0x333;
+    npc->actionStep = 0;
+    func_8097782C_jp(npc, 0x34);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BB70_jp.s")
+void aNPC_act_ensou_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809834A0_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BBA0_jp.s")
+void aNPC_act_pitfall_chg_step(Npc* npc, u8 step) {
+    npc->actionStep = step;
+    func_8097782C_jp(npc, D_809834AC_jp[step]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BBD4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BC78_jp.s")
+void aNPC_act_pitfall_fall(Npc* npc, Game_Play* play) {
+    if (!aNPC_act_anm_seq(npc)) {
+        npc->talkTurn = 2;
+        npc->talkDefaultAnimation = 0x11;
+        npc->demoFlags = 0x377;
+        aNPC_act_pitfall_chg_step(npc, 3);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BCC4_jp.s")
+void aNPC_act_pitfall_main_proc(Npc* npc, Game_Play* play) {
+    D_809834B0_jp[npc->actionStep](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BCF8_jp.s")
+void aNPC_act_pitfall_init_proc(Npc* npc, Game_Play* play) {
+    u8 step = 0;
+    u32 flags;
+    if (npc->talkDefaultAnimation == 0x11) {
+        step = 3;
+        flags = 0x377;
+    } else {
+        flags = 0x3F7;
+    }
+    npc->movementAngle = 0;
+    npc->movementAngleAdd = 0x1000;
+    aNPC_act_pitfall_chg_step(npc, step);
+    npc->demoFlags = flags;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BD54_jp.s")
+void aNPC_act_pitfall_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809834C0_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BD84_jp.s")
+void aNPC_act_revive_main_proc(Npc* npc, Game_Play* play) {
+    if (!aNPC_act_anm_seq(npc)) {
+        npc->actionStep = 0xFF;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BDBC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097BE3C_jp.s")
+void aNPC_act_revive_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809834CC_jp[type](npc, play);
+}
 
 typedef struct NpcCallback_7D0 {
     u8 unk_000[0x7D0];
@@ -1347,7 +1785,12 @@ void func_8097BE6C_jp(NpcCallback_7D0* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097CBD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097CC34_jp.s")
+void aNPC_think_demo_allways(Npc* npc, Game_Play* play) {
+    if (npc->actionStep == 0xFF) {
+        npc->demoFlags = 0;
+        npc->thinkEnd = TRUE;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097CC5C_jp.s")
 
@@ -1361,9 +1804,15 @@ void func_8097BE6C_jp(NpcCallback_7D0* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D110_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D400_jp.s")
+void aNPC_think_wait_init_proc(Npc* npc, Game_Play* play) {
+    func_8097BF90_jp(npc, 1, 0, 0, D_80981940_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D438_jp.s")
+void aNPC_think_wait_proc(Npc* npc, Game_Play* play, s32 type) {
+    if (type == 0) {
+        aNPC_think_wait_init_proc(npc, play);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D460_jp.s")
 
@@ -1375,9 +1824,15 @@ void func_8097BE6C_jp(NpcCallback_7D0* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DB2C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DB60_jp.s")
+void aNPC_think_wander_init_proc(Npc* npc, Game_Play* play) {
+    npc->demoFlags = 0;
+    npc->forceCallFlag = 0;
+    func_8097BF90_jp(npc, 1, 0, 0, D_80981940_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DBA0_jp.s")
+void aNPC_think_wander_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983598_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DBD0_jp.s")
 
@@ -1389,15 +1844,24 @@ void func_8097BE6C_jp(NpcCallback_7D0* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DEB0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DEDC_jp.s")
+void aNPC_think_go_home_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809835A0_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DF0C_jp.s")
+void aNPC_think_into_house_init_proc(Npc* npc, Game_Play* play) {
+    func_809774A0_jp(npc, npc->npcInfo.list->homePosition.x + 20.0f, npc->npcInfo.list->homePosition.z + 20.0f);
+    func_8097BF90_jp(npc, 4, 7, 0, D_80981940_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DF78_jp.s")
+void aNPC_think_into_house_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809835A8_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DFA8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E080_jp.s")
+void aNPC_think_leave_house_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809835B0_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E0B0_jp.s")
 
@@ -1411,21 +1875,35 @@ void func_8097BE6C_jp(NpcCallback_7D0* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E35C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E434_jp.s")
+void aNPC_think_in_block_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809835E0_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E464_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E520_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E5C4_jp.s")
+void aNPC_think_pitfall_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809835E8_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E5F4_jp.s")
+void aNPC_think_sleep_set_force_schedule(Npc* npc) {
+    NpsSchedule* schedule = npc->schedule;
+    u8 type = 0;
+    if (aNPC_check_home_block(npc) == TRUE) {
+        type = 1;
+    }
+    schedule->forcedType = type;
+    schedule->forcedTimer = 3600;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E63C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E6C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E71C_jp.s")
+void aNPC_think_sleep_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_809835F0_jp[type](npc, play);
+}
 
 typedef struct NpcCallback_7A4 {
     u8 unk_000[0x7A4];
@@ -1436,7 +1914,12 @@ void func_8097E74C_jp(NpcCallback_7A4* npc, Game_Play* play) {
     npc->run(npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E770_jp.s")
+void aNPC_think_init_proc(Npc* npc, Game_Play* play, s32 idx) {
+    npc->thinkInterruptFlags = 0xF;
+    npc->thinkIndex = idx;
+    D_809835F8_jp[idx](npc, play, 0);
+    npc->thinkEnd = FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E7BC_jp.s")
 
@@ -1444,11 +1927,30 @@ void func_8097E74C_jp(NpcCallback_7A4* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E860_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E8A0_jp.s")
+void aNPC_set_hide_flg(Npc* npc, u8 hide) {
+    u8 inverse = hide ^ 1;
+    npc->hideFlag = inverse;
+    func_8097E860_jp(npc, hide);
+    npc->actor.shape.drawShadow = inverse;
+    npc->hideFlag = hide;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E8E8_jp.s")
+s32 aNPC_check_chg_schedule(Npc* npc, s32 step) {
+    s32 ret = FALSE;
+    if (npc->scheduleStep == step && npc->scheduleType != npc->schedule->currentType && npc->talkCondition == 0) {
+        ret = TRUE;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E928_jp.s")
+s32 aNPC_check_home_block(Npc* npc) {
+    s32 ret = FALSE;
+    if (npc->actor.blockX == npc->npcInfo.animal->homeInfo.blockX &&
+        npc->actor.blockZ == npc->npcInfo.animal->homeInfo.blockZ) {
+        ret = TRUE;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E960_jp.s")
 
@@ -1456,37 +1958,69 @@ void func_8097E74C_jp(NpcCallback_7A4* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EA90_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EAF4_jp.s")
+void aNPC_field_schedule_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983630_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EB24_jp.s")
+void aNPC_in_house_schedule_think_init(Npc* npc, Game_Play* play) {
+    aNPC_think_init_proc(npc, play, D_80983638_jp[npc->scheduleStep]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EB54_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EC28_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097ECC8_jp.s")
+void aNPC_in_house_schedule_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983648_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097ECF8_jp.s")
+void aNPC_sleep_schedule_think_init(Npc* npc, Game_Play* play, u8 step) {
+    npc->scheduleStep = step;
+    aNPC_think_init_proc(npc, play, D_80983650_jp[step]);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097ED30_jp.s")
+void func_8097ED30_jp(Npc* npc, Game_Play* play) {
+    func_80978800_jp((NpcFollowTimerView*)npc, 0, 0);
+    npc->demoFlags = 0;
+    npc->umbrellaDisabled = FALSE;
+    aNPC_set_schedule(npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097ED70_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EE3C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EE90_jp.s")
+void aNPC_sleep_schedule_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983660_jp[type](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EEC0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EF38_jp.s")
+void aNPC_stand_schedule_init_proc(Npc* npc, Game_Play* play) {
+    func_8097E8A0_jp(npc, FALSE);
+    aNPC_think_init_proc(npc, play, 0);
+    npc->demoFlags = 0x37;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EF7C_jp.s")
+void aNPC_stand_schedule_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983668_jp[type](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EFAC_jp.s")
+void aNPC_wander_schedule_main_proc(Npc* npc, Game_Play* play) {
+    aNPC_think_main_proc(npc, play);
+    if (npc->thinkEnd == TRUE) {
+        aNPC_think_init_proc(npc, play, 6);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097EFF4_jp.s")
+void aNPC_wander_schedule_init_proc(Npc* npc, Game_Play* play) {
+    func_8097E8A0_jp(npc, FALSE);
+    aNPC_think_init_proc(npc, play, 1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F030_jp.s")
+void aNPC_wander_schedule_proc(Npc* npc, Game_Play* play, s32 type) {
+    D_80983670_jp[type](npc, play);
+}
 
 typedef struct NpcCallback_7C0 {
     u8 unk_000[0x7C0];
@@ -1499,11 +2033,19 @@ void func_8097F060_jp(NpcCallback_7C0* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F084_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F0BC_jp.s")
+void func_8097F0BC_jp(Npc* npc, Game_Play* play, u8 type) {
+    npc->scheduleType = type;
+    aNPC_schedule_init_proc(npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F0E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F108_jp.s")
+void aNPC_schedule_proc(Actor* actor, Game_Play* play) {
+    Npc* npc = (Npc*)actor;
+    if (npc->scheduleType != 0xFF) {
+        D_80983678_jp[npc->scheduleType](npc, play, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F148_jp.s")
 
