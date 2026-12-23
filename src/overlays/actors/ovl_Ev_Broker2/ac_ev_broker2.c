@@ -308,7 +308,14 @@ s32 func_809D8EC4_jp(s32 debt) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D8FAC_jp.s")
+void func_809D8FAC_jp(s32 cost) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+    money -= cost;
+    if (money < 0) {
+        money = func_809D8EC4_jp(money);
+    }
+    common_data.privateInfo->inventory.wallet = money;
+}
 
 void func_809D8FF4_jp(Ev_Broker2* broker, Game_Play* game_play) {
     if (func_809D8C28_jp(broker, game_play) != 1) {

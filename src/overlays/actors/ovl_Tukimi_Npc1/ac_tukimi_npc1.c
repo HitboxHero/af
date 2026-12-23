@@ -1,4 +1,6 @@
 #include "ac_tukimi_npc1.h"
+#include "libc64/qrand.h"
+#include "m_npc.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -152,7 +154,11 @@ void func_809E06D4_jp(Tukimi_Npc1* npc, Game_Play* play, s32 idx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tukimi_Npc1/ac_tukimi_npc1/func_809E0704_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tukimi_Npc1/ac_tukimi_npc1/func_809E0820_jp.s")
+extern s32 D_809E0A24_jp[];
+void func_809E0820_jp(Actor* thisx) {
+    s32 looks = mNpc_GetNpcLooks(thisx);
+    mDemo_Set_msg_num(D_809E0A24_jp[looks] + (s32)(fqrand() * 3.0f));
+}
 
 void func_809E0878_jp(Actor* thisx, Game_Play* play) {
     mDemo_Request(7, thisx, thisx->fgName == 0xD043 ? func_809E0820_jp : func_809E0704_jp);

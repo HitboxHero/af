@@ -1,4 +1,5 @@
 #include "ac_countdown_npc1.h"
+#include "m_field_info.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -102,7 +103,14 @@ void func_809E18E0_jp(Countdown_Npc1* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1960_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E19B0_jp.s")
+s32 func_809E19B0_jp(Actor* thisx, xyz_t* pos, s32* bx, s32* bz) {
+    s32 ret = 0;
+    mFI_Wpos2BlockNum(bx, bz, *pos);
+    if (thisx->blockX != *bx || thisx->blockZ != *bz) {
+        ret = 1;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1A3C_jp.s")
 

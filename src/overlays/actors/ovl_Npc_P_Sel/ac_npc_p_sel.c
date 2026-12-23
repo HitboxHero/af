@@ -1,8 +1,13 @@
 #include "ac_npc_p_sel.h"
+#include "audio.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+// Original N64 linker symbols retain the corresponding GameCube source names.
+#define aNPS_setup_sound_option func_809BDFA4_jp
+#define aNPS_setup_voice_option func_809BE04C_jp
 
 void aNPS_actor_ct(Actor* thisx, Game_Play* game_play);
 void aNPS_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -16,7 +21,6 @@ void aNPS_actor_save(Actor* thisx, Game_Play* game_play);
 #include "m_msg_main.h"
 #include "m_choice_main.h"
 #include "m_flashrom.h"
-#include "audio.h"
 extern DoorData D_809BE5C8_jp;
 extern Npc_P_SelActionFunc D_809BE5DC_jp[], D_809BE5E4_jp[], D_809BE5F4_jp[];
 extern u8 D_809BE5EC_jp[], D_809BE5F0_jp[], D_809BE5A4_jp[], D_809BE5A8_jp[];
@@ -32,8 +36,8 @@ void func_809BDE78_jp(Npc_P_Sel* npc, Game_Play* play, s32 idx);
 void func_809BDEA8_jp(Npc_P_Sel* npc, Game_Play* play);
 void func_809BDF08_jp(Actor* thisx, Game_Play* play);
 void func_809BDF74_jp(Npc_P_Sel* npc, Game_Play* play, s32 idx);
-s32 func_809BDFA4_jp(void);
-s32 func_809BE04C_jp(void);
+s32 aNPS_setup_sound_option(void);
+s32 aNPS_setup_voice_option(void);
 void func_809BE104_jp(Npc_P_Sel* npc, Game_Play* play);
 void func_809BE194_jp(Npc_P_Sel* npc, Game_Play* play);
 void func_809BE1D0_jp(Npc_P_Sel* npc, Game_Play* play);
@@ -118,20 +122,71 @@ void func_809BDF74_jp(Npc_P_Sel* npc, Game_Play* play, s32 idx) {
     D_809BE5E4_jp[idx](npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel/ac_npc_p_sel/func_809BDFA4_jp.s")
+s32 aNPS_setup_sound_option(void) {
+    extern u8 D_809BE5EC_jp[];
+    extern u8 D_809BE5A4_jp[];
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel/ac_npc_p_sel/func_809BE04C_jp.s")
+    if (order) {
+        s32 index = 0;
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                index = 0;
+                break;
+            case 1:
+                index = 1;
+                break;
+            case 2:
+                index = 2;
+                break;
+        }
+        common_data.save.unk_F430[0] = D_809BE5EC_jp[index];
+        sAdo_SetOutMode(D_809BE5A4_jp[index]);
+        mDemo_Set_OrderValue(4, 9, 0);
+        result = TRUE;
+    }
+    return result;
+}
+
+s32 aNPS_setup_voice_option(void) {
+    extern u8 D_809BE5F0_jp[];
+    extern u8 D_809BE5A8_jp[];
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    s32 result = FALSE;
+
+    if (order) {
+        s32 index = 0;
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                index = 0;
+                break;
+            case 1:
+                index = 1;
+                break;
+            case 2:
+                index = 2;
+                break;
+        }
+        common_data.save.unk_F430[1] = D_809BE5F0_jp[index];
+        sAdo_SetVoiceMode(D_809BE5A8_jp[index]);
+        func_8009FCE0_jp(mMsg_Get_base_window_p());
+        mDemo_Set_OrderValue(4, 9, 0);
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel/ac_npc_p_sel/func_809BE104_jp.s")
 
 void func_809BE194_jp(Npc_P_Sel* npc, Game_Play* play) {
-    if (func_809BDFA4_jp() == TRUE) {
+    if (aNPS_setup_sound_option() == TRUE) {
         func_809BE2EC_jp(npc, 2);
     }
 }
 
 void func_809BE1D0_jp(Npc_P_Sel* npc, Game_Play* play) {
-    if (func_809BE04C_jp() == TRUE) {
+    if (aNPS_setup_voice_option() == TRUE) {
         func_809BE2EC_jp(npc, npc->afterVoice);
     }
 }

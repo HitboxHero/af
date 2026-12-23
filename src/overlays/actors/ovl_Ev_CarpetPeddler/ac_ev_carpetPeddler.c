@@ -104,7 +104,14 @@ void aECPD_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_CarpetPeddler/ac_ev_carpetPeddler/func_809D9FD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_CarpetPeddler/ac_ev_carpetPeddler/func_809DA0C0_jp.s")
+void func_809DA0C0_jp(s32 cost) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+    money -= cost;
+    if (money < 0) {
+        money = func_809D9FD8_jp(money);
+    }
+    common_data.privateInfo->inventory.wallet = money;
+}
 
 void func_809DA108_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play) {
     if (mMsg_Check_not_series_main_wait(mMsg_Get_base_window_p()) == 1) {

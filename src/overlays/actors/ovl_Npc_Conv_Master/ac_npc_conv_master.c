@@ -196,7 +196,18 @@ u8 aNCM_get_next_zone(u8 target, u8 zone) {
     return D_809A96D0_jp[zone][target];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A5E6C_jp.s")
+void func_809A5E6C_jp(Npc_Conv_Master* self, Game_Play* play) {
+    if (get_player_actor_withoutCheck(play) != NULL) {
+        s16 delta = self->actor.shape.rot.y - self->playerAngle;
+
+        if ((delta >= 0 ? delta : -delta) > 0x4000) {
+            aNSC_setupAction(self, play, 0x27);
+        } else {
+            chase_angle(&self->actor.shape.rot.y, self->playerAngle, 0x800);
+            self->actor.world.rot.y = self->actor.shape.rot.y;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A5F04_jp.s")
 

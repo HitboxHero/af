@@ -179,7 +179,18 @@ u8 aNSM_get_next_zone(u8 target, u8 zone) {
     return D_809CE170_jp[zone][target];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CA918_jp.s")
+void func_809CA918_jp(Npc_Shop_Master* self, Game_Play* play) {
+    if (get_player_actor_withoutCheck(play) != NULL) {
+        s16 delta = self->actor.shape.rot.y - self->playerAngle;
+
+        if ((delta >= 0 ? delta : -delta) > 0x4000) {
+            aNSC_setupAction(self, play, 0x27);
+        } else {
+            chase_angle(&self->actor.shape.rot.y, self->playerAngle, 0x800);
+            self->actor.world.rot.y = self->actor.shape.rot.y;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CA9B0_jp.s")
 

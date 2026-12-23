@@ -144,7 +144,14 @@ s32 func_809E4D6C_jp(s32 debt) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_KabuPeddler/ac_ev_kabuPeddler/func_809E4E54_jp.s")
+void func_809E4E54_jp(s32 cost) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+    money -= cost;
+    if (money < 0) {
+        money = func_809E4D6C_jp(money);
+    }
+    common_data.privateInfo->inventory.wallet = money;
+}
 
 void func_809E4E9C_jp(s32 slot, s32 choice) {
     mPr_SetPossessionItem(common_data.privateInfo, slot, D_809E5588_jp[choice], 0);

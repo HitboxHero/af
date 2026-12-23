@@ -111,7 +111,14 @@ void func_80A72FA4_jp(u32 value,s32 idx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A730C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A731B0_jp.s")
+void func_80A731B0_jp(s32 cost) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+    money -= cost;
+    if (money < 0) {
+        money = func_80A730C8_jp(money);
+    }
+    common_data.privateInfo->inventory.wallet = money;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A731F8_jp.s")
 
