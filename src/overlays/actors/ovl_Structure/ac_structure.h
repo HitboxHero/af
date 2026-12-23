@@ -172,7 +172,8 @@ typedef struct StructureActor {
     /* 0x2B4 */ s32 unk_2B4;
     /* 0x2B8 */ s32 unk_2B8;
     /* 0x2BC */ s32 unk_2BC;
-    /* 0x2C0 */ UNK_TYPE1 unk_2C0[0x8];
+    /* 0x2C0 */ s32 unk_2C0;
+    /* 0x2C4 */ UNK_TYPE1 unk_2C4[4];
     /* 0x2C8 */ f32 unk_2C8;
     /* 0x2CC */ f32 unk_2CC;
     /* 0x2D0 */ f32 unk_2D0;

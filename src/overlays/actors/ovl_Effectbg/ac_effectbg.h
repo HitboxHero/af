@@ -10,9 +10,21 @@ struct Effectbg;
 
 typedef void (*EffectbgActionFunc)(struct Effectbg*, struct Game_Play*);
 
+typedef struct EffectbgEntry {
+    /* 0x000 */ u8 unk_000[0x37C];
+    /* 0x37C */ xyz_t position;
+    /* 0x388 */ u8 unk_388[0x34];
+    /* 0x3BC */ s16 type;
+    /* 0x3BE */ u8 unk_3BE[6];
+    /* 0x3C4 */ u8 flags;
+    /* 0x3C5 */ u8 unk_3C5[0xB];
+} EffectbgEntry; // size = 0x3D0
 typedef struct Effectbg {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0xB7C];
+    /* 0x174 */ u8 unk_174[4];
+    /* 0x178 */ EffectbgEntry entries[3];
+    /* 0xCE8 */ u8* segment;
+    /* 0xCEC */ void* palette;
 } Effectbg; // size = 0xCF0
 
 #endif

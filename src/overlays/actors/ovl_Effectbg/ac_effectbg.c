@@ -8,6 +8,10 @@ void Effectbg_actor_dt(Actor* thisx, Game_Play* game_play);
 void Effectbg_actor_move(Actor* thisx, Game_Play* game_play);
 void Effectbg_actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_malloc.h"
+
+void func_80A1D760_jp(EffectbgEntry* entry, Game_Play* play);
+
 #if 0
 ActorProfile Effectbg_Profile = {
     /* */ ACTOR_EFFECTBG,
@@ -28,7 +32,9 @@ ActorProfile Effectbg_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/Effectbg_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/Effectbg_actor_dt.s")
+void Effectbg_actor_dt(Actor* thisx, Game_Play* play) {
+    zelda_free(((Effectbg*)thisx)->segment);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1CDE4_jp.s")
 
@@ -36,7 +42,9 @@ ActorProfile Effectbg_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1D47C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1D760_jp.s")
+void func_80A1D760_jp(EffectbgEntry* entry, Game_Play* play) {
+    entry->flags = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1D770_jp.s")
 
