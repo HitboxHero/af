@@ -8,6 +8,13 @@
 #include "m_police_box.h"
 #include "m_player_lib.h"
 
+/* Shared source names; preserve the original N64 linker symbols. */
+#define mFI_InitRegisterBgInfo func_80088D30_jp
+#define mFI_GetFreeRegisterBgInfo func_80088D9C_jp
+#define mFI_BGDispMatch func_80089CA0_jp
+#define mFI_SetFG2 func_8008AA98_jp
+#define mFI_SetStructure11 func_8008CE38_jp
+#define mFI_CheckLapPolice func_8008D884_jp
 s32 mFI_BlockCheck(s32 blockX, s32 blockZ);
 
 // mCoBG_unkStructUnion l_edge_ut = { { 0, 31, 31, 31, 31, 31, mCoBG_ATTRIBUTE_GRASS0 } };
@@ -36,6 +43,28 @@ s32 func_80088D9C_jp(void);
 u16* func_8008A4F8_jp(s32 utX, s32 utZ);
 void func_8008B29C_jp(void);
 
+extern void func_80074174_jp(s32,s32);
+extern void func_80085D64_jp(s32*,s32*,s32*,s32*);
+s32 mFI_BlockCheck(s32 bx, s32 bz);
+void mFI_InitRegisterBgInfo(void);
+s32 mFI_GetFreeRegisterBgInfo(void);
+s32 mFI_BGDispMatch(s32* idx, s32 bx, s32 bz);
+s32 func_8008A960_jp(u16 item, s32 utX, s32 utZ);
+s32 mFI_SetFG_common(u16 item, xyz_t wpos, s32 update);
+s32 mFI_SetFG2(u16 item, xyz_t wpos);
+void mFI_MyMoveActorBitData_ON(Actor* actor);
+s32 mFI_GetPlayerWade(void);
+s32 mFI_SetStructure11(u16* fg, u16 replaceItem, u16 fillItem, s32 bx, s32 bz, s32 ux, s32 uz, s32 destroy);
+s32 mFI_CheckLapPolice(s32 bx,s32 bz,s32 ux,s32 uz);
+
+extern s32 mFI_GetBlockNum(s32,s32);
+extern s32 mFI_GetUtNum(s32,s32);
+extern s32 mFI_UtNum2BlockNum(s32*,s32*,s32,s32);
+extern void func_8008B238_jp(void);
+extern s32 func_8008C708_jp(xyz_t);
+extern void func_8008CE00_jp(u16*,u16,s32);
+extern void func_8008C524_jp(s32,s32,s32,s32);
+extern s32 D_FLT_80106968_jp;
 void mFI_ClearFieldData(void) {
     g_fdinfo = NULL;
 }
@@ -373,7 +402,12 @@ void func_80088D00_jp(s32 slot) {
     func_80088CE4_jp(&B_8013A270_jp[slot]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088D30_jp.s")
+void mFI_InitRegisterBgInfo(void) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        func_80088CE4_jp(&B_8013A270_jp[i]);
+    }
+}
 
 s32 func_80088D78_jp(FieldLoadRequest* request) {
     s32 result = FALSE;
@@ -384,7 +418,19 @@ s32 func_80088D78_jp(FieldLoadRequest* request) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088D9C_jp.s")
+s32 mFI_GetFreeRegisterBgInfo(void) {
+    FieldLoadRequest* request = B_8013A270_jp;
+    s32 result = -1;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (func_80088D78_jp(request)) {
+            result = i;
+            break;
+        }
+        request++;
+    }
+    return result;
+}
 
 void func_80088E08_jp(s32 slot, RomOffset romStart, s32 romSize) {
     FieldLoadRequest* request = &B_8013A270_jp[slot];
@@ -681,7 +727,20 @@ Gfx* func_80089B94_jp(s32 bx, s32 bz) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089C0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089CA0_jp.s")
+s32 mFI_BGDispMatch(s32* idx, s32 bx, s32 bz) {
+    s32 max = g_fdinfo->streamSlotCount;
+    s32 result = FALSE;
+    s32 i;
+    for (i = 0; i < max; i++) {
+        *idx = i;
+        if (((FieldLoadedBlock*)((u8*)g_fdinfo + 8))[i].blockX == bx &&
+            ((FieldLoadedBlock*)((u8*)g_fdinfo + 8))[i].blockZ == bz) {
+            result = TRUE;
+            break;
+        }
+    }
+    return result;
+}
 
 s32 func_80089D18_jp(s32* slot) {
     s32 freeSlot;
@@ -806,7 +865,16 @@ u16* func_8008A608_jp(xyz_t wpos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_SetFG_common.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008AA98_jp.s")
+s32 mFI_SetFG2(u16 item, xyz_t wpos) {
+    s32 utX;
+    s32 utZ;
+    s32 result = FALSE;
+    if (mFI_Wpos2UtNum(&utX, &utZ, wpos) == TRUE) {
+        func_8008A960_jp(item, utX, utZ);
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008AB14_jp.s")
 
@@ -1413,7 +1481,13 @@ void func_8008CE00_jp(u16* item, u16 replacement, s32 keep) {
     *item = replacement;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CE38_jp.s")
+s32 mFI_SetStructure11(u16* fg, u16 replaceItem, u16 fillItem, s32 bx, s32 bz, s32 ux, s32 uz, s32 destroy) {
+    fg += mFI_GetUtNum(ux, uz);
+    func_8008CE00_jp(fg, replaceItem, destroy);
+    func_8008C524_jp(bx, bz, ux, uz);
+    func_80074174_jp(ux + bx * UT_X_NUM, uz + bz * UT_Z_NUM);
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CEC0_jp.s")
 
@@ -1439,7 +1513,20 @@ u16 mFI_GetOtherFruit(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D7B0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D884_jp.s")
+s32 mFI_CheckLapPolice(s32 bx,s32 bz,s32 ux,s32 uz) {
+    s32 px;
+    s32 pz;
+    s32 pu;
+    s32 pv;
+    s32 result = FALSE;
+    if (mFI_CheckFieldData() == TRUE && FI_GET_TYPE(mFI_GetFieldId()) == 0) {
+        func_80085D64_jp(&px,&pz,&pu,&pv);
+        if (bx == px && bz == pz && ux == pu && uz == pv) {
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
 s32 mFI_GetWaveUtinBlock(s32* arg0, s32* arg1, s32 arg2, s32 arg3) {
     UNUSED s32 pad[4];
