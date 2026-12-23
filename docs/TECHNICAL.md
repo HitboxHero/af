@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 22, 2026, the verified Japanese build of [`0750385501dcce441fdf6c3f8485e9dfc0cc114a`](https://github.com/HitboxHero/af/commit/0750385501dcce441fdf6c3f8485e9dfc0cc114a) on `ai-decomp` matched **752,712 / 2,515,744 code bytes**. The generated report gives 29.9201%, which the README badge rounds to 29.92%.
+On December 22, 2026, the verified Japanese build of [`3f1407d531b396e94e6ef256856b3499e0e378ce`](https://github.com/HitboxHero/af/commit/3f1407d531b396e94e6ef256856b3499e0e378ce) on `ai-decomp` matched **755,980 / 2,515,744 code bytes**. The generated report gives 30.0500%, which the README badge rounds to 30.05%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/kamakura-count-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/sunshine-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
