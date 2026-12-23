@@ -8,6 +8,13 @@ void func_80A078A4_jp(Actor* thisx, Game_Play* game_play);
 void aPBOX_actor_init(Actor* thisx, Game_Play* game_play);
 void aPBOX_actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_field_info.h"
+
+#include "overlays/actors/ovl_Structure/ac_structure.h"
+extern void func_80A07930_jp(Actor*, s32);
+void func_80A07CE0_jp(Actor* thisx, Game_Play* play);
+
 #if 0
 ActorProfile Police_Box_Profile = {
     /* */ ACTOR_POLICE_BOX,
@@ -24,9 +31,15 @@ ActorProfile Police_Box_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Police_Box/ac_police_box/aPBOX_actor_ct.s")
+void aPBOX_actor_ct(Actor* thisx, Game_Play* play) {
+    func_80A07930_jp(thisx, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Police_Box/ac_police_box/func_80A078A4_jp.s")
+void func_80A078A4_jp(Actor* thisx, Game_Play* play) {
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable, 8, STRUCTURE_TYPE_POLICE_BOX, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->paletteSegmentTable, 9, STRUCTURE_PALETTE_POLICE_BOX, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->shadowSegmentTable, 8, STRUCTURE_TYPE_POLICE_BOX, thisx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Police_Box/ac_police_box/func_80A07930_jp.s")
 
@@ -36,6 +49,10 @@ ActorProfile Police_Box_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Police_Box/ac_police_box/func_80A07CE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Police_Box/ac_police_box/aPBOX_actor_init.s")
+void aPBOX_actor_init(Actor* thisx, Game_Play* play) {
+    mFI_SetFG_common(0xF0ED, thisx->home.pos, 0);
+    func_80A07CE0_jp(thisx, play);
+    thisx->update = func_80A07CE0_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Police_Box/ac_police_box/aPBOX_actor_draw.s")

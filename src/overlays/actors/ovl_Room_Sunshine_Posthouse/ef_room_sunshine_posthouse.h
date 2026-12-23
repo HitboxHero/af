@@ -12,7 +12,8 @@ typedef void (*Room_Sunshine_PosthouseActionFunc)(struct Room_Sunshine_Posthouse
 
 typedef struct Room_Sunshine_Posthouse {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x4];
+    /* 0x174 */ u8 unk_174;
+    /* 0x175 */ UNK_TYPE1 unk_175[3];
 } Room_Sunshine_Posthouse; // size = 0x178
 
 #endif
