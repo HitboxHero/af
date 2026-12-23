@@ -1489,13 +1489,103 @@ s32 mFI_SetStructure11(u16* fg, u16 replaceItem, u16 fillItem, s32 bx, s32 bz, s
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CEC0_jp.s")
+#define mFI_SetStructure22 func_8008CEC0_jp
+#define l_set_fg_table B_8013A368_jp
+extern u16 l_set_fg_table[9];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CFF4_jp.s")
+s32 mFI_SetStructure22(u16* fg, u16 replaceItem, u16 fillItem, s32 bx, s32 bz, s32 ux, s32 uz, s32 destroy) {
+    u16* setFgTable = l_set_fg_table;
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D12C_jp.s")
+    if (ux >= 0 && ux < UT_X_NUM - 1 && uz >= 0 && uz < UT_Z_NUM - 1) {
+        s32 i;
+        s32 j;
+        for (i = 0; i < 2 * 2; i++) {
+            setFgTable[i] = fillItem;
+        }
+        setFgTable[0] = replaceItem;
+        for (i = 0; i < 2; i++) {
+            for (j = 0; j < 2; j++) {
+                mFI_SetStructure11(fg, *setFgTable, fillItem, bx, bz, ux + j, uz + i, destroy);
+                setFgTable++;
+            }
+        }
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D268_jp.s")
+#define mFI_SetStructure23 func_8008CFF4_jp
+
+s32 mFI_SetStructure23(u16* fg, u16 replaceItem, u16 fillItem, s32 bx, s32 bz, s32 ux, s32 uz, s32 destroy) {
+    u16* setFgTable = l_set_fg_table;
+    s32 result = FALSE;
+
+    if (ux >= 0 && ux < UT_X_NUM - 1 && uz > 0 && uz < UT_Z_NUM - 1) {
+        s32 i;
+        s32 j;
+        for (i = 0; i < 2 * 3; i++) {
+            setFgTable[i] = fillItem;
+        }
+        setFgTable[2] = replaceItem;
+        for (i = -1; i < 2; i++) {
+            for (j = 0; j < 2; j++) {
+                mFI_SetStructure11(fg, *setFgTable, fillItem, bx, bz, ux + j, uz + i, destroy);
+                setFgTable++;
+            }
+        }
+        result = TRUE;
+    }
+    return result;
+}
+
+#define mFI_SetStructure33 func_8008D12C_jp
+
+s32 mFI_SetStructure33(u16* fg, u16 replaceItem, u16 fillItem, s32 bx, s32 bz, s32 ux, s32 uz, s32 destroy) {
+    u16* setFgTable = l_set_fg_table;
+    s32 result = FALSE;
+
+    if (ux > 0 && ux < UT_X_NUM - 1 && uz > 0 && uz < UT_Z_NUM - 1) {
+        s32 i;
+        s32 j;
+        for (i = 0; i < 3 * 3; i++) {
+            setFgTable[i] = fillItem;
+        }
+        setFgTable[4] = replaceItem;
+        for (i = -1; i < 2; i++) {
+            for (j = -1; j < 2; j++) {
+                mFI_SetStructure11(fg, *setFgTable, fillItem, bx, bz, ux + j, uz + i, destroy);
+                setFgTable++;
+            }
+        }
+        result = TRUE;
+    }
+    return result;
+}
+
+#define mFI_SetStructure33_main_back func_8008D268_jp
+
+s32 mFI_SetStructure33_main_back(u16* fg, u16 replaceItem, u16 fillItem, s32 bx, s32 bz, s32 ux, s32 uz, s32 destroy) {
+    u16* setFgTable = l_set_fg_table;
+    s32 result = FALSE;
+
+    if (ux > 0 && ux < UT_X_NUM - 1 && uz > 0 && uz < UT_Z_NUM - 1) {
+        s32 i;
+        s32 j;
+        for (i = 0; i < 3 * 3; i++) {
+            setFgTable[i] = fillItem;
+        }
+        setFgTable[1] = replaceItem;
+        for (i = -1; i < 2; i++) {
+            for (j = -1; j < 2; j++) {
+                mFI_SetStructure11(fg, *setFgTable, fillItem, bx, bz, ux + j, uz + i, destroy);
+                setFgTable++;
+            }
+        }
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D3A4_jp.s")
 
@@ -1511,7 +1601,34 @@ u16 mFI_GetOtherFruit(void) {
     return otherFruit;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D7B0_jp.s")
+#define mFI_CheckFGNpcOn func_8008D7B0_jp
+
+s32 mFI_CheckFGNpcOn(u16 item) {
+    s32 result = FALSE;
+    if (item == EMPTY_NO) {
+        result = TRUE;
+    } else {
+        switch ((u16)GET_NAME_ITEM_TYPE(item)) {
+            case 0:
+                // Original N64 saplings, flowers, and grass; later GC item IDs differ.
+                if (item == TREE_SAPLING || item == TREE_APPLE_SAPLING || item == TREE_ORANGE_SAPLING ||
+                    item == TREE_PEACH_SAPLING || item == TREE_PEAR_SAPLING || item == TREE_CHERRY_SAPLING ||
+                    item == TREE_1000BELLS_SAPLING || item == TREE_10000BELLS_SAPLING || item == TREE_30000BELLS_SAPLING ||
+                    item == TREE_100BELLS_SAPLING || (item >= FLOWER_LEAVES_PANSIES0 && item <= FLOWER_TULIP2) ||
+                    (item >= 8 && item < 11)) {
+                    result = TRUE;
+                }
+                break;
+            case 1:
+            case 2:
+            case 4:
+            case 8:
+                result = TRUE;
+                break;
+        }
+    }
+    return result;
+}
 
 s32 mFI_CheckLapPolice(s32 bx,s32 bz,s32 ux,s32 uz) {
     s32 px;

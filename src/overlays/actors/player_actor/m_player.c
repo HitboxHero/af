@@ -3242,7 +3242,14 @@ s32 Player_actor_request_main_refuse(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C0458_jp.s")
+void Player_actor_setup_main_Refuse(Actor* actor, Game* game) {
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0, -5.0f, &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0, animIndex, 1.0f, 1.0f, 1.0, -5.0f, partTableIndex);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Refuse(Actor* actor) {
     func_808B3C74_jp(actor);
@@ -3296,7 +3303,14 @@ void Player_actor_Refuse_pickup_demo_ct(Actor* actor UNUSED) {
     mDemo_Set_talk_window_color(&color);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C06AC_jp.s")
+void Player_actor_setup_main_Refuse_pickup(Actor* actor, Game* game) {
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0, -5.0f, &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0, animIndex, 1.0f, 1.0f, 1.0, -5.0f, partTableIndex);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Refuse_pickup(Actor* actor) {
     func_808B3C10_jp(actor, 0.55f);
