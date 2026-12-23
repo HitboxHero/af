@@ -3,14 +3,84 @@
 #include "m_object.h"
 #include "m_common_data.h"
 #include "m_field_info.h"
+#include "m_name_table.h"
 #include "m_collision_bg.h"
 #include "audio.h"
 #include "sys_math3d.h"
 #include "m_malloc.h"
 #include "libc64/qrand.h"
 #include "bg_item_common.h"
+#include "sys_matrix.h"
+#include "m_skin_matrix.h"
+#include "683030.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+/* Shared source names, preserving the original N64 linker identities. */
+#define bIT_clip_dt func_808F75C4_jp
+#define bIT_actor_fade_move func_808F78B4_jp
+#define bIT_actor_fade_draw func_808F7908_jp
+#define bIT_actor_ten_coin_entry func_808F7D48_jp
+#define bg_item_ten_coin_entry_ex func_808F7DB8_jp
+#define bIT_actor_ten_coin_draw_af func_808F7F38_jp
+#define bIT_actor_ten_coin_draw_bf func_808F7F80_jp
+#define bIT_actor_ten_coin_destruct func_808F822C_jp
+#define bIT_actor_rand_pos_get_blk_correct func_808F84B0_jp
+#define bIT_actor_rand_pos_get_plus func_808F84F4_jp
+#define bIT_actor_rand_pos_get func_808F85C0_jp
+#define bIT_actor_drop_move_plant_destruct func_808F8A0C_jp
+#define bIT_common_moneytree_check func_808F8A74_jp
+#define bIT_actor_dig_hole_effect_entry func_808F9BBC_jp
+#define bIT_actor_bury_hole_effect_entry func_808F9C64_jp
+#define bIT_actor_drop_move func_808FA934_jp
+#define bIT_actor_drop_destruct func_808FA9F0_jp
+#define bIT_actor_drop_move_bury_destruct func_808FABB4_jp
+#define bIT_actor_drop_move_bury func_808FABD4_jp
+#define bIT_actor_drop_move_bury_change func_808FAC20_jp
+#define bIT_actor_drop_wait_bee func_808FAC94_jp
+#define bIT_actor_drop_move_wait func_808FACF8_jp
+#define bIT_actor_pit_fall_stop func_808FDDF0_jp
+#define bg_item_talking_display_limit_check func_808FEBCC_jp
+#define bIT_actor_fade_entry func_808F7778_jp
+#define bIT_actor_shin_effect_check func_808F87FC_jp
+#define bIT_actor_hole_effect_destruct func_808F9F38_jp
+#define bIT_actor_drop_draw func_808FB178_jp
+#define bIT_actor_drop_draw_nrm func_808FB1F0_jp
+#define bIT_actor_pit_destruct func_808FC8C4_jp
+#define bg_item_common_chg_BGDataR func_808FCB0C_jp
+#define bg_item_common_outPutData func_808FCB9C_jp
+#define bg_item_common_destruct func_808FD728_jp
+#define bg_item_common_culling_check func_808FD79C_jp
+#define bg_item_common_culling_check_talk func_808FD7E8_jp
+#define bg_item_common_culling_check_loop func_808FD844_jp
+#define bg_item_common_culling_check_talk_loop func_808FD924_jp
+#define bg_item_common_check_talk_tree func_808FDA04_jp
+#define bIT_actor_pit_draw_nrm func_808FE58C_jp
+#define bIT_actor_pit_draw func_808FE618_jp
+extern u8 D_8010F4AC_jp[];
+extern u16* func_8008A410_jp(s32,s32);
+extern void func_808F8C98_jp(u16,u16,xyz_t*,s32);
+extern void func_808FBFAC_jp(Game_Play*,void*,u16,xyz_t*,void*,f32*,s32,s32,s32,s32);
+extern s32 func_808FC940_jp(BgItemCommonData*,s32,s32);
+s32 bIT_actor_fade_entry(u16 item, xyz_t* pos);
+s32 bIT_actor_shin_effect_check(BgItemShineEffect* shine);
+void bIT_actor_hole_effect_destruct(BgItemHoleEffect* hole);
+void bIT_actor_drop_draw(Game_Play* play, void* info, BgItemActionEntry* entry);
+void bIT_actor_drop_draw_nrm(Game_Play* play, void* info, BgItemActionEntry* entry);
+void bIT_actor_pit_destruct(BgItemGroundEffect* pit);
+void bg_item_common_chg_BGDataR(BgItemCommonData* common);
+void bg_item_common_outPutData(Game_Play* play, BgItemDrawPosition* drawPos, s16 next, s32 gfxIndex, const xyz_t* pos);
+void bg_item_common_destruct(Game_Play* play, Actor* actor, void* data);
+s32 bg_item_common_culling_check(Game_Play* play, Actor* actor, xyz_t* pos);
+s32 bg_item_common_culling_check_talk(Game_Play* play, Actor* actor, xyz_t* pos);
+void bg_item_common_culling_check_loop(Game_Play* play, Actor* actor, BgItemDrawPosition* drawPos);
+void bg_item_common_culling_check_talk_loop(Game_Play* play, Actor* actor, BgItemDrawPosition* drawPos);
+s32 bg_item_common_check_talk_tree(BgItemCommonData* common, s32 idx);
+s32 func_808FDC88_jp(BgItemGroundEffect* pit, u16 mode, u16 holeItem, xyz_t* pos, u16 key);
+void bIT_actor_pit_draw_nrm(Game_Play* play, void* info, BgItemGroundEffect* pit, s32 before, s32 after, s32 color);
+void bIT_actor_pit_draw(Game_Play* play, void* info, BgItemGroundEffect* pit);
+
+#define bIT_actor_shin_effect_move func_808F8854_jp
+s32 bIT_actor_shin_effect_move(Game_Play*,BgItemShineEffect*);
 void bWI_actor_ct(Actor* thisx, Game_Play* game_play);
 void bWI_actor_dt(Actor* thisx, Game_Play* game_play);
 void bWI_actor_move(Actor* thisx, Game_Play* game_play);
@@ -38,7 +108,7 @@ ActorProfile BgWinterItem_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F7440_jp.s")
 
-void func_808F75C4_jp(void) {
+void bIT_clip_dt(void) {
     if (common_data.clip.unk_074 != NULL) {
         zelda_free(common_data.clip.unk_074);
     }
@@ -46,9 +116,34 @@ void func_808F75C4_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F75F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F7778_jp.s")
+s32 bIT_actor_fade_entry(u16 item, xyz_t* pos) {
+    BgItemTimedEffect* fade = ((BgItemCommonData*)common_data.clip.unk_074->itemData)->fade;
+    u8 minAlpha = 255;
+    BgItemTimedEffect* selected = NULL;
+    s32 i;
+    for (i = 0; i < 3; i++, fade++) {
+        if (fade->active == 0) {
+            selected = fade;
+            break;
+        } else if (fade->active == 1 && fade->ticks < minAlpha) {
+            minAlpha = fade->ticks;
+            selected = fade;
+        }
+    }
+    if (selected != NULL) {
+        selected->active = 1;
+        selected->item = item;
+        selected->ticks = 255;
+        mFI_Wpos2UtCenterWpos(&selected->position, *pos);
+        selected->position.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(selected->position, -1.0f);
+        selected->frames = 0;
+        mFI_SetFG_common(EMPTY_NO, selected->position, TRUE);
+        return TRUE;
+    }
+    return FALSE;
+}
 
-void func_808F78B4_jp(void* unused, BgItemTimedEffect* effect) {
+void bIT_actor_fade_move(void* unused, BgItemTimedEffect* effect) {
     s32 i;
 
     for (i = 0; i < 3; i++, effect++) {
@@ -63,7 +158,7 @@ void func_808F78B4_jp(void* unused, BgItemTimedEffect* effect) {
     }
 }
 
-void func_808F7908_jp(Game_Play* game_play, void* data, BgItemTimedEffect* effect) {
+void bIT_actor_fade_draw(Game_Play* game_play, void* data, BgItemTimedEffect* effect) {
     extern void func_808FBFAC_jp(Game_Play*, void*, u16, xyz_t*, void*, f32*, s32, s32, s32, s32);
     extern u8 D_8010F4AC_jp[];
     extern f32 D_FLT_809007C8_jp[];
@@ -79,7 +174,7 @@ void func_808F7908_jp(Game_Play* game_play, void* data, BgItemTimedEffect* effec
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F79BC_jp.s")
 
-s32 func_808F7D48_jp(void* table, xyz_t* position, s16 angle) {
+s32 bIT_actor_ten_coin_entry(void* table, xyz_t* position, s16 angle) {
     s32 result = FALSE;
     u16* item = mFI_GetUnitFG(*position);
 
@@ -91,19 +186,19 @@ s32 func_808F7D48_jp(void* table, xyz_t* position, s16 angle) {
     return result;
 }
 
-s32 func_808F7DB8_jp(xyz_t* position, s16 angle) {
-    return func_808F7D48_jp(common_data.clip.unk_074->itemData + 0x12914, position, angle);
+s32 bg_item_ten_coin_entry_ex(xyz_t* position, s16 angle) {
+    return bIT_actor_ten_coin_entry(common_data.clip.unk_074->itemData + 0x12914, position, angle);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F7E00_jp.s")
 
-s32 func_808F7F38_jp(Gfx** gfx, Color_RGBA8* unused) {
+s32 bIT_actor_ten_coin_draw_af(Gfx** gfx, Color_RGBA8* unused) {
     gDPPipeSync((*gfx)++);
     gDPSetPrimColor((*gfx)++, 0, 128, 255, 255, 255, 255);
     return TRUE;
 }
 
-s32 func_808F7F80_jp(Gfx** gfx, Color_RGBA8* color) {
+s32 bIT_actor_ten_coin_draw_bf(Gfx** gfx, Color_RGBA8* color) {
     gDPPipeSync((*gfx)++);
     gDPSetPrimColor((*gfx)++, 0, 128, color->r, color->g, color->b, color->a);
     return TRUE;
@@ -111,7 +206,7 @@ s32 func_808F7F80_jp(Gfx** gfx, Color_RGBA8* color) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F7FE8_jp.s")
 
-void func_808F822C_jp(BgItemRestoreEntry* entry) {
+void bIT_actor_ten_coin_destruct(BgItemRestoreEntry* entry) {
     s32 i;
 
     for (i = 0; i < 5; i++, entry++) {
@@ -124,7 +219,7 @@ void func_808F822C_jp(BgItemRestoreEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F82B4_jp.s")
 
-void func_808F84B0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
+void bIT_actor_rand_pos_get_blk_correct(f32* xOffset, f32* zOffset, s32 x, s32 z) {
     extern f32 D_FLT_80900700_jp[4][4];
     extern f32 D_FLT_80900740_jp[4][4];
 
@@ -132,7 +227,7 @@ void func_808F84B0_jp(f32* xOffset, f32* zOffset, s32 x, s32 z) {
     *zOffset = D_FLT_80900740_jp[x & 3][z & 3];
 }
 
-void func_808F84F4_jp(u16 item, xyz_t* out, xyz_t* position) {
+void bIT_actor_rand_pos_get_plus(u16 item, xyz_t* out, xyz_t* position) {
     s32 x;
     s32 z;
     f32 xOffset;
@@ -142,16 +237,16 @@ void func_808F84F4_jp(u16 item, xyz_t* out, xyz_t* position) {
 
     xyz_t_move(&adjusted, position);
     if (valid && ((item >= 8 && item < 11) || (item >= 0x2514 && item < 0x251C))) {
-        func_808F84B0_jp(&xOffset, &zOffset, x, z);
+        bIT_actor_rand_pos_get_blk_correct(&xOffset, &zOffset, x, z);
         adjusted.x += xOffset;
         adjusted.z += zOffset;
     }
     xyz_t_move(out, &adjusted);
 }
 
-s32 func_808F85C0_jp(xyz_t* out, xyz_t* position) {
+s32 bIT_actor_rand_pos_get(xyz_t* out, xyz_t* position) {
     extern u16* func_8008A410_jp(s32, s32);
-    extern void func_808F84F4_jp(u16 item, xyz_t* out, xyz_t* position);
+    extern void bIT_actor_rand_pos_get_plus(u16 item, xyz_t* out, xyz_t* position);
     s32 result = FALSE;
     UNUSED s32 padBefore;
     s32 x;
@@ -162,7 +257,7 @@ s32 func_808F85C0_jp(xyz_t* out, xyz_t* position) {
     if (mFI_Wpos2UtNum(&x, &z, *position)) {
         item = func_8008A410_jp(x, z);
         if (item != NULL) {
-            func_808F84F4_jp(*item, out, position);
+            bIT_actor_rand_pos_get_plus(*item, out, position);
             result = TRUE;
         }
     }
@@ -176,11 +271,54 @@ s32 func_808F85C0_jp(xyz_t* out, xyz_t* position) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F8664_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F87FC_jp.s")
+s32 bIT_actor_shin_effect_check(BgItemShineEffect* shine) {
+    s32 i;
+    for (i = 0; i < 1; i++, shine++) {
+        switch (shine->mode) {
+            case 0:
+            case 1:
+            case 2: break;
+            case 3: shine->mode = 5; break;
+            case 4: shine->mode = 6; break;
+            case 5:
+            case 6: break;
+        }
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F8854_jp.s")
+s32 bIT_actor_shin_effect_move(Game_Play* play, BgItemShineEffect* shine) {
+    s32 result = FALSE;
+    s32 i;
+    for (i = 0; result == FALSE && i < 1; i++, shine++) {
+        switch (shine->mode) {
+            case 1:
+                common_data.clip.unk_090->unk_00(0x32, shine->position, 1, 0, (Game*)play, (u16)i, 0, 0);
+                shine->mode = 3;
+                result = TRUE;
+                break;
+            case 2:
+                common_data.clip.unk_090->unk_00(0x32, shine->position, 1, 0, (Game*)play, (u16)i, 1, 0);
+                shine->mode = 4;
+                result = TRUE;
+                break;
+            case 4:
+                sAdo_OngenPos((s32)shine, 0x2C, &shine->position);
+                break;
+            case 5:
+                common_data.clip.unk_090->effect_kill_proc(0x32, (u16)i);
+                shine->mode = 0;
+                break;
+            case 6:
+                common_data.clip.unk_090->effect_kill_proc(0x32, (u16)i);
+                shine->mode = 0;
+                break;
+        }
+    }
+    return result;
+}
 
-void func_808F8A0C_jp(BgItemSetEntry* entry) {
+void bIT_actor_drop_move_plant_destruct(BgItemSetEntry* entry) {
     if (entry->active) {
         mFI_SetFG_common(entry->item, entry->position, TRUE);
         entry->active = FALSE;
@@ -189,7 +327,7 @@ void func_808F8A0C_jp(BgItemSetEntry* entry) {
     }
 }
 
-s32 func_808F8A74_jp(void) {
+s32 bIT_common_moneytree_check(void) {
     s32 result = FALSE;
 
     if (mPr_GetMoneyPower() >= 100) {
@@ -225,7 +363,7 @@ s32 func_808F978C_jp(u16 item, void* data, xyz_t* position, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F9A70_jp.s")
 
-s32 func_808F9BBC_jp(u16 item, xyz_t* position, u16 flags, u16 mode) {
+s32 bIT_actor_dig_hole_effect_entry(u16 item, xyz_t* position, u16 flags, u16 mode) {
     extern void func_8008A81C_jp(u16, s32, s32, s32);
     extern void func_8008C610_jp(s32, s32);
     extern s32 func_808F9CB4_jp(void*, u16, xyz_t*, u16, s32, s32, s32);
@@ -240,7 +378,7 @@ s32 func_808F9BBC_jp(u16 item, xyz_t* position, u16 flags, u16 mode) {
     return func_808F9CB4_jp(common_data.clip.unk_074->effectTable, item, position, flags, mode, 1, 0);
 }
 
-s32 func_808F9C64_jp(u16 item, xyz_t* position, u16 flags) {
+s32 bIT_actor_bury_hole_effect_entry(u16 item, xyz_t* position, u16 flags) {
     extern s32 func_808F9CB4_jp(void* table, u16 item, xyz_t* position, u16 flags, s32, s32, s32);
 
     return func_808F9CB4_jp(common_data.clip.unk_074->effectTable, item, position, flags, 0, 2, 0);
@@ -248,7 +386,24 @@ s32 func_808F9C64_jp(u16 item, xyz_t* position, u16 flags) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F9CB4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F9F38_jp.s")
+void bIT_actor_hole_effect_destruct(BgItemHoleEffect* hole) {
+    s32 i;
+    for (i = 0; i < 1; i++, hole++) {
+        switch (hole->mode) {
+            case 1:
+                mFI_SetFG_common(hole->holeItem, hole->position, TRUE);
+                mFI_Wpos2DepositOFF(hole->position);
+                break;
+            case 2:
+                func_808F8C98_jp(hole->item, hole->holeItem, &hole->position, 1);
+                if (hole->item == EMPTY_NO && hole->holeItem == 0x5D) {
+                    mFI_SetFG_common(0x5C, hole->position, TRUE);
+                }
+                break;
+        }
+        hole->mode = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FA054_jp.s")
 
@@ -262,7 +417,7 @@ s32 func_808F9C64_jp(u16 item, xyz_t* position, u16 flags) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FA7FC_jp.s")
 
-void func_808FA934_jp(BgItemActionEntry* entry) {
+void bIT_actor_drop_move(BgItemActionEntry* entry) {
     s32 i;
 
     for (i = 0; i < 3; i++, entry++) {
@@ -278,7 +433,7 @@ void func_808FA934_jp(BgItemActionEntry* entry) {
     }
 }
 
-void func_808FA9F0_jp(BgItemActionEntry* entry) {
+void bIT_actor_drop_destruct(BgItemActionEntry* entry) {
     s32 i;
 
     for (i = 0; i < 3; i++, entry++) {
@@ -291,43 +446,43 @@ void func_808FA9F0_jp(BgItemActionEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FAA58_jp.s")
 
-void func_808FABB4_jp(BgItemActionEntry* entry) {
+void bIT_actor_drop_move_bury_destruct(BgItemActionEntry* entry) {
     if (entry->update) {
         entry->update = NULL;
-        entry->unk_04 = 0;
+        entry->draw = NULL;
         entry->action = NULL;
     }
 }
 
-void func_808FABD4_jp(BgItemActionEntry* entry) {
+void bIT_actor_drop_move_bury(BgItemActionEntry* entry) {
     if (entry->scale.x > 0.0f) {
         entry->scale.x -= 0.2f;
         entry->scale.y = entry->scale.x;
         entry->scale.z = entry->scale.x;
     } else {
         entry->update = NULL;
-        entry->unk_04 = 0;
+        entry->draw = NULL;
         entry->action = NULL;
     }
 }
 
-void func_808FAC20_jp(BgItemActionEntry* entry) {
-    extern s32 func_808F9C64_jp(u16 item, xyz_t* position, u16 flags);
-    extern void func_808FABD4_jp(BgItemActionEntry* entry);
+void bIT_actor_drop_move_bury_change(BgItemActionEntry* entry) {
+    extern s32 bIT_actor_bury_hole_effect_entry(u16 item, xyz_t* position, u16 flags);
+    extern void bIT_actor_drop_move_bury(BgItemActionEntry* entry);
 
     entry->scale.x = 1.0f;
     entry->scale.y = 1.0f;
     entry->scale.z = 1.0f;
-    func_808F9C64_jp(entry->item, &entry->groundPosition, 0x17);
+    bIT_actor_bury_hole_effect_entry(entry->item, &entry->groundPosition, 0x17);
     entry->position.y = entry->groundPosition.y;
-    entry->update = func_808FABD4_jp;
-    entry->action = func_808FABB4_jp;
+    entry->update = bIT_actor_drop_move_bury;
+    entry->action = bIT_actor_drop_move_bury_destruct;
     entry->unk_5C = 0.0f;
     entry->unk_60 = 0.0f;
 }
 
-void func_808FAC94_jp(BgItemActionEntry* entry) {
-    extern void func_808FACF8_jp(BgItemActionEntry* entry);
+void bIT_actor_drop_wait_bee(BgItemActionEntry* entry) {
+    extern void bIT_actor_drop_move_wait(BgItemActionEntry* entry);
 
     entry->transitionDelay--;
     if (entry->transitionDelay == 0) {
@@ -335,11 +490,11 @@ void func_808FAC94_jp(BgItemActionEntry* entry) {
             xyz_t_move(&entry->linkedActor->world.pos, &entry->position);
         }
         entry->fadeDelay = 60;
-        entry->update = func_808FACF8_jp;
+        entry->update = bIT_actor_drop_move_wait;
     }
 }
 
-void func_808FACF8_jp(BgItemActionEntry* entry) {
+void bIT_actor_drop_move_wait(BgItemActionEntry* entry) {
     if (entry->fadeDelay > 0) {
         entry->fadeDelay--;
         entry->fadeProgress = 0;
@@ -350,16 +505,31 @@ void func_808FACF8_jp(BgItemActionEntry* entry) {
     } else {
         entry->opacity = 0;
         entry->update = NULL;
-        entry->unk_04 = 0;
+        entry->draw = NULL;
         entry->action = NULL;
     }
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FAD5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FB178_jp.s")
+void bIT_actor_drop_draw(Game_Play* play, void* info, BgItemActionEntry* entry) {
+    s32 i;
+    for (i = 0; i < 3; i++, entry++) {
+        if (entry->draw != NULL) {
+            entry->draw(play, info, entry);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FB1F0_jp.s")
+void bIT_actor_drop_draw_nrm(Game_Play* play, void* info, BgItemActionEntry* entry) {
+    xyz_t pos;
+    xyz_t scale;
+    scale.x = entry->scale.x * 0.01f;
+    scale.y = entry->scale.y * 0.01f;
+    scale.z = entry->scale.z * 0.01f;
+    xyz_t_add(&entry->position, &entry->displacement, &pos);
+    func_808FBFAC_jp(play, info, entry->displayItem, &pos, &entry->angle, (f32*)&scale, entry->opacity, 0, 0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FB290_jp.s")
 
@@ -391,13 +561,37 @@ void func_808FACF8_jp(BgItemActionEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FC598_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FC8C4_jp.s")
+void bIT_actor_pit_destruct(BgItemGroundEffect* pit) {
+    s32 i;
+    for (i = 0; i < 13; i++, pit++) {
+        if (pit->type != 0) {
+            mFI_SetFG_common(EMPTY_NO, pit->position, FALSE);
+            pit->type = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FC940_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FCB0C_jp.s")
+void bg_item_common_chg_BGDataR(BgItemCommonData* common) {
+    s32 z;
+    s32 x;
+    s32 maxX = mFI_GetBlockXMax();
+    s32 maxZ = mFI_GetBlockZMax();
+    for (z = 0; z < maxZ; z++) {
+        for (x = 0; x < maxX; x++) {
+            func_808FC940_jp(common, x, z);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FCB9C_jp.s")
+void bg_item_common_outPutData(Game_Play* play, BgItemDrawPosition* drawPos, s16 next, s32 gfxIndex, const xyz_t* pos) {
+    Matrix_translate(pos->x, pos->y, pos->z, 0);
+    Matrix_scale(0.01f, 0.01f, 0.01f, 1);
+    Matrix_get(&drawPos->matrix);
+    drawPos->nextAddCount = next;
+    drawPos->subIndex = gfxIndex;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FCC10_jp.s")
 
@@ -409,17 +603,68 @@ void func_808FACF8_jp(BgItemActionEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FD6A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FD728_jp.s")
+void bg_item_common_destruct(Game_Play* play, Actor* actor, void* data) {
+    BgItemCommonData* common = data;
+    bIT_actor_drop_destruct(common->drop);
+    func_808F9F38_jp(common->hole);
+    func_808FC8C4_jp(common->pit);
+    bIT_actor_ten_coin_destruct(common->tenCoin);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FD79C_jp.s")
+s32 bg_item_common_culling_check(Game_Play* play, Actor* actor, xyz_t* pos) {
+    xyz_t cameraPos;
+    f32 cameraW;
+    Skin_Matrix_PrjMulVector(&play->viewProjectionMtxF, pos, &cameraPos, &cameraW);
+    return Actor_draw_actor_no_culling_check2(actor, &cameraPos, cameraW);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FD7E8_jp.s")
+s32 bg_item_common_culling_check_talk(Game_Play* play, Actor* actor, xyz_t* pos) {
+    s32 result = FALSE;
+    if (bg_item_common_culling_check(play, actor, pos) == TRUE) {
+        if (Camera2_CheckEnterCullingArea(pos->x, pos->z, 65.0f) == TRUE) {
+            result = FALSE;
+        } else {
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FD844_jp.s")
+void bg_item_common_culling_check_loop(Game_Play* play, Actor* actor, BgItemDrawPosition* drawPos) {
+    xyz_t pos;
+    while (drawPos->nextAddCount != 256) {
+        Matrix_put(&drawPos->matrix);
+        Matrix_Position(&ZeroVec, &pos);
+        if (bg_item_common_culling_check(play, actor, &pos) == TRUE) {
+            drawPos->cullFlag = FALSE;
+        } else {
+            drawPos->cullFlag = TRUE;
+        }
+        drawPos += drawPos->nextAddCount;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FD924_jp.s")
+void bg_item_common_culling_check_talk_loop(Game_Play* play, Actor* actor, BgItemDrawPosition* drawPos) {
+    xyz_t pos;
+    while (drawPos->nextAddCount != 256) {
+        Matrix_put(&drawPos->matrix);
+        Matrix_Position(&ZeroVec, &pos);
+        if (bg_item_common_culling_check_talk(play, actor, &pos) == TRUE) {
+            drawPos->cullFlag = FALSE;
+        } else {
+            drawPos->cullFlag = TRUE;
+        }
+        drawPos += drawPos->nextAddCount;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FDA04_jp.s")
+s32 bg_item_common_check_talk_tree(BgItemCommonData* common, s32 idx) {
+    s32 result = FALSE;
+    if ((common->flags & 1) && common->talkDisplayLimitCheck(idx)) {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FDA5C_jp.s")
 
@@ -429,7 +674,7 @@ void func_808FACF8_jp(BgItemActionEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FDD18_jp.s")
 
-s32 func_808FDDF0_jp(u16 item, s32 x, s32 z, u16 key) {
+s32 bIT_actor_pit_fall_stop(u16 item, s32 x, s32 z, u16 key) {
     extern s32 func_808FDC88_jp(BgItemGroundEffect*, u16, u16, xyz_t*, u16);
     xyz_t pos;
     u8* data = common_data.clip.unk_074->itemData;
@@ -456,7 +701,14 @@ s32 func_808FDDF0_jp(u16 item, s32 x, s32 z, u16 key) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FE58C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FE618_jp.s")
+void bIT_actor_pit_draw(Game_Play* play, void* info, BgItemGroundEffect* pit) {
+    s32 i;
+    for (i = 0; i < 13; i++, pit++) {
+        if (pit->item != 0 && pit->type != 0) {
+            bIT_actor_pit_draw_nrm(play, info, pit, 0, 0, 0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FE6A4_jp.s")
 
@@ -467,10 +719,10 @@ void bWI_actor_dt(Actor* thisx, Game_Play* game_play) {
     BgWinterItem* self = (BgWinterItem*)thisx;
 
     func_808FD728_jp(game_play, thisx, self->unk_00174);
-    func_808F75C4_jp();
+    bIT_clip_dt();
 }
 
-s32 func_808FEBCC_jp(s32 kind) {
+s32 bg_item_talking_display_limit_check(s32 kind) {
     s32 result = FALSE;
 
     if ((kind >= 23 && kind < 32) || kind == 5 || kind == 6) {

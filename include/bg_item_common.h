@@ -24,19 +24,23 @@ typedef struct BgItemRestoreEntry {
 
 typedef struct BgItemActionEntry BgItemActionEntry;
 typedef void (*BgItemEntryProc)(BgItemActionEntry* entry);
+struct Game_Play;
+typedef void (*BgItemDrawProc)(struct Game_Play*, void*, BgItemActionEntry*);
 
 struct BgItemActionEntry {
     /* 0x00 */ BgItemEntryProc update;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ BgItemDrawProc draw;
     /* 0x08 */ BgItemEntryProc action;
     /* 0x0C */ u8 unk_0C[2];
     /* 0x0E */ u16 item;
-    /* 0x10 */ u8 unk_10[4];
+    /* 0x10 */ u16 displayItem;
+    /* 0x12 */ u8 unk_12[2];
     /* 0x14 */ xyz_t position;
     /* 0x20 */ xyz_t groundPosition;
     /* 0x2C */ xyz_t scale;
     /* 0x38 */ xyz_t displacement;
-    /* 0x44 */ u8 unk_44[0x18];
+    /* 0x44 */ s_xyz angle;
+    /* 0x4A */ u8 unk_4A[0x12];
     /* 0x5C */ f32 unk_5C;
     /* 0x60 */ f32 unk_60;
     /* 0x64 */ u8 unk_64[4];
@@ -76,5 +80,42 @@ typedef struct BgItemGroundEffect {
     /* 0x18 */ u8 unk_18[2];
     /* 0x1A */ u16 key;
 } BgItemGroundEffect; // size = 0x1C
+
+typedef struct BgItemShineEffect {
+    xyz_t position;
+    u16 item;
+    u16 mode;
+} BgItemShineEffect; // 0x10
+
+typedef struct BgItemHoleEffect {
+    xyz_t position;
+    u8 unk_0C[0x16-0xC];
+    s16 mode;
+    u16 holeItem;
+    u16 item;
+    u8 unk_1C[8];
+} BgItemHoleEffect; // 0x24
+
+typedef struct BgItemDrawPosition {
+    MtxF matrix;
+    void* unk_40;
+    s16 nextAddCount;
+    u8 cullFlag;
+    s8 subIndex;
+} BgItemDrawPosition; // 0x48
+
+typedef struct BgItemCommonData {
+    u8 unk_00000[0x12598];
+    u8 commonInfo[0x2C];
+    BgItemGroundEffect pit[13];
+    BgItemActionEntry drop[3];
+    BgItemHoleEffect hole[1];
+    BgItemShineEffect shine[1];
+    BgItemRestoreEntry tenCoin[5];
+    BgItemTimedEffect fade[3];
+    s32 (*talkDisplayLimitCheck)(s32);
+    Actor* actor;
+    u16 flags;
+} BgItemCommonData; // known native prefix through flags at 0x12B10
 
 #endif
