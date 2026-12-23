@@ -24,12 +24,12 @@ typedef struct Npc_Post_Girl {
     /* 0x940 */ Npc_Post_GirlActionFunc actionProc;
     /* 0x944 */ void (*setupAction)(struct Npc_Post_Girl*, struct Game_Play*, s32);
     /* 0x948 */ u8 status;
-    /* 0x949 */ u8 unk_949;
+    /* 0x949 */ u8 destinationResult;
     /* 0x94A */ u8 isDeskFull;
     /* 0x94B */ u8 unk_94B;
     /* 0x94C */ s32 unk_94C;
     /* 0x950 */ Actor* unk_950;
-    /* 0x954 */ u8 unk_954[4];
+    /* 0x954 */ s32 msgNo;
 } Npc_Post_Girl; // size = 0x958
 
 #endif
