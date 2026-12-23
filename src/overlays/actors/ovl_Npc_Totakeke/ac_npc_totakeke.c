@@ -48,28 +48,6 @@ void func_80A8AEB4_jp(Actor* thisx, Game_Play* game_play);
 #include "m_bgm.h"
 #include "libc64/qrand.h"
 
-typedef struct TotakekeEventSave {
-    u16 unk_0;
-    u16 flags;
-    u8 song_name[11];
-    u8 fade;
-} TotakekeEventSave;
-
-typedef struct TotakekePerformanceClip {
-    u8 unk_0[4];
-    void (*draw)(Game_Play*, s16, u8);
-    void (*setup)(Npc_Totakeke*, Game_Play*, u8);
-    void (*update)(Npc_Totakeke*, Game_Play*, s32);
-    s32 (*check)(s32);
-    u8 (*get_bgm)(Npc_Totakeke*);
-    void (*animate)(Npc_Totakeke*, Game_Play*);
-    void (*stop)(Npc_Totakeke*);
-    void (*set_song)(s32, u8);
-    void (*song_name_done)(void);
-    u8 (*random_song)(void);
-    void (*check_song)(u8);
-} TotakekePerformanceClip;
-
 extern s32 func_8009D274_jp(MessageWindow*);
 extern void func_8009D620_jp(MessageWindow*);
 extern void func_8009D4F0_jp(MessageWindow*);

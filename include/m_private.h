@@ -67,7 +67,7 @@ typedef struct PrivateInfo {
     /* 0xA94 */ UNK_TYPE1 unk_A94[0x28];
     /* 0xABC */ s32 completedFish;
     /* 0xAC0 */ s32 completedInsect;
-    /* 0xAC4 */ UNK_TYPE1 unk_AC4[0x8];
+    /* 0xAC4 */ u32 aircheckCollectBits[2];
     /* 0xACC */ Anmremail remail;
     /* 0xADE */ UNK_TYPE1 unk_ADE[0x6];
     /* 0xAE4 */ PrivateAnimalMemory animalMemory;

@@ -27,6 +27,7 @@
 #define aPG_refuse_after_msg_end_wait func_809C3F94_jp
 #define aPG_repay_before func_809C403C_jp
 #define aPG_card_err_otherland func_809C42D4_jp
+#define aPG_loop_check func_809C4914_jp
 
 /* Native target ABI checks. These fields are shared by the conversation states. */
 typedef char PostGirlSizeCheck[(sizeof(Npc_Post_Girl) == 0x958) ? 1 : -1];
@@ -407,7 +408,21 @@ void func_809C4884_jp(Npc_Post_Girl* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C4914_jp.s")
+void aPG_loop_check(Npc_Post_Girl* post, Game_Play* play) {
+    extern s32 func_8009E908_jp(MessageWindow*);
+    s32 ready = mDemo_Get_OrderValue(4, 9);
+    if (ready && func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        s32 action = -1;
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0: action = 29; break;
+            case 1: func_809C3580_jp(post, 0x8B3); action = 1; break;
+        }
+        if (action != -1) {
+            mDemo_Set_OrderValue(4, 9, 0);
+            post->setupAction(post, play, action);
+        }
+    }
+}
 
 void func_809C49D8_jp(Npc_Post_Girl* post UNUSED, Game_Play* game_play UNUSED) {
     mDemo_Set_OrderValue(4, 9, 0);

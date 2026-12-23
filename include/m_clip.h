@@ -90,7 +90,8 @@ typedef struct Clip_unk_040 {
     /* 0x0EC */ Clip_unk_040_unk_EC unk_EC;
     /* 0x0F0 */ Clip_unk_040_unk_F0 unk_F0;
     /* 0x0F4 */ Clip_unk_040_unk_F4 unk_F4;
-    /* 0x0F8 */ UNK_TYPE1 unk_F8[8];
+    /* 0x0F8 */ UNK_TYPE1 unk_F8[4];
+    /* 0x0FC */ void (*set_head_request_act_proc)(struct Actor*, s32, s32, struct Actor*, xyz_t*);
     /* 0x100 */ void (*unk_100)(struct Actor*);
     /* 0x104 */ Clip_unk_040_unk_104 unk_104;
     /* 0x108 */ UNK_TYPE1 unk_108[0x4];
