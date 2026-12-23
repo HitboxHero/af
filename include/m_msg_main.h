@@ -29,7 +29,8 @@ typedef struct MessageWindow {
     /* 0x132 */ char mailString[0x44];
     /* 0x176 */ UNK_TYPE1 unk_176[0xC];
     /* 0x182 */ Color_RGBA8 fontColor[4];
-    /* 0x192 */ UNK_TYPE1 unk_192[0x1A];
+    /* 0x192 */ Color_RGBA8 continueButtonColor;
+    /* 0x196 */ UNK_TYPE1 unk_196[0x16];
     /* 0x1AC */ s32 displayLine;
     /* 0x1B0 */ Choice choiceWindow;
     /* 0x26C */ UNK_TYPE1 unk_26C[4];
@@ -45,7 +46,7 @@ typedef struct MessageWindow {
     /* 0x28C */ u32 flags;
     /* 0x290 */ f32 timer;
     /* 0x294 */ f32 cursorTimer;
-    /* 0x298 */ UNK_TYPE1 unk_298[4];
+    /* 0x298 */ f32 continueButtonTimer;
     /* 0x29C */ s32 startCursor;
     /* 0x2A0 */ s32 savedCursor;
     /* 0x2A4 */ f32 windowScale;
