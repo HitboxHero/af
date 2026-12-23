@@ -122,6 +122,7 @@ typedef union Player_MainIndexData {
     Player_MainSitdown sitdown;
     Player_MainSwingAxe swingAxe;
     Player_MainReflectAxe reflectAxe;
+    xyz_t castRodGoal;
     u8 forceAlignment[72];
 } Player_MainIndexData;
 
@@ -181,7 +182,7 @@ typedef struct Player {
     /* 0x0F20 */ s8 unk_0F20;
     /* 0x0F21 */ u8 unk_0F21[7];
     /* 0x0F28 */ Actor* fishingRodActor;
-    /* 0x0F2C */ u8 unk_0F2C[0xC];
+    /* 0x0F2C */ xyz_t rodTopPos;
     /* 0x0F38 */ xyz_t unk_0F38;
     /* 0x0F44 */ s32 unk_0F44;
     /* 0x0F48 */ u8 unk_0F48[4];

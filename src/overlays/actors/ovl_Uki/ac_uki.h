@@ -23,7 +23,8 @@ typedef struct Uki {
     /* 0x230 */ s32 handYawSpeed;
     /* 0x234 */ s32 command;
     /* 0x238 */ s32 status;
-    /* 0x23C */ u8 unk_23C[0x18];
+    /* 0x23C */ xyz_t castGoalPoint;
+    /* 0x248 */ u8 unk_248[0xC];
     /* 0x254 */ xyz_t leftHandPos;
     /* 0x260 */ u8 unk_260;
     /* 0x261 */ u8 splashFlag;

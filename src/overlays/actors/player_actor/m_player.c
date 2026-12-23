@@ -2183,6 +2183,75 @@ extern s32 Player_actor_Item_CulcAnimation_Base(Actor* actor);
 extern s32 Player_actor_Item_CulcAnimation_Base2(Actor* actor);
 extern void Player_actor_Item_net_CulcJointAngle_dummy_net(Actor* actor);
 
+/* Shared rod/umbrella routines: native commands and frame timing retained. */
+#define Player_actor_Item_Set_RightHandPos_forUki func_808BDAE4_jp
+#define Player_actor_Item_Set_LeftHandPos_forUki func_808BDBF4_jp
+#define Player_actor_Item_Set_RodTopPos_forUki func_808BDD88_jp
+#define Player_actor_Item_SetFrame_forUki_relax func_808BEC2C_jp
+#define Player_actor_Item_SetFrame_forUki_vib func_808BEE58_jp
+#define Player_actor_Item_main_umbrella_normal func_808BE85C_jp
+#define Player_actor_Item_Set_Scale_forUki_normal func_808BE8C4_jp
+#define Player_actor_Item_Set_Value_forUki_normal func_808BE968_jp
+#define Player_actor_Item_Set_Value_forUki_ready func_808BEA04_jp
+#define Player_actor_Item_Set_Value_forUki_cast func_808BEAC4_jp
+#define Player_actor_Item_Set_Value_forUki_air func_808BEBA4_jp
+#define Player_actor_Item_Set_Value_forUki_relax func_808BECFC_jp
+#define Player_actor_Item_Set_Value_forUki_collect func_808BED9C_jp
+#define Player_actor_Item_Set_Value_forUki_vib func_808BEF40_jp
+#define Player_actor_Item_Set_Value_forUki_fly func_808BF008_jp
+#define Player_actor_Item_Set_Value_forUki_putaway func_808BF148_jp
+#define Player_actor_Item_Check_Status_forUki_cast func_808BEB18_jp
+#define Player_actor_Item_Check_Status_forUki_collect func_808BEDF0_jp
+#define Player_actor_Item_Check_Status_forUki_vib func_808BEFA0_jp
+#define Player_actor_Item_Check_Status_forUki_fly func_808BF068_jp
+#define Player_actor_Item_Check_Status_forUki_relax func_808BED44_jp
+#define Player_actor_Item_main_rod_normal func_808BE9CC_jp
+#define Player_actor_Item_main_rod_ready func_808BEA58_jp
+#define Player_actor_Item_main_rod_air func_808BEBF8_jp
+#define Player_actor_Item_main_rod_relax func_808BED64_jp
+#define Player_actor_Item_main_rod_collect func_808BEE20_jp
+#define Player_actor_Item_main_rod_vib func_808BEFD0_jp
+#define Player_actor_Item_main_rod_fly func_808BF098_jp
+#define Player_actor_Item_Set_CastGoalPoint_forUki_cast func_808BEA8C_jp
+#define Player_actor_Item_main_rod_cast func_808BEB50_jp
+#define Player_actor_Item_Set_GyoeiScale_forUki_putaway func_808BF0D0_jp
+#define Player_actor_Item_main_rod_putaway func_808BF1A8_jp
+#define Player_actor_Item_draw_net_After_main4_sao func_808BF1E8_jp
+extern void Player_actor_Item_Set_RightHandPos_forUki(Actor* actor, s32 index);
+extern void Player_actor_Item_Set_LeftHandPos_forUki(Actor* actor, s32 index);
+extern void Player_actor_Item_Set_RodTopPos_forUki(Actor* actor);
+extern void Player_actor_Item_SetFrame_forUki_relax(Actor* actor);
+extern void Player_actor_Item_SetFrame_forUki_vib(Actor* actor);
+s32 Player_actor_Item_main_umbrella_normal(Actor* actor, Game* game);
+void Player_actor_Item_Set_Scale_forUki_normal(Actor* actor, Game* game);
+void Player_actor_Item_Set_Value_forUki_normal(Actor* actor, Game* game);
+void Player_actor_Item_Set_Value_forUki_ready(Actor* actor);
+void Player_actor_Item_Set_Value_forUki_cast(Actor* actor);
+void Player_actor_Item_Set_Value_forUki_air(Actor* actor);
+void Player_actor_Item_Set_Value_forUki_relax(Actor* actor);
+void Player_actor_Item_Set_Value_forUki_collect(Actor* actor);
+void Player_actor_Item_Set_Value_forUki_vib(Actor* actor);
+void Player_actor_Item_Set_Value_forUki_fly(Actor* actor);
+void Player_actor_Item_Set_Value_forUki_putaway(Actor* actor);
+s32 Player_actor_Item_Check_Status_forUki_cast(Actor* actor);
+s32 Player_actor_Item_Check_Status_forUki_collect(Actor* actor);
+s32 Player_actor_Item_Check_Status_forUki_vib(Actor* actor);
+s32 Player_actor_Item_Check_Status_forUki_fly(Actor* actor);
+s32 Player_actor_Item_Check_Status_forUki_relax(Actor* actor);
+s32 Player_actor_Item_main_rod_normal(Actor* actor, Game* game);
+s32 Player_actor_Item_main_rod_ready(Actor* actor, Game* game);
+s32 Player_actor_Item_main_rod_air(Actor* actor, Game* game);
+s32 Player_actor_Item_main_rod_relax(Actor* actor, Game* game);
+s32 Player_actor_Item_main_rod_collect(Actor* actor, Game* game);
+s32 Player_actor_Item_main_rod_vib(Actor* actor, Game* game);
+s32 Player_actor_Item_main_rod_fly(Actor* actor, Game* game);
+void Player_actor_Item_Set_CastGoalPoint_forUki_cast(Actor* actor, s32 index);
+s32 Player_actor_Item_main_rod_cast(Actor* actor, Game* game);
+void Player_actor_Item_Set_GyoeiScale_forUki_putaway(Actor* actor, s32 index);
+s32 Player_actor_Item_main_rod_putaway(Actor* actor, Game* game);
+void Player_actor_Item_draw_net_After_main4_sao(void* arg, Game* game, SkeletonInfoR* keyframe, Gfx** jointShape, u8* jointFlags, s_xyz* jointRot, xyz_t* jointPos);
+s32 func_808BF360_jp(Actor* actor, Game* game);
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD3F8_jp.s")
 
 s8 Player_actor_Get_ItemKind_fromScene(void) {
@@ -2351,73 +2420,204 @@ s32 Player_actor_Item_main_net_stop(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE788_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE85C_jp.s")
+s32 Player_actor_Item_main_umbrella_normal(Actor* actor, Game* game) {
+    Player_actor_Get_umbrella_p(actor, game);
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE880_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE8C4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE968_jp.s")
+void Player_actor_Item_Set_Value_forUki_normal(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_Command_forUki(actor, 1);
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+    Player_actor_Item_Set_Scale_forUki_normal(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE9CC_jp.s")
+s32 Player_actor_Item_main_rod_normal(Actor* actor, Game* game) {
+    Player_actor_Item_CulcAnimation_Base(actor);
+    Player_actor_Item_Set_Value_forUki_normal(actor, game);
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEA04_jp.s")
+void Player_actor_Item_Set_Value_forUki_ready(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_Command_forUki(actor, 2);
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEA58_jp.s")
+s32 Player_actor_Item_main_rod_ready(Actor* actor, Game* game) {
+    Player_actor_Item_CulcAnimation_Base(actor);
+    Player_actor_Item_Set_Value_forUki_ready(actor);
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEA8C_jp.s")
+void Player_actor_Item_Set_CastGoalPoint_forUki_cast(Actor* actor, s32 index) {
+    Player* player = (Player*)actor;
+    if (index == 0x31) {
+        Uki* rod = (Uki*)player->fishingRodActor;
+        if (rod != NULL) {
+            rod->castGoalPoint = player->mainIndexData.castRodGoal;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEAC4_jp.s")
+void Player_actor_Item_Set_Value_forUki_cast(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_Command_forUki(actor, 3);
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEB18_jp.s")
+s32 Player_actor_Item_Check_Status_forUki_cast(Actor* actor) {
+    Uki* rod = (Uki*)((Player*)actor)->fishingRodActor;
+    if (rod != NULL) {
+        if (rod->status == 4 || rod->status == 5) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEB50_jp.s")
+s32 Player_actor_Item_main_rod_cast(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    s32 status;
+    Player_actor_Item_CulcAnimation_Base(actor);
+    Player_actor_Item_Set_Value_forUki_cast(actor);
+    status = Player_actor_Item_Check_Status_forUki_cast(actor);
+    Player_actor_Item_Set_CastGoalPoint_forUki_cast(actor, player->nowMainIndex);
+    return status;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEBA4_jp.s")
+void Player_actor_Item_Set_Value_forUki_air(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_Command_forUki(actor, 4);
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEBF8_jp.s")
+s32 Player_actor_Item_main_rod_air(Actor* actor, Game* game) {
+    Player_actor_Item_CulcAnimation_Base(actor);
+    Player_actor_Item_Set_Value_forUki_air(actor);
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEC2C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BECFC_jp.s")
+void Player_actor_Item_Set_Value_forUki_relax(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BED44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BED64_jp.s")
+s32 Player_actor_Item_main_rod_relax(Actor* actor, Game* game) {
+    Player_actor_Item_SetFrame_forUki_relax(actor);
+    Player_actor_Item_Set_Value_forUki_relax(actor);
+    return Player_actor_Item_Check_Status_forUki_relax(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BED9C_jp.s")
+void Player_actor_Item_Set_Value_forUki_collect(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_Command_forUki(actor, 6);
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEDF0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEE20_jp.s")
+s32 Player_actor_Item_main_rod_collect(Actor* actor, Game* game) {
+    Player_actor_Item_CulcAnimation_Base(actor);
+    Player_actor_Item_Set_Value_forUki_collect(actor);
+    return Player_actor_Item_Check_Status_forUki_collect(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEE58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEF40_jp.s")
+void Player_actor_Item_Set_Value_forUki_vib(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_Command_forUki(actor, 6);
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_LeftHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEFA0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEFD0_jp.s")
+s32 Player_actor_Item_main_rod_vib(Actor* actor, Game* game) {
+    Player_actor_Item_SetFrame_forUki_vib(actor);
+    Player_actor_Item_Set_Value_forUki_vib(actor);
+    return Player_actor_Item_Check_Status_forUki_vib(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF008_jp.s")
+void Player_actor_Item_Set_Value_forUki_fly(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_Command_forUki(actor, 6);
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_LeftHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF068_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF098_jp.s")
+s32 Player_actor_Item_main_rod_fly(Actor* actor, Game* game) {
+    Player_actor_Item_CulcAnimation_Base(actor);
+    Player_actor_Item_Set_Value_forUki_fly(actor);
+    return Player_actor_Item_Check_Status_forUki_fly(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF0D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF148_jp.s")
+void Player_actor_Item_Set_Value_forUki_putaway(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_Set_Command_forUki(actor, 5);
+    Player_actor_Item_Set_RightHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_LeftHandPos_forUki(actor, player->nowMainIndex);
+    Player_actor_Item_Set_PosSpeed_forUki(actor);
+    Player_actor_Item_Set_AngleSpeedY_forUki(actor);
+    Player_actor_Item_Set_RodTopPos_forUki(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF1A8_jp.s")
+s32 Player_actor_Item_main_rod_putaway(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Player_actor_Item_CulcAnimation_Base(actor);
+    Player_actor_Item_Set_Value_forUki_putaway(actor);
+    Player_actor_Item_Set_GyoeiScale_forUki_putaway(actor, player->nowMainIndex);
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF1E8_jp.s")
+void Player_actor_Item_draw_net_After_main4_sao(void* arg, Game* game, SkeletonInfoR* keyframe, Gfx** jointShape, u8* jointFlags, s_xyz* jointRot, xyz_t* jointPos) {
+    Matrix_Position_VecX(1050.0f, &((Player*)arg)->rodTopPos);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF21C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF288_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF360_jp.s")
+s32 func_808BF360_jp(Actor* actor, Game* game) {
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF374_jp.s")
 
