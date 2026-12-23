@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`557eceea44c5f877a433844358b616e32cbca4ef`](https://github.com/HitboxHero/af/commit/557eceea44c5f877a433844358b616e32cbca4ef) on `ai-decomp` matched **782,880 / 2,515,744 code bytes**. The generated report gives 31.1192%, which the README badge rounds to 31.12%.
+On December 23, 2026, the verified Japanese build of [`537033abd3e531c21ae14fd3efcac26702f1d171`](https://github.com/HitboxHero/af/commit/537033abd3e531c21ae14fd3efcac26702f1d171) on `ai-decomp` matched **786,472 / 2,515,744 code bytes**. The generated report gives 31.2620%, which the README badge rounds to 31.26%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-furniture-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-pickup-seat-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
