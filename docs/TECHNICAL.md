@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`1bd715a0e8d4964c0bd48fa62094819817a7fe25`](https://github.com/HitboxHero/af/commit/1bd715a0e8d4964c0bd48fa62094819817a7fe25) on `ai-decomp` matched **870,180 / 2,515,744 code bytes**. The generated report gives 34.5894%, which the README badge rounds to 34.59%.
+On December 23, 2026, the verified Japanese build of [`6f05d20c8a06f6b87576e044e92acce8017e7599`](https://github.com/HitboxHero/af/commit/6f05d20c8a06f6b87576e044e92acce8017e7599) on `ai-decomp` matched **871,336 / 2,515,744 code bytes**. The generated report gives 34.6353%, which the README badge rounds to 34.64%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/fish-spawn-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-native-internal-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
