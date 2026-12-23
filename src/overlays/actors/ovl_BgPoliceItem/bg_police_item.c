@@ -14,6 +14,9 @@ void func_808EB954_jp(BgPoliceItem* this, BgPoliceDrawTable* table, BgPoliceBloc
 void func_808EBB4C_jp(void);
 void func_808EBC7C_jp(void);
 
+extern s32 func_8008B200_jp(void), func_8008B300_jp(void);
+void func_808EBA8C_jp(BgPoliceItem*, Game_Play*);
+
 #if 0
 ActorProfile BgPoliceItem_Profile = {
     /* */ ACTOR_BG_POLICE_ITEM,
@@ -60,7 +63,11 @@ void func_808EB954_jp(BgPoliceItem* this, BgPoliceDrawTable* table, BgPoliceBloc
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/func_808EBA8C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/bPI_actor_move.s")
+void bPI_actor_move(Actor* thisx, Game_Play* play) {
+    if (func_8008B200_jp() == TRUE || func_8008B300_jp() == TRUE) {
+        func_808EBA8C_jp((BgPoliceItem*)thisx, play);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/func_808EBB4C_jp.s")
 
