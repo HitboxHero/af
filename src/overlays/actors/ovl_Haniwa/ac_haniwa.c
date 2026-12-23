@@ -5,8 +5,17 @@
 #include "m_common_data.h"
 #include "m_msg_main.h"
 #include "m_demo.h"
+#include "m_field_info.h"
 #include "6B3DC0.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+// N64 equivalents retain original linker symbols.
+#define aHNW_actor_move func_8096C174_jp
+#define aHNW_common_process func_8096C01C_jp
+#define aHNW_search_player func_8096AD94_jp
+#define aHNW_search_front func_8096ADC0_jp
+#define aHNW_setupAction func_8096BE18_jp
+#define aHNW_actor_draw func_8096C29C_jp
 
 void aHNW_actor_ct(Actor* thisx, Game_Play* game_play);
 void aHNW_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -37,6 +46,10 @@ struct HaniwaAngles { s16 angle[4]; };
 extern struct HaniwaAngles D_8096C450_jp;
 extern s32 D_8096C458_jp[];
 extern s32 func_8096B1A4_jp(Haniwa*);
+extern void func_8096B0DC_jp(Haniwa*, Game_Play*);
+extern void aHNW_common_process(Haniwa*, Game_Play*);
+extern void aHNW_actor_move(Actor*, Game_Play*);
+extern void aHNW_actor_draw(Actor*, Game_Play*);
 #if 0
 ActorProfile Haniwa_Profile = {
     /* */ ACTOR_HANIWA,
@@ -53,7 +66,7 @@ ActorProfile Haniwa_Profile = {
 };
 #endif
 
-void func_8096BE18_jp(Haniwa* haniwa, Game_Play* play, s32 action);
+void aHNW_setupAction(Haniwa* haniwa, Game_Play* play, s32 action);
 
 extern ClObjPipe_Init AcHaniwaCoInfoData;
 extern CollisionCheck_Status_Init AcHaniwaStatusData;
@@ -76,11 +89,11 @@ void aHNW_actor_dt(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096ACB8_jp.s")
 
-void func_8096AD94_jp(Haniwa* haniwa) {
+void aHNW_search_player(Haniwa* haniwa) {
     chase_angle(&haniwa->actor.shape.rot.y, haniwa->actor.yawTowardsPlayer, 0x600);
 }
 
-void func_8096ADC0_jp(Haniwa* haniwa, s32 idx) {
+void aHNW_search_front(Haniwa* haniwa, s32 idx) {
     struct HaniwaAngles angles = D_8096C450_jp;
     chase_angle(&haniwa->actor.shape.rot.y, angles.angle[idx], 0x600);
 }
@@ -114,7 +127,7 @@ void func_8096AE88_jp(Haniwa_c* haniwa) {
 
 void func_8096B168_jp(Haniwa* haniwa, Game_Play* play) {
     if (haniwa->actor.xzDistToPlayer < 80.0f) {
-        func_8096BE18_jp(haniwa, play, 1);
+        aHNW_setupAction(haniwa, play, 1);
     }
 }
 
@@ -139,7 +152,7 @@ void func_8096B2D8_jp(Actor* thisx) {
 
 void func_8096B664_jp(Haniwa* haniwa, Game_Play* play) {
     if (!mDemo_Check(7, &haniwa->actor)) {
-        func_8096BE18_jp(haniwa, play, 1);
+        aHNW_setupAction(haniwa, play, 1);
     }
 }
 
@@ -147,7 +160,7 @@ void func_8096B664_jp(Haniwa* haniwa, Game_Play* play) {
 
 void func_8096B754_jp(Haniwa* haniwa, Game_Play* play) {
     if (play->submenu.unk_DC == 0 && mMsg_Check_not_series_main_wait(mMsg_Get_base_window_p()) == 1) {
-        func_8096BE18_jp(haniwa, play, 3);
+        aHNW_setupAction(haniwa, play, 3);
     }
 }
 
@@ -158,13 +171,13 @@ void func_8096B88C_jp(Haniwa* haniwa, Game_Play* play) {
     if (func_8009D274_jp(msg) == 1) {
         mSM_open_submenu(&play->submenu, SUBMENU_PROGRAM_1, 3, haniwa->house_idx);
         func_8009E658_jp(msg, 0x92B);
-        func_8096BE18_jp(haniwa, play, 9);
+        aHNW_setupAction(haniwa, play, 9);
     }
 }
 
 void func_8096B900_jp(Haniwa* haniwa, Game_Play* play) {
     if (play->submenu.unk_DC == 0 && mMsg_Check_not_series_main_wait(mMsg_Get_base_window_p()) == 1) {
-        func_8096BE18_jp(haniwa, play, 4);
+        aHNW_setupAction(haniwa, play, 4);
     }
 }
 
@@ -174,7 +187,7 @@ void func_8096B958_jp(Haniwa* haniwa, Game_Play* play) {
         mBGMPsComp_make_ps_demo(0x41, 0x168);
     }
     if (!mDemo_Check(7, &haniwa->actor)) {
-        func_8096BE18_jp(haniwa, play, 11);
+        aHNW_setupAction(haniwa, play, 11);
         func_8096ACB8_jp();
     }
 }
@@ -208,8 +221,29 @@ void func_8096BDE8_jp(Haniwa* haniwa, Game_Play* play, s32 idx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096C01C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096C174_jp.s")
+void aHNW_actor_move(Actor* thisx, Game_Play* play) {
+    Haniwa* haniwa = (Haniwa*)thisx;
+    ClObjPipe* collider;
+    func_8096B0DC_jp(haniwa, play);
+    haniwa->keyframeResult = cKF_SkeletonInfo_R_play(&haniwa->keyframe);
+    haniwa->actionProc(haniwa, play);
+    aHNW_common_process(haniwa, play);
+    collider = &haniwa->collider;
+    CollisionCheck_Uty_ActorWorldPosSetPipeC(thisx, collider);
+    CollisionCheck_setOC(play, &play->unk_2138, (ClObj*)collider);
+    Actor_world_to_eye(thisx, 50.0f);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/aHNW_actor_init.s")
+void aHNW_actor_init(Actor* thisx, Game_Play* play) {
+    Haniwa* haniwa = (Haniwa*)thisx;
+    s32 house = haniwa->house_idx;
+
+    mFI_SetFG_common((u16)(house + 0xF0E7), thisx->world.pos, FALSE);
+    thisx->update = &aHNW_actor_move;
+    thisx->draw = &aHNW_actor_draw;
+    aHNW_setupAction(haniwa, play, 0);
+    haniwa->keyframe.morphCounter = 0.0f;
+    aHNW_actor_move(thisx, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096C29C_jp.s")
