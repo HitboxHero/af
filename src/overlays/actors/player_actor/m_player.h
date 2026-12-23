@@ -178,8 +178,8 @@ typedef struct Player {
     /* 0x0E68 */ u32 netCatchLabel;
     /* 0x0E6C */ u8 unk_0E6C[0x0F18 - 0x0E6C];
     /* 0x0F18 */ u32 unk_0F18;
-    /* 0x0F1C */ void* unk_0F1C;
-    /* 0x0F20 */ s8 unk_0F20;
+    /* 0x0F1C */ void* netCatchLabelRequestForce;
+    /* 0x0F20 */ s8 netCatchTypeRequestForce;
     /* 0x0F21 */ u8 unk_0F21[7];
     /* 0x0F28 */ Actor* fishingRodActor;
     /* 0x0F2C */ xyz_t rodTopPos;
