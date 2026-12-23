@@ -15,6 +15,12 @@
 #define mFI_SetFG2 func_8008AA98_jp
 #define mFI_SetStructure11 func_8008CE38_jp
 #define mFI_CheckLapPolice func_8008D884_jp
+#define mFI_GetMoveActorBitData func_8008BAEC_jp
+#define mFI_MakeMoveActorBitData func_8008BB64_jp
+#define mFI_SetMoveActorBitData func_8008BBF0_jp
+#define mFI_SetMoveActorBitData_OFF func_8008BCFC_jp
+#define mFI_MyMoveActorBitData_OFF func_8008BDCC_jp
+#define mFI_GetFreeMoveActorListIdx func_8008BE00_jp
 s32 mFI_BlockCheck(s32 blockX, s32 blockZ);
 
 // mCoBG_unkStructUnion l_edge_ut = { { 0, 31, 31, 31, 31, 31, mCoBG_ATTRIBUTE_GRASS0 } };
@@ -1046,7 +1052,7 @@ s16* func_8008BA74_jp(s32 blockX, s32 blockZ) {
     return bitData;
 }
 
-u16 func_8008BAEC_jp(s32 blockX, s32 blockZ) {
+u16 mFI_GetMoveActorBitData(s32 blockX, s32 blockZ) {
     u16 bitData = 0;
 
     if (mFI_BlockCheck(blockX, blockZ)) {
@@ -1058,7 +1064,7 @@ u16 func_8008BAEC_jp(s32 blockX, s32 blockZ) {
     return bitData;
 }
 
-void func_8008BB64_jp(s32 blockX, s32 blockZ, FieldMakeMoveActor* moveActor) {
+void mFI_MakeMoveActorBitData(s32 blockX, s32 blockZ, FieldMakeMoveActor* moveActor) {
     s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
     s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
     s32 i;
@@ -1076,7 +1082,7 @@ void func_8008BB64_jp(s32 blockX, s32 blockZ, FieldMakeMoveActor* moveActor) {
     }
 }
 
-void func_8008BBF0_jp(s32 blockX, s32 blockZ, u16 bitData) {
+void mFI_SetMoveActorBitData(s32 blockX, s32 blockZ, u16 bitData) {
     if (mFI_BlockCheck(blockX, blockZ)) {
         s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
 
@@ -1084,9 +1090,16 @@ void func_8008BBF0_jp(s32 blockX, s32 blockZ, u16 bitData) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_SetMoveActorBitData_ON.s")
+void mFI_SetMoveActorBitData_ON(s16 moveActorIndex, s32 blockX, s32 blockZ) {
+    if (mFI_BlockCheck(blockX, blockZ) && moveActorIndex >= 0 && moveActorIndex < mFM_MOVE_ACTOR_NUM) {
+        s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
+        s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
+        /* The signed storage holds an unsigned 16-bit occupancy mask. */
+        bitData[0] = (u16)bitData[0] | (1U << moveActorIndex);
+    }
+}
 
-void func_8008BCFC_jp(s16 moveActorIndex, s32 blockX, s32 blockZ) {
+void mFI_SetMoveActorBitData_OFF(s16 moveActorIndex, s32 blockX, s32 blockZ) {
     if (mFI_BlockCheck(blockX, blockZ) && moveActorIndex >= 0 && moveActorIndex < mFM_MOVE_ACTOR_NUM) {
         s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
         s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
@@ -1095,15 +1108,19 @@ void func_8008BCFC_jp(s16 moveActorIndex, s32 blockX, s32 blockZ) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_MyMoveActorBitData_ON.s")
-
-void func_8008BDCC_jp(Actor* actor) {
+void mFI_MyMoveActorBitData_ON(Actor* actor) {
     if (actor != NULL) {
-        func_8008BCFC_jp(actor->unk_00A, actor->blockX, actor->blockZ);
+        mFI_SetMoveActorBitData_ON(actor->unk_00A, actor->blockX, actor->blockZ);
     }
 }
 
-s32 func_8008BE00_jp(FieldMakeMoveActor* moveActorList, s32 listSize) {
+void mFI_MyMoveActorBitData_OFF(Actor* actor) {
+    if (actor != NULL) {
+        mFI_SetMoveActorBitData_OFF(actor->unk_00A, actor->blockX, actor->blockZ);
+    }
+}
+
+s32 mFI_GetFreeMoveActorListIdx(FieldMakeMoveActor* moveActorList, s32 listSize) {
     s32 index = -1;
     s32 i;
 
@@ -1119,7 +1136,32 @@ s32 func_8008BE00_jp(FieldMakeMoveActor* moveActorList, s32 listSize) {
     return index;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008BE38_jp.s")
+#define mFI_AddMoveActorList func_8008BE38_jp
+
+s32 mFI_AddMoveActorList(u16 actorName, s32 blockX, s32 blockZ, s32 utX, s32 utZ, s16 arg) {
+    enum { NAME_TYPE_ITEM2 = 8 };
+    s32 result = FALSE;
+
+    if (GET_NAME_ITEM_TYPE(actorName) == NAME_TYPE_ITEM2 && mFI_BlockCheck(blockX, blockZ)) {
+        s32 num = mFI_GetBlockNum(blockX, blockZ);
+        FieldMakeMoveActor* moveActorList = g_fdinfo->blockInfo[num].fgInfo.moveActors;
+
+        if (moveActorList != NULL) {
+            s32 index = mFI_GetFreeMoveActorListIdx(moveActorList, mFM_MOVE_ACTOR_NUM);
+
+            if (index != -1) {
+                moveActorList[index].nameId = actorName;
+                moveActorList[index].utX = utX;
+                moveActorList[index].utZ = utZ;
+                moveActorList[index].npcId = -1;
+                moveActorList[index].arg = arg;
+                mFI_SetMoveActorBitData_ON(index, blockX, blockZ);
+                result = TRUE;
+            }
+        }
+    }
+    return result;
+}
 
 extern FieldMakeMoveActor B_8013A2D0_jp[16];
 
@@ -1148,7 +1190,7 @@ void func_8008BFC4_jp(void) {
             FieldMakeMoveActor* moveActorList = func_8008BF34_jp(bx, bz);
 
             if (moveActorList != NULL) {
-                func_8008BB64_jp(bx, bz, moveActorList);
+                mFI_MakeMoveActorBitData(bx, bz, moveActorList);
             }
         }
     }
