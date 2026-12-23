@@ -1,4 +1,5 @@
 #include "audio.h"
+#include "libc/stddef.h"
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 
@@ -32,6 +33,7 @@ typedef struct NpcFaceSequence {
 
 struct NpcFollowTimerView;
 #include "m_demo.h"
+#include "m_event.h"
 #include "c_keyframe.h"
 #include "sys_math_atan.h"
 #include "sys_matrix.h"
@@ -69,13 +71,40 @@ ActorProfile Npc2_Profile = {
 };
 #endif
 
+/* Animation-triggered effects in the native NPC2 draw path. */
+typedef struct NpcEffectTiming {
+    s16 effectIndex;
+    u8 endFrame;
+    u8 count;
+    u32* triggerFrames;
+} NpcEffectTiming;
+
+typedef struct NpcFrameView {
+    Actor actor;
+    u8 unk_174[0x24];
+    FrameControl frame;
+    u8 unk_1B0[0x72C-0x1B0];
+    s16 effectFrame;
+    s16 effectId;
+    NpcEffectTiming* effectTiming;
+    u32 effectTimer;
+} NpcFrameView;
+
+typedef char NpcEffectTimingSizeCheck[(sizeof(NpcEffectTiming) == 8) ? 1 : -1];
+typedef char NpcEffectFrameOffsetCheck[(offsetof(NpcFrameView, frame) == 0x198) ? 1 : -1];
+typedef char NpcEffectIdOffsetCheck[(offsetof(NpcFrameView, effectId) == 0x72E) ? 1 : -1];
+typedef char NpcEffectTimingOffsetCheck[(offsetof(NpcFrameView, effectTiming) == 0x730) ? 1 : -1];
+typedef char NpcEffectTimerOffsetCheck[(offsetof(NpcFrameView, effectTimer) == 0x734) ? 1 : -1];
+
+void func_80999AEC_jp(Game_Play*, NpcFrameView*, s32, s16, s16);
+
 /* Known native NPC2 action prefix, not the complete 0xA44-byte actor. */
 typedef struct NpcActionView {
     Actor actor;
     Animal_c* animal;
     u8 unk_178[4];
     NpsSchedule* schedule;
-    u8 unk_180[4];
+    NpcEvent* event;
     s32 animationFrame;
     s32 animationState;
     u8 unk_18C[0x2C];
@@ -904,7 +933,18 @@ void aNPC_setup_talk_end(NpcActionView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80998CB8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80998D78_jp.s")
+s32 func_80998D78_jp(NpcActionView* npc, Game_Play* play) {
+    s32 (*request)(Actor*) = (s32 (*)(Actor*))common_data.clip.unk_06C->unk_00;
+    s32 result = FALSE;
+    if (request != NULL) {
+        if (request(&npc->actor) == TRUE) {
+            ((NpcDemoRequestView*)npc)->pending = FALSE;
+            func_80998BA4_jp(npc, play);
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
 void func_80998DDC_jp(NpcDemoRequestView* npc) {
     mDemo_Set_msg_num(npc->message);
@@ -1121,15 +1161,66 @@ void func_80999AA4_jp(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
     Matrix_Position(&D_809A2ABC_jp, &npc->feet[joint == 9]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999AEC_jp.s")
+void func_80999AEC_jp(Game_Play* play, NpcFrameView* npc, s32 effect, s16 arg3, s16 arg4) {
+    extern xyz_t D_809A2ABC_jp;
+    Actor* actor = &npc->actor;
+    xyz_t pos;
+    Matrix_Position(&D_809A2ABC_jp, &pos);
+    common_data.clip.unk_090->unk_00(effect, pos, 1, actor->shape.rot.y, &play->state, actor->fgName, arg3, arg4);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999B90_jp.s")
+void func_80999B90_jp(Game_Play* play, NpcFrameView* npc) {
+    typedef struct NpcEffectEntry {
+        s32 id;
+        s16 arg1;
+        s16 arg2;
+    } NpcEffectEntry;
+    typedef struct NpcEffectTable {
+        NpcEffectEntry entries[6];
+    } NpcEffectTable;
+    extern NpcEffectTable D_809A2B30_jp;
+    NpcEffectTable table = D_809A2B30_jp;
+    NpcEffectTiming* timing = npc->effectTiming;
+    u32 frame = npc->effectTimer;
+    NpcEffectEntry* effect = &table.entries[timing->effectIndex];
+    s32 count = timing->count;
+    u32* trigger = timing->triggerFrames;
+    frame++;
+    while (count != 0) {
+        if (frame == *trigger) {
+            func_80999AEC_jp(play, npc, effect->id, effect->arg1, effect->arg2);
+        }
+        count--;
+        trigger++;
+    }
+    if (frame > timing->endFrame) {
+        frame = 0;
+    }
+    npc->effectTimer = frame;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999C8C_jp.s")
+void func_80999C8C_jp(Game_Play* play, NpcFrameView* npc) {
+    if (cKF_FrameControl_passCheck_now(&npc->frame, npc->effectFrame) == TRUE) {
+        func_80999AEC_jp(play, npc, npc->effectId, 0, 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999CF0_jp.s")
+void func_80999CF0_jp(Game_Play* play, NpcFrameView* npc, s32 joint UNUSED) {
+    if (npc->effectTiming != NULL) {
+        func_80999B90_jp(play, npc);
+    } else {
+        func_80999C8C_jp(play, npc);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999D30_jp.s")
+/* Same skeletal after-draw dispatch role as the GameCube implementation. */
+#define aNPC_actor_draw_after func_80999D30_jp
+s32 aNPC_actor_draw_after(Game_Play* play, SkeletonInfoR* skel, s32 joint, Gfx** shape, u8* flags, void* npc,
+                          s_xyz* rotation, xyz_t* position) {
+    extern void (*D_809A2B60_jp[])(Game_Play*, void*, s32);
+    D_809A2B60_jp[joint](play, npc, joint);
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999D70_jp.s")
 
@@ -1311,7 +1402,19 @@ s32 func_8099A62C_jp(NpcActionView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A670_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A728_jp.s")
+s32 func_8099A728_jp(NpcActionView* npc) {
+    Actor* target = npc->moveTarget;
+    s32 moving = TRUE;
+    if (!func_8099A5B4_jp(target)) {
+        moving = FALSE;
+    } else {
+        func_809992DC_jp((NpcFacingView*)npc);
+        if (!func_8099A3BC_jp(npc)) {
+            moving = FALSE;
+        }
+    }
+    return moving;
+}
 
 /* Pursue a live target until the arrival test succeeds. */
 s32 func_8099A788_jp(NpcActionView* npc) {
@@ -1857,7 +1960,15 @@ void func_8099C360_jp(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2D1C_jp[index](npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C390_jp.s")
+void func_8099C390_jp(NpcActionView* npc, Game_Play* play) {
+    u8 step = 0;
+    FrameControl* frame = &((NpcFrameView*)npc)->frame;
+    if (cKF_FrameControl_passCheck_now(frame, frame->end - frame->start) == TRUE) {
+        npc->demoFlags = 0x100;
+        step = 0xFF;
+    }
+    npc->actionStep = step;
+}
 
 void func_8099C3F4_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     npc->demoFlags = 0xFFFFFFFFU;
@@ -2252,9 +2363,25 @@ void func_8099F534_jp(NpcActionView* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099FDE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099FE88_jp.s")
+void func_8099FE88_jp(NpcActionView* npc) {
+    NpcEvent* event = npc->event;
+    if (event != NULL && ((event->npcId & 0xF000) >> 12) != 0xE && event->clothId != 0) {
+        func_809964AC_jp(&npc->actor);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099FED8_jp.s")
+void func_8099FED8_jp(Actor* actor, Game_Play* play) {
+    extern void func_8099FDE0_jp(Actor*);
+    extern void func_8099FE88_jp(NpcActionView*);
+    if (mEv_CheckTitleDemo() <= 0) {
+        if (((actor->fgName & 0xF000) >> 12) == 0xE) {
+            func_8099FDE0_jp(actor);
+        } else {
+            func_8099FE88_jp((NpcActionView*)actor);
+        }
+        mNpc_RenewalSetNpc(actor);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099FF40_jp.s")
 
@@ -2378,7 +2505,12 @@ void func_809A0500_jp(NpcRecordView* records, NpcRecordOwner* owner) {
     owner->secondaryIndex = -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0558_jp.s")
+s32 func_809A0558_jp(NpcRecordView* records, NpcRecordOwner* owner) {
+    s32 ready = TRUE;
+    ready &= records[owner->primaryIndex].active > 0;
+    ready &= records[owner->secondaryIndex].active > 0;
+    return ready;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A059C_jp.s")
 
