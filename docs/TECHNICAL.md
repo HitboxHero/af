@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`132efa98e052eb5003a2fb43617931a91f60c900`](https://github.com/HitboxHero/af/commit/132efa98e052eb5003a2fb43617931a91f60c900) on `ai-decomp` matched **790,984 / 2,515,744 code bytes**. The generated report gives 31.4414%, which the README badge rounds to 31.44%.
+On December 23, 2026, the verified Japanese build of [`ad3dd323e0b4992c0b86a3147d28c502e421fc24`](https://github.com/HitboxHero/af/commit/ad3dd323e0b4992c0b86a3147d28c502e421fc24) on `ai-decomp` matched **796,572 / 2,515,744 code bytes**. The generated report gives 31.6635%, which the README badge rounds to 31.66%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-axe-net-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/player-fishing-scoop-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
