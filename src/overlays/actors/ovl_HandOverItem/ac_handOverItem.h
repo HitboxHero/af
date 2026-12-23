@@ -25,4 +25,17 @@ typedef struct HandOverItem {
     s32 bank;
 } HandOverItem; // size = 0x1F8
 
+typedef struct HandoverClip {
+    Actor* (*birth)(u16, s32, s32, Actor*);
+    Actor* (*change_master)(Actor*);
+    s32 (*change_mode)(Actor*, s32);
+    u8 request_mode, after_mode;
+    u16 item;
+    Actor* master;
+    Actor* target;
+    u8 present, master_changed;
+    HandOverItem* actor;
+    void (*rebuild)(void*, HandOverItem*);
+} HandoverClip;
+
 #endif

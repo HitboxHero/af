@@ -5,6 +5,9 @@
 #include "m_common_data.h"
 #include "m_msg_main.h"
 #include "m_demo.h"
+#include "m_event.h"
+#include "m_choice_main.h"
+#include "unknown_structs.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 s32 func_809D6CF4_jp(void);
@@ -20,6 +23,22 @@ void aEART_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEART_actor_dt(Actor* thisx, Game_Play* game_play);
 void aEART_actor_init(Actor* thisx, Game_Play* game_play);
 void aEART_actor_save(Actor* thisx, Game_Play* game_play);
+
+extern struct_809AEFA4 D_809D7534_jp;
+extern void func_80081E48_jp(s32);
+void func_809D7354_jp(Ev_Artist*, Game_Play*, s32);
+s32 func_809D6D90_jp(u16 item);
+void func_809D6DF8_jp(Ev_Artist* artist, Game_Play* play);
+void func_809D74D8_jp(Actor* thisx, Game_Play* play);
+
+enum { ARTIST_GIFT_RECORD_COUNT = 2 };
+
+/* Artist records occupy the shared special-event save area. */
+typedef struct ArtistGiftRecords {
+    PersonalID_c players[ARTIST_GIFT_RECORD_COUNT];
+    s32 used;
+    u16 wallpapers[ARTIST_GIFT_RECORD_COUNT];
+} ArtistGiftRecords;
 
 #if 0
 ActorProfile Ev_Artist_Profile = {
@@ -37,26 +56,30 @@ ActorProfile Ev_Artist_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/aEART_actor_ct.s")
+void aEART_actor_ct(Actor* thisx, Game_Play* play) {
+    Ev_Artist* artist = (Ev_Artist*)thisx;
+    if (common_data.clip.unk_040->unk_BC(thisx, play) == TRUE) {
+        common_data.clip.unk_040->unk_C0(thisx, play, &D_809D7534_jp);
+        artist->setupAction = func_809D7354_jp;
+    }
+}
 
 void aEART_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/aEART_actor_dt.s")
+void aEART_actor_dt(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_C4(thisx, play);
+    func_8007D42C_jp();
+    func_800814B8_jp(0x3D, thisx);
+    if (((ArtistGiftRecords*)&common_data.save.eventSaveInfo.unk00[0xC])->used > ARTIST_GIFT_RECORD_COUNT) {
+        func_80081E48_jp(0x3D);
+    }
+}
 
 void aEART_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
-
-enum { ARTIST_GIFT_RECORD_COUNT = 2 };
-
-/* Artist records occupy the shared special-event save area. */
-typedef struct ArtistGiftRecords {
-    PersonalID_c players[ARTIST_GIFT_RECORD_COUNT];
-    s32 used;
-    u16 wallpapers[ARTIST_GIFT_RECORD_COUNT];
-} ArtistGiftRecords;
 
 s32 func_809D6CF4_jp(void) {
     ArtistGiftRecords* records = (ArtistGiftRecords*)&common_data.save.eventSaveInfo.unk00[0xC];
@@ -78,9 +101,38 @@ s32 func_809D6CF4_jp(void) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6D90_jp.s")
+s32 func_809D6D90_jp(u16 item) {
+    s32 result = 3;
+    if (((item & 0xF000) >> 12) == 2) {
+        switch (((item - 0x2000) & 0xF00) >> 8) {
+            case 3:
+                result = 0;
+                break;
+            case 8:
+                result = 1;
+                break;
+            case 2:
+                result = 2;
+                break;
+        }
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6DF8_jp.s")
+void func_809D6DF8_jp(Ev_Artist* artist, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (func_8009E908_jp(window) == TRUE) {
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                artist->setupAction(artist, play, 2);
+                break;
+            case 1:
+                func_8009DBA4_jp(window, 0x2F6);
+                artist->setupAction(artist, play, 1);
+                break;
+        }
+    }
+}
 
 void func_809D6EA0_jp(Ev_Artist* artist, Game_Play* play) {
     if (func_8009D274_jp(mMsg_Get_base_window_p()) == TRUE) {
@@ -179,4 +231,6 @@ void func_809D74AC_jp(Actor* actor, Game_Play* play) {
     common_data.clip.unk_040->unk_D0(actor, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D74D8_jp.s")
+void func_809D74D8_jp(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_E4(thisx, play);
+}

@@ -14,18 +14,6 @@ void aHOI_actor_draw(Actor* thisx, Game_Play* game_play);
 #include "m_lib.h"
 #include "audio.h"
 
-typedef struct HandoverClip {
-    Actor* (*birth)(u16, s32, s32, Actor*);
-    Actor* (*change_master)(Actor*);
-    s32 (*change_mode)(Actor*, s32);
-    u8 request_mode, after_mode;
-    u16 item;
-    Actor* master;
-    Actor* target;
-    u8 present, master_changed;
-    HandOverItem* actor;
-    void (*rebuild)(void*, HandOverItem*);
-} HandoverClip;
 extern HandoverClip B_809654F0_jp;
 extern void func_8009E9E8_jp(MessageWindow*);
 extern void func_80963E50_jp(void*, HandOverItem*);
