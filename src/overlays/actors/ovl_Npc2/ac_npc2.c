@@ -923,7 +923,85 @@ void func_80999AA4_jp(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999D70_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A2F8_jp.s")
+/* Native NPC action, animation, hand-item, think and schedule fields. */
+typedef struct NpcActionView {
+    Actor actor;
+    Animal_c* animal;
+    u8 unk_178[4];
+    NpsSchedule* schedule;
+    u8 unk_180[4];
+    s32 animationFrame;
+    s32 animationState;
+    u8 unk_18C[0x59D];
+    u8 unk_729;
+    u8 unk_72A[0x6E];
+    s32 thinkIndex;
+    u8 thinkEnd;
+    u8 forceCallFlag;
+    u8 unk_79E[0xA];
+    u32 interruptFlags;
+    u8 scheduleType;
+    u8 unk_7AD;
+    u8 unk_7AE[2];
+    NpsSchedule fallbackSchedule;
+    u8 unk_7C0[5];
+    u8 actionIndex;
+    u8 actionStep;
+    u8 actionType;
+    u8 actionMood;
+    u8 actionObject;
+    u16 actionObjectId;
+    s16 moveX;
+    s16 moveZ;
+    u8 unk_7D0[4];
+    u8 requestPriority;
+    u8 requestAction;
+    u8 requestType;
+    u8 unk_7D7;
+    u16 requestArgs[6];
+    u8 unk_7E4[0x18];
+    u8 hidden;
+    u8 unk_7FD[2];
+    u8 talkCondition;
+    u8 unk_800[0xC];
+    u32 demoFlags;
+    u8 unk_810[4];
+    u8 unk_814[0x2E];
+    u16 leftHandItem;
+    u8 unk_844[4];
+    Actor* leftHandActor;
+    u8 unk_84C[0xC];
+    u8 rightHandMode;
+    u8 unk_859[7];
+    ToolActor* rightHandActor;
+    u8 unk_864[0x7C];
+    f32 arrivalRadiusSquared;
+    Actor* moveTarget;
+    u8 unk_8E8[0x3C];
+    s32 (*talkEndCheck)(Actor*, Game_Play*);
+    u8 unk_928[3];
+    u8 unk_92B;
+} NpcActionView;
+
+extern void func_80999D70_jp(NpcActionView*, Game_Play*);
+extern void func_80999798_jp(NpcActionView*);
+extern void func_80999344_jp(NpcActionView*, f32, f32);
+extern s32 func_8099A3BC_jp(NpcActionView*);
+extern s32 func_8099A36C_jp(NpcActionView*);
+extern s32 func_8099A8D4_jp(NpcActionView*);
+extern u8 D_809A2BC8_jp[], D_809A2BDC_jp[], D_809A2C00_jp[];
+extern void (*D_809A2BD0_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2BF4_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2C18_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2C34_jp[])(NpcActionView*, Game_Play*);
+
+/* Draw the visible NPC model and update its skeletal world transform. */
+void func_8099A2F8_jp(NpcActionView* npc, Game_Play* play) {
+    if (!npc->hidden) {
+        func_80999D70_jp(npc, play);
+        func_80999798_jp(npc);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A32C_jp.s")
 
@@ -964,57 +1042,6 @@ s32 func_8099A5B4_jp(Actor* actor) {
     }
     return active;
 }
-
-/* Native NPC action, animation, hand-item, think and schedule fields. */
-typedef struct NpcActionView {
-    Actor actor;
-    Animal_c* animal;
-    u8 unk_178[4];
-    NpsSchedule* schedule;
-    u8 unk_180[4];
-    s32 animationFrame;
-    s32 animationState;
-    u8 unk_18C[0x59D];
-    u8 unk_729;
-    u8 unk_72A[0x6E];
-    s32 thinkIndex;
-    u8 thinkEnd;
-    u8 forceCallFlag;
-    u8 unk_79E[0xA];
-    u32 interruptFlags;
-    u8 scheduleType;
-    u8 unk_7AD;
-    u8 unk_7AE[2];
-    NpsSchedule fallbackSchedule;
-    u8 unk_7C0[5];
-    u8 actionIndex;
-    u8 actionStep;
-    u8 unk_7C7[0xD];
-    u8 requestPriority;
-    u8 requestAction;
-    u8 requestType;
-    u8 unk_7D7;
-    u16 requestArgs[6];
-    u8 unk_7E4[0x18];
-    u8 hidden;
-    u8 unk_7FD[2];
-    u8 talkCondition;
-    u8 unk_800[0xC];
-    u32 demoFlags;
-    u8 unk_810[4];
-    u8 unk_814[0x2E];
-    u16 leftHandItem;
-    u8 unk_844[4];
-    Actor* leftHandActor;
-    u8 unk_84C[0xC];
-    u8 rightHandMode;
-    u8 unk_859[7];
-    ToolActor* rightHandActor;
-    u8 unk_864[0xC0];
-    s32 (*talkEndCheck)(Actor*, Game_Play*);
-    u8 unk_928[3];
-    u8 unk_92B;
-} NpcActionView;
 
 extern void func_80999508_jp(NpcActionView*, u8);
 extern void func_8099B0E4_jp(NpcActionView*, u8);
@@ -1107,13 +1134,37 @@ s32 func_8099A5E4_jp(NpcTimerTestView* npc) {
     return ready;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A62C_jp.s")
+/* Update the facing direction and check the current route. */
+s32 func_8099A62C_jp(NpcActionView* npc) {
+    s32 moving = TRUE;
+    func_809992DC_jp((NpcFacingView*)npc);
+    if (!func_8099A3BC_jp(npc)) {
+        moving = FALSE;
+    }
+    return moving;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A670_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A728_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A788_jp.s")
+/* Pursue a live target until the arrival test succeeds. */
+s32 func_8099A788_jp(NpcActionView* npc) {
+    Actor* target = npc->moveTarget;
+    s32 moving = TRUE;
+    if (!func_8099A5B4_jp(target)) {
+        moving = FALSE;
+    } else {
+        xyz_t pos;
+        xyz_t_move(&pos, &target->world.pos);
+        func_80999344_jp(npc, pos.x, pos.z);
+        func_809992DC_jp((NpcFacingView*)npc);
+        if (func_8099A36C_jp(npc) == TRUE) {
+            moving = FALSE;
+        }
+    }
+    return moving;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A80C_jp.s")
 
@@ -1123,43 +1174,118 @@ s32 func_8099A5E4_jp(NpcTimerTestView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A974_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A9DC_jp.s")
+s32 func_8099A9DC_jp(NpcActionView* npc) {
+    s32 active = TRUE;
+    if (npc->animationState == 1) {
+        active = FALSE;
+    }
+    return active;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AA00_jp.s")
+void func_8099AA00_jp(NpcActionView* npc, Game_Play* play) {
+    if (!func_8099A9DC_jp(npc)) {
+        npc->actionStep = 0xFF;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AA38_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AAA4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AB20_jp.s")
+/* Refresh the action object and restart if the mood changed. */
+void func_8099AB20_jp(NpcActionView* npc, Game_Play* play) {
+    npc->actionObject = npc->requestArgs[0];
+    npc->actionObjectId = npc->requestArgs[1];
+    if (npc->actionMood != (u8)func_809967C4_jp((NpcMoodView*)npc)) {
+        npc->actionStep = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AB6C_jp.s")
+void func_8099AB6C_jp(NpcActionView* npc, Game_Play* play) {
+    npc->actionStep = 0;
+    npc->actionMood = func_809967C4_jp((NpcMoodView*)npc);
+    func_80999508_jp(npc, D_809A2BC8_jp[func_809967C4_jp((NpcMoodView*)npc)]);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099ABB4_jp.s")
+void func_8099ABB4_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2BD0_jp[index](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099ABE4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AC7C_jp.s")
+/* Refresh the destination and restart a finished movement when it changes. */
+void func_8099AC7C_jp(NpcActionView* npc, Game_Play* play) {
+    u16* args = npc->requestArgs;
+    s16 oldX = npc->moveX;
+    s16 oldZ = npc->moveZ;
+    npc->actionObject = args[0];
+    npc->actionObjectId = args[1];
+    npc->moveX = args[2];
+    npc->moveZ = args[3];
+    if (npc->actionStep == 0xFF && (oldX != npc->moveX || oldZ != npc->moveZ)) {
+        npc->actionStep = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099ACD8_jp.s")
+/* Begin the original walk action using its mood-specific animation. */
+void func_8099ACD8_jp(NpcActionView* npc, Game_Play* play) {
+    npc->actionStep = 0;
+    npc->arrivalRadiusSquared = 72.0f;
+    npc->actionMood = func_809967C4_jp((NpcMoodView*)npc);
+    func_80999508_jp(npc, D_809A2BDC_jp[func_809967C4_jp((NpcMoodView*)npc)]);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AD2C_jp.s")
+void func_8099AD2C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2BF4_jp[index](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AD5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099ADF4_jp.s")
+void func_8099ADF4_jp(NpcActionView* npc, Game_Play* play) {
+    u16* args = npc->requestArgs;
+    s16 oldX = npc->moveX;
+    s16 oldZ = npc->moveZ;
+    npc->actionObject = args[0];
+    npc->actionObjectId = args[1];
+    npc->moveX = args[2];
+    npc->moveZ = args[3];
+    if (npc->actionStep == 0xFF && (oldX != npc->moveX || oldZ != npc->moveZ)) {
+        npc->actionStep = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AE50_jp.s")
+/* Begin the related run action with its own mood animation table. */
+void func_8099AE50_jp(NpcActionView* npc, Game_Play* play) {
+    npc->actionStep = 0;
+    npc->arrivalRadiusSquared = 72.0f;
+    npc->actionMood = func_809967C4_jp((NpcMoodView*)npc);
+    func_80999508_jp(npc, D_809A2C00_jp[func_809967C4_jp((NpcMoodView*)npc)]);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AEA4_jp.s")
+void func_8099AEA4_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2C18_jp[index](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AED4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AF20_jp.s")
+void func_8099AF20_jp(NpcActionView* npc, Game_Play* play) {
+    u16* args = npc->requestArgs;
+    s16 oldX = npc->moveX;
+    s16 oldZ = npc->moveZ;
+    npc->actionObject = args[0];
+    npc->actionObjectId = args[1];
+    npc->moveX = args[2];
+    npc->moveZ = args[3];
+    if (npc->actionStep == 0xFF && (oldX != npc->moveX || oldZ != npc->moveZ || npc->actionType == 2)) {
+        npc->actionStep = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AF8C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B000_jp.s")
+void func_8099B000_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2C34_jp[index](npc, play);
+}
 
 void func_8099B030_jp(Actor* actor) {
     extern void func_80998B28_jp(Actor*);
@@ -1175,7 +1301,11 @@ void func_8099B030_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B0E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B130_jp.s")
+void func_8099B130_jp(NpcActionView* npc, Game_Play* play) {
+    if (!func_8099A8D4_jp(npc)) {
+        func_8099B0E4_jp(npc,1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B168_jp.s")
 
