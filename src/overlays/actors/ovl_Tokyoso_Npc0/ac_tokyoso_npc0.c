@@ -110,7 +110,18 @@ s32 func_80A74048_jp(Actor* thisx, Game_Play* game_play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc0/ac_tokyoso_npc0/func_80A74088_jp.s")
+
+s32 func_80A74088_jp(Actor* thisx, Game_Play* game_play) {
+    Tokyoso_Npc0* actor = (Tokyoso_Npc0*)thisx;
+    Game_Play* play = game_play;
+    s32 ret = 0;
+    actor->talkProc(actor, play);
+    if (!mDemo_Check(8, thisx) && !mDemo_Check(7, thisx)) {
+        func_80A746B0_jp(actor, play, actor->nextThink);
+        ret = 1;
+    }
+    return ret;
+}
 
 void func_80A74104_jp(Tokyoso_Npc0* actor, Game_Play* play) {
     if (actor->actionIndex == 3) {

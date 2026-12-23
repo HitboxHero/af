@@ -783,6 +783,8 @@ void func_80975CBC_jp(Npc* actor) {
 #define aNPC_act_into_house_chg_step func_8097A770_jp
 #define aNPC_act_leave_house_chg_step func_8097ACE0_jp
 #define aNPC_act_turn func_80978DE0_jp
+
+#define aNPC_act_umb_close_main_proc func_8097B030_jp
 #define aNPC_act_anm_seq func_80978EE8_jp
 #define aNPC_act_talk_turn func_8097A4F0_jp
 #define aNPC_act_into_house_turn func_8097A7F0_jp
@@ -1842,7 +1844,15 @@ void aNPC_act_umb_open_proc(Npc* npc, Game_Play* play, s32 type) {
     D_80983408_jp[type](npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B030_jp.s")
+void aNPC_act_umb_close_main_proc(Npc* npc, Game_Play* play UNUSED) {
+    if (!aNPC_act_anm_seq(npc) && common_data.clip.toolClip != NULL) {
+        if (common_data.clip.toolClip->aTOL_chg_request_mode_proc(&npc->actor, (ToolActor*)npc->rightHandActor, 2) == TRUE) {
+            npc->rightHandItemType = 0;
+            npc->rightHandActor = NULL;
+            npc->actionStep = 0xFF;
+        }
+    }
+}
 
 void aNPC_act_umb_close_init_proc(Npc* npc, Game_Play* play) {
     npc->actionStep = 0;

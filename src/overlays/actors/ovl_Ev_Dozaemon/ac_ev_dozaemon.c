@@ -220,7 +220,12 @@ s32 func_80A988AC_jp(Ev_Dozaemon* actor, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Dozaemon/ac_ev_dozaemon/func_80A988EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Dozaemon/ac_ev_dozaemon/func_80A9897C_jp.s")
+
+void func_80A9897C_jp(Ev_Dozaemon* actor, Game_Play* play) {
+    if (cKF_FrameControl_stop_proc(&actor->frame) == 1) {
+        func_80A98B74_jp(actor, play, ++actor->think_idx);
+    }
+}
 
 void func_80A989D0_jp(Ev_Dozaemon* actor, Game_Play* game_play) {
     actor->action_proc(actor, game_play);

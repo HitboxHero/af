@@ -3,6 +3,8 @@
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+#define aBGY_rewrite_out_data func_80A00190_jp
+
 void aBGY_actor_ct(Actor* thisx, Game_Play* game_play);
 void aBGY_actor_dt(Actor* thisx, Game_Play* game_play);
 void aBGY_actor_init(Actor* thisx, Game_Play* game_play);
@@ -32,7 +34,7 @@ extern ActorFunc D_80A00CF4_jp[];
 extern BaseAnimationR* D_80A00D04_jp[];
 extern f32 D_FLT_80A00D0C_jp[], D_FLT_80A00D1C_jp[], D_FLT_80A00D2C_jp[];
 void aBGY_actor_dt(Actor* thisx, Game_Play* play);
-void func_80A00190_jp(Actor* thisx, Game_Play* play);
+void aBGY_rewrite_out_data(Actor* thisx, Game_Play* play);
 s32 func_80A0024C_jp(Game_Play* play);
 s32 func_80A002A8_jp(Actor* thisx, Game_Play* play);
 s32 func_80A00378_jp(void);
@@ -76,7 +78,25 @@ void aBGY_actor_dt(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_809FFF90_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00190_jp.s")
+void aBGY_rewrite_out_data(Actor* thisx, Game_Play* play) {
+    DoorData* door = &common_data.structureExitDoorData;
+    if (play->unk_1EE3 == 0) {
+        xyz_t pos;
+        door->nextSceneId = common_data.save.sceneNo;
+        door->exitOrientation = 0;
+        door->exitType = 0;
+        door->params = 3;
+        pos.x = thisx->world.pos.x;
+        pos.z = thisx->world.pos.z + 100.0f;
+        pos.y = thisx->world.pos.y;
+        door->exitPos.x = pos.x;
+        door->exitPos.y = pos.y;
+        door->exitPos.z = pos.z;
+        door->fgName = 0x5827;
+        door->wipeType = 1;
+        mBGMPsComp_make_ps_wipe(0x28A);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A0024C_jp.s")
 

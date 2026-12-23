@@ -96,9 +96,13 @@ typedef struct Npc {
     /* 0x845 */ u8 leftHandPresent;
     /* 0x846 */ UNK_TYPE1 unk_846[2];
     /* 0x848 */ Actor* leftHandActor;
-    /* 0x84C */ UNK_TYPE1 unk_84C[0x12];
+    /* 0x84C */ UNK_TYPE1 unk_84C[0xC];
+    /* 0x858 */ u8 rightHandItemType;
+    /* 0x859 */ UNK_TYPE1 unk_859[5];
     /* 0x85E */ u8 umbrellaDisabled;
-    /* 0x85F */ UNK_TYPE1 unk_85F[0x41];
+    /* 0x85F */ UNK_TYPE1 unk_85F[1];
+    /* 0x860 */ Actor* rightHandActor;
+    /* 0x864 */ UNK_TYPE1 unk_864[0x3C];
     /* 0x8A0 */ ActorFunc moveProc;
     /* 0x8A4 */ ActorFunc drawProc;
     /* 0x8A8 */ Actor* palActor;

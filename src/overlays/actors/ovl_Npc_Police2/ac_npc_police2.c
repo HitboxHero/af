@@ -166,7 +166,18 @@ u8 func_809C24FC_jp(u8 dst, u8 src) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police2/ac_npc_police2/func_809C2568_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police2/ac_npc_police2/func_809C2690_jp.s")
+
+void func_809C2690_jp(Npc_Police2* actor, Game_Play* play) {
+    if (get_player_actor_withoutCheck(play) != NULL) {
+        s16 angle = (s16)(actor->actor.shape.rot.y - actor->player_angle);
+        if ((angle >= 0 ? angle : -angle) > 0x4000) {
+            func_809C3050_jp(actor, 6);
+        } else {
+            chase_angle(&actor->actor.shape.rot.y, actor->player_angle, 0x800);
+            actor->actor.world.rot.y = actor->actor.shape.rot.y;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police2/ac_npc_police2/func_809C2720_jp.s")
 

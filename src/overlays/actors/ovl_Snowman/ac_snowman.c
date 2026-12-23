@@ -195,7 +195,7 @@ void aSMAN_MakeBreakEffect(Snowman* self, Game_Play* play) {
     s16 arg = (s16)(self->normalizedScale * 100.0f);
 
     pos.y -= self->normalizedScale * 20.0f + 10.0f;
-    common_data.clip.unk_090->unk_00(0x64, pos, 1, 0, play, self->actor.fgName, arg, 0);
+    common_data.clip.unk_090->unk_00(0x64, pos, 1, 0, (Game*)play, self->actor.fgName, arg, 0);
     sAdo_OngenTrgStart(0x143, &self->actor.world.pos);
 }
 
