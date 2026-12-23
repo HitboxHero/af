@@ -100,11 +100,13 @@ typedef struct Clip_unk_040 {
     /* 0x118 */ Clip_unk_040_unk_118 unk_118;
 } Clip_unk_040; // size >= 0x11C
 
-typedef UNK_RET (*Clip_unk_060_unk_04)(void);
+typedef void (*Clip_unk_060_unk_04)(void);
 typedef struct Clip_unk_060 {
-  /* 0x0 */ UNK_TYPE1 unk_0[0x4];
+  /* 0x0 */ struct Actor* actor;
   /* 0x4 */ Clip_unk_060_unk_04 unk_4;
-} Clip_unk_060; // size >= 0x4
+  /* 0x8 */ void (*changeToNaked)(s32, s32);
+  /* 0xC */ void (*changeToCloth)(s32, s32);
+} Clip_unk_060; // size = 0x10
 
 typedef UNK_RET (*Clip_unk_068)(void);
 
@@ -270,9 +272,10 @@ typedef struct Clip_unk_0A8 {
 
 typedef void (*Clip_unk_0B4_unk_4)(void);
 typedef struct Clip_unk_0B4 {
-    /* 0x00 */ UNK_TYPE1 unk_00[0x04];
-    /* 0x04 */ Clip_unk_0B4_unk_4 unk_4; 
-} Clip_unk_0B4; // size >= 0x8
+    /* 0x00 */ struct Actor* actor;
+    /* 0x04 */ Clip_unk_0B4_unk_4 unk_4;
+    /* 0x08 */ void (*deleteUmbrella)(s32, s32);
+} Clip_unk_0B4; // size = 0xC
 
 typedef void (*RedmaProc)(void);
 
@@ -331,7 +334,8 @@ typedef struct Clip {
     /* 0x0A0 */ struct DemoClip* demo_clip;
     /* 0x0A4 */ Clip_unk_0A4* unk_0A4;
     /* 0x0A8 */ Clip_unk_0A8* unk_0A8;
-    /* 0x0AC */ s8 unk_0AC[0x8];
+    /* 0x0AC */ void* shopGoodsClip;
+    /* 0x0B0 */ s8 unk_0B0[4];
     /* 0x0B4 */ Clip_unk_0B4* unk_0B4;
     /* 0x0B8 */ Arrange_RoomClip* arrangeRoomClip;
     /* 0x0BC */ struct GaragaraClip* garagaraClip;

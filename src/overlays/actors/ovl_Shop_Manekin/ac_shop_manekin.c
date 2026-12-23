@@ -8,6 +8,27 @@ void Shop_Manekin_Actor_dt(Actor* thisx, Game_Play* game_play);
 void Shop_Manekin_Actor_move(Actor* thisx, Game_Play* game_play);
 void Shop_Manekin_Actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_field_info.h"
+#include "m_malloc.h"
+#include "m_std_dma.h"
+#include "m_player_lib.h"
+#include "m_rcp.h"
+
+extern void func_809597B4_jp(Actor*);
+extern void func_80959434_jp(Actor*, Game_Play*);
+extern void func_80959A80_jp(Actor*);
+extern void func_80959F34_jp(void);
+
+s32 func_809592B0_jp(xyz_t pos);
+u8* func_809593D4_jp(s32 size, Game_Play* play);
+void func_809599B0_jp(Actor* thisx);
+void func_80959A04_jp(Actor* thisx);
+void func_80959B64_jp(Actor* thisx, s32 clear);
+void Shop_Manekin_Actor_ct(Actor* thisx, Game_Play* play);
+void func_8095A024_jp(s32 ux, s32 uz);
+void func_8095A158_jp(s32 ux, s32 uz);
+
 #if 0
 ActorProfile Shop_Manekin_Profile = {
     /* */ ACTOR_SHOP_MANEKIN,
@@ -24,7 +45,17 @@ ActorProfile Shop_Manekin_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_809592B0_jp.s")
+// Count clothing items and bare mannequins in the block.
+s32 func_809592B0_jp(xyz_t pos) {
+    s32 x = mFI_WposX2UtNumX(pos.x);
+    s32 z = mFI_WposX2UtNumX(pos.z);
+    u16* fg = mFI_BkNumtoUtFGTop(x / 16, z / 16);
+    s32 count = 0, i;
+    for (i = 0; i < 256; i++, fg++) {
+        if ((*fg >= 0x2400 && *fg < 0x2500) || *fg == 0x1F35) count++;
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_809593D4_jp.s")
 
@@ -34,15 +65,52 @@ ActorProfile Shop_Manekin_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_809597B4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_809599B0_jp.s")
+// Allocate aligned per-mannequin entries and initialize them.
+void func_809599B0_jp(Actor* thisx) {
+    Shop_Manekin* shop = (Shop_Manekin*)thisx;
+    s32 count = shop->count;
+    shop->entries = NULL;
+    shop->entries = zelda_malloc(count * ((sizeof(ManekinEntry) + 7) & ~7));
+    if (shop->entries != NULL) func_809597B4_jp(thisx);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_80959A04_jp.s")
+// Derive current block coordinates; stock code uses the X converter for both axes.
+void func_80959A04_jp(Actor* thisx) {
+    Shop_Manekin* shop = (Shop_Manekin*)thisx;
+    xyz_t pos = thisx->world.pos;
+    s32 x = mFI_WposX2UtNumX(pos.x);
+    s32 z = mFI_WposX2UtNumX(pos.z);
+    shop->blockX = x / 16;
+    shop->blockZ = z / 16;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_80959A80_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_80959B64_jp.s")
+// Register or release the mannequin display and clothing callbacks.
+void func_80959B64_jp(Actor* thisx, s32 clear) {
+    if (clear) common_data.clip.unk_060 = NULL;
+    else {
+        Shop_Manekin* shop = (Shop_Manekin*)thisx;
+        Clip_unk_060* clip = &shop->clip;
+        common_data.clip.unk_060 = clip;
+        clip->actor = thisx;
+        clip->unk_4 = func_80959F34_jp;
+        clip->changeToNaked = func_8095A024_jp;
+        clip->changeToCloth = func_8095A158_jp;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/Shop_Manekin_Actor_ct.s")
+void Shop_Manekin_Actor_ct(Actor* thisx, Game_Play* play) {
+    Shop_Manekin* shop = (Shop_Manekin*)thisx;
+    shop->nakedTex = NULL;
+    shop->nakedPal = NULL;
+    func_80959A04_jp(thisx);
+    shop->count = func_809592B0_jp(thisx->world.pos);
+    func_809599B0_jp(thisx);
+    func_80959434_jp(thisx, play);
+    func_80959A80_jp(thisx);
+    func_80959B64_jp(thisx, FALSE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/Shop_Manekin_Actor_dt.s")
 

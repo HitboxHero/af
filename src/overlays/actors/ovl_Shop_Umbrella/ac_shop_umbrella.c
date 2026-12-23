@@ -8,6 +8,36 @@ void Shop_Umbrella_Actor_dt(Actor* thisx, Game_Play* game_play);
 void Shop_Umbrella_Actor_move(Actor* thisx, Game_Play* game_play);
 void Shop_Umbrella_Actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_field_info.h"
+#include "m_malloc.h"
+#include "m_std_dma.h"
+#include "m_player_lib.h"
+#include "m_rcp.h"
+
+typedef struct UmbrellaAsset { RomOffset start, end; } UmbrellaAsset;
+extern UmbrellaAsset D_80A7A2A0_jp[];
+extern u8 D_13F3000[];
+extern void func_80A79824_jp(Actor*);
+extern void func_80A79450_jp(Actor*, Game_Play*);
+extern void (*D_80A7A4D8_jp[])(UmbrellaEntry*);
+extern char RO_STR_80A7A4F0_jp[], RO_STR_80A7A508_jp[];
+
+s32 func_80A79350_jp(xyz_t pos);
+RomOffset func_80A79780_jp(s32 idx);
+RomOffset func_80A797BC_jp(s32 idx);
+s32 func_80A797E8_jp(s32 idx);
+void func_80A79A34_jp(Actor* thisx);
+void func_80A79A88_jp(Actor* thisx);
+void func_80A79B04_jp(Actor* thisx);
+void func_80A79BD0_jp(Actor* thisx, s32 set);
+void Shop_Umbrella_Actor_ct(Actor* thisx, Game_Play* play);
+void func_80A79F5C_jp(UmbrellaEntry* entry);
+void func_80A79FC8_jp(UmbrellaEntry* entry);
+void Shop_Umbrella_Actor_move(Actor* thisx, Game_Play* play);
+void func_80A7A068_jp(void);
+void func_80A7A148_jp(s32 ux, s32 uz);
+
 #if 0
 ActorProfile Shop_Umbrella_Profile = {
     /* */ ACTOR_SHOP_UMBRELLA,
@@ -24,7 +54,17 @@ ActorProfile Shop_Umbrella_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79350_jp.s")
+// Count umbrellas in the current 16-by-16 field block.
+s32 func_80A79350_jp(xyz_t pos) {
+    s32 x = mFI_WposX2UtNumX(pos.x);
+    s32 z = mFI_WposZ2UtNumZ(pos.z);
+    u16* fg = mFI_BkNumtoUtFGTop(x / 16, z / 16);
+    s32 count = 0, i;
+    for (i = 0; i < 256; i++, fg++) {
+        if (*fg >= 0x2204 && *fg < 0x2224) count++;
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79450_jp.s")
 
@@ -32,33 +72,86 @@ ActorProfile Shop_Umbrella_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79780_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A797BC_jp.s")
+// Convert the umbrella resource offset into its original ROM address.
+RomOffset func_80A797BC_jp(s32 idx) {
+    return func_80A79780_jp(idx) + (RomOffset)D_13F3000;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A797E8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79824_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79A34_jp.s")
+// Allocate the per-umbrella entries and initialize them.
+void func_80A79A34_jp(Actor* thisx) {
+    Shop_Umbrella* shop = (Shop_Umbrella*)thisx;
+    s32 count = shop->count;
+    shop->entries = NULL;
+    shop->entries = zelda_malloc(count * sizeof(UmbrellaEntry));
+    if (shop->entries != NULL) func_80A79824_jp(thisx);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79A88_jp.s")
+// Derive current block coordinates; stock code uses the X converter for both axes.
+void func_80A79A88_jp(Actor* thisx) {
+    Shop_Umbrella* shop = (Shop_Umbrella*)thisx;
+    xyz_t pos = thisx->world.pos;
+    s32 x = mFI_WposX2UtNumX(pos.x);
+    s32 z = mFI_WposX2UtNumX(pos.z);
+    shop->blockX = x / 16;
+    shop->blockZ = z / 16;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79B04_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79BD0_jp.s")
+// Register or release the umbrella display clip.
+void func_80A79BD0_jp(Actor* thisx, s32 set) {
+    if (!set) common_data.clip.unk_0B4 = NULL;
+    else {
+        Shop_Umbrella* shop = (Shop_Umbrella*)thisx;
+        Clip_unk_0B4* clip = &shop->clip;
+        common_data.clip.unk_0B4 = clip;
+        clip->actor = thisx;
+        clip->unk_4 = func_80A7A068_jp;
+        clip->deleteUmbrella = func_80A7A148_jp;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/Shop_Umbrella_Actor_ct.s")
+void Shop_Umbrella_Actor_ct(Actor* thisx, Game_Play* play) {
+    Shop_Umbrella* shop = (Shop_Umbrella*)thisx;
+    func_80A79A88_jp(thisx);
+    shop->count = func_80A79350_jp(thisx->world.pos);
+    func_80A79A34_jp(thisx);
+    func_80A79450_jp(thisx, play);
+    func_80A79B04_jp(thisx);
+    func_80A79BD0_jp(thisx, TRUE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/Shop_Umbrella_Actor_dt.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/Shop_Umbrella_Actor_draw.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79F5C_jp.s")
+// Waiting display state: restore the original scale.
+void func_80A79F5C_jp(UmbrellaEntry* entry) {
+    entry->scale = 0.01f;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79F70_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79FC8_jp.s")
+// Removed display state: hide the umbrella.
+void func_80A79FC8_jp(UmbrellaEntry* entry) {
+    entry->scale = 0.0f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/Shop_Umbrella_Actor_move.s")
+void Shop_Umbrella_Actor_move(Actor* thisx, Game_Play* play) {
+    Shop_Umbrella* shop = (Shop_Umbrella*)thisx;
+    UmbrellaEntry* entry = shop->entries;
+    s32 count = shop->count;
+    s32 i;
+    if (entry != NULL) {
+        for (i = 0; i < count; i++, entry++) {
+            if (entry->state >= 0 && entry->state < 3) D_80A7A4D8_jp[entry->state](entry);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A7A068_jp.s")
 
