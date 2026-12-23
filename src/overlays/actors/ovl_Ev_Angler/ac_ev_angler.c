@@ -1,4 +1,5 @@
 #include "ac_ev_angler.h"
+#include "overlays/actors/ovl_Turi/ac_turi.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -40,7 +41,6 @@ extern Ev_AnglerActionFunc D_809D6A50_jp[], D_809D6A78_jp[];
 extern u8* func_800808E0_jp(s32,s32);
 extern void func_809D5A58_jp(Actor*);
 extern s32 func_8009DBB0_jp(MessageWindow*);
-typedef struct AnglerFishClip { s32 (*msg)(u16); void* unk_04; void (*cancel)(void); s32 (*measure)(s32); } AnglerFishClip;
 #define FISH_CLIP (common_data.clip.anglerFishClip)
 void aEANG_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEANG_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -197,12 +197,12 @@ s32 func_809D5E9C_jp(u16 item) {
     if (func_809D5D84_jp()) {
         switch (item) { case 0x2305: return 0x111F; case 0x2306: return 0x1120; case 0x2307: return 0x1121; }
     }
-    return FISH_CLIP->msg(item) + 1;
+    return FISH_CLIP->getMessage(item) + 1;
 }
 
 s32 func_809D5F1C_jp(u16 item) {
     if (func_809D5D84_jp()) return 0x1122;
-    return FISH_CLIP->msg(item) + 2;
+    return FISH_CLIP->getMessage(item) + 2;
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5F68_jp.s")

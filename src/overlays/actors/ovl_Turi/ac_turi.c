@@ -1,8 +1,14 @@
 #include "ac_turi.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "macros.h"
 #include "m_common_data.h"
 #include "m_event.h"
+#include "m_field_info.h"
+#include "m_msg_main.h"
+#include "m_string.h"
+#include "libc64/qrand.h"
+
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 typedef struct AnglerSaveRecord {
@@ -10,7 +16,37 @@ typedef struct AnglerSaveRecord {
     PersonalID_c playerId;
 } AnglerSaveRecord;
 
-AnglerSaveRecord* func_80A8FE38_jp(void);
+#define get_fish_save_area func_80A8FE38_jp
+#define get_top_of_angler_size func_80A8FEA8_jp
+#define set_top_of_angler_pID func_80A8FECC_jp
+#define getP_top_of_angler_pID func_80A8FF08_jp
+AnglerSaveRecord* get_fish_save_area(void);
+
+/* Established GameCube roles with original N64 linked names. */
+#define aTUR_wait func_80A90530_jp
+#define aTUR_setup_action func_80A90540_jp
+#define aTUR_actor_move func_80A90560_jp
+#define aTRC_clip_ct func_80A8FDE0_jp
+#define aTRC_clip_dt func_80A8FE28_jp
+#define aTRC_clip_fish_rndsize func_80A8FF2C_jp
+#define aTRC_clip_set_topname func_80A902CC_jp
+#define aTUR_set_bgOffset func_80A90334_jp
+#define aTRC_clip_get_msgno func_80A8FFEC_jp
+#define aTRC_clip_random_topsize func_80A90124_jp
+
+void aTUR_wait(Turi*, Game_Play*);
+void aTUR_setup_action(Turi*, s32);
+void aTUR_actor_move(Actor*, Game_Play*);
+void aTRC_clip_ct(void);
+void aTRC_clip_dt(void);
+void aTUR_set_bgOffset(Actor*, s32);
+s32 aTRC_clip_get_msgno(u16);
+void aTRC_clip_random_topsize(void);
+void aTRC_clip_set_topname(void);
+s32 aTRC_clip_fish_rndsize(s32);
+
+extern AnglerFishClip B_80A909D0_jp;
+extern TuriActionFunc D_80A90904_jp[];
 
 void aTUR_actor_ct(Actor* thisx, Game_Play* game_play);
 void aTUR_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -33,15 +69,46 @@ ActorProfile Turi_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/aTUR_actor_ct.s")
+void aTUR_actor_ct(Actor* thisx, Game_Play* game_play UNUSED) {
+    Turi* turi = (Turi*)thisx;
+    enum { FISHCHECK_STAND0 = 0x5837 };
+    /* Native left/right stand variant. */
+    turi->structureActor.unk_2B8 = thisx->fgName - FISHCHECK_STAND0;
+    turi->structureActor.structureType = STRUCTURE_TYPE_TURI_1 + turi->structureActor.unk_2B8;
+    turi->structureActor.structurePalette = STRUCTURE_PALETTE_TURI_1 + turi->structureActor.unk_2B8;
+    aTUR_setup_action(turi, 0);
+    aTUR_set_bgOffset(thisx, turi->structureActor.unk_2B8 + 2);
+    aTRC_clip_ct();
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/aTUR_actor_dt.s")
+void aTUR_actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
+    Turi* turi = (Turi*)thisx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FDE0_jp.s")
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable,
+                                                       ARRAY_COUNT(common_data.clip.structureClip->objectSegmentTable),
+                                                       turi->structureActor.structureType, &turi->structureActor.actor);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->paletteSegmentTable,
+                                                       ARRAY_COUNT(common_data.clip.structureClip->paletteSegmentTable),
+                                                       turi->structureActor.structurePalette, &turi->structureActor.actor);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->shadowSegmentTable,
+                                                       ARRAY_COUNT(common_data.clip.structureClip->shadowSegmentTable),
+                                                       turi->structureActor.structureType, &turi->structureActor.actor);
+    aTRC_clip_dt();
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FE28_jp.s")
+void aTRC_clip_ct(void) {
+    B_80A909D0_jp.getMessage = aTRC_clip_get_msgno;
+    B_80A909D0_jp.randomTopSize = aTRC_clip_random_topsize;
+    B_80A909D0_jp.setTopName = aTRC_clip_set_topname;
+    B_80A909D0_jp.fishRandomSize = aTRC_clip_fish_rndsize;
+    common_data.clip.anglerFishClip = &B_80A909D0_jp;
+}
 
-AnglerSaveRecord* func_80A8FE38_jp(void) {
+void aTRC_clip_dt(void) {
+    common_data.clip.anglerFishClip = NULL;
+}
+
+AnglerSaveRecord* get_fish_save_area(void) {
     lbRTC_time_c now = common_data.time.rtcTime;
     AnglerSaveRecord* record;
 
@@ -53,36 +120,140 @@ AnglerSaveRecord* func_80A8FE38_jp(void) {
     return record;
 }
 
-s32 func_80A8FEA8_jp(void) {
-    return func_80A8FE38_jp()->size;
+s32 get_top_of_angler_size(void) {
+    return get_fish_save_area()->size;
 }
 
-void func_80A8FECC_jp(PersonalID_c playerId) {
-    AnglerSaveRecord* record = func_80A8FE38_jp();
+void set_top_of_angler_pID(PersonalID_c playerId) {
+    AnglerSaveRecord* record = get_fish_save_area();
 
     mPr_CopyPersonalID(&record->playerId, &playerId);
 }
 
-PersonalID_c* func_80A8FF08_jp(void) {
-    return &func_80A8FE38_jp()->playerId;
+PersonalID_c* getP_top_of_angler_pID(void) {
+    return &get_fish_save_area()->playerId;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FF2C_jp.s")
+s32 aTRC_clip_fish_rndsize(s32 rank) {
+    f32 random = fqrand();
+    s32 size;
+    switch (rank) {
+        default:
+            size = 30.0f - 20.0f * random * random;
+            break;
+        case 2:
+            size = 20.0f * random * random + 50.0f;
+            break;
+        case 1:
+            size = 20.0f * random + 30.0f;
+            break;
+    }
+    return size;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A8FFEC_jp.s")
+s32 aTRC_clip_get_msgno(u16 item) {
+    enum { FISH_ITEM_BASE = 0x2300 };
+    switch (item) {
+        case FISH_ITEM_BASE + 0:
+            return 0x10F6;
+        case FISH_ITEM_BASE + 1:
+            return 0x10F7;
+        case FISH_ITEM_BASE + 2:
+            return 0x10F8;
+        case FISH_ITEM_BASE + 3:
+            return 0x10F9;
+        case FISH_ITEM_BASE + 4:
+            return 0x10FA;
+        case FISH_ITEM_BASE + 5:
+            return 0x1112;
+        case FISH_ITEM_BASE + 6:
+            return 0x1116;
+        case FISH_ITEM_BASE + 7:
+            return 0x111A;
+        case FISH_ITEM_BASE + 8:
+            return 0x10FB;
+        case FISH_ITEM_BASE + 9:
+            return 0x10FC;
+        case FISH_ITEM_BASE + 10:
+            return 0x10FD;
+        case FISH_ITEM_BASE + 11:
+            return 0x10FE;
+        case FISH_ITEM_BASE + 12:
+            return 0x10FF;
+        case FISH_ITEM_BASE + 13:
+            return 0x1100;
+        case FISH_ITEM_BASE + 14:
+            return 0x1101;
+        case FISH_ITEM_BASE + 15:
+            return 0x1102;
+        case FISH_ITEM_BASE + 16:
+            return 0x110C;
+        case FISH_ITEM_BASE + 17:
+            return 0x1103;
+        case FISH_ITEM_BASE + 18:
+            return 0x1104;
+        case FISH_ITEM_BASE + 19:
+            return 0x1105;
+        case FISH_ITEM_BASE + 20:
+            return 0x1106;
+        case FISH_ITEM_BASE + 21:
+            return 0x1107;
+        case FISH_ITEM_BASE + 22:
+            return 0x1108;
+        case FISH_ITEM_BASE + 23:
+            return 0x1109;
+        case FISH_ITEM_BASE + 24:
+            return 0x110A;
+        case FISH_ITEM_BASE + 25:
+            return 0x110B;
+        case FISH_ITEM_BASE + 26:
+            return 0x110D;
+        case FISH_ITEM_BASE + 27:
+            return 0x17E6;
+        case FISH_ITEM_BASE + 28:
+            return 0x17E7;
+        case FISH_ITEM_BASE + 29:
+            return 0x17E8;
+        case FISH_ITEM_BASE + 30:
+            return 0x17E9;
+        case FISH_ITEM_BASE + 31:
+            return 0x17EA;
+        default:
+            return 0x10F2;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A90124_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A902CC_jp.s")
+void aTRC_clip_set_topname(void) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    char number[10];
+    PersonalID_c* playerId;
+    s32 length;
+
+    /* Native number formatter writes ten characters, unlike later GC. */
+    length = mString_Load_NumberStringAddUnitFromRom(number, get_top_of_angler_size(), 0x29E);
+    mMsg_Set_free_str(window, 1, number, length);
+    playerId = getP_top_of_angler_pID();
+    mMsg_Set_free_str(window, 0, playerId->playerName, PLAYER_NAME_LEN);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A90334_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A90530_jp.s")
+void aTUR_wait(Turi* turi UNUSED, Game_Play* play UNUSED) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A90540_jp.s")
+void aTUR_setup_action(Turi* turi, s32 action) {
+    turi->structureActor.process = D_80A90904_jp[action];
+    turi->structureActor.unk_2B4 = action; /* Native action index. */
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A90560_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/aTUR_actor_init.s")
+void aTUR_actor_init(Actor* thisx, Game_Play* play) {
+    mFI_SetFG_common(0xF0FD, thisx->home.pos, FALSE);
+    aTUR_actor_move(thisx, play);
+    thisx->update = aTUR_actor_move;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/aTUR_actor_draw.s")
