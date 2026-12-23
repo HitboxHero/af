@@ -7,34 +7,48 @@
 #include "m_npc_walk.h"
 #include "m_player_lib.h"
 #include "m_common_data.h"
-typedef struct NpcPlacementPosition {
-    xyz_t pos;
-    s32 nextBlockX;
-    s32 nextBlockZ;
-    s32 blockX;
-    s32 blockZ;
-    s32 previousBlockX;
-    s32 previousBlockZ;
-} NpcPlacementPosition;
-
-typedef struct NpcPlacementEntry {
-    u16 name;
-    u16 actorName;
-    s32 bx;
-    s32 bz;
-    s32 ux;
-    s32 uz;
-    s32 index;
-} NpcPlacementEntry;
-
-typedef struct NpcPlacementEventSave {
-    u8* animalIndices;
-    u8 unk_04[8];
-    s32 count;
-    xyz_t positions[ANIMAL_NUM_MAX];
-} NpcPlacementEventSave;
-
+#include "macros.h"
+#include "6A5B00.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+/* Source names follow the GameCube manager roles where the native behavior agrees. */
+#define aSNMgr_clear_event_info func_80A22EB0_jp
+#define aSNMgr_get_player_pos func_80A22F64_jp
+#define aSNMgr_renewal_player_now_block func_80A22FB8_jp
+#define aSNMgr_check_in func_80A23130_jp
+#define aSNMgr_check_in_scope func_80A2316C_jp
+#define aSNMgr_set_in_block_npc_num func_80A23248_jp
+#define aSNMgr_check_move_npc_schedule func_80A23330_jp
+#define aSNMgr_get_safe_sp_event_structure_4x4 func_80A23608_jp
+#define aSNMgr_get_event_npc_idx func_80A23CD8_jp
+#define aSNMgr_set_npc_event func_80A23D10_jp
+#define aSNMgr_reset_event_npc_pos func_80A23FC0_jp
+#define aSNMgr_clear_make_npc func_80A2408C_jp
+#define aSNMgr_get_make_npc_idx func_80A240C4_jp
+#define aSNMgr_check_set_arrive func_80A24588_jp
+#define aSNMgr_go_back_home_sub func_80A2460C_jp
+#define aSNMgr_go_back_home func_80A246B4_jp
+#define aSNMgr_check_into_block_npc_sum func_80A24734_jp
+#define aSNMgr_init_winfo_p func_80A22ED0_jp
+#define aSNMgr_renewal_set_scope func_80A23044_jp
+#define aSNMgr_renewal_guest_scope func_80A230D0_jp
+#define aSNMgr_set_appear_info_guest func_80A23488_jp
+#define aSNMgr_set_event_info func_80A23BDC_jp
+#define aSNMgr_get_event_name func_80A23F30_jp
+#define aSNMgr_set_make_npc func_80A24114_jp
+#define aSNMgr_make_npc func_80A241C4_jp
+#define aSNMgr_walk_to_goal_npc func_80A247B4_jp
+
+extern void aSNMgr_init_winfo_p(NpcWalkInfo**, NpcWalkInfo*, Animal_c*, s32);
+extern void aSNMgr_renewal_set_scope(f32[2][2], s32*);
+extern void aSNMgr_renewal_guest_scope(f32[2][2], f32[2][2]);
+extern s32 func_80081EEC_jp(void);
+extern s32 func_80081EA0_jp(s32);
+extern void func_80082450_jp(u8*, s32);
+extern void func_800828AC_jp(u8*, s32);
+extern void aSNMgr_get_event_name(u16*, NpcPlacementEvent*, s32);
+extern s32 mFI_GetBlockNum(s32,s32);
+
 
 void aSNMgr_actor_ct(Actor* thisx, Game_Play* game_play);
 void aSNMgr_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -56,7 +70,7 @@ ActorProfile Set_Npc_Manager_Profile = {
 };
 #endif
 
-void func_80A22EB0_jp(NpcPlacementEvent* event) {
+void aSNMgr_clear_event_info(NpcPlacementEvent* event) {
     event->animalIndices = NULL;
     event->type = 0x46;
     event->mapIndex = -1;
@@ -65,7 +79,7 @@ void func_80A22EB0_jp(NpcPlacementEvent* event) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A22ED0_jp.s")
 
-s32 func_80A22F64_jp(xyz_t* position, Game_Play* play) {
+s32 aSNMgr_get_player_pos(xyz_t* position, Game_Play* play) {
     s32 result = FALSE;
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
 
@@ -76,7 +90,7 @@ s32 func_80A22F64_jp(xyz_t* position, Game_Play* play) {
     return result;
 }
 
-void func_80A22FB8_jp(NpcPlacementPosition* player) {
+void aSNMgr_renewal_player_now_block(NpcPlacementPosition* player) {
     player->previousBlockX = player->blockX;
     /* The original routine snapshots the same X coordinate in both fields. */
     player->previousBlockZ = player->blockX;
@@ -84,17 +98,17 @@ void func_80A22FB8_jp(NpcPlacementPosition* player) {
 }
 
 void func_80A23010_jp(NpcPlacementPosition* player) {
-    extern void func_80A22FB8_jp(NpcPlacementPosition*);
+    extern void aSNMgr_renewal_player_now_block(NpcPlacementPosition*);
 
     mFI_GetNextBlockNum(&player->nextBlockX, &player->nextBlockZ);
-    func_80A22FB8_jp(player);
+    aSNMgr_renewal_player_now_block(player);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23044_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A230D0_jp.s")
 
-s32 func_80A23130_jp(f32 position, f32* edges) {
+s32 aSNMgr_check_in(f32 position, f32* edges) {
     s32 inScope = FALSE;
 
     if (edges[0] <= position && position < edges[1]) {
@@ -103,11 +117,11 @@ s32 func_80A23130_jp(f32 position, f32* edges) {
     return inScope;
 }
 
-s32 func_80A2316C_jp(xyz_t position, f32 edges[2][2]) {
-    extern s32 func_80A23130_jp(f32, f32*);
+s32 aSNMgr_check_in_scope(xyz_t position, f32 edges[2][2]) {
+    extern s32 aSNMgr_check_in(f32, f32*);
     s32 inScope = FALSE;
 
-    if (func_80A23130_jp(position.x, edges[0]) == TRUE && func_80A23130_jp(position.z, edges[1]) == TRUE) {
+    if (aSNMgr_check_in(position.x, edges[0]) == TRUE && aSNMgr_check_in(position.z, edges[1]) == TRUE) {
         inScope = TRUE;
     }
     return inScope;
@@ -124,7 +138,7 @@ void func_80A231D0_jp(u16* mask, Animal_c* animal) {
     }
 }
 
-void func_80A23248_jp(u8* counts, NpcList* list, u16 mask) {
+void aSNMgr_set_in_block_npc_num(u8* counts, NpcList* list, u16 mask) {
     extern s32 mFI_GetBlockNum(s32, s32);
     s32 bx;
     s32 bz;
@@ -139,7 +153,7 @@ void func_80A23248_jp(u8* counts, NpcList* list, u16 mask) {
     }
 }
 
-s32 func_80A23330_jp(const u8* state, Animal_c* animal) {
+s32 aSNMgr_check_move_npc_schedule(const u8* state, Animal_c* animal) {
     s32 result = FALSE;
 
     if (state[8] == 0 && animal != NULL && animal->isHome == FALSE) {
@@ -156,7 +170,7 @@ s32 func_80A23330_jp(const u8* state, Animal_c* animal) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A2356C_jp.s")
 
-void func_80A23608_jp(s32* outX, s32* outZ, s32 x, s32 z, s32 centerX, s32 centerZ) {
+void aSNMgr_get_safe_sp_event_structure_4x4(s32* outX, s32* outZ, s32 x, s32 z, s32 centerX, s32 centerZ) {
     if (centerX > 0 && centerX < 16 && x >= centerX - 1 && x <= centerX + 1 &&
         centerZ > 0 && centerZ < 15 && z >= centerZ - 1 && z <= centerZ + 2) {
         if (x <= centerX) {
@@ -176,9 +190,34 @@ void func_80A23608_jp(s32* outX, s32* outZ, s32 x, s32 z, s32 centerX, s32 cente
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23A84_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23BDC_jp.s")
+s32 aSNMgr_set_event_info(NpcPlacementEvent* event) {
+    s32 type;
+    s32 result = FALSE;
+    s32 i;
+    if (event->type == 0x46) {
+        type = func_80081EEC_jp();
+        if (type != -1) {
+            event->type = type;
+            event->mapIndex = func_80081EA0_jp(type);
+            if (event->mapIndex != -1) {
+                event->animalIndices = mEv_get_save_area(type, 0xF);
+                if (event->animalIndices == NULL) {
+                    event->animalIndices = func_80080080_jp(type, 0xF);
+                    for (i = 0; i < NPCW_MAX; i++) {
+                        event->animalIndices[i] = 0xFF;
+                    }
+                    func_80082450_jp(event->animalIndices, type);
+                } else {
+                    func_800828AC_jp(event->animalIndices, type);
+                }
+                result = TRUE;
+            }
+        }
+    }
+    return result;
+}
 
-s32 func_80A23CD8_jp(u8* indices, s32 count, s32 target) {
+s32 aSNMgr_get_event_npc_idx(u8* indices, s32 count, s32 target) {
     s32 index;
     s32 result = -1;
 
@@ -191,9 +230,9 @@ s32 func_80A23CD8_jp(u8* indices, s32 count, s32 target) {
     return result;
 }
 
-void func_80A23D10_jp(Animal_c* animal, NpcList* entry, NpcPlacementEventSave* save, s32 index) {
-    extern s32 func_80A23CD8_jp(u8*, s32, s32);
-    s32 slot = func_80A23CD8_jp(save->animalIndices, save->count, index);
+void aSNMgr_set_npc_event(Animal_c* animal, NpcList* entry, NpcPlacementEvent* save, s32 index) {
+    extern s32 aSNMgr_get_event_npc_idx(u8*, s32, s32);
+    s32 slot = aSNMgr_get_event_npc_idx(save->animalIndices, save->count, index);
 
     if (slot != -1) {
         entry->position.x = save->positions[slot].x;
@@ -207,13 +246,13 @@ void func_80A23D10_jp(Animal_c* animal, NpcList* entry, NpcPlacementEventSave* s
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23F30_jp.s")
 
-void func_80A23FC0_jp(NpcList* list, NpcPlacementEvent* event) {
+void aSNMgr_reset_event_npc_pos(NpcList* list, NpcPlacementEvent* event) {
     u8* indices = event->animalIndices;
     s32 i;
 
     if (event->type != 0x46 && list != NULL && indices != NULL) {
         for (i = 0; i < ANIMAL_NUM_MAX; i++) {
-            if (func_80A23CD8_jp(indices, event->count, i) != -1) {
+            if (aSNMgr_get_event_npc_idx(indices, event->count, i) != -1) {
                 list[i].position.x = list[i].homePosition.x;
                 list[i].position.y = list[i].homePosition.y;
                 list[i].position.z = list[i].homePosition.z;
@@ -222,7 +261,7 @@ void func_80A23FC0_jp(NpcList* list, NpcPlacementEvent* event) {
     }
 }
 
-void func_80A2408C_jp(NpcPlacementEntry* entry, s32 count) {
+void aSNMgr_clear_make_npc(NpcPlacementEntry* entry, s32 count) {
     while (count > 0) {
         entry->name = 0;
         entry->actorName = 0;
@@ -236,7 +275,7 @@ void func_80A2408C_jp(NpcPlacementEntry* entry, s32 count) {
     }
 }
 
-s32 func_80A240C4_jp(u16 name, s32 index, NpcPlacementEntry* entry) {
+s32 aSNMgr_get_make_npc_idx(u16 name, s32 index, NpcPlacementEntry* entry) {
     s32 result = -1;
     s32 i;
 
@@ -257,7 +296,7 @@ s32 func_80A240C4_jp(u16 name, s32 index, NpcPlacementEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A24418_jp.s")
 
-void func_80A24588_jp(u8* status, xyz_t pos, u8 bx, u8 bz) {
+void aSNMgr_check_set_arrive(u8* status, xyz_t pos, u8 bx, u8 bz) {
     s32 blockX;
     s32 blockZ;
 
@@ -266,7 +305,7 @@ void func_80A24588_jp(u8* status, xyz_t pos, u8 bx, u8 bz) {
     }
 }
 
-void func_80A2460C_jp(NpcWalking* walking, NpcWalkInfo** info, NpcWalkInfo** out) {
+void aSNMgr_go_back_home_sub(NpcWalking* walking, NpcWalkInfo** info, NpcWalkInfo** out) {
     s32 villager = mNpcW_ChangeNpcWalk(walking, *info);
 
     if (villager >= 0) {
@@ -278,12 +317,12 @@ void func_80A2460C_jp(NpcWalking* walking, NpcWalkInfo** info, NpcWalkInfo** out
     }
 }
 
-void func_80A246B4_jp(NpcWalking* walking, NpcWalkInfo** info, NpcWalkInfo** out, u32* ticks) {
-    extern void func_80A2460C_jp(NpcWalking*, NpcWalkInfo**, NpcWalkInfo**);
+void aSNMgr_go_back_home(NpcWalking* walking, NpcWalkInfo** info, NpcWalkInfo** out, u32* ticks) {
+    extern void aSNMgr_go_back_home_sub(NpcWalking*, NpcWalkInfo**, NpcWalkInfo**);
 
     if (*ticks > 108000) {
         if ((*info)->type == NPCW_GOAL_MY_HOME) {
-            func_80A2460C_jp(walking, info, out);
+            aSNMgr_go_back_home_sub(walking, info, out);
         } else {
             (*info)->status = 1;
             (*info)->type = NPCW_GOAL_MY_HOME;
@@ -295,7 +334,7 @@ void func_80A246B4_jp(NpcWalking* walking, NpcWalkInfo** info, NpcWalkInfo** out
     }
 }
 
-void func_80A24734_jp(u8* status, u8* block, u8* counts) {
+void aSNMgr_check_into_block_npc_sum(u8* status, u8* block, u8* counts) {
     extern s32 mFI_GetBlockNum(s32, s32);
     s32 index = mFI_GetBlockNum(block[0], block[1]);
 
@@ -322,11 +361,45 @@ void func_80A24734_jp(u8* status, u8* block, u8* counts) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/aSNMgr_actor_move.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/aSNMgr_actor_ct.s")
+void aSNMgr_actor_ct(Actor* thisx, Game_Play* play) {
+    Set_Npc_Manager* manager = (Set_Npc_Manager*)thisx;
+    s32 i;
+    f32 (*scope)[2] = manager->scope;
+    NpcPlacementPosition* player = &manager->playerPosition;
+    manager->setMode = 0;
+    aSNMgr_get_player_pos(&player->pos, play);
+    func_80A23010_jp(player);
+    mFI_Wpos2BlockNum(&manager->playerPosition.nextBlockX, &manager->playerPosition.nextBlockZ, player->pos);
+    aSNMgr_renewal_set_scope(scope, &manager->playerPosition.blockX);
+    aSNMgr_renewal_guest_scope(manager->guestScope, scope);
+    manager->placementEnabled = TRUE;
+    manager->animals = common_data.save.animals;
+    manager->npcList = common_data.npclist;
+    manager->schedule = common_data.npcSchedule;
+    manager->walking = &common_data.npcWalk;
+    aSNMgr_init_winfo_p(manager->walkInfo, common_data.npcWalk.info, manager->animals, ANIMAL_NUM_MAX);
+    /* Preserve the original constructor's partial count-table clear. */
+    bzero(manager->inBlockCounts, ANIMAL_NUM_MAX * 2);
+    bzero(manager->toBlock, sizeof(manager->toBlock));
+    for (i = 0; i < ANIMAL_NUM_MAX; i++) {
+        manager->arriveStayCounts[i] = mNpcW_GetArriveStayCountP(i);
+    }
+    func_80A231D0_jp(&manager->existsMask, manager->animals);
+    manager->appearMask = 0;
+    manager->jointEventMask = 0;
+    aSNMgr_clear_make_npc(manager->queue, NPCW_MAX);
+    aSNMgr_clear_event_info(&manager->event);
+    for (i = 0; i < ANIMAL_NUM_MAX; i++) {
+        if (manager->walkInfo[i] != NULL) {
+            mNpcW_SetGoalBlock(manager->walkInfo[i]);
+        }
+    }
+    bzero(manager->timers, sizeof(manager->timers));
+}
 
 void aSNMgr_actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
-    extern void func_80A23FC0_jp(NpcList*, NpcPlacementEvent*);
+    extern void aSNMgr_reset_event_npc_pos(NpcList*, NpcPlacementEvent*);
     Set_Npc_Manager* manager = (Set_Npc_Manager*)thisx;
 
-    func_80A23FC0_jp(manager->npcList, &manager->event);
+    aSNMgr_reset_event_npc_pos(manager->npcList, &manager->event);
 }
