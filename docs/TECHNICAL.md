@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`48ac8a72aa9a60841ba92db418351ec8ae14ce75`](https://github.com/HitboxHero/af/commit/48ac8a72aa9a60841ba92db418351ec8ae14ce75) on `ai-decomp` matched **877,588 / 2,515,744 code bytes**. The generated report gives 34.8838%, which the README badge rounds to 34.88%.
+On December 23, 2026, the verified Japanese build of [`cc0c2b3c82dbda73b3c09dd3936b5356ffb705a2`](https://github.com/HitboxHero/af/commit/cc0c2b3c82dbda73b3c09dd3936b5356ffb705a2) on `ai-decomp` matched **880,776 / 2,515,744 code bytes**. The generated report gives 35.0106%, which the README badge rounds to 35.01%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/npc-manager-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/majin-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Clean extraction and conservative C-body measurement
@@ -105,6 +105,12 @@ At the December 23 clean build the conservative measurement was:
 | Ordinary project matched-code measure | **873,104 (34.7056%)** |
 
 The strict count deliberately excludes unsized or otherwise unattributed bytes; they are not necessarily non-C or padding. The measurement was identical on the fresh and incremental builds. It complements the original instruction-range audit and full-ROM comparison; it is not a raw compiler-output audit, and byte identity cannot determine Nintendo's exact original source text. A follow-up native-type cleanup corrected actual Game/Game_Play and NPC actor-prefix callsites plus a redundant prototype-scope callback typedef. In a separate full rebuild, the 38 incompatible-pointer diagnostic lines observed in the initial clean build fell to zero, without suppressing diagnostics or changing ROM bytes. Other compiler warnings remain a source-quality backlog. Seventeen explicit unused stack-layout declarations were each independently tested for removal; all removal variants changed the original compiled bytes and were restored. These are documented compiler-frame reconstruction limitations, not functional changes or proven original source variables. Prefer replacing these with data-flow-supported original declarations or source structure; do not introduce new unused frame padding to increase the percentage. Upstream CI does not independently certify this fork; clean builds should be repeated on a separate checkout at milestones and after extraction configuration changes.
+
+### 35% milestone clean rebuild
+
+At the 35% milestone, a new private source-only archive of `cc0c2b3` was extracted and built from the authorized original compressed Japanese ROM, using the ordinary build instructions and checks. Both complete stock ROMs matched byte-for-byte, and all 318 linked project C objects matched the incremental build in their text sections and normalized text relocations. Both independently generated reports agreed: 880,776 / 2,515,744 standard matched-code bytes (35.01056%), and 867,364 individually sized C-function-body bytes (34.47743%) including library C. Fourteen new native IDO layout assertions passed for the Resetti actors and the original ten-byte response buffer. No compiler flags, ROM data, checksums or progress accounting were changed.
+
+The aggregate delta audit from the 25% checkpoint verified 2,833 / 2,833 reconstructed functions, 251,456 instruction bytes, zero exceptions and zero added inline assembly. There were zero incompatible-pointer-type diagnostics in the fresh build; existing function-pointer-cast and other diagnostic categories still require normal source review.
 
 ### Independent matching audit
 
