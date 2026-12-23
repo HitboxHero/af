@@ -38,9 +38,12 @@ typedef struct Countdown_Npc1 {
     /* 0x80C */ s32 demo_flg;
     /* 0x810 */ u8 unk_810[0x9C];
     /* 0x8AC */ s32 palActorIgnoreTimer;
-    /* 0x8B0 */ u8 unk_8B0[0x2C];
+    /* 0x8B0 */ u8 unk_8B0[0x1C];
+    /* 0x8CC */ s16 move_timer;
+    /* 0x8CE */ u8 unk_8CE[0xE];
     /* 0x8DC */ s16 move_angle;
-    /* 0x8DE */ u8 unk_8DE[0x33];
+    /* 0x8DE */ u8 unk_8DE[0x32];
+    /* 0x910 */ u8 move_flag;
     /* 0x911 */ u8 check_kind;
     /* 0x912 */ u8 unk_912[0xA];
     /* 0x91C */ ActorFunc talk_request_proc;

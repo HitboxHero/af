@@ -124,7 +124,17 @@ void func_809E1B78_jp(Countdown_Npc1* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1BAC_jp.s")
+extern void func_809E1A3C_jp(Countdown_Npc1*);
+void func_809E1BAC_jp(Countdown_Npc1* actor) {
+    func_809E1A3C_jp(actor);
+    if (actor->move_flag != 0) {
+        actor->step = 255;
+    } else if (actor->move_timer >= 31) {
+        actor->step = 255;
+    }
+    chase_angle(&actor->actor.shape.rot.y, actor->move_angle, 0x400);
+    actor->actor.world.rot.y = actor->actor.shape.rot.y;
+}
 
 void func_809E1C24_jp(Countdown_Npc1* actor) {
     if (chase_angle(&actor->actor.shape.rot.y, actor->move_angle, 0x800) == 1) {

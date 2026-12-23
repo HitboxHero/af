@@ -1,4 +1,5 @@
 #include "ac_snowman.h"
+#include "audio.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_common_data.h"
@@ -15,6 +16,32 @@
 #include "m_rcp.h"
 #include "libc/math.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+// Preserve the original linker symbols while using established source names.
+#define aSMAN_GetSnowmanPresentMail func_8096E1A4_jp
+#define aSMAN_SendPresentMail func_8096E274_jp
+#define aSNOWMAN_player_block_check func_8096E2EC_jp
+#define aSMAN_House_Tree_Rev_Check func_8096E638_jp
+#define aSMAN_player_push_free func_8096ED34_jp
+#define aSMAN_get_norm_push_angle_distance func_8096EE0C_jp
+#define aSMAN_get_collision_actor func_8096F0BC_jp
+#define aSMAN_MakeBreakEffect func_8096F0EC_jp
+#define aSMAN_player_push_HitWallCheck func_8096ED6C_jp
+#define aSMAN_status_check_in_move func_8096F1E4_jp
+#define aSMAN_position_move func_8096F298_jp
+#define aSMAN_calc_axis func_8096FD08_jp
+#define aSMAN_process_normal_init func_80970318_jp
+#define aSMAN_process_normal func_8097033C_jp
+#define aSMAN_process_player_push_init func_809703C4_jp
+#define aSMAN_process_player_push_scroll_init func_80970954_jp
+#define aSMAN_process_swim_init func_80970A68_jp
+#define aSMAN_process_hole_init func_8097100C_jp
+#define aSMAN_process_hole func_80971040_jp
+#define aSMAN_decide_scale_result func_80971054_jp
+#define aSMAN_get_snowman_indx func_809710F0_jp
+#define aSMAN_set_talk_info_combine_head_init func_8097158C_jp
+#define aSMAN_set_talk_info_normal_init func_80971608_jp
+#define aSMAN_process_combine_body func_80971954_jp
 
 void aSMAN_actor_ct(Actor* thisx, Game_Play* game_play);
 void aSMAN_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -53,7 +80,7 @@ CollisionCheck_Status_Init aSMAN_StatusData = { 0, 5, 5, 0, 196 };
 extern u16 D_80971C88_jp[];
 void func_800B2BE0_jp(Game_Play* play);
 
-void func_8096E1A4_jp(Mail_c* mail) {
+void aSMAN_GetSnowmanPresentMail(Mail_c* mail) {
     PersonalID_c* id = &common_data.privateInfo->playerId;
     s32 letter = 0x202;
     s32 index = RANDOM(12);
@@ -76,18 +103,18 @@ void func_8096E1A4_jp(Mail_c* mail) {
     mail->header.recipient.type = MAIL_NAME_TYPE_PLAYER;
 }
 
-void func_8096E274_jp(void) {
+void aSMAN_SendPresentMail(void) {
     Mail_c* mail = zelda_malloc(sizeof(Mail_c));
 
     if (!mLd_PlayerManKindCheck() && mail != NULL && mPO_get_keep_mail_sum() < 5) {
         mMl_clear_mail(mail);
-        func_8096E1A4_jp(mail);
+        aSMAN_GetSnowmanPresentMail(mail);
         mPO_receipt_proc(mail, 0);
     }
     zelda_free(mail);
 }
 
-s32 func_8096E2EC_jp(Actor* actor, Game_Play* play) {
+s32 aSNOWMAN_player_block_check(Actor* actor, Game_Play* play) {
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
     s32 playerX;
     s32 playerZ;
@@ -104,9 +131,9 @@ s32 func_8096E2EC_jp(Actor* actor, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E388_jp.s")
 
-void func_8096E638_jp(Snowman* snowman) {
+void aSMAN_House_Tree_Rev_Check(Snowman* snowman) {
     if (mRlib_HeightGapCheck_And_ReversePos(&snowman->actor) != TRUE) {
-        *(s16*)((u8*)snowman + 0x1F8) |= 4;
+        snowman->stateFlags |= 4;
         Actor_delete(&snowman->actor);
     }
 }
@@ -117,16 +144,31 @@ void func_8096E638_jp(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096EA18_jp.s")
 
-void func_8096ED34_jp(Game_Play* play) {
+void aSMAN_player_push_free(Game_Play* play) {
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
 
     player->speed = 0.0f;
     func_800B2BE0_jp(play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096ED6C_jp.s")
+s32 aSMAN_player_push_HitWallCheck(Snowman* self, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    u32 hitWall = player->colCheck.colResult.hitWall;
+    u32 hitAttributeWall = player->colCheck.colResult.unk1;
+    s16 wallAngle;
+    s16 delta;
 
-s16 func_8096EE0C_jp(Snowman* snowman, xyz_t* norm, s16 angle) {
+    if ((hitWall & 1) || (hitAttributeWall & 1)) {
+        wallAngle = mRlib_Get_HitWallAngleY(&self->actor);
+        delta = wallAngle - player->world.rot.y + 0x8000;
+        if ((delta >= 0 ? delta : -delta) > 0x2000) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+s16 aSMAN_get_norm_push_angle_distance(Snowman* snowman, xyz_t* norm, s16 angle) {
     extern s16 atans_table(f32, f32);
 
     mCoBG_GetBgNorm_FromWpos(norm, snowman->actor.world.pos);
@@ -137,20 +179,36 @@ s16 func_8096EE0C_jp(Snowman* snowman, xyz_t* norm, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096EF44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F0BC_jp.s")
+Actor* aSMAN_get_collision_actor(Snowman* self) {
+    if (self->collider.base.prop.ocFlags1 & OC1_2) {
+        Actor* contact = self->collider.base.oc;
+        if (contact != NULL) {
+            return contact;
+        }
+    }
+    return NULL;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F0EC_jp.s")
 
-s32 func_8096F1E4_jp(Snowman* snowman, Game_Play* play) {
-    extern void func_8096F0EC_jp(Snowman*, Game_Play*);
-    extern void func_8096ED34_jp(Game_Play*);
+void aSMAN_MakeBreakEffect(Snowman* self, Game_Play* play) {
+    xyz_t pos = self->actor.world.pos;
+    s16 arg = (s16)(self->normalizedScale * 100.0f);
+
+    pos.y -= self->normalizedScale * 20.0f + 10.0f;
+    common_data.clip.unk_090->unk_00(0x64, pos, 1, 0, play, self->actor.fgName, arg, 0);
+    sAdo_OngenTrgStart(0x143, &self->actor.world.pos);
+}
+
+s32 aSMAN_status_check_in_move(Snowman* snowman, Game_Play* play) {
+    extern void aSMAN_MakeBreakEffect(Snowman*, Game_Play*);
+    extern void aSMAN_player_push_free(Game_Play*);
     extern s32 func_80970468_jp(Snowman*, Game_Play*);
     extern s32 func_80970968_jp(Snowman*, Game_Play*);
     s32 result = FALSE;
 
     if ((snowman->stateFlags & 2) && !(snowman->stateFlags & 0x20)) {
         snowman->stateFlags |= 4;
-        func_8096F0EC_jp(snowman, play);
+        aSMAN_MakeBreakEffect(snowman, play);
         Actor_delete(&snowman->actor);
         result = TRUE;
     }
@@ -161,22 +219,22 @@ s32 func_8096F1E4_jp(Snowman* snowman, Game_Play* play) {
         result = TRUE;
     }
     if ((result == TRUE) && (snowman->action == func_80970468_jp || snowman->action == func_80970968_jp)) {
-        func_8096ED34_jp(play);
+        aSMAN_player_push_free(play);
     }
     return result;
 }
 
-void func_8096F298_jp(Snowman* snowman) {
+void aSMAN_position_move(Snowman* snowman) {
     extern s32 chase_f(f32*, f32, f32);
     extern s32 func_80970968_jp(Snowman*, Game_Play*);
-    extern s32 func_80971954_jp(Snowman*, Game_Play*);
+    extern s32 aSMAN_process_combine_body(Snowman*, Game_Play*);
 
     s_xyz* groundAngle = &snowman->groundAngle;
 
     mCoBG_GetBgY_AngleS_FromWpos(groundAngle, snowman->actor.world.pos, 0.0f);
     chase_f(&snowman->actor.speed, snowman->baseSpeed, snowman->accel);
     if ((snowman->stateFlags & 0x20) || (snowman->stateFlags & 8) ||
-        snowman->action == func_80971954_jp || snowman->action == func_80970968_jp) {
+        snowman->action == aSMAN_process_combine_body || snowman->action == func_80970968_jp) {
         return;
     }
     Actor_position_speed_set(&snowman->actor);
@@ -193,7 +251,7 @@ void func_8096F298_jp(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096FBDC_jp.s")
 
-void func_8096FD08_jp(Snowman* snowman) {
+void aSMAN_calc_axis(Snowman* snowman) {
     extern s32 func_80970968_jp(Snowman*, Game_Play*);
     extern s32 func_80970A90_jp(Snowman*, Game_Play*);
 
@@ -215,20 +273,20 @@ void func_8096FD08_jp(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_809700F4_jp.s")
 
-void func_80970318_jp(Snowman* snowman) {
-    extern s32 func_8097033C_jp(Snowman*, Game_Play*);
+void aSMAN_process_normal_init(Snowman* snowman) {
+    extern s32 aSMAN_process_normal(Snowman*, Game_Play*);
 
     snowman->timer = 0;
     snowman->accel = 0.1f;
-    snowman->action = func_8097033C_jp;
+    snowman->action = aSMAN_process_normal;
 }
 
-s32 func_8097033C_jp(Snowman* snowman, Game_Play* play) {
+s32 aSMAN_process_normal(Snowman* snowman, Game_Play* play) {
     extern s32 func_809700F4_jp(Snowman*, Game_Play*);
     extern void func_8096FAAC_jp(Snowman*);
     extern void func_8096E674_jp(Snowman*, Game_Play*);
     extern void func_8096F8C4_jp(Snowman*, Game_Play*);
-    extern void func_8096E638_jp(Snowman*);
+    extern void aSMAN_House_Tree_Rev_Check(Snowman*);
     extern void func_8096FDF0_jp(Snowman*);
 
     if (func_809700F4_jp(snowman, play)) {
@@ -237,16 +295,16 @@ s32 func_8097033C_jp(Snowman* snowman, Game_Play* play) {
     func_8096FAAC_jp(snowman);
     func_8096E674_jp(snowman, play);
     func_8096F8C4_jp(snowman, play);
-    func_8096E638_jp(snowman);
+    aSMAN_House_Tree_Rev_Check(snowman);
     mRlib_spdXZ_to_spdF_Angle(&snowman->actor.velocity, &snowman->actor.speed, &snowman->actor.world.rot.y);
     func_8096FDF0_jp(snowman);
     return TRUE;
 }
 
-void func_809703C4_jp(Snowman* snowman, Game_Play* play) {
+void aSMAN_process_player_push_init(Snowman* snowman, Game_Play* play) {
     extern s32 func_80970968_jp(Snowman*, Game_Play*);
     extern s32 func_80970468_jp(Snowman*, Game_Play*);
-    Actor* player = get_player_actor_withoutCheck(play);
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
     f32 speed = player->speed / 7.5f;
     f32 rate = 3.0f - snowman->normalizedScale * 1.5f;
 
@@ -260,14 +318,14 @@ void func_809703C4_jp(Snowman* snowman, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970468_jp.s")
 
-void func_80970954_jp(Snowman* snowman) {
+void aSMAN_process_player_push_scroll_init(Snowman* snowman) {
     extern s32 func_80970968_jp(Snowman*, Game_Play*);
     snowman->action = func_80970968_jp;
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970968_jp.s")
 
-void func_80970A68_jp(Snowman* snowman) {
+void aSMAN_process_swim_init(Snowman* snowman) {
     extern s32 func_80970A90_jp(Snowman*, Game_Play*);
 
     snowman->actor.shape.drawShadow = FALSE;
@@ -282,22 +340,22 @@ void func_80970A68_jp(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80970DA4_jp.s")
 
-void func_8097100C_jp(Snowman* snowman) {
-    extern s32 func_80971040_jp(Snowman*, Game_Play*);
+void aSMAN_process_hole_init(Snowman* snowman) {
+    extern s32 aSMAN_process_hole(Snowman*, Game_Play*);
 
     snowman->actor.gravity = 0.0f;
     snowman->actor.speed = 0.0f;
     snowman->rollSpeed = 0.0f;
     snowman->accel = 0.1f;
     snowman->baseSpeed = 0.0f;
-    snowman->action = func_80971040_jp;
+    snowman->action = aSMAN_process_hole;
 }
 
-s32 func_80971040_jp(Snowman* snowman UNUSED, Game_Play* play UNUSED) {
+s32 aSMAN_process_hole(Snowman* snowman UNUSED, Game_Play* play UNUSED) {
     return TRUE;
 }
 
-s32 func_80971054_jp(f32 headScale, f32 bodyScale) {
+s32 aSMAN_decide_scale_result(f32 headScale, f32 bodyScale) {
     f32 ratio = headScale / bodyScale;
     f32 delta = ratio >= 0.85f ? ratio - 0.85f : -(ratio - 0.85f);
     s32 result;
@@ -314,7 +372,7 @@ s32 func_80971054_jp(f32 headScale, f32 bodyScale) {
     return result;
 }
 
-s32 func_809710F0_jp(void) {
+s32 aSMAN_get_snowman_indx(void) {
     SnowmanData* record = common_data.save.snowmanData;
     s32 i;
 
@@ -330,7 +388,7 @@ s32 func_809710F0_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971354_jp.s")
 
-void func_8097158C_jp(Snowman* snowman) {
+void aSMAN_set_talk_info_combine_head_init(Snowman* snowman) {
     extern s_xyz D_8010F4AC_jp;
     extern s32 D_80971CF8_jp[];
     extern void mDemo_Set_msg_num(s32);
@@ -341,7 +399,7 @@ void func_8097158C_jp(Snowman* snowman) {
     mDemo_Set_talk_turn(TRUE);
 }
 
-void func_80971608_jp(Snowman* snowman) {
+void aSMAN_set_talk_info_normal_init(Snowman* snowman) {
     extern void mDemo_Set_msg_num(s32);
     extern void mDemo_Set_ListenAble(void);
     extern void mDemo_Set_camera(u8);
@@ -358,8 +416,8 @@ void func_80971608_jp(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971894_jp.s")
 
-s32 func_80971954_jp(Snowman* snowman, Game_Play* play) {
-    extern void func_8096F0EC_jp(Snowman*, Game_Play*);
+s32 aSMAN_process_combine_body(Snowman* snowman, Game_Play* play) {
+    extern void aSMAN_MakeBreakEffect(Snowman*, Game_Play*);
     extern void xyz_t_sub(xyz_t*, xyz_t*, xyz_t*);
 
     if (!(snowman->stateFlags & 0x20)) {
@@ -373,7 +431,7 @@ s32 func_80971954_jp(Snowman* snowman, Game_Play* play) {
     }
     if (snowman->stateFlags & 0x80) {
         snowman->stateFlags |= 4;
-        func_8096F0EC_jp(snowman, play);
+        aSMAN_MakeBreakEffect(snowman, play);
         Actor_delete(&snowman->actor);
     }
     return TRUE;
@@ -383,13 +441,13 @@ void aSMAN_actor_move(Actor* actor, Game_Play* play) {
     extern s32 func_80971780_jp(Snowman*, Game_Play*);
     extern void func_8096F348_jp(Snowman*, Game_Play*);
     extern void func_8096FF24_jp(Snowman*);
-    extern void func_8096FD08_jp(Snowman*);
+    extern void aSMAN_calc_axis(Snowman*);
     Snowman* snowman = (Snowman*)actor;
     ClObjPipe* pipe;
 
     if (!(actor->flags & 0x40)) {
         if ((snowman->stateFlags & 0x20) && (snowman->stateFlags & 1) &&
-            !func_8096E2EC_jp(actor, play) && (snowman->stateFlags & 0x40)) {
+            !aSNOWMAN_player_block_check(actor, play) && (snowman->stateFlags & 0x40)) {
             Actor_delete(actor);
             Actor_delete(actor->parent);
             return;
@@ -400,12 +458,12 @@ void aSMAN_actor_move(Actor* actor, Game_Play* play) {
         }
     }
 
-    func_8096F1E4_jp(snowman, play);
-    func_8096F298_jp(snowman);
+    aSMAN_status_check_in_move(snowman, play);
+    aSMAN_position_move(snowman);
     func_8096F348_jp(snowman, play);
     snowman->action(snowman, play);
     func_8096FF24_jp(snowman);
-    func_8096FD08_jp(snowman);
+    aSMAN_calc_axis(snowman);
 
     pipe = &snowman->collider;
     if (!(snowman->stateFlags & 0x20)) {
