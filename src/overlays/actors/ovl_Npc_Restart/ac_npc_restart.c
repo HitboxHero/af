@@ -9,6 +9,43 @@ void aNRST_actor_dt(Actor* thisx, Game_Play* game_play);
 void aNRST_actor_init(Actor* thisx, Game_Play* game_play);
 void aNRST_actor_save(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_player_lib.h"
+
+#include "m_demo.h"
+#include "m_msg_main.h"
+#include "m_choice_main.h"
+#include "m_house.h"
+#include "m_bgm.h"
+#include "m_npc.h"
+extern s16 D_80AACA28_jp[], D_80AACA30_jp[];
+extern u8 D_80AACA38_jp[];
+extern Npc_RestartActionFunc D_80AACA3C_jp[], D_80AACA4C_jp[], D_80AACA54_jp[], D_80AACA5C_jp[];
+extern s32 D_80AACA6C_jp[];
+extern s32 func_800965F4_jp(s32, s32, s32);
+extern void func_8009E9F8_jp(MessageWindow*);
+void aNRST_actor_save(Actor* thisx, Game_Play* play);
+void aNRST_actor_dt(Actor* thisx, Game_Play* play);
+void aNRST_actor_init(Actor* thisx, Game_Play* play);
+void func_80AAC42C_jp(Actor* thisx, Game_Play* play);
+void func_80AAC9A8_jp(Actor* thisx, Game_Play* play);
+void func_80AAC458_jp(Npc_Restart* npc, Game_Play* play);
+void func_80AAC470_jp(Npc_Restart* npc, Game_Play* play);
+void func_80AAC4B8_jp(Actor* thisx, Game_Play* play);
+void func_80AAC574_jp(Npc_Restart* npc, Game_Play* play);
+void func_80AAC5B8_jp(Npc_Restart* npc, Game_Play* play);
+void func_80AAC5D4_jp(Npc_Restart* npc, Game_Play* play, s32 idx);
+void func_80AAC604_jp(Npc_Restart* npc, Game_Play* play);
+void func_80AAC648_jp(Actor* thisx, Game_Play* play);
+void func_80AAC6B4_jp(Npc_Restart* npc, Game_Play* play, s32 idx);
+void func_80AAC6E4_jp(Npc_Restart* npc, Game_Play* play);
+void func_80AAC7EC_jp(Npc_Restart* npc, Game_Play* play);
+void func_80AAC860_jp(Npc_Restart* npc, s32 idx);
+void func_80AAC880_jp(Actor* thisx);
+void func_80AAC8BC_jp(Actor* thisx, Game_Play* play);
+s32 func_80AAC8F0_jp(Npc_Restart* npc, Game_Play* play);
+s32 func_80AAC938_jp(Npc_Restart* npc, Game_Play* play);
+
 #if 0
 ActorProfile Npc_Restart_Profile = {
     /* */ ACTOR_NPC_RESTART,
@@ -27,31 +64,67 @@ ActorProfile Npc_Restart_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/aNRST_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/aNRST_actor_save.s")
+void aNRST_actor_save(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_C8(thisx, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/aNRST_actor_dt.s")
+void aNRST_actor_dt(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_C4(thisx, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/aNRST_actor_init.s")
+void aNRST_actor_init(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_CC(thisx, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC42C_jp.s")
+void func_80AAC42C_jp(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_D0(thisx, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC458_jp.s")
+void func_80AAC458_jp(Npc_Restart* npc, Game_Play* play) {
+    npc->talkRequest = func_80AAC8BC_jp;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC470_jp.s")
+void func_80AAC470_jp(Npc_Restart* npc, Game_Play* play) {
+    play->unk_1EE1 = 3;
+    play->unk_1EE0 = 4;
+    mPlib_request_main_invade_type1(play);
+    Actor_info_save_actor(play);
+    npc->thinkIndex = 3;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC4B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC574_jp.s")
+void func_80AAC574_jp(Npc_Restart* npc, Game_Play* play) {
+    if (npc->actionStep == 0xFF) {
+        D_80AACA3C_jp[npc->thinkIndex](npc, play);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC5B8_jp.s")
+void func_80AAC5B8_jp(Npc_Restart* npc, Game_Play* play) {
+    npc->requestPriority = 4;
+    npc->requestAction = 0;
+    npc->requestType = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC5D4_jp.s")
+void func_80AAC5D4_jp(Npc_Restart* npc, Game_Play* play, s32 idx) {
+    D_80AACA4C_jp[idx](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC604_jp.s")
+void func_80AAC604_jp(Npc_Restart* npc, Game_Play* play) {
+    npc->thinkProc = func_80AAC5D4_jp;
+    npc->thinkIndex = 0;
+    common_data.clip.unk_040->unk_110((Actor*)npc, play, 6, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC648_jp.s")
+void func_80AAC648_jp(Actor* thisx, Game_Play* play) {
+    if (common_data.clip.unk_040->unk_110(thisx, play, -1, 1) == 0) {
+        common_data.clip.unk_040->unk_110(thisx, play, -1, 2);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC6B4_jp.s")
+void func_80AAC6B4_jp(Npc_Restart* npc, Game_Play* play, s32 idx) {
+    D_80AACA54_jp[idx](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC6E4_jp.s")
 
@@ -59,14 +132,29 @@ ActorProfile Npc_Restart_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC7EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC860_jp.s")
+void func_80AAC860_jp(Npc_Restart* npc, s32 idx) {
+    npc->talkIndex = idx;
+    npc->talkProc = D_80AACA5C_jp[idx];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC880_jp.s")
+void func_80AAC880_jp(Actor* thisx) {
+    mDemo_Set_msg_num(D_80AACA6C_jp[mNpc_GetNpcLooks(thisx)]);
+    mDemo_Set_camera(1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC8BC_jp.s")
+void func_80AAC8BC_jp(Actor* thisx, Game_Play* play) {
+    mDemo_Request(8, thisx, func_80AAC880_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC8F0_jp.s")
+s32 func_80AAC8F0_jp(Npc_Restart* npc, Game_Play* play) {
+    mDemo_Set_ListenAble();
+    func_80AAC860_jp(npc, 0);
+    npc->talkRequest = (ActorFunc)none_proc1;
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC938_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC9A8_jp.s")
+void func_80AAC9A8_jp(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_E4(thisx, play);
+}

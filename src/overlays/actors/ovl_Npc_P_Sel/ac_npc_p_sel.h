@@ -12,7 +12,21 @@ typedef void (*Npc_P_SelActionFunc)(struct Npc_P_Sel*, struct Game_Play*);
 
 typedef struct Npc_P_Sel {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x7E0];
+    /* 0x174 */ u8 unk_174[0x5B6];
+    /* 0x72A */ u8 unk_72A;
+    u8 unk_72B[0x79];
+    /* 0x7A4 */ void (*thinkProc)(struct Npc_P_Sel*, struct Game_Play*, s32);
+    u8 unk_7A8[0x2C];
+    /* 0x7D4 */ u8 requestPriority, requestAction, requestType;
+    u8 unk_7D7[0x145];
+    /* 0x91C */ ActorFunc talkRequest;
+    u8 unk_920[0xC];
+    /* 0x92C */ s16 unk_92C;
+    u8 unk_92E[0xA];
+    /* 0x938 */ s32 talkIndex, afterVoice;
+    /* 0x940 */ Npc_P_SelActionFunc talkProc;
+    u8 unk_944[8];
+    s32 timer, unk_950;
 } Npc_P_Sel; // size = 0x954
 
 #endif
