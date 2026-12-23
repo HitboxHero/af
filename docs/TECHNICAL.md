@@ -74,11 +74,11 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`1b81805574b6ff21e37827121f997c1a5d73ee79`](https://github.com/HitboxHero/af/commit/1b81805574b6ff21e37827121f997c1a5d73ee79) on `ai-decomp` matched **882,884 / 2,515,744 code bytes**. The generated report gives 35.09435%, which the README badge rounds to 35.09%. The separately sized C-function-body count is 869,472 bytes (34.56%), including 44,892 bytes of library C.
+On December 23, 2026, the verified Japanese build of [`9379973c4ddffa40919e10f046035b8848218666`](https://github.com/HitboxHero/af/commit/9379973c4ddffa40919e10f046035b8848218666) on `ai-decomp` matched **886,928 / 2,515,744 code bytes**. The generated report gives 35.255096%, which the README badge rounds to 35.26%. The separately sized C-function-body count is 873,516 bytes (34.72%), including 44,892 bytes of library C.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/mushroom-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`. Run `python3 tools/measure_c_function_bodies.py build/mushroom-native-report.json` for the conservative C-body count.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/event-season-native-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`. Run `python3 tools/measure_c_function_bodies.py build/event-season-native-report.json` for the conservative C-body count.
 
-Eight additional native functions (1,208 instruction bytes) cover masked item placement, item-bit counting, mushroom timestamp conversion, mushroom-season event checks, clearable mushroom counting, and randomized mushroom placement. Native saved time layout and original item counts are preserved. Both complete ROMs were compared to the originals. The independent aggregate audit verified 2,845 of 2,845 reconstructed functions since 25%, totaling 253,564 instruction bytes, with zero exceptions or added inline assembly.
+Eighteen additional native functions (4,044 instruction bytes) cover seasonal event activation and teardown, reserved-area checks, the original sporting-event controls, and the clock and area-transition event dispatchers. Verified GameCube reference names and original N64 actor identifiers were reused where supported; native callback layout, event status bits, and regional logic are unchanged. Both complete ROMs were compared to the originals. The independent aggregate audit verified 2,863 of 2,863 reconstructed functions since 25%, totaling 257,608 instruction bytes, with zero exceptions or added inline assembly.
 
 ### Clean extraction and conservative C-body measurement
 
