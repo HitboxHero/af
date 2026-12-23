@@ -75,7 +75,8 @@ typedef struct mHm_hs_c {
     /* 0x020 */ lbRTC_year_t renovationYear;
     /* 0x022 */ HomeBitfield unk_022;
     /* 0x024 */ u8 unk_024;
-    /* 0x025 */ UNK_TYPE1 unk_025[0x3];
+    /* 0x025 */ u8 nextOutlookColor;
+    /* 0x026 */ UNK_TYPE1 unk_026[2];
     /* 0x028 */ UNK_TYPE1 unk_028[0x450];
     /* 0x478 */ Mail_c mailbox[HOME_MAILBOX_SIZE];
     /* 0xAE0 */ Haniwa_c haniwa;
