@@ -9,6 +9,14 @@ void aGYO_KAGE_actor_dt(Actor* thisx, Game_Play* game_play);
 void aGYO_KAGE_actor_move(Actor* thisx, Game_Play* game_play);
 void aGYO_KAGE_actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+
+#include "m_lib.h"
+extern s16 func_80A81AD0_jp(Actor*);
+void func_80A81F90_jp(Actor* thisx);
+void func_80A81B0C_jp(Actor* thisx, Game_Play* play, s16 arg);
+void func_80A8200C_jp(Actor* thisx);
+
 #if 0
 ActorProfile Gyo_Kage_Profile = {
     /* */ ACTOR_GYO_KAGE,
@@ -40,15 +48,27 @@ s16 func_80A81AD0_jp(Actor* actor) {
     return angle;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A81B0C_jp.s")
+void func_80A81B0C_jp(Actor* thisx, Game_Play* play, s16 arg) {
+    xyz_t pos = thisx->world.pos;
+    f32 waterHeight = mCoBG_GetWaterHeight_File(thisx->world.pos, "../ac_gyo_kage.c", 0xD7);
+    s16 angle = func_80A81AD0_jp(thisx);
+    pos.y = waterHeight;
+    common_data.clip.unk_090->unk_00(0x45, pos, 1, angle, (Game*)play, 0, arg, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A81BF4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/aGYO_KAGE_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/aGYO_KAGE_actor_dt.s")
+void aGYO_KAGE_actor_dt(Actor* thisx, Game_Play* play) {
+    Gyo_Kage* fish = (Gyo_Kage*)thisx;
+    fish->exists = 0;
+    ClObjPipe_dt(play, &fish->collider);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A81F90_jp.s")
+void func_80A81F90_jp(Actor* thisx) {
+    mCoBG_BgCheckControll(NULL, thisx, 40.0f, 0.0f, 0, 0, 1);
+}
 
 void func_80A81FCC_jp(Actor* actor, Game_Play* play) {
     if (actor->blockX != play->unk_00E4 || actor->blockZ != play->unk_00E5) {
@@ -56,7 +76,17 @@ void func_80A81FCC_jp(Actor* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A8200C_jp.s")
+void func_80A8200C_jp(Actor* thisx) {
+    Gyo_Kage* fish = (Gyo_Kage*)thisx;
+    xyz_t_move(&thisx->prevPos, &thisx->world.pos);
+    if (fish->animeFrame <= 0) {
+        fish->animeFrame = 19;
+    } else {
+        fish->animeFrame--;
+    }
+    Actor_position_moveF(thisx);
+    thisx->world.pos.y = mCoBG_GetWaterHeight_File(thisx->world.pos, "../ac_gyo_kage.c", 0x1A0) - 8.0f;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/aGYO_KAGE_actor_move.s")
 
