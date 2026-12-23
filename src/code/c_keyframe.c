@@ -1091,7 +1091,7 @@ void cKF_SkeletonInfo_R_AnimationMove_dt(SkeletonInfoR* skeletonInfo) {
     skeletonInfo->animationMove.transformationFlag = 0;
 }
 
-void cKF_SkeletonInfo_R_AnimationMove_base(xyz_t* arg0, s_xyz* arg1, xyz_t* arg2, s16 arg3,
+void cKF_SkeletonInfo_R_AnimationMove_base(xyz_t* arg0, s16* shapeYaw, xyz_t* arg2, s16 arg3,
                                            SkeletonInfoR* skeletonInfo) {
     u32 transformationFlag = skeletonInfo->animationMove.transformationFlag;
     f32 counter = skeletonInfo->animationMove.counter;
@@ -1143,7 +1143,7 @@ void cKF_SkeletonInfo_R_AnimationMove_base(xyz_t* arg0, s_xyz* arg1, xyz_t* arg2
         skeletonInfo->animationMove.shapeWorldPositionCorrection.z = 0.0f;
     }
 
-    if ((arg1 != NULL) && (transformationFlag & 4)) {
+    if ((shapeYaw != NULL) && (transformationFlag & 4)) {
         s32 sp8C = skeletonInfo->animationMove.baseAngleY;
         s32 sp88 = skeletonInfo->animationMove.shapeAngleCorrection;
         s_xyz* sp28 = &skeletonInfo->animationMove.updatedBaseShapeRotation;
@@ -1156,15 +1156,15 @@ void cKF_SkeletonInfo_R_AnimationMove_base(xyz_t* arg0, s_xyz* arg1, xyz_t* arg2
         Matrix_to_rotate2_new(get_Matrix_now(), sp28, 0);
         Matrix_pull();
         temp = sp28->x - sp80;
-        arg1->x = (sp8C + sp88) + temp;
+        *shapeYaw = (sp8C + sp88) + temp;
     }
 
     if (arg0 != NULL) {
         s_xyz* sp78 = skeletonInfo->jointTable;
         s16 var_a0 = 0;
 
-        if (arg1 != NULL) {
-            var_a0 = arg1->x - arg3;
+        if (shapeYaw != NULL) {
+            var_a0 = *shapeYaw - arg3;
         }
 
         if (transformationFlag & 1) {

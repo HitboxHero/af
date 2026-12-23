@@ -3635,40 +3635,275 @@ void Player_actor_setup_main_Wade(Actor* actor, Game* game) {
     Player_actor_setup_main_Wade_common(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3D4C_jp.s")
+/* Native traversal and furniture state functions, named from corresponding GameCube source. */
+#define Player_actor_settle_main_Wade func_808C3D4C_jp
+#define Player_actor_settle_main_Wade_snowball func_808C41B0_jp
+#define Player_actor_settle_main_Outdoor func_808C48B0_jp
+#define Player_actor_ObjCheck_Wade func_808C3E30_jp
+#define Player_actor_ObjCheck_Door func_808C470C_jp
+#define Player_actor_ObjCheck_Invade func_808C4BEC_jp
+#define Player_actor_ObjCheck_Hold func_808C4F18_jp
+#define Player_actor_ObjCheck_Push func_808C54C8_jp
+#define Player_actor_ObjCheck_Pull func_808C5A04_jp
+#define Player_actor_ObjCheck_rotate_furniture func_808C5DC0_jp
+#define Player_actor_ObjCheck_Open_furniture func_808C61B8_jp
+#define Player_actor_ObjCheck_Wait_open_furniture func_808C64C8_jp
+#define Player_actor_ObjCheck_Close_furniture func_808C67A8_jp
+#define Player_actor_ObjCheck_Outdoor func_808C492C_jp
+#define Player_actor_BGcheck_Wade func_808C3E50_jp
+#define Player_actor_BGcheck_Wade_snowball func_808C4338_jp
+#define Player_actor_BGcheck_Invade func_808C4C0C_jp
+#define Player_actor_BGcheck_Hold func_808C4F38_jp
+#define Player_actor_BGcheck_Push func_808C54E8_jp
+#define Player_actor_BGcheck_Pull func_808C5A24_jp
+#define Player_actor_BGcheck_rotate_furniture func_808C5DE0_jp
+#define Player_actor_BGcheck_Open_furniture func_808C61D8_jp
+#define Player_actor_BGcheck_Close_furniture func_808C67C8_jp
+#define Player_actor_CulcAnimation_Door func_808C4698_jp
+#define Player_actor_CulcAnimation_Outdoor func_808C48D4_jp
+#define Player_actor_CulcAnimation_Push func_808C5418_jp
+#define Player_actor_CulcAnimation_Pull func_808C5858_jp
+#define Player_actor_CulcAnimation_Open_furniture func_808C6104_jp
+#define Player_actor_CulcAnimation_Close_furniture func_808C66F8_jp
+#define Player_actor_CulcAnimation_Lie_bed func_808C6C38_jp
+#define Player_actor_CulcAnimation_Invade func_808C4BCC_jp
+#define Player_actor_CulcAnimation_Hold func_808C4E4C_jp
+#define Player_actor_CulcAnimation_rotate_furniture func_808C5D34_jp
+#define Player_actor_CulcAnimation_Wait_open_furniture func_808C64A8_jp
+#define Player_actor_CulcAnimation_Wait_bed func_808C7000_jp
+#define Player_actor_CulcAnimation_Roll_bed func_808C74B0_jp
+#define Player_actor_settle_main_Push func_808C5300_jp
+#define Player_actor_settle_main_Open_furniture func_808C5FE8_jp
+#define Player_actor_settle_main_Wait_open_furniture func_808C645C_jp
+#define Player_actor_settle_main_Close_furniture func_808C65F8_jp
+#define Player_actor_settle_main_Roll_bed func_808C72C8_jp
+#define Player_actor_SearchAnimation_Push func_808C5480_jp
+#define Player_actor_SearchAnimation_Pull func_808C59BC_jp
+#define Player_actor_SearchAnimation_Open_furniture func_808C6170_jp
+#define Player_actor_SearchAnimation_Close_furniture func_808C6760_jp
+#define Player_actor_Movement_Door func_808C46B8_jp
+#define Player_actor_Movement_Push func_808C5438_jp
+#define Player_actor_Movement_Open_furniture func_808C6124_jp
+#define Player_actor_Movement_Close_furniture func_808C6718_jp
+#define Player_actor_Movement_Lie_bed func_808C6DCC_jp
+#define Player_actor_Movement_Roll_bed func_808C74D0_jp
+#define Player_actor_Movement_Invade func_808C4BAC_jp
+#define Player_actor_Movement_Rotate_furniture func_808C5D14_jp
+#define Player_actor_Movement_Wait_open_furniture func_808C6488_jp
+#define Player_actor_Movement_Wait_bed func_808C6FE0_jp
+#define Player_actor_Request_Wade func_808C3F34_jp
+#define Player_actor_Demo_Outdoor_Demo_ct func_808C49A4_jp
+#define Player_actor_Movement_Outdoor func_808C48F4_jp
+#define Player_actor_Movement_Wade func_808C3D90_jp
+#define Player_actor_Movement_Wade_snowball func_808C4298_jp
+#define Player_actor_able_request_proc_index_fromWade_common func_808C3E70_jp
+#define Player_actor_request_proc_index_fromWade func_808C3EDC_jp
+#define Player_actor_main_Wade func_808C3F44_jp
+#define Player_actor_request_main_invade func_808C4AA8_jp
+#define Player_actor_main_Invade func_808C4C2C_jp
+#define Player_actor_Movement_Hold func_808C4E6C_jp
+#define Player_actor_request_proc_index_fromHold func_808C4F58_jp
+#define Player_actor_main_Hold func_808C51E0_jp
+#define Player_actor_main_Wait_open_furniture func_808C64E8_jp
+#define Player_actor_main_Door func_808C472C_jp
+#define Player_actor_request_proc_index_fromPush func_808C5508_jp
+#define Player_actor_main_Push func_808C5578_jp
+#define Player_actor_Movement_Pull func_808C5878_jp
+#define Player_actor_request_proc_index_fromPull func_808C5A44_jp
+#define Player_actor_main_Pull func_808C5AB4_jp
+#define Player_actor_request_proc_index_fromOpen_furniture func_808C61F8_jp
+#define Player_actor_main_Open_furniture func_808C6258_jp
+#define Player_actor_request_proc_index_fromClose_furniture func_808C67E8_jp
+#define Player_actor_main_Close_furniture func_808C685C_jp
+#define Player_actor_ChangeAnimationHold_rotate_furniture func_808C5D54_jp
+#define Player_actor_request_proc_index_fromRotate_furniture func_808C5E00_jp
+#define Player_actor_main_Rotate_furniture func_808C5EB4_jp
+#define Player_actor_request_main_wait_bed func_808C6EF4_jp
+#define Player_actor_request_proc_index_fromLie_bed func_808C6E18_jp
+#define Player_actor_request_proc_index_fromRoll_bed func_808C751C_jp
+#define Player_actor_SearchAnimation_Lie_bed func_808C6C94_jp
+#define Player_actor_main_Lie_bed func_808C6E40_jp
+#define Player_actor_request_proc_index_fromWait_bed func_808C7020_jp
+#define Player_actor_main_Wait_bed func_808C71C0_jp
+#define Player_actor_main_Roll_bed func_808C7544_jp
+extern void Player_actor_Movement_Hold(Actor*);
+extern void Player_actor_request_proc_index_fromHold(Actor*, Game*);
+extern void Player_actor_request_proc_index_fromPush(Actor*, Game*, s32);
+extern void Player_actor_Movement_Pull(Actor*);
+extern void Player_actor_request_proc_index_fromPull(Actor*, Game*, s32);
+extern void Player_actor_request_proc_index_fromOpen_furniture(Actor*, Game*, s32);
+extern void Player_actor_request_proc_index_fromClose_furniture(Actor*, Game*, s32);
+extern void Player_actor_ChangeAnimationHold_rotate_furniture(Actor*, Game*, s32);
+extern void Player_actor_request_proc_index_fromRotate_furniture(Actor*, Game*);
+extern s32 Player_actor_request_main_wait_bed(Game*, s32);
+extern void Player_actor_SearchAnimation_Lie_bed(Actor*, f32);
+extern void Player_actor_request_proc_index_fromWait_bed(Actor*, Game*);
+void Player_actor_settle_main_Wade(Actor* actor, Game* game);
+void Player_actor_settle_main_Wade_snowball(Actor* actor, Game* game);
+void Player_actor_settle_main_Outdoor(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Wade(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Door(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Invade(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Hold(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Push(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Pull(Actor* actor, Game* game);
+void Player_actor_ObjCheck_rotate_furniture(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Open_furniture(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Wait_open_furniture(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Close_furniture(Actor* actor, Game* game);
+void Player_actor_ObjCheck_Outdoor(Actor* actor, Game* game);
+void Player_actor_BGcheck_Wade(Actor* actor);
+void Player_actor_BGcheck_Wade_snowball(Actor* actor);
+void Player_actor_BGcheck_Invade(Actor* actor);
+void Player_actor_BGcheck_Hold(Actor* actor);
+void Player_actor_BGcheck_Push(Actor* actor);
+void Player_actor_BGcheck_Pull(Actor* actor);
+void Player_actor_BGcheck_rotate_furniture(Actor* actor);
+void Player_actor_BGcheck_Open_furniture(Actor* actor);
+void Player_actor_BGcheck_Close_furniture(Actor* actor);
+s32 Player_actor_CulcAnimation_Door(Actor* actor, f32* frame);
+s32 Player_actor_CulcAnimation_Outdoor(Actor* actor, f32* frame);
+s32 Player_actor_CulcAnimation_Push(Actor* actor, f32* frame);
+s32 Player_actor_CulcAnimation_Pull(Actor* actor, f32* frame);
+s32 Player_actor_CulcAnimation_Open_furniture(Actor* actor, f32* frame);
+s32 Player_actor_CulcAnimation_Close_furniture(Actor* actor, f32* frame);
+s32 Player_actor_CulcAnimation_Lie_bed(Actor* actor, f32* frame);
+void Player_actor_CulcAnimation_Invade(Actor* actor);
+s32 Player_actor_CulcAnimation_Hold(Actor* actor);
+s32 Player_actor_CulcAnimation_rotate_furniture(Actor* actor);
+s32 Player_actor_CulcAnimation_Wait_open_furniture(Actor* actor);
+s32 Player_actor_CulcAnimation_Wait_bed(Actor* actor);
+s32 Player_actor_CulcAnimation_Roll_bed(Actor* actor);
+void Player_actor_settle_main_Push(Actor* actor, Game* game);
+void Player_actor_settle_main_Open_furniture(Actor* actor, Game* game);
+void Player_actor_settle_main_Wait_open_furniture(Actor* actor, Game* game);
+void Player_actor_settle_main_Close_furniture(Actor* actor, Game* game);
+void Player_actor_settle_main_Roll_bed(Actor* actor, Game* game);
+void Player_actor_SearchAnimation_Push(Actor* actor, Game* game, f32 frame);
+void Player_actor_SearchAnimation_Pull(Actor* actor, Game* game, f32 frame);
+void Player_actor_SearchAnimation_Open_furniture(Actor* actor, Game* game, f32 frame);
+void Player_actor_SearchAnimation_Close_furniture(Actor* actor, Game* game, f32 frame);
+void Player_actor_Movement_Door(Actor* actor);
+void Player_actor_Movement_Push(Actor* actor);
+void Player_actor_Movement_Open_furniture(Actor* actor);
+void Player_actor_Movement_Close_furniture(Actor* actor);
+void Player_actor_Movement_Lie_bed(Actor* actor);
+void Player_actor_Movement_Roll_bed(Actor* actor);
+void Player_actor_Movement_Invade(Actor* actor);
+void Player_actor_Movement_Rotate_furniture(Actor* actor);
+void Player_actor_Movement_Wait_open_furniture(Actor* actor);
+void Player_actor_Movement_Wait_bed(Actor* actor);
+s32 Player_actor_Request_Wade(Actor* actor);
+void Player_actor_Demo_Outdoor_Demo_ct(Actor* actor);
+s32 Player_actor_Movement_Outdoor(Actor* actor, s32 end);
+void Player_actor_Movement_Wade(Actor* actor);
+void Player_actor_Movement_Wade_snowball(Actor* actor);
+s32 Player_actor_able_request_proc_index_fromWade_common(Actor* actor);
+void Player_actor_request_proc_index_fromWade(Actor* actor, Game* game);
+void Player_actor_main_Wade(Actor* actor, Game* game);
+s32 Player_actor_request_main_invade(Game* game, s32 priority);
+void Player_actor_main_Invade(Actor* actor, Game* game);
+void Player_actor_main_Hold(Actor* actor, Game* game);
+void Player_actor_main_Wait_open_furniture(Actor* actor, Game* game);
+void Player_actor_main_Door(Actor* actor, Game* game);
+void Player_actor_main_Push(Actor* actor, Game* game);
+void Player_actor_main_Pull(Actor* actor, Game* game);
+void Player_actor_main_Open_furniture(Actor* actor, Game* game);
+void Player_actor_main_Close_furniture(Actor* actor, Game* game);
+void Player_actor_main_Rotate_furniture(Actor* actor, Game* game);
+void Player_actor_request_proc_index_fromLie_bed(Game* game, s32 end);
+void Player_actor_request_proc_index_fromRoll_bed(Game* game, s32 end);
+void Player_actor_main_Lie_bed(Actor* actor, Game* game);
+void Player_actor_main_Wait_bed(Actor* actor, Game* game);
+void Player_actor_main_Roll_bed(Actor* actor, Game* game);
+
+void Player_actor_settle_main_Wade(Actor* actor, Game* game) {
+    mDemo_End(actor);
+}
 
 void Player_actor_CulcAnimation_Wade(Actor* actor) {
     f32 frame;
     func_808B488C_jp(actor, &frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3D90_jp.s")
+void Player_actor_Movement_Wade(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainWade* wade = &player->mainIndexData.wade;
+    xyz_t* start = &wade->startPos;
+    xyz_t* end = &wade->endPos;
+    xyz_t* pos = &actor->world.pos;
+    f32 percent = get_percent_forAccelBrake(wade->timer, 0.0f, 18.0f, 0.59999996f, 17.4f);
+    pos->x = start->x + percent * (end->x - start->x);
+    pos->y = start->y + percent * (end->y - start->y);
+    pos->z = start->z + percent * (end->z - start->z);
+    func_808B3D28_jp(actor, FALSE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3E30_jp.s")
+void Player_actor_ObjCheck_Wade(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3E50_jp.s")
+void Player_actor_BGcheck_Wade(Actor* actor) {
+    func_808B5FFC_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3E70_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3EDC_jp.s")
+void Player_actor_request_proc_index_fromWade(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    if (Player_actor_able_request_proc_index_fromWade_common(actor)) {
+        func_808B3648_jp(actor);
+        Player_actor_request_main_walk_all(game, &player->mainIndexData.wade.endPos, -5.0f, 6, 1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3F34_jp.s")
+s32 Player_actor_Request_Wade(Actor* actor) {
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3F44_jp.s")
+void Player_actor_main_Wade(Actor* actor, Game* game) {
+    if (Player_actor_Request_Wade(actor)) {
+        Player_actor_main_Wade_other_func1(actor, game);
+        Player_actor_Movement_Wade(actor);
+        func_808B61E4_jp(actor, game);
+        Player_actor_CulcAnimation_Wade(actor);
+        func_808B5310_jp(actor);
+        func_808B36F4_jp(actor);
+        Player_actor_ObjCheck_Wade(actor, game);
+        Player_actor_BGcheck_Wade(actor);
+        func_808BF410_jp(actor, game);
+        Player_actor_request_proc_index_fromWade(actor, game);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3FE0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4098_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C41B0_jp.s")
+void Player_actor_settle_main_Wade_snowball(Actor* actor, Game* game) {
+    mDemo_End(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C41D4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4260_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4298_jp.s")
+void Player_actor_Movement_Wade_snowball(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainWade* wade = &player->mainIndexData.wade;
+    xyz_t* start = &wade->startPos;
+    xyz_t* end = &wade->endPos;
+    xyz_t* pos = &actor->world.pos;
+    f32 percent = get_percent_forAccelBrake(wade->timer, 0.0f, 18.0f, 0.59999996f, 17.4f);
+    pos->x = start->x + percent * (end->x - start->x);
+    pos->y = start->y + percent * (end->y - start->y);
+    pos->z = start->z + percent * (end->z - start->z);
+    func_808B3D28_jp(actor, FALSE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4338_jp.s")
+void Player_actor_BGcheck_Wade_snowball(Actor* actor) {
+    func_808B5FFC_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4358_jp.s")
 
@@ -3680,49 +3915,104 @@ void Player_actor_CulcAnimation_Wade(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4588_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4698_jp.s")
+s32 Player_actor_CulcAnimation_Door(Actor* actor, f32* frame) {
+    return func_808B488C_jp(actor, frame);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C46B8_jp.s")
+void Player_actor_Movement_Door(Actor* actor) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_base(&actor->world.pos, &actor->shape.rot.y, &actor->scale,
+                                         actor->world.rot.y, &player->skeletonInfo0);
+    func_808B3D28_jp(actor, FALSE);
+    func_808B34C8_jp(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C470C_jp.s")
+void Player_actor_ObjCheck_Door(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C472C_jp.s")
+void Player_actor_main_Door(Actor* actor, Game* game) {
+    f32 frame;
+    Player_actor_CulcAnimation_Door(actor, &frame);
+    Player_actor_Movement_Door(actor);
+    func_808B61E4_jp(actor, game);
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_Door(actor, game);
+    func_808BF410_jp(actor, game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C479C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4810_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C48B0_jp.s")
+void Player_actor_settle_main_Outdoor(Actor* actor, Game* game) {
+    mDemo_End(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C48D4_jp.s")
+s32 Player_actor_CulcAnimation_Outdoor(Actor* actor, f32* frame) {
+    return func_808B488C_jp(actor, frame);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C48F4_jp.s")
+s32 Player_actor_Movement_Outdoor(Actor* actor, s32 end) {
+    func_808B3458_jp((Player*)actor);
+    func_808B3D28_jp(actor, FALSE);
+    return end;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C492C_jp.s")
+void Player_actor_ObjCheck_Outdoor(Actor* actor, Game* game) {
+    func_808B4E34_jp(actor, game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C494C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C49A4_jp.s")
+void Player_actor_Demo_Outdoor_Demo_ct(Actor* actor) {
+
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C49B0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4A18_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4AA8_jp.s")
+s32 Player_actor_request_main_invade(Game* game, s32 priority) {
+    if (func_808B8874_jp(game, 18, priority)) {
+        func_808B3334_jp((Game_Play*)game, 18, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4AF8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4B24_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4BAC_jp.s")
+void Player_actor_Movement_Invade(Actor* actor) {
+    func_808B3C74_jp(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4BCC_jp.s")
+void Player_actor_CulcAnimation_Invade(Actor* actor) {
+    f32 frame;
+    func_808B488C_jp(actor, &frame);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4BEC_jp.s")
+void Player_actor_ObjCheck_Invade(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4C0C_jp.s")
+void Player_actor_BGcheck_Invade(Actor* actor) {
+    func_808B5FFC_jp(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4C2C_jp.s")
+void Player_actor_main_Invade(Actor* actor, Game* game) {
+    Player_actor_Movement_Invade(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_CulcAnimation_Invade(actor);
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_Invade(actor, game);
+    Player_actor_BGcheck_Invade(actor);
+    func_808BF410_jp(actor, game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4CA0_jp.s")
 
@@ -3730,37 +4020,84 @@ void Player_actor_CulcAnimation_Wade(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4DB4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4E4C_jp.s")
+s32 Player_actor_CulcAnimation_Hold(Actor* actor) {
+    f32 frame;
+    return func_808B488C_jp(actor, &frame);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4E6C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4F18_jp.s")
+void Player_actor_ObjCheck_Hold(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4F38_jp.s")
+void Player_actor_BGcheck_Hold(Actor* actor) {
+    func_808B603C_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4F58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C51E0_jp.s")
+void Player_actor_main_Hold(Actor* actor, Game* game) {
+    Player_actor_Movement_Hold(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_CulcAnimation_Hold(actor);
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_Hold(actor, game);
+    Player_actor_BGcheck_Hold(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromHold(actor, game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5260_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5300_jp.s")
+void Player_actor_settle_main_Push(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C532C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5418_jp.s")
+s32 Player_actor_CulcAnimation_Push(Actor* actor, f32* frame) {
+    return func_808B488C_jp(actor, frame);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5438_jp.s")
+void Player_actor_Movement_Push(Actor* actor) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_base(&actor->world.pos, &actor->shape.rot.y, &actor->scale,
+                                         actor->world.rot.y, &player->skeletonInfo0);
+    Actor_position_moveF(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5480_jp.s")
+void Player_actor_SearchAnimation_Push(Actor* actor, Game* game, f32 frame) {
+    if (!func_808B5698_jp(actor, frame)) {
+        func_808B9594_jp(actor, game, FALSE, FALSE);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C54C8_jp.s")
+void Player_actor_ObjCheck_Push(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C54E8_jp.s")
+void Player_actor_BGcheck_Push(Actor* actor) {
+    func_808B603C_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5508_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5578_jp.s")
+void Player_actor_main_Push(Actor* actor, Game* game) {
+    f32 frame;
+    s32 end = Player_actor_CulcAnimation_Push(actor, &frame);
+    Player_actor_Movement_Push(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_SearchAnimation_Push(actor, game, frame);
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_Push(actor, game);
+    Player_actor_BGcheck_Push(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromPush(actor, game, end);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5618_jp.s")
 
@@ -3768,91 +4105,210 @@ void Player_actor_CulcAnimation_Wade(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5734_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5858_jp.s")
+s32 Player_actor_CulcAnimation_Pull(Actor* actor, f32* frame) {
+    return func_808B488C_jp(actor, frame);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5878_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C59BC_jp.s")
+void Player_actor_SearchAnimation_Pull(Actor* actor, Game* game, f32 frame) {
+    if (!func_808B5698_jp(actor, frame)) {
+        func_808B9594_jp(actor, game, FALSE, FALSE);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5A04_jp.s")
+void Player_actor_ObjCheck_Pull(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5A24_jp.s")
+void Player_actor_BGcheck_Pull(Actor* actor) {
+    func_808B603C_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5A44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5AB4_jp.s")
+void Player_actor_main_Pull(Actor* actor, Game* game) {
+    f32 frame;
+    s32 end = Player_actor_CulcAnimation_Pull(actor, &frame);
+    Player_actor_Movement_Pull(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_SearchAnimation_Pull(actor, game, frame);
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_Pull(actor, game);
+    Player_actor_BGcheck_Pull(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromPull(actor, game, end);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5B54_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5BFC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5D14_jp.s")
+void Player_actor_Movement_Rotate_furniture(Actor* actor) {
+    func_808B3D28_jp(actor, FALSE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5D34_jp.s")
+s32 Player_actor_CulcAnimation_rotate_furniture(Actor* actor) {
+    f32 frame;
+    return func_808B488C_jp(actor, &frame);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5D54_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5DC0_jp.s")
+void Player_actor_ObjCheck_rotate_furniture(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5DE0_jp.s")
+void Player_actor_BGcheck_rotate_furniture(Actor* actor) {
+    func_808B603C_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5E00_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5EB4_jp.s")
+void Player_actor_main_Rotate_furniture(Actor* actor, Game* game) {
+    Player_actor_Movement_Rotate_furniture(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_ChangeAnimationHold_rotate_furniture(actor, game, Player_actor_CulcAnimation_rotate_furniture(actor));
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_rotate_furniture(actor, game);
+    Player_actor_BGcheck_rotate_furniture(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromRotate_furniture(actor, game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5F48_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5FE8_jp.s")
+void Player_actor_settle_main_Open_furniture(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6014_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6104_jp.s")
+s32 Player_actor_CulcAnimation_Open_furniture(Actor* actor, f32* frame) {
+    return func_808B488C_jp(actor, frame);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6124_jp.s")
+void Player_actor_Movement_Open_furniture(Actor* actor) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_base(&actor->world.pos, &actor->shape.rot.y, &actor->scale,
+                                         actor->world.rot.y, &player->skeletonInfo0);
+    func_808B3D28_jp(actor, TRUE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6170_jp.s")
+void Player_actor_SearchAnimation_Open_furniture(Actor* actor, Game* game, f32 frame) {
+    if (!func_808B5698_jp(actor, frame)) {
+        func_808B9594_jp(actor, game, FALSE, FALSE);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C61B8_jp.s")
+void Player_actor_ObjCheck_Open_furniture(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C61D8_jp.s")
+void Player_actor_BGcheck_Open_furniture(Actor* actor) {
+    func_808B603C_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C61F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6258_jp.s")
+void Player_actor_main_Open_furniture(Actor* actor, Game* game) {
+    f32 frame;
+    s32 end = Player_actor_CulcAnimation_Open_furniture(actor, &frame);
+    Player_actor_Movement_Open_furniture(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_SearchAnimation_Open_furniture(actor, game, frame);
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_Open_furniture(actor, game);
+    Player_actor_BGcheck_Open_furniture(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromOpen_furniture(actor, game, end);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C62F8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C638C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C645C_jp.s")
+void Player_actor_settle_main_Wait_open_furniture(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6488_jp.s")
+void Player_actor_Movement_Wait_open_furniture(Actor* actor) {
+    func_808B3D28_jp(actor, FALSE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C64A8_jp.s")
+s32 Player_actor_CulcAnimation_Wait_open_furniture(Actor* actor) {
+    f32 frame;
+    return func_808B488C_jp(actor, &frame);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C64C8_jp.s")
+void Player_actor_ObjCheck_Wait_open_furniture(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C64E8_jp.s")
+void Player_actor_main_Wait_open_furniture(Actor* actor, Game* game) {
+    Player_actor_Movement_Wait_open_furniture(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_CulcAnimation_Wait_open_furniture(actor);
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_Wait_open_furniture(actor, game);
+    func_808BF410_jp(actor, game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6554_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C65F8_jp.s")
+void Player_actor_settle_main_Close_furniture(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6624_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C66F8_jp.s")
+s32 Player_actor_CulcAnimation_Close_furniture(Actor* actor, f32* frame) {
+    return func_808B488C_jp(actor, frame);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6718_jp.s")
+void Player_actor_Movement_Close_furniture(Actor* actor) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_base(&actor->world.pos, &actor->shape.rot.y, &actor->scale,
+                                         actor->world.rot.y, &player->skeletonInfo0);
+    Actor_position_moveF(actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6760_jp.s")
+void Player_actor_SearchAnimation_Close_furniture(Actor* actor, Game* game, f32 frame) {
+    if (!func_808B5698_jp(actor, frame)) {
+        func_808B9594_jp(actor, game, FALSE, FALSE);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C67A8_jp.s")
+void Player_actor_ObjCheck_Close_furniture(Actor* actor, Game* game) {
+    func_808B4DAC_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C67C8_jp.s")
+void Player_actor_BGcheck_Close_furniture(Actor* actor) {
+    func_808B603C_jp(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C67E8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C685C_jp.s")
+void Player_actor_main_Close_furniture(Actor* actor, Game* game) {
+    f32 frame;
+    s32 end = Player_actor_CulcAnimation_Close_furniture(actor, &frame);
+    Player_actor_Movement_Close_furniture(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_SearchAnimation_Close_furniture(actor, game, frame);
+    func_808B5310_jp(actor);
+    func_808B36F4_jp(actor);
+    Player_actor_ObjCheck_Close_furniture(actor, game);
+    Player_actor_BGcheck_Close_furniture(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromClose_furniture(actor, game, end);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C68FC_jp.s")
 
@@ -3864,17 +4320,37 @@ void Player_actor_CulcAnimation_Wade(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6BE8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6C38_jp.s")
+s32 Player_actor_CulcAnimation_Lie_bed(Actor* actor, f32* frame) {
+    return func_808B488C_jp(actor, frame);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6C58_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6C94_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6DCC_jp.s")
+void Player_actor_Movement_Lie_bed(Actor* actor) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_base(&actor->world.pos, &actor->shape.rot.y, &actor->scale,
+                                         actor->world.rot.y, &player->skeletonInfo0);
+    func_808B3D28_jp(actor, FALSE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6E18_jp.s")
+void Player_actor_request_proc_index_fromLie_bed(Game* game, s32 end) {
+    if (end) {
+        Player_actor_request_main_wait_bed(game, 21);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6E40_jp.s")
+void Player_actor_main_Lie_bed(Actor* actor, Game* game) {
+    f32 frame;
+    s32 end = Player_actor_CulcAnimation_Lie_bed(actor, &frame);
+    Player_actor_SearchAnimation_Lie_bed(actor, frame);
+    Player_actor_Movement_Lie_bed(actor);
+    func_808B61E4_jp(actor, game);
+    func_808B36F4_jp(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromLie_bed(game, end);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6EB8_jp.s")
 
@@ -3882,31 +4358,64 @@ void Player_actor_CulcAnimation_Wade(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6F54_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6FE0_jp.s")
+void Player_actor_Movement_Wait_bed(Actor* actor) {
+    func_808B3D28_jp(actor, FALSE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C7000_jp.s")
+s32 Player_actor_CulcAnimation_Wait_bed(Actor* actor) {
+    f32 frame;
+    return func_808B488C_jp(actor, &frame);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C7020_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C71C0_jp.s")
+void Player_actor_main_Wait_bed(Actor* actor, Game* game) {
+    Player_actor_Movement_Wait_bed(actor);
+    func_808B61E4_jp(actor, game);
+    Player_actor_CulcAnimation_Wait_bed(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromWait_bed(actor, game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C721C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C7250_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C72C8_jp.s")
+void Player_actor_settle_main_Roll_bed(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C72F4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C73C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C74B0_jp.s")
+s32 Player_actor_CulcAnimation_Roll_bed(Actor* actor) {
+    f32 frame;
+    return func_808B488C_jp(actor, &frame);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C74D0_jp.s")
+void Player_actor_Movement_Roll_bed(Actor* actor) {
+    Player* player = (Player*)actor;
+    cKF_SkeletonInfo_R_AnimationMove_base(&actor->world.pos, &actor->shape.rot.y, &actor->scale,
+                                         actor->world.rot.y, &player->skeletonInfo0);
+    func_808B3D28_jp(actor, FALSE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C751C_jp.s")
+void Player_actor_request_proc_index_fromRoll_bed(Game* game, s32 end) {
+    if (end) {
+        Player_actor_request_main_wait_bed(game, 26);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C7544_jp.s")
+void Player_actor_main_Roll_bed(Actor* actor, Game* game) {
+    s32 end = Player_actor_CulcAnimation_Roll_bed(actor);
+    Player_actor_Movement_Roll_bed(actor);
+    func_808B61E4_jp(actor, game);
+    func_808B36F4_jp(actor);
+    func_808BF410_jp(actor, game);
+    Player_actor_request_proc_index_fromRoll_bed(game, end);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C75AC_jp.s")
 
