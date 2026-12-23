@@ -3,12 +3,16 @@
 
 #include "ultra64.h"
 #include "unk.h"
+#include "lb_rtc.h"
 #include "m_private_internals.h"
 
 struct Actor;
 
 typedef struct EventSaveInfo {
-    /* 0x00 */ char unk00[0x3C];
+    /* 0x00 */ char unk00[0x2C];
+    /* 0x2C */ lbRTC_time_c brokerEndTime;
+    /* 0x34 */ s32 brokerUsed;
+    /* 0x38 */ char unk38[4];
     /* 0x3C */ u16 brokerItems[3];
     /* 0x42 */ char unk42[6];
     /* 0x48 */ PersonalID_c peddlerSpokenIds[4];

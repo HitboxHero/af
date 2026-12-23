@@ -8,6 +8,31 @@ void aBRS_actor_dt(Actor* thisx, Game_Play* game_play);
 void aBRS_actor_init(Actor* thisx, Game_Play* game_play);
 void aBRS_actor_draw(Actor* thisx, Game_Play* game_play);
 
+#include "m_common_data.h"
+#include "m_field_info.h"
+#include "m_player_lib.h"
+
+#include "m_demo.h"
+#include "m_event.h"
+#include "m_bgm.h"
+#include "code_variables.h"
+#include "overlays/actors/player_actor/m_player.h"
+extern DoorData D_809FF978_jp;
+extern void func_809FEAEC_jp(Actor*, s32);
+extern void func_8007D58C_jp(void);
+extern void func_80081E48_jp(s32);
+extern s32 func_809FF034_jp(Actor*);
+extern void func_809FF330_jp(Actor*, s32);
+extern void func_809FEED4_jp(Actor*, Game_Play*);
+extern void func_809FF3EC_jp(Actor*, Game_Play*);
+extern s32 func_800B5F18_jp(Game_Play*);
+s32 func_809FEF90_jp(Actor* thisx, Game_Play* play);
+void func_809FF0B4_jp(Actor* thisx);
+void func_809FF120_jp(Actor* thisx, Game_Play* play);
+void func_809FF1C8_jp(Actor* thisx, Game_Play* play);
+void func_809FF2C8_jp(Actor* thisx, Game_Play* play);
+void func_809FF2FC_jp(Actor* thisx, Game_Play* play);
+
 #if 0
 ActorProfile BrShop_Profile = {
     /* */ ACTOR_BR_SHOP,
@@ -26,33 +51,132 @@ ActorProfile BrShop_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/aBRS_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/aBRS_actor_dt.s")
+void aBRS_actor_dt(Actor* thisx, Game_Play* play) {
+    BrShop* shop = (BrShop*)thisx;
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable, 8, 23, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->paletteSegmentTable, 9, 64, thisx);
+    common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->shadowSegmentTable, 8, 23, thisx);
+    func_809FEAEC_jp(thisx, FALSE);
+    cKF_SkeletonInfo_R_dt(&shop->keyframe);
+    func_8007D58C_jp();
+    if (common_data.save.eventSaveInfo.brokerUsed >= 3) {
+        func_80081E48_jp(0x3E);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FEAEC_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FECD4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FEED4_jp.s")
+/* Record the outdoor return position before entering the broker tent. */
+void func_809FEED4_jp(Actor* thisx, Game_Play* play) {
+    DoorData* door = &common_data.structureExitDoorData;
+    if (play->unk_1EE3 == 0) {
+        xyz_t pos;
+        door->nextSceneId = common_data.save.sceneNo;
+        door->exitOrientation = 0;
+        door->exitType = 0;
+        door->params = 3;
+        pos.x = thisx->world.pos.x;
+        pos.z = thisx->world.pos.z + 100.0f;
+        pos.y = thisx->world.pos.y;
+        door->exitPos.x = pos.x;
+        door->exitPos.y = pos.y;
+        door->exitPos.z = pos.z;
+        door->fgName = 0x5826;
+        door->wipeType = 1;
+        mBGMPsComp_make_ps_wipe(0x28A);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FEF90_jp.s")
+/* Check the player-facing angle and distance to the tent entrance. */
+s32 func_809FEF90_jp(Actor* thisx, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 result = FALSE;
+    f32 dx, dz;
+    if (player == NULL) {
+        return FALSE;
+    }
+    dx = player->world.pos.x - thisx->world.pos.x;
+    dz = player->world.pos.z - (thisx->world.pos.z + 60.0f);
+    if ((u16)player->shape.rot.y > 0x6000 && (u16)player->shape.rot.y < 0xA000 && dx * dx + dz * dz < 800.0f) {
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF034_jp.s")
+/* Check the broker event and its original closing time. */
+s32 func_809FF034_jp(Actor* thisx) {
+    s32 result = 1;
+    lbRTC_time_c time;
+    BrShop* shop = (BrShop*)thisx;
+    if (func_8007D318_jp(2) != 0) {
+        time = common_data.save.eventSaveInfo.brokerEndTime;
+        if (shop->eventFlag != 1 || lbRTC_IsOverRTC(&time) == 0) {
+            result = 2;
+        }
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF0B4_jp.s")
+void func_809FF0B4_jp(Actor* thisx) {
+    Color_RGBA8 color;
+    mDemo_Set_msg_num(0x7D5);
+    mDemo_Set_talk_display_name(0);
+    mDemo_Set_camera(1);
+    mPlib_Set_able_hand_all_item_in_demo(1);
+    mDemo_Set_ListenAble();
+    color.r = 0x91;
+    color.g = 0x3C;
+    color.b = 0x28;
+    color.a = 0xFF;
+    mDemo_Set_talk_window_color(&color);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF120_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF1C8_jp.s")
+void func_809FF1C8_jp(Actor* thisx, Game_Play* play) {
+    xyz_t pos;
+    if (get_player_actor_withoutCheck((Game_Play*)gamePT)->unk_122C((Game_Play*)gamePT) == thisx) {
+        func_809FEED4_jp(thisx, play);
+        goto_other_scene(play, &D_809FF978_jp, 1);
+    } else if (!func_800B5F18_jp(play)) {
+        if (!func_809FEF90_jp(thisx, play)) {
+            if (func_809FF034_jp(thisx) != 2) {
+                func_809FF330_jp(thisx, 2);
+            }
+        } else {
+            pos.x = thisx->world.pos.x;
+            pos.y = ((Actor*)get_player_actor_withoutCheck(play))->world.pos.y;
+            pos.z = thisx->world.pos.z + 64.0f;
+            mPlib_request_main_door_type1(play, &pos, -0x8000, 1, thisx);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF2C8_jp.s")
+void func_809FF2C8_jp(Actor* thisx, Game_Play* play) {
+    BrShop* shop = (BrShop*)thisx;
+    if (shop->keyframe_state == 1) {
+        func_809FF330_jp(thisx, 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF2FC_jp.s")
+void func_809FF2FC_jp(Actor* thisx, Game_Play* play) {
+    BrShop* shop = (BrShop*)thisx;
+    if (shop->keyframe_state == 1) {
+        func_809FF330_jp(thisx, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF330_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF3EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/aBRS_actor_init.s")
+void aBRS_actor_init(Actor* thisx, Game_Play* play) {
+    mFI_SetFG_common(0xF0F0, thisx->home.pos, 0);
+    func_809FF3EC_jp(thisx, play);
+    thisx->update = func_809FF3EC_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF59C_jp.s")
 
