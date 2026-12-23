@@ -88,7 +88,9 @@ typedef struct Save {
     /* 0x09EA8 */ FieldMakeCombination combinationTable[BLOCK_Z_NUM][BLOCK_X_NUM];
     /* 0x09F18 */ Animal_c animals[ANIMAL_NUM_MAX]; // villagers in town
     /* 0x0EC70 */ AnmPersonalID_c lastRemovedAnimalId;
-    /* 0x0EC7C */ u8 unk_0EC7C[0x110];
+    /* 0x0EC7C */ u8 unk_0EC7C[0xE6];
+    /* 0x0ED62 */ u16 lotteryItems[3];
+    /* 0x0ED68 */ u8 unk_0ED68[0x24];
     /* 0x0ED8C */ u16 kabuDailyPrice[lbRTC_WEEKDAYS_MAX];
     /* 0x0ED9A */ u16 kabuTradeMarket;
     /* 0x0ED9C */ lbRTC_time_c kabuUpdateTime;
