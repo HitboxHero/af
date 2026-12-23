@@ -10,6 +10,7 @@
 #include "libc64/qrand.h"
 #include "m_npc.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+#define delete_effect func_8095E49C_jp
 
 /* GameCube source names retained where native event dispatch and data agree. */
 #define anglingtournament_start func_8095FD80_jp
@@ -533,7 +534,9 @@ void func_8095E404_jp(s32 effect) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095E49C_jp.s")
+void delete_effect(s32 effect) {
+    common_data.clip.unk_090->effect_kill_proc(effect, 0xFFFF);
+}
 
 void func_8095E4CC_jp(s_xyz* out, s32 bx, s32 bz, s32 ux, s32 uz) {
     xyz_t pos;
