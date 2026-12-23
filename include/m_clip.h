@@ -345,7 +345,7 @@ typedef struct Clip {
     /* 0x0C0 */ struct HatumodeClip* hatumodeClip;
     /* 0x0C4 */ struct ShrineClip* shrineClip;
     /* 0x0C8 */ struct TokyosoClip* tokyosoClip;
-    /* 0x0CC */ s8 unk_0CC[4];
+    /* 0x0CC */ void* countdownClip; // CountdownClip, declared in ac_countdown.h
     /* 0x0D0 */ Clip_unk_0D0 unk_0D0; 
     /* 0x0D4 */ struct TotakekePerformanceClip* totakekePerformance;
     /* 0x0D8 */ Clip_unk_0D8* unk_0D8; 
