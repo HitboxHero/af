@@ -29,7 +29,7 @@ typedef struct EventManagerFieldInfo {
 typedef struct EventManagerReservedBlock {
     s32 z;
     s32 x;
-    u8 unk_08[4];
+    s32 exists;
 } EventManagerReservedBlock;
 
 typedef struct Event_Manager {
@@ -44,7 +44,8 @@ typedef struct Event_Manager {
     /* 0x220 */ EventManagerReservedBlock reserved20;
     /* 0x22C */ EventManagerReservedBlock reserved4;
     /* 0x238 */ EventManagerReservedBlock reserved1;
-    /* 0x244 */ u8 unk_244[0x250 - 0x244];
+    /* 0x244 */ s32 skipEventAtWade;
+    /* 0x248 */ u8 unk_248[0x250 - 0x248];
 } Event_Manager; // size = 0x250
 
 #endif

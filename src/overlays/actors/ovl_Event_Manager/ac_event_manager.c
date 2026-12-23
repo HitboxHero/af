@@ -11,6 +11,27 @@
 #include "m_npc.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+/* GameCube source names retained where native event dispatch and data agree. */
+#define anglingtournament_start func_8095FD80_jp
+#define countdown_start func_8095FF3C_jp
+#define countdown_stop func_8096002C_jp
+#define firework_start func_809600C0_jp
+#define flowerviewing_start func_80960280_jp
+#define flowerviewing_stop func_80960370_jp
+#define radiogymnastic_start func_80960404_jp
+#define newyear_start func_80960E40_jp
+#define event_at_oclock func_80961004_jp
+#define anglingtournament_stop func_8095FE70_jp
+#define anglingtournament_in func_8095FEFC_jp
+#define firework_stop func_809601AC_jp
+#define firework_in func_80960240_jp
+#define radiogymnastic_stop func_809604F4_jp
+#define fdrace_start func_80960740_jp
+#define fdrace_stop func_80960808_jp
+#define fdtug_start func_809609C8_jp
+#define newyear_stop func_80960F38_jp
+#define event_at_wade func_80961100_jp
+
 typedef struct EventManagerUnit {
     s32 coord0;
     s32 coord1;
@@ -29,10 +50,26 @@ extern s32 func_8008D3A4_jp(u16, s32, s32, s32, s32, s32);
 
 typedef struct EventManagerControl {
     s32 type;
-    u8 unk_04[0x18 - 4];
+    s32 (*startProc)(Event_Manager*, struct EventManagerControl*);
+    s32 (*stopProc)(Event_Manager*, struct EventManagerControl*);
+    s32 (*inProc)(Event_Manager*, struct EventManagerControl*);
+    s32 (*outProc)(Event_Manager*, struct EventManagerControl*);
+    s32 (*behindProc)(Event_Manager*, struct EventManagerControl*);
     s32 forwardZ;
     s32 forwardX;
 } EventManagerControl;
+
+/* Native event status bits; the same flags are named in the GameCube reference. */
+enum {
+    EVENT_ACTIVE = 1,
+    EVENT_STOP = 2,
+    EVENT_SHOW = 4,
+    EVENT_RUN = 0x10,
+    EVENT_ERROR = 0x20
+};
+typedef char EventManagerControl_size_check[sizeof(EventManagerControl) == 0x20 ? 1 : -1];
+typedef char EventManagerReservedBlock_size_check[sizeof(EventManagerReservedBlock) == 0xC ? 1 : -1];
+typedef char EventManager_size_check[sizeof(Event_Manager) == 0x250 ? 1 : -1];
 
 extern s32 func_80080040_jp(s32);
 extern void func_80080000_jp(s32);
@@ -953,7 +990,21 @@ s32 func_8095F9E8_jp(Event_Manager* manager, EventManagerControl* control) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FA28_jp.s")
+s32 func_8095FA28_jp(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 0x8000)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D608_jp(manager, control, 0xD00F, 0x51);
+    }
+    return result;
+}
 
 s32 func_8095FABC_jp(Event_Manager* manager, EventManagerControl* control) {
     s32 result = 2;
@@ -992,7 +1043,21 @@ s32 func_8095FB70_jp(Event_Manager* manager, EventManagerControl* control) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FBD4_jp.s")
+s32 func_8095FBD4_jp(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 0x8000)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D608_jp(manager, control, 0xD025, 0x51);
+    }
+    return result;
+}
 
 s32 func_8095FC68_jp(Event_Manager* manager, EventManagerControl* control) {
     s32 result = 2;
@@ -1031,9 +1096,30 @@ s32 func_8095FD1C_jp(Event_Manager* manager, EventManagerControl* control) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FD80_jp.s")
+s32 anglingtournament_start(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved8000.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 0x8000)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 0x8000);
+        func_8095DC64_jp(manager, control, 6, 0x8000, 6);
+        func_8095DAD4_jp(manager, control, 5, 0x8000, 5);
+    }
+    return result;
+}
 
-s32 func_8095FE70_jp(Event_Manager* manager, EventManagerControl* control) {
+s32 anglingtournament_stop(Event_Manager* manager, EventManagerControl* control) {
     s32 result = 2;
 
     if (func_80080040_jp(control->type)) {
@@ -1050,7 +1136,7 @@ s32 func_8095FE70_jp(Event_Manager* manager, EventManagerControl* control) {
     return result;
 }
 
-s32 func_8095FEFC_jp(Event_Manager* manager, EventManagerControl* control) {
+s32 anglingtournament_in(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DDE8_jp(Event_Manager*, EventManagerControl*, u8);
     s32 result = func_8095DDE8_jp(manager, control, 0x5);
 
@@ -1063,15 +1149,73 @@ s32 func_8095FEFC_jp(Event_Manager* manager, EventManagerControl* control) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095FF3C_jp.s")
+s32 countdown_start(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved8000.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 0x8000)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 0x8000);
+        func_8095DC64_jp(manager, control, 5, 0x8000, 5);
+        func_8095DC64_jp(manager, control, 6, 0x8000, 6);
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8096002C_jp.s")
+s32 countdown_stop(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 9, 0)) {
+            func_80080000_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D1E0_jp(control, 5);
+        func_8095D1E0_jp(control, 6);
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809600C0_jp.s")
+s32 firework_start(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved8000.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 0x8000)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 0x8000);
+        func_8095DC64_jp(manager, control, 6, 0x8000, 6);
+        func_8095DAD4_jp(manager, control, 5, 0x8000, 5);
+        func_8095E404_jp(0x2B);
+    }
+    return result;
+}
 
 extern void func_8095E49C_jp(s32 eventType);
 
-s32 func_809601AC_jp(Event_Manager* manager, EventManagerControl* control) {
+s32 firework_stop(Event_Manager* manager, EventManagerControl* control) {
     s32 result = 2;
 
     if (func_80080040_jp(control->type)) {
@@ -1089,7 +1233,7 @@ s32 func_809601AC_jp(Event_Manager* manager, EventManagerControl* control) {
     return result;
 }
 
-s32 func_80960240_jp(Event_Manager* manager, EventManagerControl* control) {
+s32 firework_in(Event_Manager* manager, EventManagerControl* control) {
     extern s32 func_8095DFF0_jp(Event_Manager*, EventManagerControl*, u8);
     s32 result = func_8095DFF0_jp(manager, control, 0x5);
 
@@ -1102,13 +1246,70 @@ s32 func_80960240_jp(Event_Manager* manager, EventManagerControl* control) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960280_jp.s")
+s32 flowerviewing_start(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved4.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 4)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 4);
+        func_8095DC64_jp(manager, control, 5, 4, 0x6E);
+        func_8095DC64_jp(manager, control, 6, 4, 0x6F);
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960370_jp.s")
+s32 flowerviewing_stop(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 9, 0)) {
+            func_80080000_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D1E0_jp(control, 0x6E);
+        func_8095D1E0_jp(control, 0x6F);
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960404_jp.s")
+s32 radiogymnastic_start(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved4.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 4)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 4);
+        func_8095DC64_jp(manager, control, 5, 4, 5);
+        func_8095DAD4_jp(manager, control, 4, 4, 4);
+    }
+    return result;
+}
 
-s32 func_809604F4_jp(Event_Manager* manager, EventManagerControl* control) {
+s32 radiogymnastic_stop(Event_Manager* manager, EventManagerControl* control) {
     s32 result = 2;
 
     if (func_80080040_jp(control->type)) {
@@ -1138,7 +1339,28 @@ s32 func_80960580_jp(Event_Manager* manager, EventManagerControl* control) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809605C0_jp.s")
+s32 func_809605C0_jp(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved4.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 4)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 4);
+        func_8095DC64_jp(manager, control, 5, 4, 5);
+        func_8095DAD4_jp(manager, control, 4, 4, 4);
+    }
+    return result;
+}
 
 s32 func_809606B0_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
     s32 result = 2;
@@ -1164,9 +1386,29 @@ s32 func_80960700_jp(Event_Manager* manager, EventManagerControl* control) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960740_jp.s")
+s32 fdrace_start(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved4.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 4)) {
+            func_8095D1E0_jp(control, 5);
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095DA20_jp(manager, control, ACTOR_TOKYOSO_CONTROL);
+    }
+    return result;
+}
 
-s32 func_80960808_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
+s32 fdrace_stop(Event_Manager* manager UNUSED, EventManagerControl* control) {
     s32 result = 2;
 
     if (func_80080040_jp(control->type)) {
@@ -1177,7 +1419,30 @@ s32 func_80960808_jp(Event_Manager* manager UNUSED, EventManagerControl* control
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960858_jp.s")
+s32 func_80960858_jp(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved4.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 4)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 4);
+        func_8095DC64_jp(manager, control, 5, 4, 5);
+        func_8095DC64_jp(manager, control, 6, 4, 6);
+        func_8095DC64_jp(manager, control, 7, 4, 7);
+        func_8095DC64_jp(manager, control, 8, 4, 8);
+    }
+    return result;
+}
 
 s32 func_80960978_jp(Event_Manager* manager UNUSED, EventManagerControl* control) {
     s32 result = 2;
@@ -1190,7 +1455,30 @@ s32 func_80960978_jp(Event_Manager* manager UNUSED, EventManagerControl* control
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809609C8_jp.s")
+s32 fdtug_start(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved4.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 4)) {
+            func_8095D1E0_jp(control, 6);
+            func_8095D1E0_jp(control, 5);
+            func_8095D1E0_jp(control, 8);
+            func_8095D1E0_jp(control, 7);
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095DA20_jp(manager, control, ACTOR_TUNAHIKI);
+    }
+    return result;
+}
 
 s32 func_80960AB4_jp(Event_Manager* manager, EventManagerControl* control) {
     s32 result = 2;
@@ -1206,9 +1494,53 @@ s32 func_80960AB4_jp(Event_Manager* manager, EventManagerControl* control) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960B28_jp.s")
+s32 func_80960B28_jp(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved8000.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 0x8000)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 0x8000);
+        func_8095DC64_jp(manager, control, 5, 0x8000, 5);
+        if (control->type == 0x15) {
+            func_8095E404_jp(0x41);
+        } else {
+            func_8095E404_jp(0x40);
+        }
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960C28_jp.s")
+s32 func_80960C28_jp(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 9, 0)) {
+            func_80080000_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D1E0_jp(control, 5);
+        if (control->type == 0x15) {
+            func_8095E49C_jp(0x41);
+        } else {
+            func_8095E49C_jp(0x40);
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960CCC_jp.s")
 
@@ -1248,9 +1580,31 @@ s32 func_80960E2C_jp(Event_Manager* manager UNUSED, EventManagerControl* control
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960E40_jp.s")
+s32 newyear_start(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 2;
+    if (manager->reserved4.exists == FALSE) {
+        mEv_clear_status(control->type, EVENT_ACTIVE);
+        mEv_set_status(control->type, EVENT_ERROR);
+        return 0;
+    }
+    if (!func_80080040_jp(control->type)) {
+        if (func_8095EC24_jp(manager, control->type, 1, 4)) {
+            func_8007FFC4_jp(control->type);
+            result = 1;
+        } else {
+            result = 0;
+        }
+    }
+    if (result != 0) {
+        func_8095D280_jp(manager, 4);
+        func_8095DC64_jp(manager, control, 6, 4, 6);
+        func_8095DA20_jp(manager, control, ACTOR_HATUMODE_CONTROL);
+        func_8095DAD4_jp(manager, control, 5, 4, 5);
+    }
+    return result;
+}
 
-s32 func_80960F38_jp(Event_Manager* manager, EventManagerControl* control) {
+s32 newyear_stop(Event_Manager* manager, EventManagerControl* control) {
     s32 result = 2;
 
     if (func_80080040_jp(control->type)) {
@@ -1280,9 +1634,60 @@ s32 func_80960FC4_jp(Event_Manager* manager, EventManagerControl* control) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80961004_jp.s")
+s32 event_at_oclock(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = TRUE;
+    if (mEv_check_status(control->type, EVENT_ACTIVE) != FALSE && mEv_check_status(control->type, EVENT_RUN) == FALSE) {
+        if (control->startProc != NULL && (*control->startProc)(manager, control) == 0) {
+            result = FALSE;
+        } else if (mEv_check_status(control->type, EVENT_ERROR) == FALSE) {
+            mEv_set_status(control->type, EVENT_RUN);
+        }
+    } else {
+        if (mEv_check_status(control->type, EVENT_ACTIVE) == FALSE && mEv_check_status(control->type, EVENT_RUN) != FALSE) {
+            if (control->stopProc != NULL && (*control->stopProc)(manager, control) == 0) {
+                result = FALSE;
+            } else {
+                mEv_clear_status(control->type, EVENT_RUN);
+            }
+        }
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80961100_jp.s")
+s32 event_at_wade(Event_Manager* manager, EventManagerControl* control) {
+    s32 result = 0;
+    if (manager->skipEventAtWade) {
+        return FALSE;
+    }
+    if (mEv_check_status(control->type, EVENT_ACTIVE) == FALSE || mEv_check_status(control->type, EVENT_STOP) != FALSE) {
+        if (mEv_check_status(control->type, EVENT_SHOW) != FALSE) {
+            if (control->outProc != NULL && (*control->outProc)(manager, control) == 0) {
+                return FALSE;
+            }
+            mEv_clear_status(control->type, EVENT_SHOW);
+            mEv_clear_status(control->type, EVENT_STOP);
+            if (control->behindProc != NULL) {
+                (*control->behindProc)(manager, control);
+            }
+        }
+    } else {
+        if (mFI_CheckPlayerWade(0) == TRUE && ((Game_Play*)gamePT)->unk_1EE0 == 0) {
+            return FALSE;
+        }
+        if (mEv_check_status(control->type, EVENT_SHOW) == FALSE) {
+            if (control->inProc != NULL) {
+                result = (*control->inProc)(manager, control);
+                if (result == 0) {
+                    return FALSE;
+                }
+            }
+            if (result == 1 && mEv_check_status(control->type, EVENT_ERROR) == FALSE) {
+                mEv_set_status(control->type, EVENT_SHOW);
+            }
+        }
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80961274_jp.s")
 
