@@ -1589,6 +1589,13 @@ void func_8008E5F4_jp(xyz_t playerPos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008E8E0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008E9C4_jp.s")
+/* Exclude any of the four reserved block coordinates. */
+s32 func_8008E9C4_jp(s32 (*blocks)[2], s32 bx, s32 bz) {
+    s32 i;
+    for (i = 0; i < 4; i++, blocks++) {
+        if (bx == (*blocks)[0] && bz == (*blocks)[1]) return FALSE;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008EA5C_jp.s")
