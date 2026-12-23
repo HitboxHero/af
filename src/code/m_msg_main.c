@@ -2,6 +2,7 @@
 #include "m_common_data.h"
 #include "m_controller.h"
 #include "m_land.h"
+#include "m_name_table.h"
 #include "m_string.h"
 #include "sys_matrix.h"
 
@@ -14,6 +15,29 @@
 #include "m_bgm.h"
 #include "libu64/gfxprint.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+/* Native saved mushroom timestamp, corresponding to the GameCube mMsr_time_c. */
+typedef struct NativeMushroomTime {
+    u16 year:12;
+    u16 month:4;
+    u8 day:5;
+    u8 pad0:3;
+    u8 hour:5;
+    u8 pad1:3;
+    u8 hourQuarter:4;
+    u8 active:1;
+    u8 pad2:3;
+} NativeMushroomTime;
+typedef char NativeMushroomTime_size_check[sizeof(NativeMushroomTime) == 6 ? 1 : -1];
+enum { NATIVE_MUSHROOM_SEASON = 15, NATIVE_EVENT_ACTIVE = 1 };
+#define mMsr_Mushtime2Rtc func_800A43C0_jp
+#define mMsr_Rtc2MushTime func_800A4448_jp
+#define mMsr_CheckMushroomDay func_800A44D4_jp
+#define mMsr_GetBlockClearAbleMushroomNum func_800A4614_jp
+extern void func_800A3CF0_jp(u16*, u16, u32*, u16*, u16*, u8);
+extern s32 func_800A4E74_jp(u16*, u8, u8);
+extern void func_800A4FD0_jp(u16*);
+#define mMsr_SetBlockMashroom func_800A50AC_jp
 
 /* Established GameCube source names for corresponding native message functions.
  * Preserve the original N64 linker symbols for assembly callers.
@@ -2177,13 +2201,28 @@ s32 func_800A3B84_jp(u16* items, u32* collision) {
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3C18_jp.s")
+u8 func_800A3C18_jp(u16* items, u32* collision, u16* mask) {
+    u8 count = 0;
+    s32 x, z;
+    if (items != NULL && collision != NULL) {
+        for (z = 0; z < 16; z++, mask++) {
+            for (x = 0; x < 16; x++, items++, collision++) {
+                if (((*mask >> x) & 1) != 1 && *items == 0 && func_80072880_jp(*collision & 0x3F)) {
+                    count++;
+                }
+            }
+        }
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3CF0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3E34_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3F70_jp.s")
+void func_800A3F70_jp(u16* items, u32* collision, u16* selected, u16* mask, u8 count) {
+    func_800A3CF0_jp(items, 0x2511, collision, selected, mask, count);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3FB4_jp.s")
 
@@ -2196,21 +2235,63 @@ s32 func_800A4184_jp(u8* flags, u16 item, s32 bit) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A41BC_jp.s")
+u8 func_800A41BC_jp(u8 flags) {
+    u8 count = 0;
+    s32 bit;
+    for (bit = 0; bit < 5; bit++) {
+        if (((flags >> (bit + 1)) & 1) == 1) {
+            count++;
+        }
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4254_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A43C0_jp.s")
+void mMsr_Mushtime2Rtc(lbRTC_time_c* dst, NativeMushroomTime* src) {
+    dst->year = src->year;
+    dst->month = src->month;
+    dst->day = src->day;
+    dst->hour = src->hour;
+    dst->min = src->hourQuarter * 15;
+    dst->sec = 0;
+    dst->weekday = lbRTC_Week(dst->year, dst->month, dst->day);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4448_jp.s")
+void mMsr_Rtc2MushTime(NativeMushroomTime* dst, lbRTC_time_c* src) {
+    dst->year = src->year;
+    dst->month = src->month;
+    dst->day = src->day;
+    dst->hour = src->hour;
+    dst->hourQuarter = src->min / 15;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A44D4_jp.s")
+s32 mMsr_CheckMushroomDay(void) {
+    if (mEv_check_status(NATIVE_MUSHROOM_SEASON, NATIVE_EVENT_ACTIVE) == TRUE) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4508_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A456C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4614_jp.s")
+u8 mMsr_GetBlockClearAbleMushroomNum(u16* items, u16* deposit, u16* candidates) {
+    u8 count = 0;
+    s32 z, x;
+    if (items != NULL && deposit != NULL && candidates != NULL) {
+        for (z = 0; z < 16; z++, deposit++, candidates++) {
+            for (x = 0; x < 16; x++, items++) {
+                if (*items == ITM_FOOD_MUSHROOM && mFI_GetLineDeposit(deposit, x) == FALSE) {
+                    *candidates |= 1 << x;
+                    count++;
+                }
+            }
+        }
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A46F0_jp.s")
 
@@ -2259,7 +2340,22 @@ u8 func_800A4F38_jp(u16* items) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4FD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A50AC_jp.s")
+void mMsr_SetBlockMashroom(u16* items, u8 count) {
+    s32 selected = (s32)(fqrand() * count);
+    u8 z, x;
+    for (z = 0; z < 16; z++) {
+        for (x = 0; x < 16; x++, items++) {
+            if (func_800A4E74_jp(items, x, z) == TRUE) {
+                if (selected <= 0) {
+                    func_800A4FD0_jp(items);
+                    z = 16;
+                    break;
+                }
+                selected--;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A518C_jp.s")
 
