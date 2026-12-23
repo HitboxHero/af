@@ -1,5 +1,6 @@
 #include "audio.h"
 #include "overlays/actors/ovl_Tools/ac_tools.h"
+#include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 
 typedef struct NpcDrawJointView {
     Actor actor;
@@ -961,6 +962,70 @@ s32 func_8099A5B4_jp(Actor* actor) {
     return active;
 }
 
+/* Native NPC action, animation and hand-item fields observed in these callbacks. */
+typedef struct NpcActionView {
+    Actor actor;
+    u8 unk_174[0x10];
+    s32 animationFrame;
+    s32 animationState;
+    u8 unk_18C[0x59D];
+    u8 unk_729;
+    u8 unk_72A[0x9B];
+    u8 actionIndex;
+    u8 actionStep;
+    u8 unk_7C7[0xD];
+    u8 requestPriority;
+    u8 requestAction;
+    u8 requestType;
+    u8 unk_7D7;
+    u16 requestArgs[6];
+    u8 unk_7E4[0x1B];
+    u8 talkCondition;
+    u8 unk_800[0xC];
+    u32 demoFlags;
+    u8 unk_810[4];
+    u8 unk_814[0x2E];
+    u16 leftHandItem;
+    u8 unk_844[4];
+    Actor* leftHandActor;
+    u8 unk_84C[0xC];
+    u8 rightHandMode;
+    u8 unk_859[7];
+    ToolActor* rightHandActor;
+    u8 unk_864[0xC0];
+    s32 (*talkEndCheck)(Actor*, Game_Play*);
+    u8 unk_928[3];
+    u8 unk_92B;
+} NpcActionView;
+
+extern void func_80999508_jp(NpcActionView*, u8);
+extern void func_8099B0E4_jp(NpcActionView*, u8);
+extern void func_8099B4AC_jp(NpcActionView*, u8);
+extern void func_8099B85C_jp(NpcActionView*, u8);
+extern s32 func_8099A9DC_jp(NpcActionView*);
+extern void func_80998C10_jp(NpcActionView*);
+extern void func_8099AA38_jp(NpcActionView*);
+extern u8 D_809A2CBB_jp[];
+extern u8 D_809A2CF8_jp[];
+extern void (*D_809A2C48_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2C54_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2C60_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2C6C_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2C80_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2C9C_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2CC4_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2CEC_jp[])(NpcActionView*, Game_Play*);
+void func_8099BEC4_jp(NpcActionView* npc, u8 step);
+extern s32 func_8099BEF8_jp(NpcActionView*);
+extern void (*D_809A2CFC_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2D08_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2D18_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2D1C_jp[])(NpcActionView*, Game_Play*);
+extern void (*D_809A2D28_jp[])(NpcActionView*, Game_Play*);
+extern u8 D_809A2D14_jp[];
+extern u16* func_8008A410_jp(s32, s32);
+void func_8099C1C4_jp(NpcActionView* npc, u8 step);
+
 typedef struct NpcTimerTestView {
     u8 unk_000[0x188];
     s32 state;
@@ -1059,21 +1124,54 @@ void func_8099B030_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B25C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B2B0_jp.s")
+void func_8099B2B0_jp(NpcActionView* npc, Game_Play* play) {
+    D_809A2C48_jp[npc->actionStep](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B2E4_jp.s")
+void func_8099B2E4_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    u8 step = 0;
+    if (npc->actionIndex == 9) npc->demoFlags = 0x33F;
+    else npc->demoFlags = 0;
+    if (npc->talkCondition == 2) step = 2;
+    else {
+        if (npc->unk_92B != 0) step = 1;
+        npc->talkCondition = 2;
+    }
+    func_8099B0E4_jp(npc, step);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B358_jp.s")
+void func_8099B358_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2C54_jp[index](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B388_jp.s")
+void func_8099B388_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    npc->actionStep = 0;
+    func_80999508_jp(npc, 0x11);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B3B0_jp.s")
+void func_8099B3B0_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2C60_jp[index](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B3E0_jp.s")
+void func_8099B3E0_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (!func_8099A9DC_jp(npc) && common_data.clip.toolClip != NULL) {
+        if (common_data.clip.toolClip->aTOL_chg_request_mode_proc(&npc->actor, npc->rightHandActor, 2) == TRUE) {
+            npc->rightHandMode = 0;
+            npc->rightHandActor = NULL;
+            npc->actionStep = 0xFF;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B450_jp.s")
+void func_8099B450_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    npc->actionStep = 0;
+    npc->unk_729 = 0;
+    func_80999508_jp(npc, 0x12);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B47C_jp.s")
+void func_8099B47C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2C6C_jp[index](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B4AC_jp.s")
 
@@ -1081,13 +1179,32 @@ void func_8099B030_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B5A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B614_jp.s")
+void func_8099B614_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1 && &npc->actor == common_data.clip.handoverClip->master) {
+        common_data.clip.handoverClip->change_mode(&npc->actor, 2);
+        func_8099B4AC_jp(npc, 3);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B674_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B6C4_jp.s")
+void func_8099B6C4_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1 && &npc->actor == common_data.clip.handoverClip->master) {
+        common_data.clip.handoverClip->change_mode(&npc->actor, 2);
+        func_80998180_jp((NpcStateClearView*)npc);
+        func_8099B4AC_jp(npc, 6);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B72C_jp.s")
+void func_8099B72C_jp(NpcActionView* npc, Game_Play* play) {
+    if (npc->talkEndCheck(&npc->actor, play) == TRUE) {
+        func_80998C10_jp(npc);
+        npc->actionStep = 0xFF;
+    } else {
+        func_80998B28_jp(&npc->actor);
+        D_809A2C80_jp[npc->actionStep](npc, play);
+    }
+}
 
 typedef struct NpcActionFlagView {
     u8 unk_000[0x7C9];
@@ -1100,27 +1217,68 @@ void func_8099B7B4_jp(NpcActionFlagView* actor, struct Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B7C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B82C_jp.s")
+void func_8099B82C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2C9C_jp[index](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B85C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B970_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B9D0_jp.s")
+void func_8099B9D0_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1) {
+        Actor* item = common_data.clip.handoverClip->change_master(&npc->actor);
+        if (item != NULL) {
+            common_data.clip.handoverClip->change_mode(&npc->actor, 4);
+            npc->leftHandActor = item;
+            npc->leftHandItem = common_data.clip.handoverClip->item;
+            func_8099B85C_jp(npc, 2);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BA60_jp.s")
+void func_8099BA60_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1) {
+        common_data.clip.handoverClip->change_mode(&npc->actor, common_data.clip.handoverClip->after_mode);
+        func_8099B85C_jp(npc, D_809A2CBB_jp[common_data.clip.handoverClip->after_mode]);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BAC8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BBC8_jp.s")
+void func_8099BBC8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1) {
+        func_80998180_jp((NpcStateClearView*)npc);
+        func_8099AA38_jp(npc);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BC04_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BCB8_jp.s")
+void func_8099BCB8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1) {
+        common_data.clip.handoverClip->change_mode(&npc->actor, 2);
+        common_data.clip.handoverClip->after_mode = 7;
+        func_8099B85C_jp(npc, 8);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BD1C_jp.s")
+void func_8099BD1C_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1) {
+        common_data.clip.handoverClip->change_mode(&npc->actor, 8);
+        func_8099B85C_jp(npc, 3);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BD70_jp.s")
+void func_8099BD70_jp(NpcActionView* npc, Game_Play* play) {
+    if (npc->talkEndCheck(&npc->actor, play) == TRUE) {
+        func_80998C10_jp(npc);
+        npc->actionStep = 0xFF;
+    } else {
+        func_80998B28_jp(&npc->actor);
+        D_809A2CC4_jp[npc->actionStep](npc, play);
+    }
+}
 
 void func_8099BDF8_jp(NpcActionFlagView* actor, struct Game_Play* play) {
     actor->unk_7C9 = 1;
@@ -1128,47 +1286,112 @@ void func_8099BDF8_jp(NpcActionFlagView* actor, struct Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BE0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BE94_jp.s")
+void func_8099BE94_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2CEC_jp[index](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BEC4_jp.s")
+void func_8099BEC4_jp(NpcActionView* npc, u8 step) {
+    npc->actionStep = step;
+    func_80999508_jp(npc, D_809A2CF8_jp[step]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BEF8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BF74_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C020_jp.s")
+void func_8099C020_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1) {
+        switch (common_data.clip.handoverClip->after_mode) {
+            case 7:
+                common_data.clip.handoverClip->change_mode(&npc->actor, 7);
+                func_8099BEC4_jp(npc, 2);
+                break;
+            case 9:
+                func_8099BEF8_jp(npc);
+                break;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C0A4_jp.s")
+void func_8099C0A4_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationState == 1) {
+        func_80998180_jp((NpcStateClearView*)npc);
+        func_8099BEF8_jp(npc);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C0E0_jp.s")
+void func_8099C0E0_jp(NpcActionView* npc, Game_Play* play) {
+    if (npc->talkEndCheck(&npc->actor, play) == TRUE) {
+        func_80998C10_jp(npc);
+        npc->actionStep = 0xFF;
+    } else {
+        D_809A2CFC_jp[npc->actionStep](npc, play);
+    }
+}
 
 void func_8099C154_jp(NpcActionFlagView* actor, struct Game_Play* play) {
     actor->unk_7C9 = 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C168_jp.s")
+void func_8099C168_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    npc->demoFlags = 0x3EB;
+    func_8099BEC4_jp(npc, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C194_jp.s")
+void func_8099C194_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2D08_jp[index](npc, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C1C4_jp.s")
+void func_8099C1C4_jp(NpcActionView* npc, u8 step) {
+    npc->actionStep = step;
+    func_80999508_jp(npc, D_809A2D14_jp[step]);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C1F8_jp.s")
+void func_8099C1F8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    if (npc->animationFrame >= 18) {
+        if (npc->leftHandActor != NULL) {
+            func_80998180_jp((NpcStateClearView*)npc);
+        } else if (npc->animationState == 1 && func_8099BEF8_jp(npc) == TRUE) {
+            common_data.clip.handoverClip->change_mode(&npc->actor, 10);
+            common_data.clip.handoverClip->after_mode = 7;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C28C_jp.s")
+void func_8099C28C_jp(NpcActionView* npc, Game_Play* play) {
+    if (npc->talkEndCheck(&npc->actor, play) == TRUE) {
+        func_80998C10_jp(npc);
+        npc->actionStep = 0xFF;
+    } else {
+        D_809A2D18_jp[npc->actionStep](npc, play);
+    }
+}
 
 void func_8099C300_jp(NpcActionFlagView* actor, struct Game_Play* play) {
     actor->unk_7C9 = 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C314_jp.s")
+void func_8099C314_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    npc->demoFlags = 0x3EB;
+    common_data.clip.handoverClip->change_mode(&npc->actor, 9);
+    func_8099C1C4_jp(npc, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C360_jp.s")
+void func_8099C360_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2D1C_jp[index](npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C390_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C3F4_jp.s")
+void func_8099C3F4_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    npc->demoFlags = 0xFFFFFFFFU;
+    npc->actionStep = 0;
+    func_80999508_jp(npc, 0x29);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C424_jp.s")
+void func_8099C424_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+    D_809A2D28_jp[index](npc, play);
+}
 
 typedef struct NpcCallback_7D0 {
     u8 unk_000[0x7D0];
@@ -1181,11 +1404,25 @@ void func_8099C454_jp(NpcCallback_7D0* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C478_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C578_jp.s")
+s32 func_8099C578_jp(NpcActionView* npc, u8 priority, u8 action, u8 type, u8* args) {
+    s32 result = FALSE;
+    if (priority >= npc->requestPriority) {
+        npc->requestPriority = priority;
+        npc->requestAction = action;
+        npc->requestType = type;
+        if (args != NULL) mem_copy((u8*)npc->requestArgs, args, sizeof(npc->requestArgs));
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C5F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C670_jp.s")
+void func_8099C670_jp(u16 item) {
+    u16* items = func_8008A410_jp(3, 8);
+    items[0] = item;
+    items[1] = item;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C6A0_jp.s")
 
