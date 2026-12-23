@@ -22,7 +22,8 @@ typedef struct MessageWindow {
     /* 0x00C */ MessageDataHeader* messageData;
     /* 0x010 */ UNK_TYPE1 unk_010[0x10];
     /* 0x020 */ struct Actor* speaker;
-    /* 0x024 */ UNK_TYPE1 unk_024[0x14];
+    /* 0x024 */ UNK_TYPE1 unk_024[0x10];
+    /* 0x034 */ s32 showContinueButton;
     /* 0x038 */ char freeString[20][10];
     /* 0x100 */ char itemString[5][10];
     /* 0x132 */ char mailString[0x44];
@@ -31,25 +32,28 @@ typedef struct MessageWindow {
     /* 0x192 */ UNK_TYPE1 unk_192[0x1A];
     /* 0x1AC */ s32 displayLine;
     /* 0x1B0 */ Choice choiceWindow;
-    /* 0x26C */ UNK_TYPE1 unk_26C[6];
+    /* 0x26C */ UNK_TYPE1 unk_26C[4];
+    /* 0x270 */ u16 endTimer;
     /* 0x272 */ s16 voiceParam;
     /* 0x274 */ s32 voiceData;
     /* 0x278 */ u8 voiceCode;
-    /* 0x279 */ UNK_TYPE1 unk_279[3];
+    /* 0x279 */ s8 hideChoiceWindowTimer;
+    /* 0x27A */ UNK_TYPE1 unk_27A[2];
     /* 0x27C */ s32 voiceSpec;
     /* 0x280 */ u8 freeStringColor[3];
     /* 0x283 */ UNK_TYPE1 unk_283[9];
     /* 0x28C */ u32 flags;
-    /* 0x290 */ UNK_TYPE1 unk_290[4];
+    /* 0x290 */ f32 timer;
     /* 0x294 */ f32 cursorTimer;
     /* 0x298 */ UNK_TYPE1 unk_298[4];
     /* 0x29C */ s32 startCursor;
     /* 0x2A0 */ s32 savedCursor;
-    /* 0x2A4 */ UNK_TYPE1 unk_2A4[8];
+    /* 0x2A4 */ f32 windowScale;
+    /* 0x2A8 */ f32 textScale;
     /* 0x2AC */ s32 requestedMainIndex;
     /* 0x2B0 */ s32 requestedPriority;
     /* 0x2B4 */ s32 mainIndex;
-    /* 0x2B8 */ UNK_TYPE1 unk_2B8[4];
+    /* 0x2B8 */ s32 drawFlag;
     /* 0x2BC */ s32 advancePending;
     /* 0x2C0 */ s32 advanceEnabled;
     /* 0x2C4 */ s32 messageId;
@@ -64,7 +68,7 @@ typedef struct MessageWindow {
     /* 0x2E4 */ u32 requestData1;
     /* 0x2E8 */ s32 requestShowName;
     /* 0x2EC */ Color_RGBA8 requestColor;
-} MessageWindow; // size >= 0x2C4
+} MessageWindow; // size = 0x2F0
 
 MessageWindow* mMsg_Get_base_window_p(void);
 // void func_8009D200_jp();
@@ -192,7 +196,7 @@ s32 mMsg_CopyItem(MessageWindow*, s32, char*, s32, s32);
 // void func_8009FC5C_jp();
 // void func_8009FCB8_jp();
 // void func_8009FCE0_jp();
-void mMsg_sound_spec_change_voice(UNK_PTR arg0);
+s32 mMsg_sound_spec_change_voice(UNK_PTR arg0);
 // void func_8009FD80_jp();
 // void func_8009FDA0_jp();
 // void func_8009FDF8_jp();
