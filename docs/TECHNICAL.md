@@ -74,9 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
-On December 23, 2026, the verified Japanese build of [`ebc6ada9ac51fc49890f586a21a5a2a22a29648e`](https://github.com/HitboxHero/af/commit/ebc6ada9ac51fc49890f586a21a5a2a22a29648e) on `ai-decomp` matched **823,384 / 2,515,744 code bytes**. The generated report gives 32.7292%, which the README badge rounds to 32.73%.
+On December 23, 2026, the verified Japanese build of [`8782e1cd8863c28cbd1e42fe056448a5d2865c83`](https://github.com/HitboxHero/af/commit/8782e1cd8863c28cbd1e42fe056448a5d2865c83) on `ai-decomp` matched **830,196 / 2,515,744 code bytes**. The generated report gives 33.0000%, which the README badge rounds to 33.00%.
 
-To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/npc-arbitration-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
+To reproduce the snapshot after building that revision, run `python3 -m mapfile_parser objdiff_report build/room-field-report.json --version jp` and read `matched_code`, `total_code`, and `matched_code_percent` under `measures`.
 
 
 ### Independent matching audit
