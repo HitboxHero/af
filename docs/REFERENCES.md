@@ -125,3 +125,15 @@ For later optional features, the existing [Enhanced Edition roadmap](ENHANCED_ED
 - The maintainer reports approximately 19,500 matched bank strings of roughly 20,000, including non-dialogue banks. This denominator and a matching relationship are not evidence that every line is correct or rendered correctly, and are not comparable to our native binary code percentage. Reported completed work includes expanding option labels, proportional text, item names to 16 characters, NPC names to eight and default Latin input. The eight-character claim is for NPCs, **not** proof of expanded town/player-name save storage.
 - The pinned README still identifies GC-style keyboard, extended mail save storage, longer catchphrases, larger-than-1 KiB message entries, text spacing and remaining hardcoded regional strings as unfinished. The linked repo contains a patch but no verified gameplay release is established here; no patch, assets, ROM, or dialogue data were retrieved or adopted.
 - Treat as a supplementary source-only research reference, not an authority over original N64 matching. Review actual implementation, provenance and licensing before reuse. Compare the choice capacity, glyph geometry, and regional time/date handling selectively when localization scope reopens. Explicitly test Nook's tutorial letter submission, delivery and completion plus save/reload and longer-mail bounds using disposable save files before English 1.0. A report of save stability is not a substitute for these checks. Do not alter the original user's save or Controller Pak.
+
+
+### Additional community matching source references (December 24, 2026)
+
+Source-only investigation of public forks identified 16 pinned useful branches. The private inventory verifies 147 source and metadata blobs (CC0 licenses present) and identifies 130 missing candidate functions / 28,132 native bytes. These are **candidates, not matched progress**. Each must be adapted to native layouts and independently checked; do not import binary assets or patches.
+
+- [AngheloAlf board_ovl](https://github.com/AngheloAlf/af/tree/e94c5e76fdea163f91d65b031e25995f4c3b3d20): bulletin-board input/rendering, not a replacement keyboard; nonmatching/non-equivalent fallbacks remain.
+- [hensldm mflash](https://github.com/hensldm/af/tree/0c7f78161b5c842b3df9b749911ba2f394c5d0e4): native Flash routines, some explicitly incomplete.
+- [ellie-fisher shop](https://github.com/ellie-fisher/af/tree/d14d1c568f36bf6161444e95cd568170a357cae4): original shop actor.
+- [Kelebek1 quest manager](https://github.com/Kelebek1/af/tree/f2b66aeb): original quest routines.
+- [kuchenmitsahne random-field overlay](https://github.com/kuchenmitsahne/af/tree/657f0ed1): field generation overlay.
+- Other actor references include inspectredc indoor, igloo and Douzou; some declare non-equivalence. Use established names where supported, never count until the original N64 binary and strict C-body evidence verify.
