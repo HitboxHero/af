@@ -37,3 +37,6 @@ For a new entry, record source module and stable original function address/symbo
 
 
 - **Quest wait IDO frames (Dec 24):** The community reconstruction of `aQMgr_actor_move_talk_sub_demo_order_wait` and `aQMgr_actor_move_talk_sub_item_player_wait` contains one unused local each. Removing either independently altered original linked instructions; retain the tested matching declarations until surrounding wait-state data flow or earlier original-source evidence explains the frame layout. These are not semantic variables or proof of original source spelling.
+
+
+- **Event-animation linear interpolation IDO frame (Dec 24):** The pinned community candidate for `evw_anime_colreg_linear` has an unused three-word local array. Removing it independently changed native instructions; retain the matching declaration until genuine source/data-flow evidence resolves the layout. The original fixed 50-keyframe scratch capacity is preserved; do not enlarge or add validation in the stock matching branch. Quest handover flag routine `func_80955E88_jp` remains unmatched following a typed clip candidate (native storage and semantics identified; scheduling mismatch to investigate).
