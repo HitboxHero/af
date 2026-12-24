@@ -1,26 +1,182 @@
 #include "global.h"
+#include "m_common_data.h"
+#include "m_name_table.h"
+#include "m_field_make.h"
+#include "m_snowman.h"
+#include "lb_rtc.h"
+#include "m_event.h"
+#include "m_all_grow.h"
+#include "game.h"
+#include "6E3240.h"
+#include "libc64/qrand.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB07C0_jp.s")
+typedef struct DumpGrowInfo {
+    s32 blockX, blockZ, utX, utZ;
+    u16* blockData;
+} DumpGrowInfo;
+s32 func_80AB41FC_jp(lbRTC_time_c*, lbRTC_time_c*);
+void func_80AB43CC_jp(DumpGrowInfo*);
+extern s32 D_80AB52E4_jp[10];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB07E0_jp.s")
+extern void func_800A3CF0_jp(u16*, u16, u32*, u16*, u16*, u8);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB07F4_jp.s")
+typedef struct GrowInfo {
+    /* 0x00 */ Foreground* around[4];
+    /* 0x10 */ s32 checkPlant;
+    /* 0x14 */ s32 pastDays;
+    /* 0x18 */ s32 flowerTime;
+    /* 0x1C */ s32 spoilKabu;
+    /* 0x20 */ s32 blockX;
+    /* 0x24 */ s32 blockZ;
+    /* 0x28 */ s32 utX;
+    /* 0x2C */ s32 utZ;
+    /* 0x30 */ s32 depositedItem;
+    /* 0x34 */ s32 moneyTreeCount;
+    /* 0x38 */ u8 fossilRecord;
+    /* 0x39 */ u8 unk_39[3];
+    /* 0x3C */ s32 fossilNum;
+    /* 0x40 */ u8 honeycombRecord;
+    /* 0x41 */ u8 furnitureRecord;
+    /* 0x42 */ u8 moneyStoneFound;
+    /* 0x43 */ u8 unk_43;
+} GrowInfo; // size = 0x44
+
+typedef char GrowInfo_size_check[(sizeof(GrowInfo) == 0x44) ? 1 : -1];
+typedef char GrowInfo_pastDays_offset[((u32)&((GrowInfo*)0)->pastDays == 0x14) ? 1 : -1];
+typedef char GrowInfo_honeycomb_offset[((u32)&((GrowInfo*)0)->honeycombRecord == 0x40) ? 1 : -1];
+
+s32 func_80AB0A3C_jp(u16*, s32);
+s32 func_80AB0B58_jp(u16*, GrowInfo*, s32, s32);
+void func_80AB0F6C_jp(u16*, s32, s32);
+s32 func_80AB0FA8_jp(u16*, GrowInfo*, s32, s32, s32, s32);
+typedef s32 (*GrowthTreeProc)(u16);
+extern GrowthTreeProc D_80AB5208_jp[7];
+extern u16 D_80AB5224_jp[12];
+s32 func_80AB13F0_jp(u8*, u16, u16, s32);
+s32 func_80AB1334_jp(u16*, GrowInfo*);
+typedef struct CarpBlockInfo {
+    u8 signboardInBlock : 1;
+    u8 carpAlreadyExists : 1;
+    u8 villagerHouseInBlock : 1;
+    u8 signboardCount : 5;
+} CarpBlockInfo;
+typedef struct CarpInfo {
+    CarpBlockInfo blockFlags[30];
+    u8 signboardBlocks;
+    u8 carpBlocks;
+    u8 villagerHouseBlocks;
+} CarpInfo;
+typedef char CarpInfo_size_check[(sizeof(CarpInfo) == 0x21) ? 1 : -1];
+extern u16 B_80AB5340_jp[16];
+extern u8 B_80AB5360_jp[30];
+extern s32 func_800A4184_jp(u8*, u16, s32);
+extern u8 func_800A41BC_jp(u8);
+void func_80AB1574_jp(s32, u16);
+void func_80AB1800_jp(Foreground*, u8*, u8*);
+u8 func_80AB19D4_jp(u16*);
+u16 func_80AB1A88_jp(u16);
+void func_80AB1AA4_jp(u16*, u8);
+void func_80AB1F00_jp(u16*, u16*, s32*, s32*);
+s32 func_80AB218C_jp(lbRTC_time_c*);
+void func_80AB2210_jp(CarpBlockInfo*, u16*);
+void func_80AB2314_jp(CarpInfo*, Foreground*);
+void func_80AB23F4_jp(u16*, s32);
+void func_80AB248C_jp(u16*, s32, s32);
+void func_80AB2510_jp(CarpInfo*, Foreground*);
+void func_80AB2958_jp(CarpInfo*, Foreground*, s32);
+void func_80AB2C6C_jp(CarpInfo*, Foreground*);
+void func_80AB2CE8_jp(Foreground*);
+void func_80AB31E0_jp(u16*, s32, s32);
+void func_80AB36A4_jp(u16*, s32, s32, s32, s32, s32, s32);
+void func_80AB3774_jp(u16*, u16*, s32, s32);
+typedef s32 (*GrowthCancelProc)(u16);
+extern GrowthCancelProc D_80AB52B4_jp[10];
+extern s8 D_80AB51D0_jp[10][4];
+
+/* GameCube mAGrw_ClearGrowInfo */
+void func_80AB07C0_jp(GrowInfo* info) {
+    bzero(info, sizeof(GrowInfo));
+}
+
+/* GameCube mAGrw_GetTreeGrowCond */
+u8 func_80AB07E0_jp(s32 x, s32 z) {
+    return (x ^ z) & 1;
+}
+
+/* GameCube mAGrw_ClearAroundBlockInfo */
+void func_80AB07F4_jp(GrowInfo* info) {
+    s32 i;
+    Foreground** block = info->around;
+    for (i = 0; i < 4; i++, block++) {
+        *block = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0810_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB08EC_jp.s")
+/* GameCube mAGrw_get_pastDays */
+u8 func_80AB08EC_jp(lbRTC_time_c* now, lbRTC_time_c* lastGrowTime) {
+    lbRTC_time_c temp;
+    s32 pastDays;
+    lbRTC_TimeCopy(&temp, lastGrowTime);
+    for (pastDays = 0; pastDays < 6; pastDays++) {
+        if (lbRTC_IsOverTime(now, &temp) == 1) {
+            break;
+        }
+        lbRTC_Add_DD(&temp, 1);
+    }
+    return pastDays;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0970_jp.s")
+/* GameCube mAGrw_CheckSpoilKabuTime */
+s32 func_80AB0970_jp(lbRTC_time_c* growTime, lbRTC_time_c* now) {
+    lbRTC_time_c temp;
+    s32 days = 0;
+    s32 spoil = FALSE;
+
+    lbRTC_TimeCopy(&temp, growTime);
+    if (temp.weekday != 0 && temp.weekday < 7) {
+        days = 7 - temp.weekday;
+    }
+    lbRTC_Add_DD(&temp, days);
+    if (lbRTC_IsOverTime(&temp, now) == 1) {
+        spoil = TRUE;
+    }
+    return spoil;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB09EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0A3C_jp.s")
+/* GameCube aAGrw_GrowFlower; native includes seasonal withering. */
+s32 func_80AB0A3C_jp(u16* item, s32 winter) {
+    s32 result = FALSE;
+    if (*item >= 0x83C && *item < 0x84E) {
+        result = TRUE;
+        if (!winter) {
+            if (*item < 0x845) {
+                *item += 9;
+            }
+        } else {
+            if (*item >= 0x845) {
+                *item -= 9;
+            }
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0A90_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0AC4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0AF8_jp.s")
+/* GameCube mAGrw_GetLeftUt */
+void func_80AB0AF8_jp(u16** output, u16* item, Foreground* around, s32 x, s32 z) {
+    if (x > 0) {
+        *output = item - 1;
+    } else if (around != NULL) {
+        *output = &around->items[z][UT_X_NUM - 1];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0B28_jp.s")
 
@@ -40,39 +196,158 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0F2C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0F6C_jp.s")
+/* GameCube mAGrw_GrowTree_sub */
+void func_80AB0F6C_jp(u16* item, s32 checkPlant, s32 pastDays) {
+    *item = bg_item_fg_sub_tree_grow(*item, pastDays - 1, checkPlant);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0FA8_jp.s")
+/* GameCube mAGrw_GrowTree */
+s32 func_80AB0FA8_jp(u16* item, GrowInfo* info, s32 utX, s32 utZ, s32 checkPlant, s32 pastDays) {
+    s32 result = FALSE;
+    if ((*item >= 0x800 && *item < 0x83C) || (*item >= 0x84F && *item < 0x854)) {
+        s32 i;
+        if (func_80AB0B58_jp(item, info, utX, utZ) == TRUE) {
+            for (i = 0; i < 7; i++) {
+                if (D_80AB5208_jp[i](*item) == TRUE) {
+                    func_80AB0F6C_jp(item, checkPlant, pastDays);
+                    break;
+                }
+            }
+        }
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB106C_jp.s")
+/* GameCube mAGrw_GrowPlant_First */
+s32 func_80AB106C_jp(u16* item, GrowInfo* info) {
+    s32 result = FALSE;
+    if (((*item & 0xF000) >> 12) == 0 && ((*item & 0x800) >> 11) == 1) {
+        if (info->checkPlant != -1) {
+            result = func_80AB0A3C_jp(item, info->flowerTime);
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB10D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1240_jp.s")
+/* GameCube mAGrw_MeltSnowman */
+s32 func_80AB1240_jp(u16* item, GrowInfo* info) {
+    return mSN_MeltSnowman(item, info->pastDays);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1264_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1334_jp.s")
+/* Native: Spoiled turnip check */
+s32 func_80AB1334_jp(u16* item, GrowInfo* growInfo) {
+    s32 res = 0;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1398_jp.s")
+    if (((*item & 0xF000) >> 12) == 2 &&
+        ((*item & 0x0F00) >> 8) == 15) {
+        if (growInfo != 0) {
+            if (growInfo->spoilKabu == 1) {
+                *item = 0x2F03;
+            }
+        } else {
+            *item = 0x2F03;
+        }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB13C4_jp.s")
+        res = 1;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB13F0_jp.s")
+    return res;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB142C_jp.s")
+s32 func_80AB1398_jp(u16* item, GrowInfo* info UNUSED) {
+    s32 result = FALSE;
+    if (*item == 0x2F03) {
+        *item = 0;
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1468_jp.s")
+/* GameCube mAGrw_ClearShineGround */
+s32 func_80AB13C4_jp(u16* item, GrowInfo* info UNUSED) {
+    s32 result = FALSE;
+    if (*item == 0x5C) {
+        *item = 0;
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB14A4_jp.s")
+s32 func_80AB13F0_jp(u8* record, u16 item, u16 target, s32 blockIndex) {
+    s32 result = FALSE;
+    if (item == target) {
+        *record |= 1 << blockIndex;
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB150C_jp.s")
+/* GameCube mAGrw_RecordHoneycombTree */
+s32 func_80AB142C_jp(u16* item, GrowInfo* info) {
+    return func_80AB13F0_jp(&info->honeycombRecord, *item, 0x5E, info->blockX);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB153C_jp.s")
+/* GameCube mAGrw_RecordFtrTree */
+s32 func_80AB1468_jp(u16* item, GrowInfo* info) {
+    return func_80AB13F0_jp(&info->furnitureRecord, *item, 0x5F, info->blockX);
+}
+
+/* Native: Fossil record */
+s32 func_80AB14A4_jp(u16* item, GrowInfo* growInfo) {
+    s32 res = 0;
+
+    if (growInfo->depositedItem == 1) {
+        res = func_800A4184_jp(&growInfo->fossilRecord,
+                               *item, growInfo->blockX);
+
+        if (res == 1) {
+            growInfo->fossilNum++;
+        }
+    }
+
+    return res;
+}
+
+/* GameCube mAGrw_CountMoneyTree */
+s32 func_80AB150C_jp(u16* item, GrowInfo* info) {
+    s32 result = FALSE;
+    if (*item == 0x69) {
+        info->moneyTreeCount++;
+        result = TRUE;
+    }
+    return result;
+}
+
+/* GameCube mAGrw_CheckMoneyStone */
+s32 func_80AB153C_jp(u16* item, GrowInfo* info) {
+    s32 result = FALSE;
+    if ((*item >= 0x6A && *item < 0x6F) || *item == 0x6F) {
+        info->moneyStoneFound = TRUE;
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1574_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1680_jp.s")
+/* GameCube mAGrw_SetHoneycombTree */
+void func_80AB1680_jp(u8 honeycombRecord) {
+    s32 blockNum = func_800A41BC_jp(honeycombRecord);
+    s32 i;
+
+    if (blockNum < 5) {
+        for (i = 0; i < 5; i++) {
+            if (((honeycombRecord >> (i + 1)) & 1) == 0) {
+                func_80AB1574_jp(i, 0x005E);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB16F4_jp.s")
 
@@ -80,39 +355,238 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB18D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB19D4_jp.s")
+/* GameCube mAGrw_CountNormalStone */
+u8 func_80AB19D4_jp(u16* blockItems) {
+    u8 normalStone = 0;
+    s32 i;
+
+    if (blockItems != 0) {
+        for (i = 0; i < 256; i++) {
+            if (*blockItems >= 0x0063 &&
+                *blockItems <= 0x0067) {
+                normalStone++;
+            }
+
+            blockItems++;
+        }
+    }
+
+    return normalStone;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1A88_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1AA4_jp.s")
+/* GameCube mAGrw_SetMoneyStoneBlock */
+void func_80AB1AA4_jp(u16* items, u8 candidateNum) {
+    s32 selected = (s32)(fqrand() * candidateNum);
+    s32 i;
+
+    for (i = 0; i < 256; i++) {
+        if (*items >= 0x0063 && *items <= 0x0067) {
+            if (selected <= 0) {
+                *items = func_80AB1A88_jp(*items);
+                break;
+            } else {
+                selected--;
+            }
+        }
+
+        items++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1B4C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1C60_jp.s")
+/* GameCube mAGrw_SetTree0Info */
+void func_80AB1C60_jp(u16* tree0Info, u16* items) {
+    s32 z;
+    s32 x;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1DCC_jp.s")
+    bzero(tree0Info, 16 * sizeof(u16));
+
+    for (z = 0; z < 16; z++) {
+        for (x = 0; x < 16; x++) {
+            if (*items == 0x0800 ||
+                *items == 0x0805 ||
+                *items == 0x080D ||
+                *items == 0x0815 ||
+                *items == 0x081D ||
+                *items == 0x0825 ||
+                *items == 0x082D ||
+                *items == 0x0832 ||
+                *items == 0x0837 ||
+                *items == 0x084F) {
+                *tree0Info |= 1 << x;
+            }
+
+            items++;
+        }
+
+        tree0Info++;
+    }
+}
+
+/* GameCube mAGrw_ResetTree0Info */
+void func_80AB1DCC_jp(u16* tree0Info, u8* normalTrees,
+                      u8* otherTrees, u16* items) {
+    s32 z;
+    s32 x;
+
+    for (z = 0; z < 16; z++) {
+        for (x = 0; x < 16; x++) {
+            if (((*tree0Info >> x) & 1) == 1) {
+                if (*items == 0x084E) {
+                    *tree0Info &= ~(1 << x);
+                } else if (*items >= 0x0800 &&
+                           *items < 0x0805) {
+                    (*normalTrees)++;
+                } else if (*items != 0) {
+                    (*otherTrees)++;
+                }
+            }
+
+            items++;
+        }
+
+        tree0Info++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1F00_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2014_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB218C_jp.s")
+/* GameCube mAGrw_CheckCarpTime */
+s32 func_80AB218C_jp(lbRTC_time_c* time) {
+    s32 carpType = 0;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2210_jp.s")
+    if (mEv_check_schedule(0x18) == 1) {
+        carpType = 1;
+    } else if ((time->month == 4 && time->day >= 29) ||
+               (time->month == 5 && time->day <= 5)) {
+        carpType = 2;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2314_jp.s")
+    return carpType;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB23F4_jp.s")
+/* GameCube mAGrw_SetCarpBlockInfo */
+void func_80AB2210_jp(CarpBlockInfo* blockInfo, u16* items) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB248C_jp.s")
+    for (i = 0; i < 256; i++) {
+        if (*items >= 0x5810 && *items <= 0x5824) {
+            blockInfo->signboardInBlock = 1;
+            blockInfo->signboardCount++;
+        } else if (*items == 0x5839) {
+            blockInfo->carpAlreadyExists = 1;
+        } else if (*items >= 0x5000 && *items < 0x50DA) {
+            blockInfo->villagerHouseInBlock = 1;
+        }
+
+        items++;
+    }
+}
+
+/* GameCube mAGrw_SetCarpInfo */
+void func_80AB2314_jp(CarpInfo* carpInfo, Foreground* fgBlock) {
+    CarpBlockInfo* blockInfo = carpInfo->blockFlags;
+    s32 i;
+
+    for (i = 0; i < 30; i++) {
+        func_80AB2210_jp(blockInfo, fgBlock->items[0]);
+
+        if (blockInfo->carpAlreadyExists == 1) {
+            carpInfo->carpBlocks++;
+            blockInfo->signboardInBlock = 0;
+        } else if (blockInfo->signboardInBlock == 1) {
+            carpInfo->signboardBlocks++;
+        }
+
+        if (blockInfo->villagerHouseInBlock == 1) {
+            carpInfo->villagerHouseBlocks++;
+        }
+
+        blockInfo++;
+        fgBlock++;
+    }
+}
+
+/* GameCube mAGrw_SetCarpBlock */
+void func_80AB23F4_jp(u16* items, s32 signboardCount) {
+    s32 selected;
+    s32 i;
+
+    if (signboardCount > 0 && items != 0) {
+        selected = (s32)(fqrand() * signboardCount);
+
+        for (i = 0; i < 256; i++) {
+            if (*items >= 0x5810 && *items <= 0x5824) {
+                if (selected <= 0) {
+                    *items = 0x5839;
+                    break;
+                } else {
+                    selected--;
+                }
+            }
+
+            items++;
+        }
+    }
+}
+
+/* GameCube mAGrw_ClearCarpBlock */
+void func_80AB248C_jp(u16* items, s32 blockX, s32 blockZ) {
+    s32 i;
+
+    for (i = 0; i < 256; i++) {
+        if (*items == 0x5839) {
+            *items = mFM_GetReseveName(blockX, blockZ);
+        }
+
+        items++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2510_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2958_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2C6C_jp.s")
+/* GameCube mAGrw_SetEnoughCarp */
+void func_80AB2C6C_jp(CarpInfo* carpInfo, Foreground* fgBlock) {
+    s32 count;
+    s32 signboardBlocks;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2CE8_jp.s")
+    func_80AB2510_jp(carpInfo, fgBlock);
+
+    if (carpInfo->signboardBlocks > 3 &&
+        carpInfo->carpBlocks < 5) {
+        count = 5 - carpInfo->carpBlocks;
+        signboardBlocks = carpInfo->signboardBlocks - 3;
+
+        if (count > signboardBlocks) {
+            count = signboardBlocks;
+        }
+
+        if (count > 0) {
+            func_80AB2958_jp(carpInfo, fgBlock, count);
+        }
+    }
+}
+
+/* GameCube mAGrw_ClearAllCarp */
+void func_80AB2CE8_jp(Foreground* fgBlock) {
+    s32 bz;
+    s32 bx;
+
+    for (bz = 0; bz < 6; bz++) {
+        for (bx = 0; bx < 5; bx++) {
+            func_80AB248C_jp(fgBlock->items[0],
+                             bx + 1, bz + 1);
+            fgBlock++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2D6C_jp.s")
 
@@ -126,25 +600,104 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3370_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB34EC_jp.s")
+/* GameCube mAGrw_CheckCancel22 */
+s32 func_80AB34EC_jp(u16 item) {
+    if (item == 7 || item == 0xC || item == 0xE) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3520_jp.s")
+/* GameCube mAGrw_CheckCancel36 */
+s32 func_80AB3520_jp(u16 item) {
+    if (((item & 0xF000) >> 12) == 5) {
+        if ((item >= 0x5810 && item < 0x5825) || (item >= 0x5000 && item < 0x50DB) || item == 0x5829 || item == 0x580C) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3584_jp.s")
+/* GameCube mAGrw_CheckCancelLeft45 */
+s32 func_80AB3584_jp(u16 item) {
+    if (((item & 0xF000) >> 12) == 5) {
+        if (item == 0x5800 || item == 0x5802) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB35C4_jp.s")
+/* GameCube mAGrw_CheckCancelRight45 */
+s32 func_80AB35C4_jp(u16 item) {
+    if (((item & 0xF000) >> 12) == 5) {
+        if (item == 0x5801 || item == 0x5803) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3604_jp.s")
+/* GameCube mAGrw_CheckCancel46 */
+s32 func_80AB3604_jp(u16 item) {
+    if (item == 0x5808 || item == 0x5804) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3630_jp.s")
+s32 func_80AB3630_jp(u16 item) {
+    if (item == 0x5843) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3654_jp.s")
+/* GameCube mAGrw_CheckCancel57 */
+s32 func_80AB3654_jp(u16 item) {
+    if (item == 0x5805) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3678_jp.s")
+/* GameCube mAGrw_CheckCancel68 */
+s32 func_80AB3678_jp(u16 item) {
+    if (item == 0x5806 || item == 0x5807) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB36A4_jp.s")
+/* GameCube mAGrw_SetCancelOn */
+void func_80AB36A4_jp(u16* cancel, s32 baseX, s32 baseZ, s32 startX, s32 endX, s32 startZ, s32 endZ) {
+    s32 z;
+    s32 x;
+    for (z = startZ; z <= endZ; z++) {
+        for (x = startX; x <= endX; x++) {
+            func_80AB31E0_jp(cancel, baseX + x, baseZ + z);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3774_jp.s")
+/* GameCube mAGrw_SetblockCancelUtInfo */
+void func_80AB3774_jp(u16* cancel, u16* items, s32 baseX, s32 baseZ) {
+    s32 proc;
+    s32 z;
+    s32 x;
+    for (z = 0; z < UT_Z_NUM; z++) {
+        for (x = 0; x < UT_X_NUM; x++) {
+            for (proc = 0; proc < 10; proc++) {
+                if (D_80AB52B4_jp[proc](*items) == TRUE) {
+                    func_80AB36A4_jp(cancel, baseX + x, baseZ + z, D_80AB51D0_jp[proc][0], D_80AB51D0_jp[proc][1],
+                                     D_80AB51D0_jp[proc][2], D_80AB51D0_jp[proc][3]);
+                    break;
+                }
+            }
+            items++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3884_jp.s")
 
@@ -154,13 +707,19 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3BF4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3D30_jp.s")
+void func_80AB3D30_jp(u16* items, u16 item, u32* collision, u16* selected, u16* mask, u8 count) {
+    func_800A3CF0_jp(items, item, collision, selected, mask, count);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3D64_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3F20_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB40A8_jp.s")
+void func_80AB40A8_jp(u16* items, s32 count) {
+    for (; count != 0; count--, items++) {
+        func_80AB1334_jp(items, NULL);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB40F0_jp.s")
 
@@ -170,9 +729,24 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB43CC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB44A0_jp.s")
+/* GameCube mAGrw_ClearDump */
+void func_80AB44A0_jp(DumpGrowInfo* dump, lbRTC_time_c* growTime, lbRTC_time_c* nowTime) {
+    if (func_80AB41FC_jp(growTime, nowTime) == TRUE && dump->blockData != NULL) {
+        func_80AB43CC_jp(dump);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB44EC_jp.s")
+/* GameCube mAGrw_GetSetItemDump */
+u16 func_80AB44EC_jp(void) {
+    u16 item = 0;
+    s32 category = D_80AB52E4_jp[(s32)(fqrand() * 10.0f)];
+    if (category == 5) {
+        mSP_RandomUmbSelect(&item, 1);
+    } else {
+        mSP_SelectRandomItem_New(NULL, &item, 1, NULL, 0, category, 8);
+    }
+    return item;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB457C_jp.s")
 
