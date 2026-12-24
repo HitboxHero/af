@@ -25,7 +25,7 @@
 #define mPlib_Get_unable_wade func_800B21E0_jp
 
 #define mPlib_Set_able_force_speak_label func_800B2244_jp
-#define mPlib_Clear_able_force_speak_label func_800B2284_jp
+#define mPlib_Reset_able_force_speak_label func_800B2284_jp
 #define mPlib_request_main_hold_type1 func_800B24F8_jp
 #define mPlib_request_main_recieve_wait_type1 func_800B255C_jp
 #define mPlib_request_main_give_type1 func_800B25F4_jp
@@ -512,7 +512,7 @@ void mPlib_Set_able_force_speak_label(Actor* label) {
     }
 }
 
-void mPlib_Clear_able_force_speak_label(void) {
+void mPlib_Reset_able_force_speak_label(void) {
     mPlib_Set_able_force_speak_label(NULL);
 }
 
