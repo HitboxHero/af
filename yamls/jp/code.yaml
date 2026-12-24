@@ -31,6 +31,7 @@
       - [0x69F0B0, c, code/m_demo]
       - [0x6A0DE0, c, code/6A0DE0]
       - [0x6A1DE0, asm, code/6A1DE0]
+      - [0x6A3340, c, code/6A3340]
       - [0x6A5B00, c, code/6A5B00]
       - [0x6A6C40, asm, code/6A6C40]
       - [0x6A6E80, c, code/m_fbdemo]
