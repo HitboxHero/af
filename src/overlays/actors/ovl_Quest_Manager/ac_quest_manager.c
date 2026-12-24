@@ -39,6 +39,9 @@ extern void func_8009E9F8_jp(MessageWindow*);
 #define aQMgr_actor_move_talk_sub_item_wait_end func_80956A24_jp
 #define aQMgr_actor_move_talk_sub_item_player_wait func_80956AC0_jp
 
+#define aQMgr_actor_check_fin_item func_809553C0_jp
+#define aQMgr_talk_common_set_npc_takeout func_80955DD8_jp
+#define aQMgr_actor_check_limit_and_clear_quest func_8095619C_jp
 extern Anmmem_c* D_809571A8_jp;
 extern s32 D_809571B0_jp;
 void func_8009D1A8_jp(Actor* actor);
@@ -55,13 +58,13 @@ void func_80955658_jp(u16* data);
 extern QuestTalkCallback D_80957A50_jp[];
 void func_80956E4C_jp(Quest_Manager* manager, u8 step);
 s32 func_80955D8C_jp(void);
-s32 func_80955DD8_jp(u16 messageId, Quest_Manager* manager);
+s32 aQMgr_talk_common_set_npc_takeout(u16 item);
 s32 func_80955E88_jp(void);
 s32 func_8009E94C_jp(MessageWindow* window);
 
 
-s32 func_809553C0_jp(QuestContest* contest);
-s32 func_8095619C_jp(QuestContest* contest);
+s32 aQMgr_actor_check_fin_item(QuestBase* questInfo, Animal_c* animal);
+void aQMgr_actor_check_limit_and_clear_quest(QuestContest* contest);
 s32 aQMgr_actor_check_flower(QuestContest* contest, s32 arg1, s32 arg2);
 s32 func_809564F0_jp(QuestContest* contest, u8 category);
 extern void (*D_80957A34_jp[])(QuestRegistration* registration);
@@ -80,7 +83,7 @@ extern void (*D_80957AA0_jp[])(QuestRegistration*);
 extern void func_80955468_jp(Quest_Manager*, s32*, QuestBase*, s32);
 extern s32 func_8009D274_jp(MessageWindow*);
 extern void func_8009E9E8_jp(MessageWindow*);
-s32 func_809553C0_jp(QuestContest* contest);
+s32 aQMgr_actor_check_fin_item(QuestBase* questInfo, Animal_c* animal);
 s32 func_80955408_jp(Quest_Manager* manager, s32 start);
 void func_80955990_jp(Quest_Manager* manager);
 void func_80955AAC_jp(Quest_Manager* manager);
@@ -90,7 +93,7 @@ s32 aQMgr_actor_get_my_msg(s32 base, s32 looks);
 s32 func_80955BFC_jp(QuestTarget* target, s32 category);
 s32 func_80955C14_jp(Quest_Manager* manager);
 s32 func_80955D4C_jp(Quest_Manager* manager);
-s32 func_80955DD8_jp(u16 messageId, Quest_Manager* manager);
+s32 aQMgr_talk_common_set_npc_takeout(u16 item);
 void func_8095613C_jp(Quest_Manager* manager, QuestRegistration* registration);
 s32 func_809567C0_jp(Quest_Manager* manager);
 s32 func_8095687C_jp(Quest_Manager* manager);
@@ -261,7 +264,16 @@ void aQMgr_actor_clear_regist(QuestRegistration* regist, s32 count) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809553C0_jp.s")
+s32 aQMgr_actor_check_fin_item(QuestBase* questInfo, UNUSED Animal_c* animal) {
+    QuestContest* contest = (QuestContest*)questInfo;
+    u16 requestedItem = contest->requestedItem;
+    PrivateInfo* privateInfo = common_data.privateInfo;
+    s32 result = FALSE;
+    if (mPr_GetPossessionItemIdx(privateInfo, requestedItem) != -1) {
+        result = TRUE;
+    }
+    return result;
+}
 
 s32 func_80955408_jp(Quest_Manager* manager, s32 start) {
     QuestRegistration* registration = &manager->registrations[start];
@@ -526,15 +538,21 @@ s32 func_80955D8C_jp(void) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955DD8_jp.s")
+s32 aQMgr_talk_common_set_npc_takeout(u16 item) {
+    mDemo_Set_OrderValue(DEMO_ORDER_NPC0, 1, 2);
+    mDemo_Set_OrderValue(DEMO_ORDER_NPC1, 0, item);
+    mDemo_Set_OrderValue(DEMO_ORDER_NPC1, 1, 7);
+    mDemo_Set_OrderValue(DEMO_ORDER_NPC1, 2, 0);
+    return TRUE;
+}
 
 s32 func_80955E38_jp(Quest_Manager* manager) {
-    func_80955DD8_jp(manager->target.item, manager);
+    aQMgr_talk_common_set_npc_takeout(manager->target.item);
     return TRUE;
 }
 
 s32 func_80955E60_jp(Quest_Manager* manager) {
-    func_80955DD8_jp(manager->target.reward, manager);
+    aQMgr_talk_common_set_npc_takeout(manager->target.reward);
     return TRUE;
 }
 
@@ -618,17 +636,21 @@ void func_8095613C_jp(Quest_Manager* manager, QuestRegistration* registration) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095619C_jp.s")
-
-s32 func_809561D4_jp(Quest_Manager* manager, QuestRegistration* registration) {
-    return func_8095619C_jp((QuestContest*)registration->questInfo);
+void aQMgr_actor_check_limit_and_clear_quest(QuestContest* contest) {
+    if (func_800BAAA4_jp(&contest->base) == TRUE) {
+        mQst_ClearContest(contest);
+    }
 }
 
-s32 func_809561F8_jp(QuestContest* contest) {
+void func_809561D4_jp(UNUSED Quest_Manager* manager, QuestRegistration* registration) {
+    aQMgr_actor_check_limit_and_clear_quest((QuestContest*)registration->questInfo);
+}
+
+s32 func_809561F8_jp(QuestContest* contest, Animal_c* animal) {
     s32 unused;
     s32 result = FALSE;
     if (contest->base.progress == TRUE) {
-        if (func_809553C0_jp(contest) == TRUE) {
+        if (aQMgr_actor_check_fin_item(&contest->base, animal) == TRUE) {
             result = TRUE;
         }
     }
