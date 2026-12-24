@@ -1,6 +1,6 @@
 import unittest
 
-from verify_decomp_delta import merge_removed_fallbacks, removed_fallback_paths
+from verify_decomp_delta import merge_removed_fallbacks, merge_seed_paths, removed_fallback_paths
 
 
 class FallbackDeltaTests(unittest.TestCase):
@@ -22,6 +22,10 @@ class FallbackDeltaTests(unittest.TestCase):
         main = '-#pragma GLOBAL_ASM("prior.s")'
         split = '-#pragma GLOBAL_ASM("split.s")'
         self.assertEqual(merge_removed_fallbacks(main, split), ["prior.s", "split.s"])
+
+    def test_seeded_split_includes_initial_matches_without_double_count(self):
+        self.assertEqual(merge_seed_paths(["prior.s", "seed.s"], ["seed.s", "seed2.s"]),
+                         ["prior.s", "seed.s", "seed2.s"])
 
     def test_split_baseline_does_not_double_count(self):
         main = '-#pragma GLOBAL_ASM("same.s")'

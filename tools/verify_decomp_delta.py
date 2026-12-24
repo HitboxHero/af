@@ -24,15 +24,32 @@ def removed_fallback_paths(diff):
     return [path for path in removed if path not in added]
 
 
-# Explicit, independently verified zero-credit extraction baselines. A newly
+# Explicit, independently verified extraction baselines. A newly
 # split C unit did not exist in old source diffs, so an aggregate audit from
 # before its split must additionally compare the unit against its full-ASM
-# fallback baseline. No existing check or progress calculation is relaxed.
+# fallback baseline. Seeded splits require their initial C bodies to be audited
+# explicitly as well. No existing check or progress calculation is relaxed.
 SPLIT_BASELINES = (
     ("5f6b9d570d1a4c51bdde4c84d7af59b1adad9df7", "src/code/6D9D80.c"),
     ("c820845f91e2a72f0d5ea9ceaf4c687a0836342e", "src/code/m_player_lib.c"),
     ("48b09d9790b058b93dcd94f95f90b34deaea80c7", "src/code/sys_math3d.c"),
+    ("17ab16e692d2f20726f276e338b86bdab74ecaf5", "src/code/m_collision_bg.c"),
 )
+
+
+# These native switch bodies were required to build the newly split unit:
+# the original sparse jump table could not be handled by asm-processor.
+# The split adds C for just these two functions, not the other fallbacks.
+SPLIT_SEEDS = {
+    "17ab16e692d2f20726f276e338b86bdab74ecaf5": (
+        "asm/jp/nonmatchings/code/m_collision_bg/func_80072880_jp.s",
+        "asm/jp/nonmatchings/code/m_collision_bg/func_800728B4_jp.s",
+    ),
+}
+
+
+def merge_seed_paths(removed, seeds):
+    return list(dict.fromkeys([*removed, *seeds]))
 
 
 def merge_removed_fallbacks(*diffs):
@@ -51,14 +68,16 @@ def audit(base):
         ["git", "diff", "--no-ext-diff", base, "--", "src"], text=True
     )
     supplemental_diffs = []
+    seed_paths = []
     for split, unit in SPLIT_BASELINES:
         if is_ancestor(base, split) and base != split:
             if not is_ancestor(split, "HEAD"):
                 raise RuntimeError(f"Missing verified split baseline {split}")
+            seed_paths.extend(SPLIT_SEEDS.get(split, ()))
             supplemental_diffs.append(subprocess.check_output(
                 ["git", "diff", "--no-ext-diff", split, "--", unit], text=True
             ))
-    removed = merge_removed_fallbacks(diff, *supplemental_diffs)
+    removed = merge_seed_paths(merge_removed_fallbacks(diff, *supplemental_diffs), seed_paths)
     nm = subprocess.check_output(
         ["mips-linux-gnu-nm", "-S", "build/animalforest-jp.elf"], text=True
     )
