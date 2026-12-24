@@ -323,7 +323,43 @@ void func_8009DA1C_jp(MessageWindow* window, s32 slot, char* dst) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_Set_mail_str.s")
+void mMsg_Set_mail_str(UNK_PTR arg0, s32 slot, char* str, s32 len) {
+    MessageWindow* window = arg0;
+    if (slot >= 0 && slot < 1 && str != NULL) {
+        s32 src, dst, rows, width;
+        u8* dst_p;
+        u8* src_p;
+        if (len > 0x44) len = 0x44;
+        dst = 0;
+        dst_p = (u8*)window->mailString + slot * 0x44;
+        src_p = (u8*)str;
+        rows = 0;
+        width = 0;
+        for (src = 0; src < len; src++) {
+            u8 c = *src_p++;
+            width++;
+            if (c == 0xCD) {
+                rows++;
+                *dst_p++ = c;
+                dst++;
+                width = 0;
+                if (dst >= 0x44 || rows > 4) break;
+            } else {
+                *dst_p++ = c;
+                dst++;
+                if (dst >= 0x44) break;
+                else if (width >= 16) {
+                    rows++;
+                    *dst_p++ = 0xCD;
+                    dst++;
+                    width = 0;
+                    if (dst >= 0x44 || rows > 4) break;
+                }
+            }
+        }
+        for (; dst < 0x44; dst++) *dst_p++ = 0x20;
+    }
+}
 
 void func_8009DBA4_jp(MessageWindow* window, s32 messageId) {
     window->messageId = messageId;
@@ -861,7 +897,24 @@ s32 mMsg_CopyFree(MessageWindow* window, s32 slot, char* data, s32 idx, s32 len)
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009F2EC_jp.s")
+extern u8 D_80107B78_jp[][3];
+extern char D_80107B88_jp[6];
+
+s32 func_8009F2EC_jp(char* data, s32* cursor, s32 len, char* str, s32 color) {
+    s32 strLen = mMsg_Get_Length_String(str, 10);
+    s32 newLen;
+    s32 initial = *cursor;
+    u8* rgb = D_80107B78_jp[color];
+
+    D_80107B88_jp[2] = rgb[0];
+    D_80107B88_jp[3] = rgb[1];
+    D_80107B88_jp[4] = rgb[2];
+    D_80107B88_jp[5] = strLen;
+    newLen = func_8009EA2C_jp(data, initial + 6, initial, len, 0);
+    func_8009EB44_jp(data + initial, D_80107B88_jp, 6);
+    *cursor += 6;
+    return newLen;
+}
 
 s32 mMsg_CopyDetermination(MessageWindow* window, char* data, s32 idx, s32 len) {
     s32 commandLen = func_800903A8_jp(data, idx);
