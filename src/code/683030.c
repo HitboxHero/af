@@ -1,4 +1,297 @@
 #include "global.h"
+#include "src/overlays/gamestates/ovl_play/m_play.h"
+#include "m_field_info.h"
+#include "m_common_data.h"
+#include "sys_math3d.h"
+#include "m_lib.h"
+#include "sys_math_atan.h"
+#include "libc64/math64.h"
+#include "libc/math.h"
+
+/* Native camera mode data. The unknown members remain untyped until the
+ * remaining camera setup and update functions have been reconstructed. */
+typedef union CameraMainData {
+    struct {
+        xyz_t startingCenterPos;
+        f32 startingDistance;
+        s_xyz startingDirection;
+        xyz_t goalCenterPos;
+        f32 goalDistance;
+        s_xyz goalDirection;
+        f32 goalDelta;
+        f32 accelerationDelta;
+        f32 brakingDelta;
+        f32 nowDelta;
+    } demo;
+    struct {
+        u32 flags;
+        s32 lastIndoorDistanceAdditionIdx;
+        s32 lastIndoorDirectionAdditionIdx;
+        s32 morphCounter;
+    } normal;
+    struct {
+        f32 timer;
+        xyz_t startPos;
+        xyz_t goalPos;
+        f32 goalTime;
+    } wade;
+    struct {
+        struct Actor* speaker;
+        struct Actor* listener;
+        xyz_t listenerPos;
+        f32 cullTimer;
+        u32 flags;
+        xyz_t goalCenterPos;
+    } talk;
+    struct {
+        s32 type;
+        f32 cullTimer;
+    } item;
+    struct {
+        xyz_t centerPos;
+        xyz_t eyePos;
+        f32 fovY;
+        s32 morphCounter;
+        f32 near;
+        f32 far;
+    } lock;
+    struct {
+        u32 flags;
+        s32 morphCounter;
+        xyz_t centerPos;
+    } door;
+    struct {
+        xyz_t centerPos;
+        s_xyz angle;
+        f32 distance;
+        s32 morphCounter;
+        s32 mode;
+        f32 cullTimer;
+    } simple;
+    struct {
+        struct Actor* speaker;
+        struct Actor* listener;
+        f32 centerRatio;
+        f32 cullTimer;
+        s16 angleX;
+        s16 angleY;
+        f32 distance;
+    } custTalk;
+    struct {
+        xyz_t startingCenterPos;
+        xyz_t startingEyePos;
+        xyz_t goalCenterPos;
+        xyz_t goalEyePos;
+        f32 slope0;
+        f32 slope1;
+        u32 flags;
+        s32 nowDelta;
+        s32 maxDelta;
+    } inter;
+    u8 unk[0x50];
+} CameraMainData;
+
+typedef struct CameraRequestTalk {
+    struct Actor* speaker;
+    struct Actor* listener;
+    xyz_t listenerPos;
+    u32 flags;
+} CameraRequestTalk;
+
+typedef union CameraRequestData {
+    struct {
+        xyz_t startingCenterPos;
+        f32 startingDistance;
+        s_xyz startingDirection;
+        xyz_t goalCenterPos;
+        f32 goalDistance;
+        s_xyz goalDirection;
+        f32 goalDelta;
+        f32 accelerationDelta;
+        f32 brakingDelta;
+    } demo;
+    struct {
+        struct Actor* speaker;
+        struct Actor* listener;
+    } staffRoll;
+    struct {
+        xyz_t position;
+        s32 flags;
+    } normal;
+    struct {
+        xyz_t goalPos;
+        f32 goalTime;
+    } wade;
+    CameraRequestTalk talk;
+    struct {
+        s32 type;
+    } item;
+    struct {
+        struct Actor* doorActor;
+        u32 flags;
+    } door;
+    struct {
+        xyz_t centerPos;
+        xyz_t eyePos;
+        f32 fovY;
+        s32 morphCounter;
+        f32 near;
+        f32 far;
+    } lock;
+    struct {
+        xyz_t centerPos;
+        s_xyz angle;
+        f32 distance;
+        s32 morphCounter;
+        s32 mode;
+    } simple;
+    struct {
+        struct Actor* speaker;
+        struct Actor* listener;
+        f32 centerRatio;
+        s16 angleX;
+        s16 angleY;
+        f32 distance;
+    } custTalk;
+    struct {
+        xyz_t startingCenterPos;
+        xyz_t startingEyePos;
+        xyz_t goalCenterPos;
+        xyz_t goalEyePos;
+        f32 slope0;
+        f32 slope1;
+        u32 flags;
+        s32 morphCounter;
+    } inter;
+    u8 unk[0x48];
+} CameraRequestData;
+
+typedef struct NativeCamera2 {
+    /* 0x000 */ xyz_t eye;
+    /* 0x00C */ xyz_t center;
+    /* 0x018 */ xyz_t up;
+    /* 0x024 */ f32 fovY;
+    /* 0x028 */ f32 aspectRatio;
+    /* 0x02C */ f32 near;
+    /* 0x030 */ f32 far;
+    /* 0x034 */ f32 scale;
+    /* 0x038 */ s_xyz direction;
+    /* 0x03E */ s_xyz directionVelocity;
+    /* 0x044 */ xyz_t movementVelocity;
+    /* 0x050 */ f32 focusDistance;
+    /* 0x054 */ f32 focusDistanceVelocity;
+    /* 0x058 */ s32 indoorDistanceAdditionIdx;
+    /* 0x05C */ s32 indoorDirectionAdditionIdx;
+    /* 0x060 */ s32 nowMainIndex;
+    /* 0x064 */ s32 lastMainIndex;
+    /* 0x068 */ s32 requestedMainIndex;
+    /* 0x06C */ s32 requestedMainIndexPriority;
+    /* 0x070 */ s32 requestedMainIndexFlag;
+    /* 0x074 */ u8 unk74[4];
+    /* 0x078 */ CameraMainData mainData;
+    /* 0x0C8 */ CameraRequestData requestData;
+    /* 0x110 */ xyz_t micPos;
+    /* 0x11C */ u32 flags;
+    /* 0x120 */ xyz_t offsetEye;
+    /* 0x12C */ xyz_t offsetCenter;
+} NativeCamera2; // size = 0x138
+
+
+/* Local typed view over the original 0x138-byte camera object;
+ * keep the shared opaque declaration until IDO BSS ordering is resolved. */
+#define CAMERA(play) ((NativeCamera2*)&(play)->camera)
+
+typedef char NativeCamera_size_check[(sizeof(NativeCamera2) == 0x138) ? 1 : -1];
+typedef char NativeCamera_main_offset[(offsetof(NativeCamera2, mainData) == 0x78) ? 1 : -1];
+typedef char NativeCamera_request_offset[(offsetof(NativeCamera2, requestData) == 0xC8) ? 1 : -1];
+typedef char NativeCamera_mic_offset[(offsetof(NativeCamera2, micPos) == 0x110) ? 1 : -1];
+/* Game_Play uses native IDO alignment; the host GCC syntax checker has a different enclosing layout. */
+#ifndef CC_CHECK
+typedef char NativeCamera_play_offset[(offsetof(Game_Play, camera) == 0x1A60) ? 1 : -1];
+#endif
+
+enum {
+    CAMERA2_PROCESS_STOP,
+    CAMERA2_PROCESS_NORMAL,
+    CAMERA2_PROCESS_WADE,
+    CAMERA2_PROCESS_TALK,
+    CAMERA2_PROCESS_DEMO,
+    CAMERA2_PROCESS_ITEM,
+    CAMERA2_PROCESS_LOCK,
+    CAMERA2_PROCESS_DOOR,
+    CAMERA2_PROCESS_SIMPLE,
+    CAMERA2_PROCESS_CUST_TALK,
+    CAMERA2_PROCESS_INTER,
+    CAMERA2_PROCESS_STAFF_ROLL,
+    CAMERA2_PROCESS_NUM
+};
+
+extern s_xyz D_8010F4AC_jp;
+extern s8 D_80102810_jp[35];
+extern s_xyz D_801028C0_jp;
+extern Camera2 D_801028E0_jp;
+typedef void (*CameraModeCallback)(Game_Play*);
+extern CameraModeCallback D_80102A18_jp[CAMERA2_PROCESS_NUM];
+extern CameraModeCallback D_80102A48_jp[CAMERA2_PROCESS_NUM];
+
+s32 func_8005F4E4_jp(void);
+void func_8005F5C8_jp(xyz_t*, f32, s16, s16, xyz_t*);
+void func_8005F67C_jp(Game_Play*, xyz_t*, xyz_t*);
+void func_8005F6E0_jp(Game_Play*);
+void func_8005F934_jp(Game_Play*, const s_xyz*, s32);
+void func_8005FD10_jp(Game_Play*, f32*);
+void func_8005FB98_jp(Game_Play*, f32, f32*, f32*, f32*, f32*);
+void func_8005FE9C_jp(Game_Play*, xyz_t*, s32);
+void func_8005FF04_jp(Game_Play*, f32, s32);
+void func_800603B4_jp(Game_Play*, f32, f32, xyz_t*, xyz_t*);
+void func_8006052C_jp(Game_Play*);
+s32 func_80060554_jp(Game_Play*, s32);
+void func_80060574_jp(Game_Play*, s32, s32);
+void func_80060D1C_jp(f32*, f32);
+void Camera2_Talk_SetTalking_Cull(Game_Play*);
+void func_80064F84_jp(Game_Play*);
+void Math3DInDivPos2(xyz_t*, xyz_t*, f32, xyz_t*);
+void func_8005F3DC_jp(Game_Play*);
+void func_80060918_jp(Game_Play*, xyz_t*, f32, s_xyz*, s32);
+void func_80063018_jp(Game_Play*, xyz_t*, s32);
+void func_800630D8_jp(Game_Play*, xyz_t*, s32);
+void func_80063144_jp(Game_Play*, f32, s32);
+void func_80063170_jp(Game_Play*, f32, f32, s32);
+void func_800631C0_jp(Game_Play*);
+
+s32 func_800B5D34_jp(void);
+f32 Math3DLength(xyz_t*, xyz_t*);
+void func_8006058C_jp(Game_Play*, xyz_t*, xyz_t*);
+s32 func_800627A0_jp(Game_Play*, const xyz_t*, f32, const s_xyz*, const xyz_t*, f32, const s_xyz*, f32, f32, f32, s32);
+void func_80062098_jp(Game_Play*, xyz_t*);
+void func_8006339C_jp(Game_Play*, s32);
+void func_80063468_jp(Game_Play*, s32);
+void func_8006358C_jp(Game_Play*);
+void func_8005F9B4_jp(Game_Play*);
+s32 func_800641F8_jp(Game_Play*, const xyz_t*, const xyz_t*, const xyz_t*, const xyz_t*, f32, f32, u32, s32, s32);
+
+
+void func_80061104_jp(Game_Play*);
+void func_80060FDC_jp(Game_Play*);
+void func_80060DA8_jp(Game_Play*);
+void func_80061134_jp(Game_Play*);
+void func_80061DB0_jp(Game_Play*);
+void func_80061E9C_jp(Game_Play*);
+void func_80062B24_jp(Game_Play*);
+void func_80062CD8_jp(Game_Play*);
+void func_80062DD8_jp(Game_Play*);
+void func_80062E00_jp(Game_Play*);
+void func_800631EC_jp(Game_Play*);
+void func_800635B8_jp(Game_Play*);
+void func_80063608_jp(Game_Play*);
+void func_80064028_jp(Game_Play*);
+void func_800640FC_jp(Game_Play*);
+void func_800644FC_jp(Game_Play*);
+void func_80064B20_jp(Game_Play*);
+void func_80062510_jp(Game_Play*, s32);
+void func_80063CA0_jp(Game_Play*);
+void func_80063D10_jp(Game_Play*);
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F390_jp.s")
 
@@ -8,19 +301,49 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F528_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F590_jp.s")
+/* GameCube Camera2_GetUnderBorderAdjust */
+f32 func_8005F590_jp(void) {
+    if (func_8005F4E4_jp()) {
+        return 0.0f;
+    }
+    return -15.0f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F5C8_jp.s")
+/* GameCube Camera2_PolaPosCalc; N64 uses binary-angle sine/cosine. */
+void func_8005F5C8_jp(xyz_t* center, f32 dist, s16 invX, s16 invY, xyz_t* eye) {
+    f32 distXZ;
+    *eye = *center;
+    eye->y += dist * sin_s(invX);
+    distXZ = dist * cos_s(invX);
+    eye->x += distXZ * sin_s(invY);
+    eye->z += distXZ * cos_s(invY);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F67C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F6E0_jp.s")
+/* GameCube Camera2_SetEyePos_fromCenterPos */
+void func_8005F6E0_jp(Game_Play* play) {
+    func_8005F67C_jp(play, &CAMERA(play)->center, &CAMERA(play)->eye);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F704_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F814_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F934_jp.s")
+/* GameCube Camera2_SetDirectionAngleXYZ */
+void func_8005F934_jp(Game_Play* play, const s_xyz* goal, s32 force) {
+    NativeCamera2* camera = CAMERA(play);
+    s_xyz* dir = &camera->direction;
+    s_xyz* vel = &camera->directionVelocity;
+    if (force) {
+        *vel = D_8010F4AC_jp;
+    } else {
+        vel->x = goal->x - dir->x;
+        vel->y = goal->y - dir->y;
+        vel->z = goal->z - dir->z;
+    }
+    *dir = *goal;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F9B4_jp.s")
 
@@ -28,15 +351,38 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FB98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FD10_jp.s")
+/* GameCube Camera2_GetLongBorderScale */
+void func_8005FD10_jp(Game_Play* play, f32* scale) {
+    if (CAMERA(play)->flags & 1) {
+        *scale = 1.5f;
+    } else {
+        *scale = 1.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FD48_jp.s")
+/* GameCube Camera2_GetBorder */
+void func_8005FD48_jp(Game_Play* play, f32* x0, f32* x1, f32* z0, f32* z1) {
+    f32 scale;
+    func_8005FD10_jp(play, &scale);
+    func_8005FB98_jp(play, scale, x0, x1, z0, z1);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FDA0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FE9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FF04_jp.s")
+/* GameCube Camera2_SetDistancePosAndSpeed */
+void func_8005FF04_jp(Game_Play* play, f32 end, s32 force) {
+    NativeCamera2* camera = CAMERA(play);
+    f32* distance = &camera->focusDistance;
+    f32* velocity = &camera->focusDistanceVelocity;
+    if (force) {
+        *velocity = 0.0f;
+    } else {
+        *velocity = end - *distance;
+    }
+    *distance = end;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FF3C_jp.s")
 
@@ -48,27 +394,66 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800603B4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006052C_jp.s")
+/* GameCube Camera2_setup_main_Base */
+void func_8006052C_jp(Game_Play* play) {
+    CAMERA(play)->lastMainIndex = CAMERA(play)->nowMainIndex;
+    CAMERA(play)->nowMainIndex = CAMERA(play)->requestedMainIndex;
+    CAMERA(play)->requestedMainIndexFlag = FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060548_jp.s")
+/* GameCube getCamera2AngleY */
+s16 func_80060548_jp(Game_Play* play) {
+    return CAMERA(play)->direction.y;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060554_jp.s")
+/* GameCube Camera2_check_request_main_priority */
+s32 func_80060554_jp(Game_Play* play, s32 priority) {
+    return priority - CAMERA(play)->requestedMainIndexPriority;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060564_jp.s")
+/* GameCube Camera2_change_priority */
+s32 func_80060564_jp(Game_Play* play, s32 priority) {
+    CAMERA(play)->requestedMainIndexPriority = priority;
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060574_jp.s")
+/* GameCube Camera2_request_main_index */
+void func_80060574_jp(Game_Play* play, s32 index, s32 priority) {
+    CAMERA(play)->requestedMainIndex = index;
+    CAMERA(play)->requestedMainIndexPriority = priority;
+    CAMERA(play)->requestedMainIndexFlag = TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006058C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800608C8_jp.s")
+/* GameCube Camera2_getEyePos_p */
+xyz_t* func_800608C8_jp(void) {
+    Game_Play* play = (Game_Play*)gamePT;
+    return &CAMERA(play)->eye;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_getCenterPos_p.s")
+xyz_t* Camera2_getCenterPos_p(void) {
+    Game_Play* play = (Game_Play*)gamePT;
+    return &CAMERA(play)->center;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800608F0_jp.s")
+f32* func_800608F0_jp(void) {
+    Game_Play* play = (Game_Play*)gamePT;
+    return &CAMERA(play)->focusDistance;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060904_jp.s")
+s_xyz* func_80060904_jp(void) {
+    Game_Play* play = (Game_Play*)gamePT;
+    return &CAMERA(play)->direction;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060918_jp.s")
+/* GameCube Camera2_SetCameraParameter; native argument order. */
+void func_80060918_jp(Game_Play* play, xyz_t* center, f32 dist, s_xyz* dir, s32 force) {
+    func_8005FE9C_jp(play, center, force);
+    func_8005FF04_jp(play, dist, force);
+    func_8005F934_jp(play, dir, force);
+    func_8005F6E0_jp(play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_CheckCullingMode.s")
 
@@ -78,39 +463,109 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_ClearActorTalking_Cull.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060D1C_jp.s")
+/* GameCube Camera2_AddCullTimer */
+void func_80060D1C_jp(f32* timer, f32 max) {
+    *timer += 1.0f;
+    if (*timer > max) {
+        *timer = max;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060D58_jp.s")
+/* GameCube Camera2_Check_main_index */
+s32 func_80060D58_jp(Game_Play* play, s32 index) {
+    return CAMERA(play)->nowMainIndex == index;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_getMicPos_p.s")
+xyz_t* Camera2_getMicPos_p(Game_Play* play) {
+    return &CAMERA(play)->micPos;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060D78_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060DA8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060FDC_jp.s")
+/* GameCube Camera2_sound_Set_Ground */
+void func_80060FDC_jp(Game_Play* play) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060FE8_jp.s")
+/* GameCube Camera2_process_other_func2 */
+void func_80060FE8_jp(Game_Play* play) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060FF4_jp.s")
+/* Native empty mode function */
+void func_80060FF4_jp(Game_Play* play) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061000_jp.s")
+/* Native empty mode function */
+void func_80061000_jp(Game_Play* play) {
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006100C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006109C_jp.s")
+/* GameCube Camera2_setup_main_Wade */
+void func_8006109C_jp(Game_Play* play) {
+    CAMERA(play)->mainData.wade.timer = 0.0f;
+    CAMERA(play)->mainData.wade.startPos = CAMERA(play)->center;
+    CAMERA(play)->mainData.wade.goalPos = CAMERA(play)->requestData.wade.goalPos;
+    CAMERA(play)->mainData.wade.goalTime = CAMERA(play)->requestData.wade.goalTime;
+    func_8006052C_jp(play);
+    CAMERA(play)->requestedMainIndexPriority = 9;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061104_jp.s")
+/* GameCube Camera2_SetPos_Wade; native argument order. */
+void func_80061104_jp(Game_Play* play) {
+    NativeCamera2* camera = CAMERA(play);
+    func_800603B4_jp(play, camera->mainData.wade.timer, camera->mainData.wade.goalTime,
+                    &camera->mainData.wade.startPos, &camera->mainData.wade.goalPos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061134_jp.s")
+/* GameCube Camera2_request_proc_index_fromWade */
+void func_80061134_jp(Game_Play* play) {
+    CAMERA(play)->mainData.wade.timer += 1.0f;
+    if (CAMERA(play)->mainData.wade.timer > CAMERA(play)->mainData.wade.goalTime) {
+        CAMERA(play)->requestedMainIndexPriority = 0;
+        Camera2_request_main_normal(play, 0, 5);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061188_jp.s")
+/* GameCube Camera2_main_Wade */
+void func_80061188_jp(Game_Play* play) {
+    func_80061104_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_80061134_jp(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_talk.s")
+s32 Camera2_request_main_talk(Game_Play* play, Actor* speaker, Actor* listener, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CameraRequestTalk* request = &CAMERA(play)->requestData.talk;
+        CAMERA(play)->requestData.talk.speaker = speaker;
+        CAMERA(play)->requestData.talk.listener = listener;
+        if (listener != NULL) {
+            request->listenerPos = listener->eye.pos;
+        } else {
+            request->listenerPos = ZeroVec;
+        }
+        request->flags = 0;
+        func_80060574_jp(play, CAMERA2_PROCESS_TALK, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061280_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006136C_jp.s")
+/* GameCube Camera2_setup_main_Talk */
+void func_8006136C_jp(Game_Play* play) {
+    CAMERA(play)->mainData.talk.speaker = CAMERA(play)->requestData.talk.speaker;
+    CAMERA(play)->mainData.talk.listener = CAMERA(play)->requestData.talk.listener;
+    CAMERA(play)->mainData.talk.listenerPos = CAMERA(play)->requestData.talk.listenerPos;
+    CAMERA(play)->mainData.talk.cullTimer = 0.0f;
+    CAMERA(play)->mainData.talk.flags = (CAMERA(play)->requestData.talk.flags & 1) ? 2 : 0;
+    func_8006052C_jp(play);
+    CAMERA(play)->requestedMainIndexPriority = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800613DC_jp.s")
 
@@ -134,13 +589,28 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061DB0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061E9C_jp.s")
+/* GameCube Camera2_Talk_AddCullTimer */
+void func_80061E9C_jp(Game_Play* play) {
+    func_80060D1C_jp(&CAMERA(play)->mainData.talk.cullTimer, 7.5f);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_Talk_SetTalking_Cull.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062000_jp.s")
+/* GameCube Camera2_main_Talk */
+void func_80062000_jp(Game_Play* play) {
+    func_80061DB0_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_80061E9C_jp(play);
+    Camera2_Talk_SetTalking_Cull(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062054_jp.s")
+void func_80062054_jp(Game_Play* play, f32* distance, s_xyz* dir) {
+    if ((CAMERA(play)->mainData.normal.flags & 1) || (CAMERA(play)->flags & 1)) {
+        *distance *= 1.5f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062098_jp.s")
 
@@ -156,73 +626,249 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062668_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_normal.s")
+s32 Camera2_request_main_normal(Game_Play* play, s32 flags, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.normal.flags = flags;
+        func_80060574_jp(play, CAMERA2_PROCESS_NORMAL, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800626E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062760_jp.s")
+/* GameCube Camera2_main_Normal */
+void func_80062760_jp(Game_Play* play) {
+    func_80062510_jp(play, FALSE);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800627A0_jp.s")
+/* GameCube Camera2_request_main_demo */
+s32 func_800627A0_jp(Game_Play* play, const xyz_t* startCenter, f32 startDist, const s_xyz* startDir,
+                    const xyz_t* goalCenter, f32 goalDist, const s_xyz* goalDir,
+                    f32 goalDelta, f32 accelDelta, f32 brakingDelta, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.demo.startingCenterPos = *startCenter;
+        CAMERA(play)->requestData.demo.startingDistance = startDist;
+        CAMERA(play)->requestData.demo.startingDirection = *startDir;
+        CAMERA(play)->requestData.demo.goalCenterPos = *goalCenter;
+        CAMERA(play)->requestData.demo.goalDistance = goalDist;
+        CAMERA(play)->requestData.demo.goalDirection = *goalDir;
+        CAMERA(play)->requestData.demo.goalDelta = goalDelta;
+        CAMERA(play)->requestData.demo.accelerationDelta = accelDelta;
+        CAMERA(play)->requestData.demo.brakingDelta = brakingDelta;
+        func_80060574_jp(play, CAMERA2_PROCESS_DEMO, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062888_jp.s")
+/* GameCube Camera2_request_main_demo_fromNowPos; native argument order. */
+s32 func_80062888_jp(Game_Play* play, const xyz_t* center, f32 dist, const s_xyz* dir,
+                    f32 goalDelta, f32 accelDelta, f32 brakingDelta, s32 priority) {
+    return func_800627A0_jp(play, &CAMERA(play)->center, CAMERA(play)->focusDistance,
+                          &CAMERA(play)->direction, center, dist, dir,
+                          goalDelta, accelDelta, brakingDelta, priority);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800628F0_jp.s")
+/* GameCube Camera2_request_main_demo_fromNowPos2 */
+s32 func_800628F0_jp(Game_Play* play, const xyz_t* center, f32 goal_delta, f32 accel_delta,
+                    f32 braking_delta, s32 priority) {
+    return func_800627A0_jp(play, &CAMERA(play)->center, CAMERA(play)->focusDistance,
+                          &CAMERA(play)->direction, center, 620.0f, &D_801028C0_jp,
+                          goal_delta, accel_delta, braking_delta, priority);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006295C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062B24_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062B74_jp.s")
+/* GameCube Camera2_main_Demo */
+void func_80062B74_jp(Game_Play* play) {
+    func_80062B24_jp(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062BA0_jp.s")
+/* GameCube Camera2_setup_main_Demo */
+void func_80062BA0_jp(Game_Play* play) {
+    NativeCamera2* camera = CAMERA(play);
+    CameraMainData* mainData = &camera->mainData;
+    mainData->demo.nowDelta = 0.0f;
+    mainData->demo.startingCenterPos = CAMERA(play)->requestData.demo.startingCenterPos;
+    mainData->demo.startingDistance = CAMERA(play)->requestData.demo.startingDistance;
+    mainData->demo.startingDirection = CAMERA(play)->requestData.demo.startingDirection;
+    mainData->demo.goalCenterPos = CAMERA(play)->requestData.demo.goalCenterPos;
+    mainData->demo.goalDistance = CAMERA(play)->requestData.demo.goalDistance;
+    mainData->demo.goalDirection = CAMERA(play)->requestData.demo.goalDirection;
+    mainData->demo.goalDelta = CAMERA(play)->requestData.demo.goalDelta;
+    mainData->demo.accelerationDelta = CAMERA(play)->requestData.demo.accelerationDelta;
+    mainData->demo.brakingDelta = CAMERA(play)->requestData.demo.brakingDelta;
+    func_80060918_jp(play, &mainData->demo.startingCenterPos, mainData->demo.startingDistance,
+                    &mainData->demo.startingDirection, TRUE);
+    func_8005F9B4_jp(play);
+    func_8006052C_jp(play);
+    CAMERA(play)->requestedMainIndexPriority = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_item.s")
+s32 Camera2_request_main_item(Game_Play* play, s32 type, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.item.type = type;
+        func_80060574_jp(play, CAMERA2_PROCESS_ITEM, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062CD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062DD8_jp.s")
+/* GameCube Camera2_Item_AddCullTimer */
+void func_80062DD8_jp(Game_Play* play) {
+    func_80060D1C_jp(&CAMERA(play)->mainData.item.cullTimer, 3.0f);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062E00_jp.s")
+/* GameCube Camera2_Item_SetTalking_Cull */
+void func_80062E00_jp(Game_Play* play) {
+    Camera2_Talk_SetTalking_Cull(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062E20_jp.s")
+/* GameCube Camera2_main_Item */
+void func_80062E20_jp(Game_Play* play) {
+    func_80062CD8_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_80062DD8_jp(play);
+    func_80062E00_jp(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062E74_jp.s")
+/* GameCube Camera2_setup_main_Item */
+void func_80062E74_jp(Game_Play* play) {
+    s32 type = CAMERA(play)->requestData.item.type;
+    CAMERA(play)->mainData.item.type = type;
+    CAMERA(play)->mainData.item.cullTimer = 0.0f;
+    func_8006052C_jp(play);
+    CAMERA(play)->requestedMainIndexPriority = 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062EA8_jp.s")
+/* GameCube Camera2_request_main_lock */
+s32 func_80062EA8_jp(Game_Play* play, const xyz_t* center, const xyz_t* eye, f32 fovY,
+                    s32 morphCounter, f32 near, f32 far, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.lock.centerPos = *center;
+        CAMERA(play)->requestData.lock.eyePos = *eye;
+        CAMERA(play)->requestData.lock.fovY = fovY;
+        CAMERA(play)->requestData.lock.morphCounter = morphCounter;
+        CAMERA(play)->requestData.lock.near = near;
+        CAMERA(play)->requestData.lock.far = far;
+        func_80060574_jp(play, CAMERA2_PROCESS_LOCK, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062F50_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062FAC_jp.s")
+/* GameCube Camera2_setup_main_Lock */
+void func_80062FAC_jp(Game_Play* play) {
+    CAMERA(play)->mainData.lock.centerPos = CAMERA(play)->requestData.lock.centerPos;
+    CAMERA(play)->mainData.lock.eyePos = CAMERA(play)->requestData.lock.eyePos;
+    CAMERA(play)->mainData.lock.fovY = CAMERA(play)->requestData.lock.fovY;
+    CAMERA(play)->mainData.lock.morphCounter = CAMERA(play)->requestData.lock.morphCounter;
+    CAMERA(play)->mainData.lock.near = CAMERA(play)->requestData.lock.near;
+    CAMERA(play)->mainData.lock.far = CAMERA(play)->requestData.lock.far;
+    func_8006052C_jp(play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063018_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800630D8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063144_jp.s")
+/* GameCube Camera2_Lock_SetFovy */
+void func_80063144_jp(Game_Play* play, f32 fov, s32 step) {
+    inter_float(&CAMERA(play)->fovY, fov, step);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063170_jp.s")
+/* GameCube Camera2_Lock_SetNearFar */
+void func_80063170_jp(Game_Play* play, f32 near, f32 far, s32 step) {
+    inter_float(&CAMERA(play)->near, near, step);
+    inter_float(&CAMERA(play)->far, far, step);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800631C0_jp.s")
+void func_800631C0_jp(Game_Play* play) {
+    NativeCamera2* camera = CAMERA(play);
+    if (CAMERA(play)->mainData.lock.morphCounter <= 0) {
+        CAMERA(play)->mainData.lock.morphCounter = 0;
+    } else {
+        camera->mainData.lock.morphCounter--;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800631EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006328C_jp.s")
+/* GameCube Camera2_main_Lock */
+void func_8006328C_jp(Game_Play* play) {
+    func_800631EC_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_door.s")
+s32 Camera2_request_main_door(Game_Play* play, Actor* doorActor, u32 flags, s32 priority) {
+    if (doorActor == NULL) {
+        return FALSE;
+    } else if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.door.doorActor = doorActor;
+        CAMERA(play)->requestData.door.flags = flags;
+        func_80060574_jp(play, CAMERA2_PROCESS_DOOR, priority);
+        return TRUE;
+    } else {
+        return FALSE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006333C_jp.s")
+/* GameCube Camera2_setup_main_Door; native half-rate morph count. */
+void func_8006333C_jp(Game_Play* play) {
+    CAMERA(play)->mainData.door.flags = CAMERA(play)->requestData.door.flags;
+    CAMERA(play)->mainData.door.centerPos = CAMERA(play)->requestData.door.doorActor->eye.pos;
+    if (CAMERA(play)->mainData.door.flags & 1) {
+        CAMERA(play)->mainData.door.morphCounter = 70;
+    } else {
+        CAMERA(play)->mainData.door.morphCounter = 0;
+        CAMERA(play)->requestedMainIndexPriority = 0;
+    }
+    func_8006052C_jp(play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006339C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063468_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006358C_jp.s")
+void func_8006358C_jp(Game_Play* play) {
+    NativeCamera2* camera = CAMERA(play);
+    if (CAMERA(play)->mainData.door.morphCounter <= 0) {
+        CAMERA(play)->mainData.door.morphCounter = 0;
+    } else {
+        camera->mainData.door.morphCounter--;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800635B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063608_jp.s")
+/* GameCube Camera2_Door_SetTalking_Cull */
+void func_80063608_jp(Game_Play* play) {
+    Camera2_Talk_SetTalking_Cull(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063628_jp.s")
+/* GameCube Camera2_main_Door */
+void func_80063628_jp(Game_Play* play) {
+    func_800635B8_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_80063608_jp(play);
+    func_80064F84_jp(play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063674_jp.s")
 
@@ -230,11 +876,40 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800637C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006393C_jp.s")
+/* GameCube Camera2_request_main_simple_fishing_return */
+s32 func_8006393C_jp(Game_Play* play, const xyz_t* playerPos, s32 priority) {
+    xyz_t center;
+    s_xyz dir;
+    f32 dist;
+    func_80062098_jp(play, &center);
+    Camera2_main_Simple_AngleDistStd(play, &dir, &dist);
+    return Camera2_request_main_simple(play, &center, &dir, dist, 15, priority);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_simple.s")
+s32 Camera2_request_main_simple(Game_Play* play, xyz_t* pos, s_xyz* dir, f32 dist,
+                                    s32 morphCounter, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.simple.centerPos = *pos;
+        CAMERA(play)->requestData.simple.angle = *dir;
+        CAMERA(play)->requestData.simple.distance = dist;
+        CAMERA(play)->requestData.simple.morphCounter = morphCounter;
+        CAMERA(play)->requestData.simple.mode = 0;
+        func_80060574_jp(play, CAMERA2_PROCESS_SIMPLE, priority);
+    }
+    /* The original N64 routine returns false even when the request is queued. */
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063A34_jp.s")
+/* GameCube Camera2_setup_main_Simple */
+void func_80063A34_jp(Game_Play* play) {
+    CAMERA(play)->mainData.simple.centerPos = CAMERA(play)->requestData.simple.centerPos;
+    CAMERA(play)->mainData.simple.angle = CAMERA(play)->requestData.simple.angle;
+    CAMERA(play)->mainData.simple.distance = CAMERA(play)->requestData.simple.distance;
+    CAMERA(play)->mainData.simple.morphCounter = CAMERA(play)->requestData.simple.morphCounter;
+    CAMERA(play)->mainData.simple.mode = CAMERA(play)->requestData.simple.mode;
+    CAMERA(play)->mainData.simple.cullTimer = 0.0f;
+    func_8006052C_jp(play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_main_Simple_AngleDistStd.s")
 
@@ -244,15 +919,53 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063CA0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063D10_jp.s")
+/* GameCube Camera2_Simple_AddCullTimer */
+void func_80063D10_jp(Game_Play* play) {
+    func_80060D1C_jp(&CAMERA(play)->mainData.simple.cullTimer, 3.0f);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063D38_jp.s")
+/* GameCube Camera2_main_Simple */
+void func_80063D38_jp(Game_Play* play) {
+    func_80063CA0_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    if (CAMERA(play)->mainData.simple.mode == 1) {
+        func_80063D10_jp(play);
+        Camera2_Talk_SetTalking_Cull(play);
+    }
+    func_80064F84_jp(play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_listen_front_low_talk.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063E14_jp.s")
+/* GameCube Camera2_request_main_cust_talk */
+s32 func_80063E14_jp(Game_Play* play, Actor* speaker, Actor* listener, f32 centerRatio,
+                    s32 priority, s16 angleX, s16 angleY, f32 distance) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.custTalk.speaker = speaker;
+        CAMERA(play)->requestData.custTalk.listener = listener;
+        CAMERA(play)->requestData.custTalk.centerRatio = centerRatio;
+        CAMERA(play)->requestData.custTalk.angleX = angleX;
+        CAMERA(play)->requestData.custTalk.angleY = angleY;
+        CAMERA(play)->requestData.custTalk.distance = distance;
+        func_80060574_jp(play, CAMERA2_PROCESS_CUST_TALK, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063E94_jp.s")
+/* GameCube Camera2_setup_main_Cust_talk */
+void func_80063E94_jp(Game_Play* play) {
+    CAMERA(play)->mainData.custTalk.speaker = CAMERA(play)->requestData.custTalk.speaker;
+    CAMERA(play)->mainData.custTalk.listener = CAMERA(play)->requestData.custTalk.listener;
+    CAMERA(play)->mainData.custTalk.centerRatio = CAMERA(play)->requestData.custTalk.centerRatio;
+    CAMERA(play)->mainData.custTalk.angleX = CAMERA(play)->requestData.custTalk.angleX;
+    CAMERA(play)->mainData.custTalk.angleY = CAMERA(play)->requestData.custTalk.angleY;
+    CAMERA(play)->mainData.custTalk.distance = CAMERA(play)->requestData.custTalk.distance;
+    CAMERA(play)->mainData.custTalk.cullTimer = 0.0f;
+    func_8006052C_jp(play);
+    CAMERA(play)->requestedMainIndexPriority = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063EF0_jp.s")
 
@@ -260,29 +973,86 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064028_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800640FC_jp.s")
+/* GameCube Camera2_Cust_Talk_AddCullTimer */
+void func_800640FC_jp(Game_Play* play) {
+    func_80060D1C_jp(&CAMERA(play)->mainData.custTalk.cullTimer, 7.5f);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064124_jp.s")
+/* GameCube Camera2_main_Cust_talk */
+void func_80064124_jp(Game_Play* play) {
+    func_80064028_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_800640FC_jp(play);
+    Camera2_Talk_SetTalking_Cull(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064178_jp.s")
+/* GameCube Camera2_request_BuySikimono_WallPaper; native 14-step morph. */
+s32 func_80064178_jp(Game_Play* play, xyz_t* center, xyz_t* eye) {
+    return func_800641F8_jp(play, center, eye, center, eye, 0.6f, 0.3f, 1, 14, 5);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800641CC_jp.s")
+/* GameCube Camera2_Inter_set_reverse_mode (native has one Inter mode). */
+s32 func_800641CC_jp(Game_Play* play) {
+    NativeCamera2* camera = CAMERA(play);
+    if (CAMERA(play)->nowMainIndex == CAMERA2_PROCESS_INTER) {
+        camera->mainData.inter.flags |= 2;
+    }
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800641F8_jp.s")
+/* GameCube Camera2_request_main_inter */
+s32 func_800641F8_jp(Game_Play* play, const xyz_t* startCenter, const xyz_t* startEye,
+                    const xyz_t* goalCenter, const xyz_t* goalEye, f32 slope0,
+                    f32 slope1, u32 flags, s32 morphCounter, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.inter.startingCenterPos = *startCenter;
+        CAMERA(play)->requestData.inter.startingEyePos = *startEye;
+        CAMERA(play)->requestData.inter.goalCenterPos = *goalCenter;
+        CAMERA(play)->requestData.inter.goalEyePos = *goalEye;
+        CAMERA(play)->requestData.inter.slope0 = slope0;
+        CAMERA(play)->requestData.inter.slope1 = slope1;
+        CAMERA(play)->requestData.inter.flags = flags;
+        CAMERA(play)->requestData.inter.morphCounter = morphCounter;
+        func_80060574_jp(play, CAMERA2_PROCESS_INTER, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800642D8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800643D4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064444_jp.s")
+/* Inter mode, interpolate eye position. */
+void func_80064444_jp(Game_Play* play, f32 t) {
+    Math3DInDivPos2(&CAMERA(play)->mainData.inter.startingEyePos,
+                   &CAMERA(play)->mainData.inter.goalEyePos, t, &CAMERA(play)->eye);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006447C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800644FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800645B0_jp.s")
+/* GameCube Camera2_main_Inter */
+void func_800645B0_jp(Game_Play* play) {
+    func_800644FC_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800645EC_jp.s")
+/* GameCube Camera2_request_main_staff_roll */
+s32 func_800645EC_jp(Game_Play* play, Actor* speaker, Actor* listener, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.staffRoll.speaker = speaker;
+        CAMERA(play)->requestData.staffRoll.listener = listener;
+        func_80060574_jp(play, CAMERA2_PROCESS_STAFF_ROLL, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006464C_jp.s")
 
@@ -292,20 +1062,58 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064B20_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064EA0_jp.s")
+/* GameCube Camera2_main_Staff_roll */
+void func_80064EA0_jp(Game_Play* play) {
+    func_80064B20_jp(play);
+    func_80060FDC_jp(play);
+    func_80060DA8_jp(play);
+    func_80064F84_jp(play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064EDC_jp.s")
+void func_80064EDC_jp(Game_Play* play) {
+    CAMERA(play)->flags |= 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064EF0_jp.s")
+void func_80064EF0_jp(Game_Play* play) {
+    CAMERA(play)->flags &= ~1U;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064F08_jp.s")
+void func_80064F08_jp(Game_Play* play, xyz_t* offset) {
+    CAMERA(play)->offsetEye = *offset;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064F28_jp.s")
+void func_80064F28_jp(Game_Play* play, xyz_t* offset) {
+    CAMERA(play)->offsetCenter = *offset;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064F48_jp.s")
+/* GameCube Init_Camera2 */
+void func_80064F48_jp(Game_Play* play) {
+    play->camera = D_801028E0_jp;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064F84_jp.s")
+/* GameCube Camera2_change_main_index */
+void func_80064F84_jp(Game_Play* play) {
+    if (CAMERA(play)->requestedMainIndexFlag) {
+        s32 idx = CAMERA(play)->requestedMainIndex;
+        if (idx >= 0 && idx < CAMERA2_PROCESS_NUM) {
+            CameraModeCallback callback = D_80102A18_jp[idx];
+            if (callback != NULL) {
+                callback(play);
+            }
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_process.s")
+void Camera2_process(Game_Play* play) {
+    s32 idx = CAMERA(play)->nowMainIndex;
+    if (idx >= 0 && idx < CAMERA2_PROCESS_NUM) {
+        CameraModeCallback callback = D_80102A48_jp[idx];
+        if (callback != NULL) {
+            callback(play);
+            func_80060FE8_jp(play);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_draw.s")
+void Camera2_draw(Game_Play* play) {
+}

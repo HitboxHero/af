@@ -963,7 +963,6 @@ s32 func_808B5470_jp(void) {
 }
 
 s16 func_808B54B8_jp(Game* game) {
-    extern s16 func_80060548_jp(Game_Play* play);
     Game_Play* play = (Game_Play*)game;
     s32 angle = 0xC000 + (s16)Player_actor_GetController_move_angle() + (s16)func_80060548_jp(play);
 
@@ -1532,7 +1531,6 @@ s32 func_808B8CF4_jp(Actor* actor, const xyz_t* checkPos) {
 
 // clang-format off
 void Player_actor_request_camera2_main_simple_fishing(Actor* actor, Game* game) {
-    extern s32 func_80060564_jp(Game_Play* play, s32 priority);
     extern s32 func_800637C8_jp(Game_Play* play, const xyz_t* playerPos, const xyz_t* bobberPos, s32 priority);
     Player* player = (Player*)actor;
     Actor* ukiActor = player->fishingRodActor;
@@ -3179,7 +3177,6 @@ extern void func_808B846C_jp(Actor*, s32, f32, s32*, s32*);
 extern void func_808B4924_jp(Actor*, Game*, s32, s32, f32, f32, f32, f32, s32);
 extern s32 func_808C1064_jp(Game*, f32, s32, s32);
 extern s32 Player_actor_request_main_demo_wait_all(Game*, s32, s32, s32);
-extern s32 func_80060D58_jp(Game_Play*, s32);
 extern s32 Camera2_request_main_normal(Game_Play*, s32, s32);
 s32 Player_actor_request_main_dma(Game* game, s32 priority);
 s32 Player_actor_request_main_intro_all(Game* game, s32 priority);

@@ -30,7 +30,6 @@ extern void func_8009D4F0_jp(MessageWindow*), func_8009D620_jp(MessageWindow*), 
 extern struct_809AEFA4 D_809DC104_jp;
 extern Ev_DesignerActionFunc D_809DC218_jp[], D_809DC2A0_jp[], D_809DC2A8_jp[];
 extern void func_800B2244_jp(Actor*), func_800B2284_jp(void), func_800B55D0_jp(void);
-extern void func_80060564_jp(Game_Play*, s32);
 extern void func_80081E48_jp(s32);
 extern s32* func_800808E0_jp(s32,s32), *func_800807E0_jp(s32,s32);
 extern void func_809DB860_jp(Actor*);

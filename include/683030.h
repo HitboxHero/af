@@ -9,11 +9,11 @@ struct Game_Play;
 struct Actor;
 
 typedef struct Camera2{
-    /* 0x000 */ xyz_t unk0;
-    /* 0x00C */ xyz_t unk4; 
+    /* 0x000 */ xyz_t unk0; /* eye */
+    /* 0x00C */ xyz_t unk4; /* center */
     /* 0x018 */ UNK_TYPE1 unk18[0x48];
-    /* 0x060 */ s32 unk60;
-    /* 0x0D4 */ UNK_TYPE1 unk64[0xD4];
+    /* 0x060 */ s32 unk60; /* current camera mode */
+    /* 0x064 */ UNK_TYPE1 unk64[0xD4];
 } Camera2; //size = 0x138
 
 // void func_8005F390_jp();
@@ -41,9 +41,9 @@ typedef struct Camera2{
 // void func_80060214_jp();
 // void func_800603B4_jp();
 // void func_8006052C_jp();
-// void func_80060548_jp();
+s16 func_80060548_jp(struct Game_Play* play); /* GameCube getCamera2AngleY */
 // void func_80060554_jp();
-// void func_80060564_jp();
+s32 func_80060564_jp(struct Game_Play* play, s32 priority); /* GameCube Camera2_change_priority */
 // void func_80060574_jp();
 // void func_8006058C_jp();
 // void func_800608C8_jp();
@@ -56,7 +56,7 @@ s32 Camera2_CheckCullingMode(void);
 s32 Camera2_CheckEnterCullingArea(f32, f32, f32);
 void Camera2_ClearActorTalking_Cull(struct Game_Play* game_play);
 // void func_80060D1C_jp();
-// void func_80060D58_jp();
+s32 func_80060D58_jp(struct Game_Play* play, s32 index); /* GameCube Camera2_Check_main_index */
 xyz_t* Camera2_getMicPos_p(struct Game_Play* game_play);
 // void func_80060D78_jp();
 // void func_80060DA8_jp();
