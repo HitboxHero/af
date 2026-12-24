@@ -3055,6 +3055,35 @@ typedef struct PlayerReturnView {
     /* 0x0D58 */ Player_RequestReturnDemo returnRequest;
 } PlayerReturnView;
 
+/* The receive states share this original request record. */
+typedef struct PlayerReceiveRequest {
+    Actor* talkActor;
+    s32 turnFlag;
+    s32 prevMainIndex;
+    u16 item;
+    s32 surfaceFlag;
+} PlayerReceiveRequest;
+
+typedef struct PlayerGiveRequest {
+    Actor* talkActor;
+    s32 turnFlag;
+    s32 prevMainIndex;
+    u16 item;
+    s32 mode;
+    s32 presentFlag;
+    s32 surfaceFlag;
+} PlayerGiveRequest;
+
+typedef struct PlayerReceiveView {
+    Actor actor;
+    u8 unk_0174[0xD10 - 0x174];
+    PlayerReceiveRequest receive;
+} PlayerReceiveView;
+
+typedef char PlayerReceiveRecord_item_offset[((u32)&((PlayerReceiveRequest*)0)->item == 0xC) ? 1 : -1];
+typedef char PlayerReceiveRecord_surface_offset[((u32)&((PlayerReceiveRequest*)0)->surfaceFlag == 0x10) ? 1 : -1];
+typedef char PlayerReceiveView_state_offset[((u32)&((PlayerReceiveView*)0)->receive == 0xD10) ? 1 : -1];
+
 /* Original overlapping requested-action fields at 0xD58. */
 typedef struct PlayerRequestView {
     Actor actor;
@@ -3068,6 +3097,8 @@ typedef struct PlayerRequestView {
             s32 umbrellaFlag;
             s32 label;
         } demoWait;
+        PlayerReceiveRequest receive;
+        PlayerGiveRequest give;
         s32 noticeNetAlreadyCollected;
         s32 wadeDirection;
         s32 sitdownFurnitureIndex;
@@ -7488,6 +7519,8 @@ extern void func_808D0CD0_jp(Actor*, Game*, const xyz_t*);
 extern void func_808D034C_jp(Actor*, Game*, const xyz_t*, s32);
 extern void func_808D0640_jp(Actor*);
 extern void Player_actor_Put_Hole_Get_scoop(Actor*);
+extern s32 func_808D3E08_jp(Game*, Actor*, s32, s32, u16, s32, s32);
+extern s32 func_808D40F4_jp(Game*, Actor*, s32, s32, u16, s32, s32);
 extern void Player_actor_request_proc_index_fromRecieve_wait(Actor*, Game*);
 extern void Player_actor_request_proc_index_fromRecieve_stretch(Actor*, Game*, s32);
 extern void Player_actor_request_proc_index_fromRecieve(Actor*, Game*, s32);
@@ -7894,7 +7927,22 @@ void Player_actor_main_Talk(Actor* actor, Game* game) {
     func_808BF410_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3B40_jp.s")
+/* GameCube Player_actor_request_main_recieve_wait */
+s32 func_808D3B40_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainIndex, u16 item, s32 surfaceFlag, s32 priority) {
+    if (func_808B8874_jp(game, 65, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerReceiveRequest* request = &player->request.receive;
+
+        func_808B3334_jp((Game_Play*)game, 65, priority);
+        request->talkActor = talkActor;
+        request->turnFlag = turnFlag;
+        request->prevMainIndex = prevMainIndex;
+        request->item = item;
+        request->surfaceFlag = surfaceFlag;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3BD8_jp.s")
 
@@ -7911,7 +7959,19 @@ void Player_actor_ObjCheck_Recieve_wait(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3CEC_jp.s")
+void Player_actor_request_proc_index_fromRecieve_wait(Actor* actor, Game* game) {
+    PlayerReceiveView* player = (PlayerReceiveView*)actor;
+    if (func_808B5878_jp(2) || func_808B5878_jp(10)) {
+        PlayerReceiveRequest* state = &player->receive;
+        Actor* talkActor = state->talkActor;
+        s32 turnFlag = state->turnFlag;
+        s32 prevMainIndex = state->prevMainIndex;
+        u16 item = state->item;
+
+        func_808B3648_jp(actor);
+        func_808D3E08_jp(game, talkActor, turnFlag, prevMainIndex, item, state->surfaceFlag, 19);
+    }
+}
 
 void Player_actor_main_Recieve_wait(Actor* actor, Game* game) {
     Player_actor_Movement_Recieve_wait(actor);
@@ -7925,7 +7985,22 @@ void Player_actor_main_Recieve_wait(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRecieve_wait(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3E08_jp.s")
+/* GameCube Player_actor_request_main_recieve_stretch */
+s32 func_808D3E08_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainIndex, u16 item, s32 surfaceFlag, s32 priority) {
+    if (func_808B8874_jp(game, 66, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerReceiveRequest* request = &player->request.receive;
+
+        func_808B3334_jp((Game_Play*)game, 66, priority);
+        request->talkActor = talkActor;
+        request->turnFlag = turnFlag;
+        request->prevMainIndex = prevMainIndex;
+        request->item = item;
+        request->surfaceFlag = surfaceFlag;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3EA0_jp.s")
 
@@ -7942,7 +8017,19 @@ void Player_actor_ObjCheck_Recieve_stretch(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3FE8_jp.s")
+void Player_actor_request_proc_index_fromRecieve_stretch(Actor* actor, Game* game, s32 end) {
+    PlayerReceiveView* player = (PlayerReceiveView*)actor;
+    if (end) {
+        PlayerReceiveRequest* state = &player->receive;
+        Actor* talkActor = state->talkActor;
+        s32 turnFlag = state->turnFlag;
+        s32 prevMainIndex = state->prevMainIndex;
+        u16 item = state->item;
+
+        func_808B3648_jp(actor);
+        func_808D40F4_jp(game, talkActor, turnFlag, prevMainIndex, item, state->surfaceFlag, 19);
+    }
+}
 
 void Player_actor_main_Recieve_stretch(Actor* actor, Game* game) {
     s32 end;
@@ -7957,7 +8044,22 @@ void Player_actor_main_Recieve_stretch(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRecieve_stretch(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D40F4_jp.s")
+/* GameCube Player_actor_request_main_recieve */
+s32 func_808D40F4_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainIndex, u16 item, s32 surfaceFlag, s32 priority) {
+    if (func_808B8874_jp(game, 67, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerReceiveRequest* request = &player->request.receive;
+
+        func_808B3334_jp((Game_Play*)game, 67, priority);
+        request->talkActor = talkActor;
+        request->turnFlag = turnFlag;
+        request->prevMainIndex = prevMainIndex;
+        request->item = item;
+        request->surfaceFlag = surfaceFlag;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D418C_jp.s")
 
@@ -7990,7 +8092,22 @@ void Player_actor_main_Recieve(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRecieve(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4410_jp.s")
+/* GameCube Player_actor_request_main_recieve_putaway */
+s32 func_808D4410_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainIndex, u16 item, s32 surfaceFlag, s32 priority) {
+    if (func_808B8874_jp(game, 68, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerReceiveRequest* request = &player->request.receive;
+
+        func_808B3334_jp((Game_Play*)game, 68, priority);
+        request->talkActor = talkActor;
+        request->turnFlag = turnFlag;
+        request->prevMainIndex = prevMainIndex;
+        request->item = item;
+        request->surfaceFlag = surfaceFlag;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D44A8_jp.s")
 
@@ -8027,7 +8144,24 @@ void Player_actor_main_Recieve_putaway(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRecieve_putaway(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4744_jp.s")
+/* GameCube Player_actor_request_main_give_all */
+s32 func_808D4744_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainIndex, u16 item, s32 mode, s32 presentFlag, s32 surfaceFlag, s32 priority) {
+    if (func_808B8874_jp(game, 69, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerGiveRequest* request = &player->request.give;
+
+        func_808B3334_jp((Game_Play*)game, 69, priority);
+        request->talkActor = talkActor;
+        request->turnFlag = turnFlag;
+        request->prevMainIndex = prevMainIndex;
+        request->item = item;
+        request->mode = mode;
+        request->presentFlag = presentFlag;
+        request->surfaceFlag = surfaceFlag;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D47EC_jp.s")
 
@@ -8062,7 +8196,22 @@ void Player_actor_main_Give(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromGive(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4B00_jp.s")
+/* GameCube Player_actor_request_main_give_wait_all */
+s32 func_808D4B00_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainIndex, u16 item, s32 surfaceFlag, s32 priority) {
+    if (func_808B8874_jp(game, 70, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerReceiveRequest* request = &player->request.receive;
+
+        func_808B3334_jp((Game_Play*)game, 70, priority);
+        request->talkActor = talkActor;
+        request->turnFlag = turnFlag;
+        request->prevMainIndex = prevMainIndex;
+        request->item = item;
+        request->surfaceFlag = surfaceFlag;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4B98_jp.s")
 
