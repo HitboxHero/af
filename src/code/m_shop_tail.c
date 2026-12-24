@@ -1,4 +1,5 @@
 #include "global.h"
+#include "6E3240.h"
 #include "game.h"
 #include "m_common_data.h"
 #include "m_shop_native.h"
@@ -8,7 +9,6 @@
 #include "libc64/qrand.h"
 
 extern s32 func_800C165C_jp(void);
-extern s32 func_800BF9B0_jp(u16*, s32, u16);
 extern u8 D_8010DC90_jp[4];
 typedef char ShopEventEndTime_offset[(offsetof(ShopNativeData, shopEventEndTime) == 0xEDB8) ? 1 : -1];
 
@@ -53,7 +53,7 @@ void mSP_RandomUmbSelect(u16* list, s32 count) {
         s32 set = FALSE;
         while (!set) {
             u16 umbrella = 0x2204 + (s32)(fqrand() * 32.0f);
-            if (func_800BF9B0_jp(list, count, umbrella) == FALSE) {
+            if (mSP_GoodsExistAlready(list, count, umbrella) == FALSE) {
                 list[i] = umbrella;
                 set = TRUE;
             } else if (count > 32) {

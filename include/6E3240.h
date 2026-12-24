@@ -7,18 +7,28 @@
 struct Game;
 struct Game_Play;
 
-// void func_800BF5A0_jp();
-// void func_800BF5F4_jp();
-// void func_800BF770_jp();
-// void func_800BF7EC_jp();
-// void func_800BF8E8_jp();
-// void func_800BF9B0_jp();
-// void func_800BFA78_jp();
-// void func_800BFAA8_jp();
-// void func_800BFC00_jp();
-// void func_800BFC5C_jp();
-void mSP_SelectRandomItem_New(Game*, u16*, s32, u16*, s32, s32, s32);
-// void func_800BFF8C_jp();
+#define mSP_InitItemTable func_800BF5A0_jp
+void mSP_InitItemTable(u16* item_table, s32 count);
+#define mSP_SelectListFromPriority func_800BF5F4_jp
+u16* mSP_SelectListFromPriority(u16** lists, u8* priorities, s32 list_type);
+#define mSP_SetSeasonFTR_local_december func_800BF770_jp
+void mSP_SetSeasonFTR_local_december(u16* item_table, s32 count, u16 ftr0, u16 ftr1);
+#define mSP_SetSeasonFTR func_800BF7EC_jp
+void mSP_SetSeasonFTR(u16* item_table, s32 count);
+#define mSP_GetItemList func_800BF8E8_jp
+u16* mSP_GetItemList(u16** lists, u8* priorities, s32 list_type);
+#define mSP_GoodsExistAlready func_800BF9B0_jp
+s32 mSP_GoodsExistAlready(u16* goods_table, s32 count, u16 item);
+#define mSP_CountElementInCommonList func_800BFA78_jp
+s32 mSP_CountElementInCommonList(u16* list);
+#define mSP_CountElementInClothList func_800BFAA8_jp
+s32 mSP_CountElementInClothList(s32* selected);
+s32 func_800BFC00_jp(u16* item_table, s32 count, u16* list);
+#define mSP_SetDummyItem func_800BFC5C_jp
+void mSP_SetDummyItem(u16* item_table, s32 count, s32 kind);
+void mSP_SelectRandomItem_New(struct Game*, u16*, s32, u16*, s32, s32, s32);
+#define mSP_CountPriceTableElement func_800BFF8C_jp
+s32 mSP_CountPriceTableElement(u16* price_table);
 // void func_800BFFC0_jp();
 // void func_800C0194_jp();
 // void func_800C0490_jp();
