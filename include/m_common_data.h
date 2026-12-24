@@ -101,7 +101,8 @@ typedef struct Save {
     /* 0x0EDA4 */ EventSaveInfo eventSaveInfo;
     /* 0x0EE40 */ u8 unk_0EE40[0x118];
     /* 0x0EF58 */ u16 fruit;
-    /* 0x0EF5A */ UNK_TYPE1 unk_0EF5A[2];
+    /* 0x0EF5A */ u8 houseArrangement;
+    /* 0x0EF5B */ UNK_TYPE1 unk_0EF5B;
     /* 0x0EF5C */ lbRTC_time_c allGrowRenewTime;
     /* 0x0EF64 */ UNK_TYPE1 unk_0EF64[4];
     /* 0x0EF68 */ s16 mailRecipientFlags;
@@ -147,7 +148,7 @@ typedef struct CommonData {
     /* 0x1000C */ Clip clip;
     /* 0x1010C */ Time time;
     /* 0x10138 */ PrivateInfo* privateInfo;
-    /* 0x1013C */ u8 unk_1013C[0x4];
+    /* 0x1013C */ mHm_hs_c* nowHome;
     /* 0x10140 */ u8 unk_10140;
     /* 0x10141 */ u8 fish_location;
     /* 0x10142 */ u8 unk_10142[0x6];
