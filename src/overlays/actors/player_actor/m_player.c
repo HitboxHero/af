@@ -3097,6 +3097,12 @@ typedef struct PlayerRequestView {
             s32 umbrellaFlag;
             s32 label;
         } demoWait;
+        struct {
+            Actor* talkActor;
+            s32 turnFlag;
+            f32 morphSpeed;
+            s32 umbrellaFlag;
+        } talk;
         PlayerReceiveRequest receive;
         PlayerGiveRequest give;
         s32 noticeNetAlreadyCollected;
@@ -7521,6 +7527,9 @@ extern void func_808D0640_jp(Actor*);
 extern void Player_actor_Put_Hole_Get_scoop(Actor*);
 extern s32 func_808D3E08_jp(Game*, Actor*, s32, s32, u16, s32, s32);
 extern s32 func_808D40F4_jp(Game*, Actor*, s32, s32, u16, s32, s32);
+extern s32 func_808D4410_jp(Game*, Actor*, s32, s32, u16, s32, s32);
+extern s32 func_808D4B00_jp(Game*, Actor*, s32, s32, u16, s32, s32);
+extern s32 func_808D34C0_jp(Game*, Actor*, s32, f32, s32, s32);
 extern void Player_actor_request_proc_index_fromRecieve_wait(Actor*, Game*);
 extern void Player_actor_request_proc_index_fromRecieve_stretch(Actor*, Game*, s32);
 extern void Player_actor_request_proc_index_fromRecieve(Actor*, Game*, s32);
@@ -7862,7 +7871,19 @@ void Player_actor_BGcheck_Get_scoop(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3404_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D34C0_jp.s")
+/* GameCube Player_actor_request_main_talk_all */
+s32 func_808D34C0_jp(Game* game, Actor* talkActor, s32 turnFlag, f32 morphSpeed, s32 umbrellaFlag, s32 priority) {
+    if (func_808B8874_jp(game, 64, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        player->request.talk.talkActor = talkActor;
+        player->request.talk.turnFlag = turnFlag;
+        player->request.talk.morphSpeed = morphSpeed;
+        player->request.talk.umbrellaFlag = umbrellaFlag;
+        func_808B3334_jp((Game_Play*)game, 64, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3544_jp.s")
 
