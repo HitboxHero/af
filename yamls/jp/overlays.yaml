@@ -17362,7 +17362,7 @@
     compress: True
     bss_size: 0x420
     subsegments:
-      - [0x970920, asm, overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl]
+      - [0x970920, c, overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl]
       - [0x975330, data, overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl]
       - { start: 0x9754A0, type: bss, vram: 0x80AB5340, name: overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl }
   - name: m_all_grow_ovl_reloc
