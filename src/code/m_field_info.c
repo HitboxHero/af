@@ -1260,7 +1260,7 @@ u16* mFI_GetDepositP(s32 bx, s32 bz) {
     return deposit;
 }
 
-void func_8008C344_jp(s32 blockX, s32 blockZ) {
+void mFI_ClearDeposit(s32 blockX, s32 blockZ) {
     u16* deposit = mFI_GetDepositP(blockX, blockZ);
 
     if (deposit != NULL) {

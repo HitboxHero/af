@@ -27,7 +27,6 @@
 #define aPOL_setupAction func_809C1D28_jp
 #define aPOL_actor_move func_809C1D48_jp
 #define aPOL_actor_draw func_809C1D74_jp
-#define mPB_get_keep_item_sum func_800B6170_jp
 
 void aPOL_actor_ct(Actor* thisx, Game_Play* game_play);
 void aPOL_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -49,7 +48,6 @@ void aPOL_actor_save(Actor* thisx, Game_Play* game_play);
 #include "unknown_structs.h"
 #include "libc64/qrand.h"
 
-extern s32 mPB_get_keep_item_sum(void);
 extern struct_809AEFA4 D_809C1DC4_jp;
 extern Npc_PoliceActionFunc D_809C1DE0_jp[], D_809C1DE8_jp[], D_809C1E68_jp[];
 extern s32 D_809C1DF0_jp[], D_809C1E10_jp[];

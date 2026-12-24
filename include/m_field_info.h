@@ -229,7 +229,8 @@ s32 mFI_CheckPlayerWade(s32);
 s32 mFI_GetPlayerWade(void);
 s32 mFI_GetNextBlockNum(s32*, s32*);
 u16* mFI_GetDepositP(s32,s32);
-// void func_8008C344_jp();
+#define mFI_ClearDeposit func_8008C344_jp
+void mFI_ClearDeposit(s32 blockX, s32 blockZ);
 // void func_8008C390_jp();
 // void func_8008C3B0_jp();
 s32 mFI_GetLineDeposit(u16* deposit, s32 utX);

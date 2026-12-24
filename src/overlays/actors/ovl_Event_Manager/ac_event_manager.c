@@ -3,6 +3,7 @@
 #include "m_object.h"
 #include "m_event.h"
 #include "m_field_info.h"
+#include "m_police_box.h"
 #include "m_malloc.h"
 #include "m_handbill.h"
 #include "m_string.h"
@@ -247,21 +248,20 @@ s32 func_8095D1E0_jp(EventManagerControl* control, u8 id) {
 }
 
 void func_8095D280_jp(Event_Manager* manager, u32 blockKind) {
-    extern void func_800B62B0_jp(s32, s32);
 
     if (!(mFI_GetFieldId() & 0xF000)) {
         switch (blockKind) {
             case 0x8000:
-                func_800B62B0_jp(manager->reserved8000.x, manager->reserved8000.z);
+                mPB_keep_all_item_in_block(manager->reserved8000.x, manager->reserved8000.z);
                 break;
             case 4:
-                func_800B62B0_jp(manager->reserved4.x, manager->reserved4.z);
+                mPB_keep_all_item_in_block(manager->reserved4.x, manager->reserved4.z);
                 break;
             case 0x20:
-                func_800B62B0_jp(manager->reserved20.x, manager->reserved20.z);
+                mPB_keep_all_item_in_block(manager->reserved20.x, manager->reserved20.z);
                 break;
             case 1:
-                func_800B62B0_jp(manager->reserved1.x, manager->reserved1.z);
+                mPB_keep_all_item_in_block(manager->reserved1.x, manager->reserved1.z);
                 break;
         }
     }

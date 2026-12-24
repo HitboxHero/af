@@ -24,11 +24,39 @@ def removed_fallback_paths(diff):
     return [path for path in removed if path not in added]
 
 
+# Explicit, independently verified zero-credit extraction baselines. A newly
+# split C unit did not exist in old source diffs, so an aggregate audit from
+# before its split must additionally compare the unit against its full-ASM
+# fallback baseline. No existing check or progress calculation is relaxed.
+SPLIT_BASELINES = (
+    ("5f6b9d570d1a4c51bdde4c84d7af59b1adad9df7", "src/code/6D9D80.c"),
+)
+
+
+def merge_removed_fallbacks(*diffs):
+    return list(dict.fromkeys(path for diff in diffs for path in removed_fallback_paths(diff)))
+
+
+def is_ancestor(base, later):
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", base, later])
+    if result.returncode not in (0, 1):
+        raise RuntimeError(f"Cannot verify history for {base} and {later}")
+    return result.returncode == 0
+
+
 def audit(base):
     diff = subprocess.check_output(
         ["git", "diff", "--no-ext-diff", base, "--", "src"], text=True
     )
-    removed = removed_fallback_paths(diff)
+    supplemental_diffs = []
+    for split, unit in SPLIT_BASELINES:
+        if is_ancestor(base, split) and base != split:
+            if not is_ancestor(split, "HEAD"):
+                raise RuntimeError(f"Missing verified split baseline {split}")
+            supplemental_diffs.append(subprocess.check_output(
+                ["git", "diff", "--no-ext-diff", split, "--", unit], text=True
+            ))
+    removed = merge_removed_fallbacks(diff, *supplemental_diffs)
     nm = subprocess.check_output(
         ["mips-linux-gnu-nm", "-S", "build/animalforest-jp.elf"], text=True
     )

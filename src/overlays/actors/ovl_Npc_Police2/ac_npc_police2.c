@@ -35,8 +35,6 @@
 #define aPOL2_talk_end_wait func_809C2FD4_jp
 #define aPOL2_init_proc func_809C3020_jp
 #define aPOL2_setupAction func_809C3050_jp
-#define mPB_get_keep_item_sum func_800B6170_jp
-#define mPB_copy_itemBuf func_800B60E0_jp
 
 enum {
     aPOL2_ACT_GREET,
@@ -83,7 +81,6 @@ void aPOL2_actor_save(Actor* thisx, Game_Play* game_play);
 #include "unknown_structs.h"
 #include "libc64/qrand.h"
 
-extern s32 mPB_get_keep_item_sum(void);
 extern struct_809AEFA4 D_809C3194_jp;
 extern s32 D_809C31B0_jp[];
 extern f32 D_FLT_809C31D4_jp[], D_FLT_809C31E4_jp[];
@@ -126,7 +123,6 @@ void func_809C3098_jp(Npc_Police2* actor, Game_Play* game_play);
 
 #include "m_bgm.h"
 extern void func_8009D1A8_jp(Actor*);
-extern void mPB_copy_itemBuf(u16*);
 
 #if 0
 ActorProfile Npc_Police2_Profile = {
