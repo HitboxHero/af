@@ -156,7 +156,7 @@ typedef struct FieldMakeMoveActor {
 typedef struct FieldMakeFGData {
     /* 0x000 */ u16 id;
     /* 0x002 */ u16 items[UT_Z_NUM][UT_X_NUM];
-    /* 0x202 */ UNK_TYPE1 unk_202[4];
+    /* 0x202 */ u8 haniwaStep[mFM_HANIWA_STEP_NUM];
 } FieldMakeFGData; // size = 0x206
 
 typedef struct FieldMakeBGSoundSource {
@@ -169,7 +169,7 @@ typedef struct FieldMakeFGInfo {
     /* 0x04 */ u16* itemsPtr;
     /* 0x08 */ u16* depositFlags;
     /* 0x0C */ FieldMakeMoveActor moveActors[mFM_MOVE_ACTOR_NUM];
-    /* 0x8C */ UNK_TYPE2 unk_08C; // ac-decomp: u16 move_actor_bit_data
+    /* 0x8C */ s16 moveActorBitData; /* native signed bitfield storage */
     /* 0x8E */ u8 haniwaStep[mFM_HANIWA_STEP_NUM];
 } FieldMakeFGInfo; // size = 0x94
 
@@ -186,7 +186,7 @@ typedef struct FieldMakeBGInfo {
     /* 0x018 */ RomOffset romStartAddr;
     /* 0x01C */ s32 romSize;
     /* 0x020 */ mCoBG_unkStructUnion collision[UT_Z_NUM][UT_X_NUM];
-    /* 0x420 */ u8 unk_420[UT_Z_NUM][UT_X_NUM]; // ac-decomp: u8 keep_h (holds `center` bitfield from corresponding `collision` entries)
+    /* 0x420 */ u8 keepHeight[UT_Z_NUM][UT_X_NUM]; /* preserved collision center height */
     /* 0x520 */ FieldMakeBGSoundSource soundSource[mFM_SOUND_SOURCE_NUM];
 } FieldMakeBGInfo; // size = 0x580
 

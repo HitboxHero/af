@@ -702,7 +702,7 @@ u8 func_800898F4_jp(s32 utX, s32 utZ) {
         mFI_GetUtNumInBK(&blockUtX, &blockUtZ, utX, utZ);
         blockNum = mFI_GetBlockNum(blockX, blockZ);
         /* View the entire byte grid, rather than advancing beyond one row. */
-        keepHeight = (u8*)&g_fdinfo->blockInfo[blockNum].bgInfo.unk_420;
+        keepHeight = (u8*)&g_fdinfo->blockInfo[blockNum].bgInfo.keepHeight;
         keepHeight += blockUtZ * UT_X_NUM + blockUtX;
         return keepHeight[0];
     }
@@ -1090,7 +1090,7 @@ s16* func_8008BA74_jp(s32 blockX, s32 blockZ) {
 
     if (mFI_BlockCheck(blockX, blockZ)) {
         s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
-        bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
+        bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.moveActorBitData;
     }
     return bitData;
 }
@@ -1101,7 +1101,7 @@ u16 mFI_GetMoveActorBitData(s32 blockX, s32 blockZ) {
     if (mFI_BlockCheck(blockX, blockZ)) {
         s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
 
-        bitData = g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
+        bitData = g_fdinfo->blockInfo[blockNum].fgInfo.moveActorBitData;
     }
 
     return bitData;
@@ -1109,7 +1109,7 @@ u16 mFI_GetMoveActorBitData(s32 blockX, s32 blockZ) {
 
 void mFI_MakeMoveActorBitData(s32 blockX, s32 blockZ, FieldMakeMoveActor* moveActor) {
     s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
-    s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
+    s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.moveActorBitData;
     s32 i;
 
     if (bitData != NULL) {
@@ -1129,14 +1129,14 @@ void mFI_SetMoveActorBitData(s32 blockX, s32 blockZ, u16 bitData) {
     if (mFI_BlockCheck(blockX, blockZ)) {
         s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
 
-        g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C = bitData;
+        g_fdinfo->blockInfo[blockNum].fgInfo.moveActorBitData = bitData;
     }
 }
 
 void mFI_SetMoveActorBitData_ON(s16 moveActorIndex, s32 blockX, s32 blockZ) {
     if (mFI_BlockCheck(blockX, blockZ) && moveActorIndex >= 0 && moveActorIndex < mFM_MOVE_ACTOR_NUM) {
         s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
-        s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
+        s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.moveActorBitData;
         /* The signed storage holds an unsigned 16-bit occupancy mask. */
         bitData[0] = (u16)bitData[0] | (1U << moveActorIndex);
     }
@@ -1145,7 +1145,7 @@ void mFI_SetMoveActorBitData_ON(s16 moveActorIndex, s32 blockX, s32 blockZ) {
 void mFI_SetMoveActorBitData_OFF(s16 moveActorIndex, s32 blockX, s32 blockZ) {
     if (mFI_BlockCheck(blockX, blockZ) && moveActorIndex >= 0 && moveActorIndex < mFM_MOVE_ACTOR_NUM) {
         s32 blockNum = mFI_GetBlockNum(blockX, blockZ);
-        s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.unk_08C;
+        s16* bitData = &g_fdinfo->blockInfo[blockNum].fgInfo.moveActorBitData;
         /* The signed storage holds an unsigned 16-bit occupancy mask. */
         bitData[0] = (u16)bitData[0] & ~(1U << moveActorIndex);
     }
