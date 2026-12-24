@@ -279,9 +279,9 @@
     compress: True
     bss_size: 0x130
     subsegments:
-      - [0x784FC0, asm, overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl]
+      - [0x784FC0, c, overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl]
       - [0x785670, data, overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl]
-      - [0x785680, rodata, overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl]
+      - [0x785680, .rodata, overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl]
       - { start: 0x785690, type: bss, vram: 0x8087D2E0, name: overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl }
   - name: haniwaPortrait_ovl_reloc
     type: code
@@ -692,9 +692,9 @@
     compress: True
     bss_size: 0x3120
     subsegments:
-      - [0x7A28F0, asm, overlays/submenu/catalog_ovl/m_catalog_ovl]
+      - [0x7A28F0, c, overlays/submenu/catalog_ovl/m_catalog_ovl]
       - [0x7A5FD0, data, overlays/submenu/catalog_ovl/m_catalog_ovl]
-      - [0x7AC190, rodata, overlays/submenu/catalog_ovl/m_catalog_ovl]
+      - [0x7AC190, .rodata, overlays/submenu/catalog_ovl/m_catalog_ovl]
       - { start: 0x7AC200, type: bss, vram: 0x808AFA10, name: overlays/submenu/catalog_ovl/m_catalog_ovl }
   - name: catalog_ovl_reloc
     type: code
