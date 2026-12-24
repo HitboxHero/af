@@ -38,7 +38,7 @@ void func_809E54E8_jp(Actor* thisx, Game_Play* play);
 
 extern void func_8009E9F8_jp(MessageWindow*);
 extern void func_8009E9E8_jp(MessageWindow*);
-extern void func_800B25F4_jp(Game_Play*, u16, s32, s32, s32);
+extern s32 func_800B25F4_jp(Game_Play*, u16, s32, s32, s32);
 
 #if 0
 ActorProfile Ev_KabuPeddler_Profile = {

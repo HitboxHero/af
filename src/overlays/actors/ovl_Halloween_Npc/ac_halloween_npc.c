@@ -32,7 +32,7 @@ extern void func_8009E658_jp(MessageWindow*, s32);
 extern void func_8009E9C0_jp(MessageWindow*);
 extern void func_8009E9E8_jp(MessageWindow*);
 extern void func_8009E9F8_jp(MessageWindow*);
-extern void func_800B2B60_jp(Game_Play*, s32, s32);
+extern s32 func_800B2B60_jp(Game_Play*, u16, s32);
 extern void (*D_809A5888_jp[])(Halloween_Npc*, Game_Play*);
 extern s32 D_809A58E4_jp[];
 typedef struct HalloweenThinkInfo {

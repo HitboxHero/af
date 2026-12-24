@@ -20,7 +20,8 @@ void aID_actor_move(Actor* thisx, Game_Play* game_play);
 
 extern Intro_DemoActionFunc D_80953650_jp[],D_80953684_jp[];
 extern xyz_t D_80953644_jp;
-extern void func_800B2C3C_jp(Game_Play*,s32,void*),func_800B21D0_jp(s32),func_800741DC_jp(s32),func_8007D734_jp(void);
+extern s32 func_800B2C3C_jp(Game_Play*,s32,void*);
+extern void func_800B21D0_jp(s32),func_800741DC_jp(s32),func_8007D734_jp(void);
 void aID_actor_dt(Actor* thisx, Game_Play* play);
 void func_80952ACC_jp(Game_Play* play);
 void func_80952B0C_jp(Intro_Demo* intro);

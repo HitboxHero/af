@@ -28,7 +28,7 @@ extern s32 func_8009E658_jp(MessageWindow*,s32);
 extern struct_809AEFA4 D_809E7044_jp;
 extern Ev_PumpkinActionFunc D_809E7068_jp[];
 extern s32 func_809E6530_jp(void);
-extern void func_800B2B60_jp(Game_Play*,u16,s32);
+extern s32 func_800B2B60_jp(Game_Play*, u16, s32);
 void aEPK_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEPK_actor_dt(Actor* thisx, Game_Play* game_play);
 void func_809E6504_jp(Actor* thisx, Game_Play* game_play);

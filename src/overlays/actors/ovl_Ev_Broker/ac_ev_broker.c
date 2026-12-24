@@ -30,7 +30,7 @@ extern s32 D_809D8150_jp[];
 extern void (*D_809D8158_jp[])(Ev_Broker*);
 extern void func_800B2244_jp(Actor*);
 extern void func_800B2284_jp(void);
-extern void func_800B2C3C_jp(Game_Play*, s32, void*);
+extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
 void func_809D77FC_jp(Ev_Broker* broker, s32 action);
 void func_809D785C_jp(Ev_Broker* broker, u8 flag);
 s32 func_809D78C0_jp(Actor* check, Actor* thisx, f32 x, f32 z);

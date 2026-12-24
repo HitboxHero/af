@@ -17,7 +17,7 @@ void aEDZ_actor_save(Actor* thisx, Game_Play* game_play);
 #include "libc64/qrand.h"
 
 extern void func_800814B8_jp(s32, Actor*);
-extern void func_800B2C3C_jp(Game_Play*, s32, void*);
+extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
 extern Ev_DozaemonActionFunc D_80A98DC0_jp[], D_80A98DEC_jp[], D_80A98DF4_jp[];
 extern ActorFunc D_80A98E08_jp[];
 extern u8 D_80A98DD0_jp[][5];

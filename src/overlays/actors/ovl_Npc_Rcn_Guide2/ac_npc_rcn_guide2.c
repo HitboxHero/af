@@ -59,7 +59,7 @@ extern s32 (*D_809CA23C_jp[])(Npc_Rcn_Guide2*);
 extern s32 D_809CA268_jp[];
 extern s32 func_800BBD68_jp(QuestErrand*);
 extern void aNRG2_job_start_wait(Npc_Rcn_Guide2*, Game_Play*);
-extern void func_800B2C3C_jp(Game_Play*, s32, void*);
+extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
 extern void (*D_809CA368_jp[])(Npc_Rcn_Guide2*, Game_Play*, s32);
 extern void (*D_809CA370_jp[])(Npc_Rcn_Guide2*, Game_Play*, s32);
 #define aNRG2_stepup_j4 func_809C86E4_jp

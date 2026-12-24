@@ -120,7 +120,7 @@ extern u8* D_80A6E414_jp[];
 extern s16 D_80A6E43C_jp[];
 extern Npc_Shop_MasterspActionFunc D_80A6E450_jp[], D_80A6E46C_jp[], D_80A6E6AC_jp[], D_80A6E6B4_jp[];
 extern void func_80A6C724_jp(Actor*, Game_Play*);
-extern void func_800B2C3C_jp(Game_Play*, s32, s32);
+extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
 extern void func_800B2908_jp(Game_Play*, xyz_t*, s32);
 extern s32 func_800B5598_jp(void);
 extern s32 func_8009EA18_jp(MessageWindow*);

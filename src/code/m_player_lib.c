@@ -1,5 +1,8 @@
 #include "global.h"
 #include "m_actor.h"
+#include "overlays/actors/ovl_T_Umbrella/ac_t_umbrella.h"
+#include "m_demo.h"
+#include "m_name_table.h"
 #include "m_player_lib.h"
 #include "m_common_data.h"
 #include "m_submenu.h"
@@ -20,6 +23,149 @@
 #define mPlib_request_main_wait_from_submenu func_800B2170_jp
 #define mPlib_Set_unable_wade func_800B21D0_jp
 #define mPlib_Get_unable_wade func_800B21E0_jp
+
+#define mPlib_Set_able_force_speak_label func_800B2244_jp
+#define mPlib_Clear_able_force_speak_label func_800B2284_jp
+#define mPlib_request_main_hold_type1 func_800B24F8_jp
+#define mPlib_request_main_recieve_wait_type1 func_800B255C_jp
+#define mPlib_request_main_give_type1 func_800B25F4_jp
+#define mPlib_request_main_sitdown_type1 func_800B2698_jp
+#define mPlib_request_main_close_furniture_type1 func_800B26E8_jp
+#define mPlib_request_main_lie_bed_type1 func_800B2720_jp
+#define mPlib_request_main_hide_type1 func_800B2778_jp
+#define mPlib_request_main_outdoor_type1 func_800B286C_jp
+#define mPlib_request_main_wash_car_type1 func_800B28B0_jp
+#define mPlib_request_main_rotate_octagon_type1 func_800B2908_jp
+#define mPlib_request_main_throw_money_type1 func_800B2A04_jp
+#define mPlib_request_main_pray_type1 func_800B2A48_jp
+#define mPlib_request_main_mail_jump_type1 func_800B2A8C_jp
+#define mPlib_request_main_stung_bee_type1 func_800B2AD0_jp
+#define mPlib_request_main_shock_type1 func_800B2B08_jp
+#define mPlib_request_main_change_cloth_forNPC_type1 func_800B2B60_jp
+#define mPlib_request_main_push_snowball_type1 func_800B2BA0_jp
+#define mPlib_request_main_push_snowball_end_type1 func_800B2BE0_jp
+#define mPlib_request_main_demo_wait_type1 func_800B2C3C_jp
+#define mPlib_request_main_demo_walk_type1 func_800B2C80_jp
+#define mPlib_request_main_demo_geton_train_type1 func_800B2CD8_jp
+#define mPlib_request_main_demo_getoff_train_type1 func_800B2D18_jp
+#define mPlib_request_main_demo_standing_train_type1 func_800B2D74_jp
+#define mPlib_Check_SetOrderSubmenu func_800B32FC_jp
+#define mPlib_CheckScene_AbleSubmenu func_800B33AC_jp
+#define mPlib_check_priority_event_type1 func_800B34B8_jp
+#define mPlib_Set_goal_player_demo_walk func_800B35E4_jp
+#define mPlib_Get_goal_player_demo_walk func_800B3660_jp
+#define mPlib_Set_continue_player_after_demo_walk func_800B36E0_jp
+#define mPlib_Get_continue_player_after_demo_walk func_800B370C_jp
+#define mPlib_Set_end_player_demo_walk func_800B3730_jp
+#define mPlib_Get_end_player_demo_walk func_800B375C_jp
+#define mPlib_Get_space_putin_item func_800B3780_jp
+#define mPlib_request_player_warp_forEvent func_800B3A48_jp
+#define mPlib_cancel_player_warp_forEvent func_800B3A60_jp
+#define mPlib_check_player_warp_forEvent func_800B3A74_jp
+
+/* Callback locations initialized by the native Player constructor.
+ * Keep the typed view local until the shared header can be propagated
+ * without disturbing other translation units. */
+typedef struct PlayerRequestCallbacks {
+    /* 0x11B8 */ s32 (*request_main_invade_all_proc)(struct Game*, s32);
+    /* 0x11BC */ s32 (*request_main_refuse_all_proc)(struct Game*, s32);
+    /* 0x11C0 */ s32 (*request_main_return_demo_all_proc)(struct Game*, s32, f32, s32);
+    /* 0x11C4 */ s32 (*request_main_wait_all_proc)(struct Game*, f32, s32, s32);
+    /* 0x11C8 */ s32 (*request_main_talk_all_proc)(struct Game*, Actor*, s32, f32, s32, s32);
+    /* 0x11CC */ s32 (*request_main_hold_all_proc)(struct Game*, s32, s32, const xyz_t*, f32, s32, s32);
+    /* 0x11D0 */ s32 (*request_main_recieve_wait_all_proc)(struct Game*, Actor*, s32, s32, u16, s32, s32);
+    /* 0x11D4 */ s32 (*request_main_give_all_proc)(struct Game*, Actor*, s32, s32, u16, s32, s32, s32, s32);
+    /* 0x11D8 */ s32 (*request_main_sitdown_all_proc)(struct Game*, s32, const xyz_t*, s32, s32);
+    /* 0x11DC */ s32 (*request_main_close_furniture_all_proc)(struct Game*, s32);
+    /* 0x11E0 */ s32 (*request_main_lie_bed_all_proc)(struct Game*, s32, const xyz_t*, s32, s32, s32);
+    /* 0x11E4 */ s32 (*request_main_hide_all_proc)(struct Game*, s32);
+    /* 0x11E8 */ s32 (*request_main_door_all_proc)(struct Game*, const xyz_t*, s16, s32, Actor*, s32);
+    /* 0x11EC */ s32 (*request_main_outdoor_all_proc)(struct Game*, s32, s32, s32);
+    /* 0x11F0 */ s32 (*request_main_wash_car_all_proc)(struct Game*, const xyz_t*, const xyz_t*, s16, Actor*, s32);
+    /* 0x11F4 */ s32 (*request_main_rotate_octagon_all_proc)(struct Game*, Actor*, s32, s32, const xyz_t*, s16, s32);
+    /* 0x11F8 */ s32 (*request_main_throw_money_all_proc)(struct Game*, const xyz_t*, s16, s32);
+    /* 0x11FC */ s32 (*request_main_pray_all_proc)(struct Game*, const xyz_t*, s16, s32);
+    /* 0x1200 */ s32 (*request_main_mail_jump_all_proc)(struct Game*, const xyz_t*, s16, s32);
+    /* 0x1204 */ s32 (*request_main_demo_wait_all_proc)(struct Game*, s32, void*, s32);
+    /* 0x1208 */ s32 (*request_main_demo_walk_all_proc)(struct Game*, f32, f32, f32, s32, s32);
+    /* 0x120C */ s32 (*request_main_demo_geton_train_all_proc)(struct Game*, const xyz_t*, s16, s32);
+    /* 0x1210 */ s32 (*request_main_demo_getoff_train_all_proc)(struct Game*, const xyz_t*, s16, s32);
+    /* 0x1214 */ s32 (*request_main_demo_standing_train_all_proc)(struct Game*, s32);
+    /* 0x1218 */ s32 (*request_main_stung_bee_all_proc)(struct Game*, s32);
+    /* 0x121C */ s32 (*request_main_shock_all_proc)(struct Game*, f32, s16, s32, s32, s32);
+    /* 0x1220 */ s32 (*request_main_change_cloth_forNPC_proc)(struct Game*, u16, s32);
+    /* 0x1224 */ s32 (*request_main_push_snowball_all_proc)(struct Game*, void*, s32, s32);
+    /* 0x1228 */ s32 (*check_request_main_priority_proc)(Game*, s32);
+} PlayerRequestCallbacks;
+
+typedef struct PlayerControlChecks {
+    /* 0x1248 */ u8 unknown_1248[8];
+    /* 0x1250 */ s32 (*able_submenu_request_main_index_proc)(Game*);
+    /* 0x1254 */ u8 unknown_1254[4];
+    /* 0x1258 */ s32 (*check_cancel_request_change_proc_index_proc)(s32);
+    /* 0x125C */ u8 unknown_125C[0x1C];
+    /* 0x1278 */ s32 (*check_request_change_item_proc)(Game*);
+    /* 0x127C */ u8 unknown_127C[0x30];
+    /* 0x12AC */ s32 (*CheckScene_AbleSubmenu_proc)(void);
+} PlayerControlChecks;
+
+#define PLAYER_CHECKS(play) ((PlayerControlChecks*)(void*)get_player_actor_withoutCheck(play)->unk_1248)
+
+typedef char PlayerCheckCancelOffset[(offsetof(PlayerControlChecks, check_cancel_request_change_proc_index_proc) == 0x10) ? 1 : -1];
+typedef char PlayerCheckSceneOffset[(offsetof(PlayerControlChecks, CheckScene_AbleSubmenu_proc) == 0x64) ? 1 : -1];
+typedef char PlayerCheckItemOffset[(offsetof(PlayerControlChecks, check_request_change_item_proc) == 0x30) ? 1 : -1];
+
+s32 mPlib_Check_SetOrderSubmenu(void);
+s32 func_800B3330_jp(void);
+s32 mPlib_CheckScene_AbleSubmenu(void);
+s32 mPlib_check_player_warp_forEvent(void);
+s32 func_800B3104_jp(Game_Play*, s32);
+
+typedef struct PlayerForceSpeak {
+    s32 (*check)(Game*, Actor*);
+    Actor* label;
+} PlayerForceSpeak;
+
+typedef struct PlayerTalkData {
+    Actor* talkActor;
+    s32 turnFlag;
+} PlayerTalkData;
+
+#define PLAYER_REQUESTS(play) ((PlayerRequestCallbacks*)(void*)get_player_actor_withoutCheck(play)->unk_11B8)
+#define PLAYER_FORCE_SPEAK(play) ((PlayerForceSpeak*)(void*)&get_player_actor_withoutCheck(play)->unk_1248[0x68])
+#define PLAYER_TALK_DATA(play) ((PlayerTalkData*)(void*)&get_player_actor_withoutCheck(play)->mainIndexData)
+#define PLAYER_EXISTS (common_data.unk_107B8[0x26])
+#define PLAYER_WARP_REQUEST (common_data.unk_107B8[0x25])
+
+enum {
+    NATIVE_PLAYER_REQUEST_PRIORITY_1 = 1,
+    NATIVE_PLAYER_REQUEST_PRIORITY_2 = 2,
+    NATIVE_PLAYER_REQUEST_PRIORITY_7 = 7,
+    NATIVE_PLAYER_REQUEST_PRIORITY_9 = 9,
+    NATIVE_PLAYER_REQUEST_PRIORITY_14 = 14,
+    NATIVE_PLAYER_REQUEST_PRIORITY_17 = 17,
+    NATIVE_PLAYER_REQUEST_PRIORITY_19 = 19,
+    NATIVE_PLAYER_REQUEST_PRIORITY_23 = 23,
+    NATIVE_PLAYER_REQUEST_PRIORITY_25 = 25,
+    NATIVE_PLAYER_REQUEST_PRIORITY_34 = 34,
+    NATIVE_PLAYER_REQUEST_PRIORITY_43 = 43,
+};
+
+enum {
+    NATIVE_PLAYER_INDEX_WAIT = 7,
+    NATIVE_PLAYER_INDEX_TALK = 0x40,
+    NATIVE_PLAYER_INDEX_PUSH_SNOWBALL = 0x64,
+};
+
+typedef char PlayerRequestCallbackBaseCheck[(offsetof(Player, unk_11B8) == 0x11B8) ? 1 : -1];
+typedef char PlayerRequestTalkCallbackCheck[(offsetof(PlayerRequestCallbacks, request_main_talk_all_proc) == 0x10) ? 1 : -1];
+typedef char PlayerRequestDoorCallbackCheck[(offsetof(PlayerRequestCallbacks, request_main_door_all_proc) == 0x30) ? 1 : -1];
+typedef char PlayerRequestCallbackSizeCheck[(sizeof(PlayerRequestCallbacks) == 0x74) ? 1 : -1];
+typedef char PlayerForceSpeakBaseCheck[(offsetof(Player, unk_1248) + 0x68 == 0x12B0) ? 1 : -1];
+typedef char PlayerForceSpeakLabelCheck[(offsetof(PlayerForceSpeak, label) == 4) ? 1 : -1];
+typedef char PlayerTalkDataBaseCheck[(offsetof(Player, mainIndexData) == 0xD10) ? 1 : -1];
+
+s32 mPlib_request_main_demo_wait_type1(Game_Play*, s32, void*);
 
 extern u32 D_8010BD10_jp[2];
 extern u32 D_8010BD18_jp[2];
@@ -353,11 +499,22 @@ s32 mPlib_Get_unable_wade(void) {
     return (s8)common_data.unk_10A3C[0];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_Check_able_force_speak_label.s")
+s32 mPlib_Check_able_force_speak_label(Game_Play* play, Actor* label) {
+    if (!PLAYER_EXISTS) {
+        return FALSE;
+    }
+    return PLAYER_FORCE_SPEAK(play)->check(&play->state, label);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2244_jp.s")
+void mPlib_Set_able_force_speak_label(Actor* label) {
+    if (PLAYER_EXISTS) {
+        PLAYER_FORCE_SPEAK((Game_Play*)gamePT)->label = label;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2284_jp.s")
+void mPlib_Clear_able_force_speak_label(void) {
+    mPlib_Set_able_force_speak_label(NULL);
+}
 
 u8* func_800B22A4_jp(s32 index) {
     if (index >= 0 && index < 130) {
@@ -377,65 +534,153 @@ u8* func_800B22D0_jp(s32 index) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2350_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_request_main_invade_type1.s")
+s32 mPlib_request_main_invade_type1(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->request_main_invade_all_proc(&play->state, NATIVE_PLAYER_REQUEST_PRIORITY_2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_request_main_refuse_type1.s")
+s32 mPlib_request_main_refuse_type1(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->request_main_refuse_all_proc(&play->state, NATIVE_PLAYER_REQUEST_PRIORITY_34);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_request_main_wait_type3.s")
+s32 mPlib_request_main_wait_type3(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->request_main_return_demo_all_proc(&play->state, NATIVE_PLAYER_INDEX_WAIT, 3.0f, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_request_main_talk_end_type1.s")
+s32 mPlib_request_main_talk_end_type1(Game_Play* play, s32 waitDemo) {
+    if (!waitDemo) {
+        return PLAYER_REQUESTS(play)->request_main_return_demo_all_proc(&play->state, NATIVE_PLAYER_INDEX_WAIT, 3.0f, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+    }
+    return mPlib_request_main_demo_wait_type1(play, FALSE, NULL);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_request_main_talk_type1.s")
+s32 mPlib_request_main_talk_type1(Game_Play* play, Actor* talkActor, s32 turnFlag, s32 umbrellaFlag) {
+    return PLAYER_REQUESTS(play)->request_main_talk_all_proc(&play->state, talkActor, turnFlag, -5.0f, umbrellaFlag, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B24F8_jp.s")
+s32 mPlib_request_main_hold_type1(Game_Play* play, s32 furniture, s32 direction, const xyz_t* pos) {
+    return PLAYER_REQUESTS(play)->request_main_hold_all_proc(&play->state, furniture, direction, pos, -5.0f, 1, NATIVE_PLAYER_REQUEST_PRIORITY_9);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B255C_jp.s")
+s32 mPlib_request_main_recieve_wait_type1(Game_Play* play, u16 item, s32 counterFlag) {
+    return PLAYER_REQUESTS(play)->request_main_recieve_wait_all_proc(&play->state, PLAYER_TALK_DATA(play)->talkActor,
+        PLAYER_TALK_DATA(play)->turnFlag, get_player_actor_withoutCheck(play)->nowMainIndex, item, counterFlag, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B25F4_jp.s")
+s32 mPlib_request_main_give_type1(Game_Play* play, u16 item, s32 mode, s32 present, s32 surface) {
+    Player* player = get_player_actor_withoutCheck(play);
+    s32 returnIndex = player->nowMainIndex;
+    Actor* talkActor;
+    s32 turnFlag;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2698_jp.s")
+    if (returnIndex == NATIVE_PLAYER_INDEX_TALK) {
+        talkActor = ((PlayerTalkData*)(void*)&player->mainIndexData)->talkActor;
+        turnFlag = ((PlayerTalkData*)(void*)&player->mainIndexData)->turnFlag;
+    } else {
+        talkActor = NULL;
+        turnFlag = FALSE;
+    }
+    return PLAYER_REQUESTS(play)->request_main_give_all_proc(
+        &play->state, talkActor, turnFlag, returnIndex, item, mode, present, surface, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B26E8_jp.s")
+s32 mPlib_request_main_sitdown_type1(Game_Play* play, s32 direction, const xyz_t* pos, s32 furniture) {
+    return PLAYER_REQUESTS(play)->request_main_sitdown_all_proc(&play->state, direction, pos, furniture, NATIVE_PLAYER_REQUEST_PRIORITY_2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2720_jp.s")
+s32 mPlib_request_main_close_furniture_type1(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->request_main_close_furniture_all_proc(&play->state, NATIVE_PLAYER_REQUEST_PRIORITY_23);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2778_jp.s")
+s32 mPlib_request_main_lie_bed_type1(Game_Play* play, s32 direction, const xyz_t* pos, s32 headDirection, s32 furniture) {
+    return PLAYER_REQUESTS(play)->request_main_lie_bed_all_proc(&play->state, direction, pos, headDirection, furniture, NATIVE_PLAYER_REQUEST_PRIORITY_9);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_request_main_door_type1.s")
+s32 mPlib_request_main_hide_type1(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->request_main_hide_all_proc(&play->state, NATIVE_PLAYER_REQUEST_PRIORITY_43);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_request_main_door_type2.s")
+s32 mPlib_request_main_door_type1(Game_Play* play, xyz_t* pos, s16 angle, s32 doorType, Actor* label) {
+    if (PLAYER_REQUESTS(play)->request_main_door_all_proc(&play->state, pos, angle, doorType, label, 7)) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B286C_jp.s")
+s32 mPlib_request_main_door_type2(Game_Play* play, xyz_t* pos, s16 angle, s32 doorType, Actor* label) {
+    return PLAYER_REQUESTS(play)->request_main_door_all_proc(&play->state, pos, angle, doorType, label, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B28B0_jp.s")
+s32 mPlib_request_main_outdoor_type1(Game_Play* play, s32 startDemo, s32 doorType) {
+    return PLAYER_REQUESTS(play)->request_main_outdoor_all_proc(&play->state, startDemo, doorType, NATIVE_PLAYER_REQUEST_PRIORITY_43);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2908_jp.s")
+s32 mPlib_request_main_wash_car_type1(Game_Play* play, const xyz_t* carPos, const xyz_t* returnPos, s16 angle, Actor* controller) {
+    return PLAYER_REQUESTS(play)->request_main_wash_car_all_proc(&play->state, carPos, returnPos, angle, controller, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2A04_jp.s")
+s32 mPlib_request_main_rotate_octagon_type1(Game_Play* play, const xyz_t* pos, s16 angle) {
+    if (mPlib_get_player_actor_main_index(play) == NATIVE_PLAYER_INDEX_TALK) {
+        return PLAYER_REQUESTS(play)->request_main_rotate_octagon_all_proc(&play->state, PLAYER_TALK_DATA(play)->talkActor, PLAYER_TALK_DATA(play)->turnFlag, get_player_actor_withoutCheck(play)->nowMainIndex, pos, angle, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+    }
+    return PLAYER_REQUESTS(play)->request_main_rotate_octagon_all_proc(&play->state, NULL, FALSE, get_player_actor_withoutCheck(play)->nowMainIndex, pos, angle, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2A48_jp.s")
+s32 mPlib_request_main_throw_money_type1(Game_Play* play, const xyz_t* pos, s16 angle) {
+    return PLAYER_REQUESTS(play)->request_main_throw_money_all_proc(&play->state, pos, angle, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2A8C_jp.s")
+s32 mPlib_request_main_pray_type1(Game_Play* play, const xyz_t* pos, s16 angle) {
+    return PLAYER_REQUESTS(play)->request_main_pray_all_proc(&play->state, pos, angle, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2AD0_jp.s")
+s32 mPlib_request_main_mail_jump_type1(Game_Play* play, const xyz_t* pos, s16 angle) {
+    return PLAYER_REQUESTS(play)->request_main_mail_jump_all_proc(&play->state, pos, angle, NATIVE_PLAYER_REQUEST_PRIORITY_9);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2B08_jp.s")
+s32 mPlib_request_main_stung_bee_type1(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->request_main_stung_bee_all_proc(&play->state, NATIVE_PLAYER_REQUEST_PRIORITY_25);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2B60_jp.s")
+s32 mPlib_request_main_shock_type1(Game_Play* play, f32 time, s16 angle, s32 axeSwing) {
+    return PLAYER_REQUESTS(play)->request_main_shock_all_proc(&play->state, time, angle, FALSE, axeSwing, NATIVE_PLAYER_REQUEST_PRIORITY_14);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2BA0_jp.s")
+s32 mPlib_request_main_change_cloth_forNPC_type1(Game_Play* play, u16 item, s32 clothIndex) {
+    return PLAYER_REQUESTS(play)->request_main_change_cloth_forNPC_proc(&play->state, item, clothIndex);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2BE0_jp.s")
+s32 mPlib_request_main_push_snowball_type1(Game_Play* play, void* label) {
+    return PLAYER_REQUESTS(play)->request_main_push_snowball_all_proc(&play->state, label, FALSE, NATIVE_PLAYER_REQUEST_PRIORITY_2);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2C3C_jp.s")
+s32 mPlib_request_main_push_snowball_end_type1(Game_Play* play) {
+    if (mPlib_get_player_actor_main_index(play) == NATIVE_PLAYER_INDEX_PUSH_SNOWBALL) {
+        return PLAYER_REQUESTS(play)->request_main_wait_all_proc(&play->state, -5.0f, 0, NATIVE_PLAYER_REQUEST_PRIORITY_1);
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2C80_jp.s")
+s32 mPlib_request_main_demo_wait_type1(Game_Play* play, s32 umbrellaFlag, void* label) {
+    return PLAYER_REQUESTS(play)->request_main_demo_wait_all_proc(&play->state, umbrellaFlag, label, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2CD8_jp.s")
+s32 mPlib_request_main_demo_walk_type1(Game_Play* play, f32 goalX, f32 goalZ, f32 speed, s32 waitFlag) {
+    return PLAYER_REQUESTS(play)->request_main_demo_walk_all_proc(&play->state, goalX, goalZ, speed, waitFlag, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2D18_jp.s")
+s32 mPlib_request_main_demo_geton_train_type1(Game_Play* play, const xyz_t* pos) {
+    return PLAYER_REQUESTS(play)->request_main_demo_geton_train_all_proc(&play->state, pos, -0x8000, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2D74_jp.s")
+s32 mPlib_request_main_demo_getoff_train_type1(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->request_main_demo_getoff_train_all_proc(
+        &play->state, &get_player_actor_withoutCheck(play)->actor.world.pos,
+        get_player_actor_withoutCheck(play)->actor.shape.rot.y, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
+
+s32 mPlib_request_main_demo_standing_train_type1(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->request_main_demo_standing_train_all_proc(&play->state, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_check_request_main_talk_type1_priority.s")
 
@@ -459,47 +704,97 @@ u8* func_800B22D0_jp(s32 index) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_strength_request_main_door_priority.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_check_request_main_outdoor_priority.s")
+s32 mPlib_check_request_main_outdoor_priority(Game_Play* play) {
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B32FC_jp.s")
+s32 mPlib_Check_SetOrderSubmenu(void) {
+    if (mPlib_Get_change_data_from_submenu_p()->pending) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3330_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B33AC_jp.s")
+s32 mPlib_CheckScene_AbleSubmenu(void) {
+    if (!PLAYER_EXISTS) {
+        return FALSE;
+    }
+    if (!mPlib_check_DynamicLinkFile_m_player()) {
+        return FALSE;
+    }
+    return PLAYER_CHECKS((Game_Play*)gamePT)->CheckScene_AbleSubmenu_proc();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_able_submenu_type1.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B34B8_jp.s")
+s32 mPlib_check_priority_event_type1(Game_Play* play) {
+    return PLAYER_REQUESTS(play)->check_request_main_priority_proc(&play->state, 17) > 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_check_player_open_umbrella.s")
+s32 mPlib_check_player_open_umbrella(Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+    T_Umbrella* umbrella = (T_Umbrella*)player->umbrellaActor;
+    if (umbrella != NULL && umbrella->openedFully) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3534_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3588_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B35E4_jp.s")
+void mPlib_Set_goal_player_demo_walk(f32 goalX, f32 goalZ, f32 speed) {
+    mDemo_Set_OrderValue(0, 2, (s32)goalX);
+    mDemo_Set_OrderValue(0, 4, (s32)goalZ);
+    mDemo_Set_OrderValue(0, 7, (s32)(speed * 100.0f));
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3660_jp.s")
+void mPlib_Get_goal_player_demo_walk(f32* goalX, f32* goalZ, f32* speed) {
+    *goalX = (f32)(s32)mDemo_Get_OrderValue(0, 2);
+    *goalZ = (f32)(s32)mDemo_Get_OrderValue(0, 4);
+    *speed = (f32)(s32)mDemo_Get_OrderValue(0, 7) * 0.01f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B36E0_jp.s")
+void mPlib_Set_continue_player_after_demo_walk(s32 value) {
+    mDemo_Set_OrderValue(0, 8, value);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B370C_jp.s")
+s32 mPlib_Get_continue_player_after_demo_walk(void) {
+    return mDemo_Get_OrderValue(0, 8);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3730_jp.s")
+void mPlib_Set_end_player_demo_walk(s32 value) {
+    mDemo_Set_OrderValue(0, 9, value);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B375C_jp.s")
+s32 mPlib_Get_end_player_demo_walk(void) {
+    return mDemo_Get_OrderValue(0, 9);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3780_jp.s")
+s32 mPlib_Get_space_putin_item(void) {
+    return mPr_GetPossessionItemIdxWithCond(common_data.privateInfo, EMPTY_NO, mPr_ITEM_COND_NORMAL);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B37AC_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3864_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3A48_jp.s")
+s32 mPlib_request_player_warp_forEvent(void) {
+    PLAYER_WARP_REQUEST = TRUE;
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3A60_jp.s")
+s32 mPlib_cancel_player_warp_forEvent(void) {
+    PLAYER_WARP_REQUEST = FALSE;
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3A74_jp.s")
+s32 mPlib_check_player_warp_forEvent(void) {
+    return PLAYER_WARP_REQUEST;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3A84_jp.s")
 

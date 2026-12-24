@@ -30,7 +30,7 @@ extern void func_80A89480_jp(Actor*, Game_Play*);
 extern void func_80A8960C_jp(Actor*, Game_Play*);
 extern void func_80A8964C_jp(Actor*, Game_Play*);
 extern s32 func_800B5678_jp(void);
-extern void func_800B2C3C_jp(Game_Play*, s32, s32);
+extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
 
 #if 0
 ActorProfile Hatumode_Npc0_Profile = {

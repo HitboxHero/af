@@ -218,7 +218,7 @@ void func_809C7874_jp(Npc_Rcn_Guide* guide, Game_Play* game_play UNUSED) {
 }
 
 void func_809C78AC_jp(Npc_Rcn_Guide* guide, Game_Play* game_play) {
-    extern void func_800B2C3C_jp(Game_Play*, s32, s32);
+    extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
     extern s32 func_809C6D10_jp(Npc_Rcn_Guide*, u8, u8, u8, u16, s16, s16);
     func_800B2C3C_jp(game_play, 0, 0);
     func_809C6D10_jp(guide, 4, 3, 3, 0, 0x8C0, 0x514);

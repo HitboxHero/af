@@ -1876,7 +1876,19 @@ s32 func_808BBDE8_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BC308_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BC358_jp.s")
+#define Player_actor_Check_able_force_speak_label func_808BC358_jp
+s32 Player_actor_Check_able_force_speak_label(Game* game, Actor* label) {
+    Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+    Actor* forceLabel = *(Actor**)(void*)&player->unk_1248[0x6C];
+
+    if (forceLabel == NULL) {
+        return TRUE;
+    }
+    if (forceLabel != label) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BC3A0_jp.s")
 
@@ -9906,7 +9918,28 @@ void Player_actor_main_Knock_door(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DBFA8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC034_jp.s")
+#define Player_actor_request_main_change_cloth_forNPC func_808DC034_jp
+s32 Player_actor_request_main_change_cloth_forNPC(Game* game, u16 item, s32 clothIndex) {
+    typedef struct PlayerTalkView {
+        Actor* talkActor;
+        s32 turnFlag;
+    } PlayerTalkView;
+    extern s32 func_808DBFA8_jp(Game*, Actor*, s32, s32, u16, s32, s32);
+    Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+    s32 returnIndex = player->nowMainIndex;
+    Actor* talkActor;
+    s32 turnFlag;
+
+    if (returnIndex == 0x40) {
+        PlayerTalkView* talk = (PlayerTalkView*)(void*)&player->mainIndexData;
+        talkActor = talk->talkActor;
+        turnFlag = talk->turnFlag;
+    } else {
+        talkActor = NULL;
+        turnFlag = FALSE;
+    }
+    return func_808DBFA8_jp(game, talkActor, turnFlag, returnIndex, item, clothIndex, 19);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC0A4_jp.s")
 
