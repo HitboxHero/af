@@ -17,9 +17,15 @@ typedef struct BgItemRestoreEntry {
     /* 0x30 */ xyz_t position;
     /* 0x3C */ u8 unk_3C[6];
     /* 0x42 */ u16 item;
-    /* 0x44 */ u8 unk_44[8];
+    /* 0x44 */ u8 unk_44[2];
+    /* 0x46 */ s16 swingAngle;
+    /* 0x48 */ s16 swingStep;
+    /* 0x4A */ u8 unk_4A[2];
     /* 0x4C */ s16 active;
-    /* 0x4E */ u8 unk_4E[0xA];
+    /* 0x4E */ s16 swingTimer;
+    /* 0x50 */ u8 unk_50[2];
+    /* 0x52 */ s16 leftFrames;
+    /* 0x54 */ u8 unk_54[4];
 } BgItemRestoreEntry; // size = 0x58
 
 typedef struct BgItemActionEntry BgItemActionEntry;
@@ -105,7 +111,9 @@ typedef struct BgItemDrawPosition {
 } BgItemDrawPosition; // 0x48
 
 typedef struct BgItemCommonData {
-    u8 unk_00000[0x12598];
+    u8 unk_00000[0x12150];
+    /* 0x12150 */ u8 blockInfo[0x404];
+    /* 0x12554 */ u8 itemTable[0x44];
     u8 commonInfo[0x2C];
     BgItemGroundEffect pit[13];
     BgItemActionEntry drop[3];
@@ -117,5 +125,31 @@ typedef struct BgItemCommonData {
     Actor* actor;
     u16 flags;
 } BgItemCommonData; // known native prefix through flags at 0x12B10
+
+typedef struct BgItemTreeCutInfo {
+    u16 tree;
+    s16 cutCount;
+} BgItemTreeCutInfo;
+
+struct GraphicsContext;
+typedef struct BgItemDrawListView BgItemDrawListView;
+typedef void (*BgItemNativeDrawProc)(struct GraphicsContext*, Gfx**, BgItemDrawListView*, BgItemDrawPosition*, Gfx**);
+/* The native dispatch uses only the first field of this descriptor. */
+struct BgItemDrawListView {
+    BgItemNativeDrawProc draw;
+};
+
+typedef struct BgItemDrawPartView {
+    Gfx** displayListTable;
+    s32 drawListCount;
+    BgItemDrawListView** drawListTable;
+} BgItemDrawPartView;
+
+typedef struct BgItemDrawTableView {
+    BgItemDrawPosition position[257];
+    u16* startIndex;
+    u32 unk_484C;
+    s16 drawFlag;
+} BgItemDrawTableView;
 
 #endif
