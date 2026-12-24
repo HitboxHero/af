@@ -13,6 +13,16 @@ void aKKR_actor_draw(Actor* thisx, Game_Play* game_play);
 #include "m_common_data.h"
 #include "m_field_info.h"
 #include "m_player_lib.h"
+#include "m_snowman.h"
+#include "m_name_table.h"
+#include "m_police_box.h"
+#include "m_demo.h"
+#include "m_collision_bg.h"
+#include "macros.h"
+
+extern mCoBG_unkStruct2* D_80A05C10_jp[2];
+extern f32 D_FLT_80A05C18_jp[3];
+extern f32 D_FLT_80A05C24_jp[3];
 
 #include "overlays/actors/ovl_Structure/ac_structure.h"
 #include "overlays/actors/player_actor/m_player.h"
@@ -54,9 +64,58 @@ void aKKR_actor_dt(Actor* thisx, Game_Play* play) {
     func_80A0510C_jp(thisx, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Kamakura/ac_kamakura/func_80A0510C_jp.s")
+void func_80A0510C_jp(Actor* thisx, s32 enable) {
+    u16* item;
+    s32 isBuriedItem;
+    xyz_t pos;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Kamakura/ac_kamakura/func_80A052F4_jp.s")
+    xyz_t_move(&pos, &thisx->world.pos);
+    pos.z += 80.0f;
+    if (enable == 0) {
+        mFI_SetFG_common(0, pos, 1);
+        return;
+    }
+    item = mFI_GetUnitFG(pos);
+    if (item != NULL) {
+        if (mSN_ClearSnowman(item) == 0) {
+            isBuriedItem = *item >= 0x2A;
+            if (!isBuriedItem || !(isBuriedItem = *item < 0x43)) {
+                isBuriedItem = *item == 0x5C;
+            }
+            if (isBuriedItem == 1) {
+                mPB_keep_item(bg_item_fg_sub_dig2take_conv(*item));
+                mFI_SetFG_common(0xFFFF, pos, 1);
+                mFI_Wpos2DepositOFF(pos);
+                return;
+            }
+            mFI_Wpos2DepositOFF(pos);
+            mPB_keep_item(*item);
+            mFI_SetFG_common(0xFFFF, pos, 1);
+            return;
+        }
+        mFI_SetFG_common(0xFFFF, pos, 1);
+    }
+}
+
+/* GameCube aKKR_set_bgOffset: native height-table layout and original debug lines. */
+void func_80A052F4_jp(Actor* thisx, s32 heightTableIndex) {
+    s32 i;
+    xyz_t pos;
+    mCoBG_unkStruct2* offsetTable = D_80A05C10_jp[heightTableIndex];
+
+    for (i = 0; i < ARRAY_COUNT(D_FLT_80A05C24_jp); i++) {
+        pos.z = D_FLT_80A05C24_jp[i] + thisx->home.pos.z;
+        pos.x = D_FLT_80A05C18_jp[0] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(pos, *offsetTable, "../ac_kamakura_move.c_inc", 178);
+        offsetTable++;
+        pos.x = D_FLT_80A05C18_jp[1] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(pos, *offsetTable, "../ac_kamakura_move.c_inc", 182);
+        offsetTable++;
+        pos.x = D_FLT_80A05C18_jp[2] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(pos, *offsetTable, "../ac_kamakura_move.c_inc", 186);
+        offsetTable++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Kamakura/ac_kamakura/func_80A054F4_jp.s")
 

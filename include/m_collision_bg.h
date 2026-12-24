@@ -258,7 +258,7 @@ typedef struct mCoBG_Check {
 // void func_8006B5C0_jp();
 // void func_8006B664_jp();
 // void func_8006B92C_jp();
-s32 mCoBG_RegistMoveBg(s8* arg0, struct PosRot* arg1, xyz_t* arg2, s16* arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7,
+s32 mCoBG_RegistMoveBg(s8* arg0, xyz_t* arg1, xyz_t* arg2, s16* arg3, f32 arg4, f32* arg5, s32 arg6, s32 arg7,
                        s32 arg8, s32 arg9, s32 argA, f32 argB);
 // void func_8006BAA8_jp();
 void mCoBG_CrossOffMoveBg(s32 arg0, struct Actor* actor);

@@ -12,7 +12,13 @@ typedef void (*Kamakura_IndoorActionFunc)(struct Kamakura_Indoor*, struct Game_P
 
 typedef struct Kamakura_Indoor {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x8C];
+    /* 0x174 */ UNK_TYPE1 unk_174[0x20];
+    /* 0x194 */ s32 mochiCollisionId;
+    /* 0x198 */ s8 mochiCollisionState[0x28];
+    /* 0x1C0 */ xyz_t mochiPosition;
+    /* 0x1CC */ xyz_t mochiPreviousPosition;
+    /* 0x1D8 */ s16 mochiYaw;
+    /* 0x1DA */ UNK_TYPE1 unk_1DA[0x26];
 } Kamakura_Indoor; // size = 0x200
 
 #endif

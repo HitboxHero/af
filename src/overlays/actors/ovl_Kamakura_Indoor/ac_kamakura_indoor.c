@@ -1,6 +1,21 @@
 #include "ac_kamakura_indoor.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_collision_bg.h"
+#include "libc/stddef.h"
+
+#ifndef CC_CHECK
+typedef char igloo_collision_offset[(offsetof(Kamakura_Indoor, mochiCollisionId) == 0x194) ? 1 : -1];
+typedef char igloo_registration_offset[(offsetof(Kamakura_Indoor, mochiCollisionState) == 0x198) ? 1 : -1];
+typedef char igloo_position_offset[(offsetof(Kamakura_Indoor, mochiPosition) == 0x1C0) ? 1 : -1];
+typedef char igloo_old_position_offset[(offsetof(Kamakura_Indoor, mochiPreviousPosition) == 0x1CC) ? 1 : -1];
+typedef char igloo_yaw_offset[(offsetof(Kamakura_Indoor, mochiYaw) == 0x1D8) ? 1 : -1];
+typedef char igloo_actor_size[(sizeof(Kamakura_Indoor) == 0x200) ? 1 : -1];
+#endif
+/* GC aKI_mochi_collision_info and mochi_pos use the same dimensions and position. */
+extern f32 D_80A81234_jp[4];
+extern xyz_t D_80A81244_jp;
+
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void Kamakura_Indoor_Actor_ct(Actor* thisx, Game_Play* game_play);
@@ -28,9 +43,21 @@ ActorProfile Kamakura_Indoor_Profile = {
 #endif
 
 // clang-format off
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Kamakura_Indoor/ac_kamakura_indoor/Kamakura_Indoor_Actor_ct.s")
+void Kamakura_Indoor_Actor_ct(Actor* thisx, Game_Play* game_play UNUSED) {
+    Kamakura_Indoor* this = (Kamakura_Indoor*)thisx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Kamakura_Indoor/ac_kamakura_indoor/Kamakura_Indoor_Actor_dt.s")
+    this->mochiPosition = D_80A81244_jp;
+    this->mochiPreviousPosition = D_80A81244_jp;
+    this->mochiYaw = 0;
+    this->mochiCollisionId = mCoBG_RegistMoveBg(this->mochiCollisionState, &this->mochiPosition,
+        &this->mochiPreviousPosition, &this->mochiYaw, 35.0f, D_80A81234_jp,
+        0, 0, 0, 6, 7, 100.0f);
+}
+
+void Kamakura_Indoor_Actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
+    Kamakura_Indoor* this = (Kamakura_Indoor*)thisx;
+    mCoBG_CrossOffMoveBg(this->mochiCollisionId, thisx);
+}
 // clang-format on
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Kamakura_Indoor/ac_kamakura_indoor/func_80A801C8_jp.s")
