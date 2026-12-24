@@ -19,6 +19,19 @@ void aDOU_actor_draw(Actor* thisx, Game_Play* game_play);
 #include "m_msg_main.h"
 #include "m_player_lib.h"
 #include "code_variables.h"
+#include "sys_matrix.h"
+#include "libc64/qrand.h"
+#include "libc/stddef.h"
+
+extern BaseSkeletonR* D_80AA6EE0_jp[];
+extern xyz_t D_80AA6EE8_jp[], D_FLT_80AA6F18_jp[];
+#ifndef CC_CHECK
+typedef char douzou_size[(sizeof(Douzou) == 0x2D8) ? 1 : -1];
+typedef char douzou_skeleton_offset[(offsetof(Douzou, keyframe) == 0x178) ? 1 : -1];
+typedef char douzou_joints_offset[(offsetof(Douzou, joints) == 0x1EC) ? 1 : -1];
+typedef char douzou_action_offset[(offsetof(Douzou, action_proc) == 0x2A0) ? 1 : -1];
+typedef char douzou_statue_index_offset[(offsetof(Douzou, statueIdx) == 0x2C0) ? 1 : -1];
+#endif
 
 extern s32 func_80094C10_jp(s32);
 extern f32 D_FLT_80AA6EB4_jp[], D_FLT_80AA6EA4_jp[];
@@ -52,9 +65,28 @@ ActorProfile Douzou_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/aDOU_actor_ct.s")
+void aDOU_actor_ct(Actor* thisx, Game_Play* game_play UNUSED) {
+    Douzou* this = (Douzou*)thisx;
+    s32 winter;
+    xyz_t pos;
 
-void aDOU_actor_dt(Actor* thisx, Game_Play* play) {
+
+    winter = common_data.time.season == 3;
+    SegmentBaseAddress[6] = (uintptr_t)common_data.clip.structureClip->getObjectSegment(0x2C) + K0BASE;
+    cKF_SkeletonInfo_R_ct(&this->keyframe, D_80AA6EE0_jp[winter], NULL, this->joints, this->morph);
+    func_80AA6304_jp(thisx, 1);
+    pos.x = D_FLT_80AA6EB4_jp[0] + this->actor.world.pos.x;
+    pos.y = this->actor.world.pos.y;
+    pos.z = D_FLT_80AA6EA4_jp[0] + this->actor.world.pos.z;
+    this->actor.world.pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, 0.0f);
+    this->actor.uncullZoneScale = 850.0f;
+    this->actor.unk_140 = 850.0f;
+    func_80AA6744_jp(thisx, 0);
+    cKF_SkeletonInfo_R_play(&this->keyframe);
+    func_80AA5ED8_jp(thisx);
+}
+
+void aDOU_actor_dt(Actor* thisx, Game_Play* play UNUSED) {
     common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable, 8, 0x2C, thisx);
     common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->paletteSegmentTable, 9, 0x59, thisx);
     common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->shadowSegmentTable, 8, 0x2C, thisx);
@@ -111,7 +143,31 @@ void func_80AA5ED8_jp(Actor* thisx) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA5FAC_jp.s")
+s32 func_80AA5FAC_jp(Douzou* this, Game_Play* game_play, s32 houseNo, s32 colorIndex) {
+    xyz_t effectPos;
+    xyz_t worldEffectPos;
+    xyz_t statuePos;
+    f32 rand;
+
+    Matrix_push();
+    xyz_t_move(&statuePos, &this->actor.world.pos);
+    statuePos.x = statuePos.x + D_FLT_80AA6EB4_jp[houseNo];
+    statuePos.z = statuePos.z + D_FLT_80AA6EA4_jp[houseNo];
+    Matrix_translate(statuePos.x, statuePos.y, statuePos.z, 0);
+
+    xyz_t_move(&effectPos, &D_80AA6EE8_jp[colorIndex]);
+
+    rand = (fqrand() - 0.5f);
+    effectPos.x = effectPos.x + D_FLT_80AA6F18_jp[colorIndex].x * rand;
+    rand = (fqrand() - 0.5f);
+    effectPos.y = effectPos.y + D_FLT_80AA6F18_jp[colorIndex].y * rand;
+    rand = (fqrand() - 0.5f);
+    effectPos.z = effectPos.z + D_FLT_80AA6F18_jp[colorIndex].z * rand;
+    Matrix_Position(&effectPos, &worldEffectPos);
+    common_data.clip.unk_090->unk_00(0x66, worldEffectPos, 1, 0, &game_play->state, 0x5842, colorIndex, 0);
+    Matrix_pull();
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA6164_jp.s")
 
@@ -134,7 +190,15 @@ void func_80AA6304_jp(Actor* thisx, s32 height) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA64A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA6744_jp.s")
+void func_80AA6744_jp(Actor* thisx, s32 action) {
+    Douzou* this = (Douzou*)thisx;
+    s32 winter;
+
+    winter = common_data.time.season == 3;
+    cKF_SkeletonInfo_R_init(&this->keyframe, this->keyframe.skeleton, D_80AA6F68_jp[winter], 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, ANIMATION_REPEAT, NULL);
+    this->action_proc = D_80AA6F70_jp[action];
+    this->action = action;
+}
 
 // Refresh the statue segment, advance animation, run action and effects.
 void func_80AA67DC_jp(Actor* thisx, Game_Play* play) {
