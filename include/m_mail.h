@@ -44,9 +44,9 @@ typedef struct MailContent {
     /* 0x02 */ u8 mailType;
     /* 0x03 */ u8 paperType;
     /* 0x04 */ u8 header[MAIL_HEADER_LEN];
-    /* 0x1C */ u8 body[MAIL_BODY_LEN];
-    /* 0xDC */ u8 footer[MAIL_FOOTER_LEN];
-} MailContent; // size = 0x7F
+    /* 0x0E */ u8 body[MAIL_BODY_LEN];
+    /* 0x6E */ u8 footer[MAIL_FOOTER_LEN];
+} MailContent; // size = 0x7E
 
 typedef struct Mail_c {
     /* 0x000 */ MailHeader header;

@@ -30,6 +30,7 @@ def removed_fallback_paths(diff):
 # fallback baseline. Seeded splits require their initial C bodies to be audited
 # explicitly as well. No existing check or progress calculation is relaxed.
 SPLIT_BASELINES = (
+    ("35484b00b7ea3091255f8385d88a47e672ac7809", "src/code/6DA460.c"),
     ("2df7d68868955b667904983d456c091b29c1441f", "src/code/683030.c"),
     ("8991ba4009250f85da732ed3e47b4d233ba5aec5", "src/code/6A0DE0.c"),
     ("40ba8c54d8bcfaff91d69a8e08d87b175d2de11e", "src/code/6DE300.c"),
