@@ -75,11 +75,9 @@ typedef char EventManager_size_check[sizeof(Event_Manager) == 0x250 ? 1 : -1];
 
 extern s32 func_80080040_jp(s32);
 extern void func_80080000_jp(s32);
-extern void func_8007D2B8_jp(s32);
 extern void func_8008172C_jp(void);
 extern s32 func_8095D1E0_jp(EventManagerControl*, u8);
 extern void func_8007FFC4_jp(s32);
-extern void func_8007D25C_jp(s32);
 
 void aEvMgr_ct(Actor* thisx, Game_Play* game_play);
 void aEvMgr_dt(Actor* thisx, Game_Play* game_play);

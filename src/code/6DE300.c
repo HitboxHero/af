@@ -60,7 +60,6 @@ s32 func_800BBCBC_jp(QuestErrand*);
 void func_800BC064_jp(QuestErrand*, AnmPersonalID_c*, s32);
 void func_800BC28C_jp(QuestErrand*, AnmPersonalID_c*, u16, s32, s32);
 s32 func_8008B66C_jp(s32, s32, u16, u16);
-void func_8007D25C_jp(s32);
 
 typedef char QuestBase_size_check[(sizeof(QuestBase) == 0xC) ? 1 : -1];
 typedef char QuestDelivery_size_check[(sizeof(mQst_delivery_c) == 0x24) ? 1 : -1];

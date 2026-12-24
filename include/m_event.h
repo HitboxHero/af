@@ -15,9 +15,9 @@ typedef struct EventSaveInfo {
     /* 0x38 */ char unk38[4];
     /* 0x3C */ u16 brokerItems[3];
     /* 0x42 */ char unk42[6];
-    /* 0x48 */ PersonalID_c peddlerSpokenIds[4];
-    /* 0x88 */ char unk88[0x14];
-} EventSaveInfo; // size >= 0x9C
+    /* 0x48 */ PersonalID_c peddlerSpokenIds[5];
+    /* 0x98 */ u32 flags;
+} EventSaveInfo; // size = 0x9C
 
 typedef struct Event {
     /* 0x00 */ u8 unk_00;
@@ -34,8 +34,8 @@ typedef struct Event {
 // void func_8007D180_jp();
 void mEv_ClearEventSaveInfo(EventSaveInfo* eventSaveInfo);
 void mEv_ClearEventInfo(void);
-// void func_8007D25C_jp();
-// void func_8007D2B8_jp();
+void func_8007D25C_jp(u32 event); /* GameCube mEv_EventON */
+void func_8007D2B8_jp(u32 event); /* GameCube mEv_EventOFF */
 s32 func_8007D318_jp(u32 event);
 // void func_8007D36C_jp();
 // void func_8007D3F0_jp();
@@ -61,13 +61,13 @@ s32 mEv_CheckRealArbeit(void);
 s32 mEv_CheckFirstJob(void);
 // void func_8007D734_jp();
 // void func_8007D784_jp();
-UNK_RET mEv_CheckFirstIntro(void);
+s32 mEv_CheckFirstIntro(void);
 // void func_8007D810_jp();
 void mEv_SetGateway(void);
 // void func_8007D880_jp();
 void mEv_UnSetGateway(void);
 s32 mEv_CheckTitleDemo(void);
-void mEv_SetTitleDemo(UNK_TYPE arg0);
+s32 mEv_SetTitleDemo(s32 demo);
 // void func_8007D930_jp();
 // void func_8007D9C8_jp();
 // void func_8007DA64_jp();
