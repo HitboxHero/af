@@ -435,7 +435,7 @@ void play_init(Game* game) {
     Balloon_init(game_play);
     func_800A65C4_jp();
     func_80059BF0_jp();
-    func_800CBF80_jp();
+    watch_my_step_ct();
     event_title_flag_off();
 }
 

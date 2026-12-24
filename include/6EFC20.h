@@ -6,6 +6,7 @@
 struct Game_Play;
 
 void func_800CBF80_jp(void);
+#define watch_my_step_ct func_800CBF80_jp
 void watch_my_step_move(struct Game_Play* game_play);
 void watch_my_step_draw(struct Game_Play* game_play);
 // void func_800CC9C4_jp();
