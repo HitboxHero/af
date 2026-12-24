@@ -65,7 +65,7 @@
       - [0x6D3CB0, asm, code/800B0010]
       - [0x6D3D20, c, code/m_olib]
       - [0x6D4440, c, code/m_pause]
-      - [0x6D44F0, asm, code/6D44F0]
+      - [0x6D44F0, c, code/6D44F0]
       - [0x6D4C60, c, code/m_player_call]
       - [0x6D4E00, c, code/m_player_lib]
       - [0x6D9D80, c, code/6D9D80]
