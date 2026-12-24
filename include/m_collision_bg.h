@@ -166,7 +166,8 @@ typedef struct mCoBG_CheckResult {
 typedef struct mCoBG_Check {
     /* 0x00 */ u8 unk0[0x11];
     /* 0x14 */ mCoBG_CheckResult colResult;
-    /* 0x18 */ u8 unk18[0x8];
+    /* 0x18 */ f32 wallTopY;
+    /* 0x1C */ f32 wallBottomY;
     /* 0x20 */ f32 groundY;
     /* 0x24 */ mCoBG_WallInfo wallInfo[2];
     /* 0x2C */ s16 unk2C;

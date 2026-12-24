@@ -5,8 +5,50 @@
 #include "sys_math3d.h"
 #include "m_actor.h"
 #include "m_field_info.h"
+#include "m_name_table.h"
 
 // Source names shared with the GameCube reference, confirmed against the native bodies.
+#define mCoBG_MakeOneColumnCollisionData func_8006C980_jp
+#define mCoBG_ColumnCheck_NormalWall func_8006D478_jp
+#define mCoBG_ColumnCheckOldOnGround_AttrWall func_8006D65C_jp
+#define mCoBG_ColumnCheck_AttrWall func_8006D80C_jp
+#define mCoBG_ColumnWallCheck func_8006D854_jp
+#define mCoBG_GetBGHeight_Column func_8006D9C0_jp
+#define mCoBG_JudgeWallFromVector func_8006DF40_jp
+#define mCoBG_RoughCheckWallHeight func_8006DF9C_jp
+#define mCoBG_SearchWallFront func_8006E2DC_jp
+#define mCoBG_Check45Angle func_8006E30C_jp
+#define mCoBG_RegistWallCount func_8006E374_jp
+#define mCoBG_MakeHitWallFalg func_8006E4B4_jp
+#define mCoBG_SearchColOwnPart func_8006E548_jp
+#define mCoBG_MakePartDirectHitWallFlag func_8006E7A4_jp
+#define mCoBG_GetWallKind func_8006E8CC_jp
+#define mCoBG_Cross2Reverse_NormalWall func_8006E900_jp
+#define mCoBG_Cross2Reverse_AttributeWall func_8006EA38_jp
+#define mCoBG_Cross2Reverse func_8006EAE8_jp
+#define mCoBG_Distance2Reverse_NormalWall func_8006EBA0_jp
+#define mCoBG_GetSpecialDistanceReverse func_8006EDC0_jp
+#define mCoBG_CheckDistSPCheck func_8006EE70_jp
+#define mCoBG_Distance2Reverse_NormalWall_Special func_8006EFB4_jp
+#define mCoBG_Distance2Reverse_AttributeWall func_8006F250_jp
+#define mCoBG_Distance2Reverse_AttributeWall_Special func_8006F36C_jp
+#define mCoBG_Distance2Reverse func_8006F540_jp
+#define mCoBG_MergeSortFloat func_8006F62C_jp
+#define mCoBG_GetAreaYSlatingUnit func_80070590_jp
+#define mCoBG_GetBGHeight_Normal_SlateGround func_80070880_jp
+#define mCoBG_GetBGHeight_Normal func_80070950_jp
+#define mCoBG_MakeJumpFlag_OldOnGround func_800709A8_jp
+#define mCoBG_MakeJumpFlag func_800709E8_jp
+#define mCoBG_Pos2UnitPos func_80070A28_jp
+#define mCoBG_SearchWaterAttributeFrom4Area func_80070F5C_jp
+#define mCoBG_GetBGHeight_NormalColumn func_80070FBC_jp
+#define mCoBG_InitBgCheckResult func_800713CC_jp
+#define mCoBG_InitBgCheckClass func_80071460_jp
+#define mCoBG_ActorFearture2CheckRange func_800715B4_jp
+#define mCoBG_MakeActorInf func_80071604_jp
+#define mCoBG_GiveRevposToActor func_80071728_jp
+#define mCoBG_Wpos2BgUtCenterHeight_AddColumn func_80071AB8_jp
+#define mCoBG_CheckPlant func_80072340_jp
 #define mCoBG_RotateY func_80067430_jp
 #define mCoBG_GetVectorProductin2D func_800674B0_jp
 #define mCoBG_JudgeCrossTriangleAndLine2D_XY func_800674D8_jp
@@ -308,11 +350,21 @@ extern void (*D_80103FA4_jp[])(mCoBG_vec_info_c*, mCoBG_UnitInfo_c*, mCoBG_UnitI
 extern void (*D_80103FAC_jp[])(mCoBG_vec_info_c*, mCoBG_UnitInfo_c*, u8, s16);
 extern void (*D_80103FBC_jp[])(mCoBG_vec_info_c*, mCoBG_UnitInfo_c*, u8, s16);
 f32 func_8008907C_jp(s32, s32);
+u8 func_800898F4_jp(s32, s32);
+void func_8006B664_jp(f32*, const xyz_t*);
+extern s_xyz D_80104318_jp;
+extern xyz_t D_80104320_jp;
 u16* func_8008A410_jp(s32, s32);
 void mCoBG_Unit2UnitInfo_OutOfUnitPos(mCoBG_UnitInfo_c*, s32, s32);
 void func_80068D10_jp(s_xyz*, f32*, f32*, f32*, s16);
 void mCoBG_GetArea3Point(s16, f32*, f32*, f32*, mCoBG_unkStructUnion*);
 u32 func_80070D28_jp(xyz_t, s8*);
+extern const xyz_t RO_80116464_jp;
+extern s_xyz B_80123FCC_jp;
+extern u8 D_801042D0_jp[];
+extern f32 B_80126D0C_jp[2];
+f32 mCoBG_GetBGHeight_Normal(s_xyz*, mCoBG_UnitInfo_c*);
+
 u8 mCoBG_SearchSlateDetail(mCoBG_unkStruct*);
 void mCoBG_GetUnitVecInf_SlatingWall(mCoBG_unit_vec_info_c*, mCoBG_UnitInfo_c*, u8, u8);
 void mCoBG_MakeForbidVectorData(mCoBG_vec_info_c*, mCoBG_UnitInfo_c*, u8);
@@ -338,6 +390,45 @@ typedef char ActorInfoWallHeightCheck[(offsetof(mCoBG_ActorInf_c, wall_height) =
 typedef char DecalInfoSizeCheck[(sizeof(mCoBG_regist_circle_info_c) == 0x20) ? 1 : -1];
 typedef char DecalInfoTimerCheck[(offsetof(mCoBG_regist_circle_info_c, now_timer) == 0x1E) ? 1 : -1];
 typedef char GroundHeightOffsetCheck[(offsetof(mCoBG_Check, groundY) == 0x20) ? 1 : -1];
+
+typedef void (*mCoBG_ATR_COLUMN_SUB_PROC)(xyz_t*, mCoBG_ActorInf_c*, const xyz_t*, const xyz_t*, mCoBG_column_c*);
+typedef void (*mCoBG_WALL_CHECK_PROC)(xyz_t*, mCoBG_ActorInf_c*, const xyz_t*, const xyz_t*, mCoBG_column_c*, s16);
+
+extern mCoBG_ATR_COLUMN_SUB_PROC D_801041B0_jp[];
+extern mCoBG_WALL_CHECK_PROC D_801041C4_jp[];
+extern xyz_t D_801041B8_jp, D_801041CC_jp, D_801041D8_jp;
+extern xyz_t B_80123FC0_jp;
+
+s32 mCoBG_MakeOneColumnCollisionData(mCoBG_column_c*, mCoBG_UnitInfo_c*, s32, u16, u16);
+s32 func_80067F50_jp(f32*, f32*, f32*, f32*);
+s32 func_8006E0AC_jp(mCoBG_WallHeight_c*, f32, mCoBG_unit_vec_info_c*, f32*);
+s32 mCoBG_Check45Angle(s16, s16);
+void mCoBG_SearchColOwnPart(s16, s16, mCoBG_Check*, s16);
+enum {
+    mCoBG_WALL_KIND_NORMAL,
+    mCoBG_WALL_KIND_ATTRIBUTE,
+    mCoBG_WALL_KIND_MOVE
+};
+enum {
+    mCoBG_HIT_WALL = 1,
+    mCoBG_HIT_WALL_FRONT = 2,
+    mCoBG_HIT_WALL_RIGHT = 4,
+    mCoBG_HIT_WALL_LEFT = 8,
+    mCoBG_HIT_WALL_BACK = 16
+};
+
+typedef void (*mCoBG_CROSS_REV_PROC)(f32*, mCoBG_unit_vec_info_c*, f32*, f32*, mCoBG_ActorInf_c*, Actor*);
+typedef s32 (*mCoBG_DIST_REV_PROC)(f32*, mCoBG_unit_vec_info_c*, f32*, f32*, mCoBG_ActorInf_c*, Actor*);
+typedef f32 (*mCoBG_GET_BG_Y_NORMAL_PROC)(s_xyz*, mCoBG_UnitInfo_c*);
+typedef void (*mCoBG_MAKE_JUMP_FLAG_PROC)(mCoBG_CheckResult*, mCoBG_ActorInf_c*, xyz_t*, f32);
+extern mCoBG_CROSS_REV_PROC D_801041E4_jp[];
+extern mCoBG_DIST_REV_PROC D_801041F0_jp[], D_801041FC_jp[];
+extern mCoBG_GET_BG_Y_NORMAL_PROC D_80104220_jp[];
+extern mCoBG_MAKE_JUMP_FLAG_PROC D_80104228_jp[];
+extern f32 B_FLT_80124170_jp[], B_FLT_80124278_jp[];
+s32 func_8006811C_jp(f32*, f32*, f32*, f32*, f32*);
+s32 func_8006E0AC_jp(mCoBG_WallHeight_c*, f32, mCoBG_unit_vec_info_c*, f32*);
+f32 func_800694DC_jp(xyz_t*, mCoBG_UnitInfo_c*);
 
 extern u8 D_8010432C_jp[]; // terrain action flags
 extern u32 D_80104518_jp;
@@ -1791,69 +1882,800 @@ void mCoBG_CrossOffDecalCircle(s32 idx) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006C980_jp.s")
+/* Native development-stage checks contain overlapping money-tree categories. */
+#define COLUMN_FRUIT_STAGE(item, stage)              \
+    ((item) == TREE_APPLE_##stage ||                 \
+     (item) == TREE_ORANGE_##stage ||                \
+     (item) == TREE_PEACH_##stage ||                 \
+     (item) == TREE_PEAR_##stage ||                  \
+     (item) == TREE_CHERRY_##stage)
+
+#define COLUMN_MONEY_STAGE(item, stage)              \
+    ((item) == TREE_1000BELLS_##stage ||             \
+     (item) == TREE_10000BELLS_##stage ||            \
+     (item) == TREE_30000BELLS_##stage)
+
+#define COLUMN_TREE_STAGE(item, stage)               \
+    ((item) == TREE_##stage ||                       \
+     COLUMN_FRUIT_STAGE(item, stage) ||              \
+     COLUMN_MONEY_STAGE(item, stage) ||              \
+     COLUMN_MONEY_STAGE(item, stage) ||              \
+     (item) == TREE_100BELLS_##stage)
+
+#define COLUMN_FULL_TREE(item)                       \
+    ((item) == TREE ||                               \
+     COLUMN_FRUIT_STAGE(item, FRUIT) ||              \
+     (item) == TREE_1000BELLS ||                     \
+     (item) == TREE_10000BELLS ||                    \
+     (item) == TREE_30000BELLS ||                    \
+     (item) == TREE_100BELLS ||                      \
+     COLUMN_FRUIT_STAGE(item, NOFRUIT_0) ||          \
+     COLUMN_FRUIT_STAGE(item, NOFRUIT_1) ||          \
+     COLUMN_FRUIT_STAGE(item, NOFRUIT_2) ||          \
+     (item) == 0x005E ||                             \
+     (item) == 0x005F ||                             \
+     (item) == 0x0060 ||                             \
+     (item) == 0x0061 ||                             \
+     (item) == 0x0069)
+
+#define COLUMN_HOLE(item)                            \
+    (((item) >= 0x0011 && (item) <= 0x0029) ||       \
+     (item) == 0x005D || (item) == 0x1F3D)
+
+#define COLUMN_ROCK(item)                            \
+    (((item) >= 0x0063 && (item) <= 0x0067) ||       \
+     ((item) >= 0x006A && (item) <= 0x006E) ||       \
+     (item) == 0x006F)
+
+s32 mCoBG_MakeOneColumnCollisionData(
+    mCoBG_column_c* col,
+    mCoBG_UnitInfo_c* ut_info,
+    s32 old_on_ground,
+    u16 exclude_start,
+    u16 exclude_end) {
+    if (ut_info->item < exclude_start ||
+        exclude_end < ut_info->item) {
+        if (old_on_ground == TRUE && COLUMN_HOLE(ut_info->item)) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y = 0.0f;
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->height = col->pos.y;
+            col->radius = 19.0f;
+            col->atr_wall = TRUE;
+            return TRUE;
+        }
+
+        if (COLUMN_TREE_STAGE(ut_info->item, S0)) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y = 0.0f;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->height = col->pos.y + 30.0f;
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->radius = 19.0f;
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+
+        if (COLUMN_TREE_STAGE(ut_info->item, S1)) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y = 0.0f;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->height = col->pos.y + 40.0f;
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->radius = 19.0f;
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+
+        if (COLUMN_TREE_STAGE(ut_info->item, S2)) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y = 0.0f;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->height = col->pos.y + 60.0f;
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->radius = 19.0f;
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+
+        if (COLUMN_FULL_TREE(ut_info->item) ||
+            ut_info->item == 0x1F3E) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y = 0.0f;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->height = col->pos.y + 80.0f;
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->radius = 19.0f;
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+
+        if (ut_info->item >= 1 && ut_info->item <= 4) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y = 0.0f;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+
+            if (ut_info->item == 1) {
+                col->radius = 10.0f;
+                col->height = col->pos.y + 30.0f;
+            } else {
+                col->radius = 18.0f;
+                col->height = col->pos.y + 30.0f;
+            }
+
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+
+        if (COLUMN_ROCK(ut_info->item)) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->radius = 19.0f;
+            col->height = col->pos.y + 31.5f;
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+
+        if (ut_info->item == 0xF001 ||
+            ut_info->item == 0xF002 ||
+            ut_info->item == 0xF003 ||
+            ut_info->item == 0xF004) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->radius = 15.0f;
+            col->height = col->pos.y + 50.0f;
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+
+        if (ut_info->item == 0xF0EE) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->radius = 19.0f;
+            col->height = col->pos.y + 45.0f;
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+
+        if (ut_info->item == 0xF100) {
+            col->pos.x = 20.0f + 40.0f * ut_info->ut_x;
+            col->pos.z = 20.0f + 40.0f * ut_info->ut_z;
+            col->pos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(col->pos, 0.0f);
+            col->radius = 19.0f;
+            col->height = col->pos.y + 160.0f;
+            col->ux = ut_info->ut_x;
+            col->uz = ut_info->ut_z;
+            col->atr_wall = FALSE;
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006D3B0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006D478_jp.s")
+void mCoBG_ColumnCheck_NormalWall(xyz_t* rev, mCoBG_ActorInf_c* actor_info, const xyz_t* pos, const xyz_t* old_pos, mCoBG_column_c* col, s16 attr_wall) {
+    f32 ground_dist = actor_info->ground_dist;
+    f32 now_y = ground_dist + pos->y;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006D65C_jp.s")
+    if (mCoBG_JudgePointInCircle_Xyz(old_pos, &col->pos, col->radius) == FALSE && (col->height >= (now_y + 3.0f))) {
+        f32 dx = pos->x - col->pos.x;
+        f32 dz = pos->z - col->pos.z;
+        f32 dist = sqrtf(SQ(dx) + SQ(dz));
+        f32 check_dist = actor_info->range + col->radius;
+
+        if (dist < check_dist) {
+            xyz_t rev_vec;
+            f32 rev_dist = check_dist - dist;
+            xyz_t rev_unit_vec;
+            mCoBG_WallHeight_c height;
+            s16 angle = atans_table(dz, dx);
+            f32 div;
+
+            rev_vec.x = pos->x - col->pos.x;
+            rev_vec.y = 0.0f;
+            rev_vec.z = pos->z - col->pos.z;
+
+            if ((fabsf(dist) < 0.008f)) {
+                div = 1.0f;
+            } else {
+                div = 1.0f / dist;
+            }
+
+            rev_unit_vec.x = rev_vec.x * div;
+            rev_unit_vec.y = 0.0f;
+            rev_unit_vec.z = rev_vec.z * div;
+
+            rev->x = rev_unit_vec.x * rev_dist;
+            rev->y = rev_unit_vec.y * rev_dist;
+            rev->z = rev_unit_vec.z * rev_dist;
+            height.top = col->height;
+            height.bot = col->pos.y;
+            mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, &height, angle, FALSE);
+        } else {
+            f32 diff = dist - check_dist;
+
+            if (diff > 0.0f && diff < 2.7f) {
+                mCoBG_WallHeight_c height;
+                s16 angle = atans_table(dz, dx);
+
+                height.top = col->height;
+                height.bot = col->pos.y;
+                mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, &height, angle, FALSE);
+            }
+        }
+    }
+}
+
+void mCoBG_ColumnCheckOldOnGround_AttrWall(xyz_t* rev, mCoBG_ActorInf_c* actor_info, const xyz_t* pos, const xyz_t* old_pos, mCoBG_column_c* col) {
+    if (mCoBG_JudgePointInCircle_Xyz(old_pos, &col->pos, col->radius) == FALSE) {
+        f32 dx = pos->x - col->pos.x;
+        f32 dz = pos->z - col->pos.z;
+        f32 dist = sqrtf(SQ(dx) + SQ(dz));
+        f32 check_dist = actor_info->range + col->radius;
+
+        if (dist < check_dist) {
+            xyz_t rev_vec;
+            f32 rev_dist = check_dist - dist;
+            xyz_t rev_unit_vec;
+            s16 angle = atans_table(dz, dx);
+            f32 div;
+
+            rev_vec.x = pos->x - col->pos.x;
+            rev_vec.y = 0.0f;
+            rev_vec.z = pos->z - col->pos.z;
+
+            if ((fabsf(dist) < 0.008f)) {
+                div = 1.0f;
+            } else {
+                div = 1.0f / dist;
+            }
+
+            rev_unit_vec.x = rev_vec.x * div;
+            rev_unit_vec.y = 0.0f;
+            rev_unit_vec.z = rev_vec.z * div;
+
+            rev->x = rev_unit_vec.x * rev_dist;
+            rev->y = rev_unit_vec.y * rev_dist;
+            rev->z = rev_unit_vec.z * rev_dist;
+            mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, NULL, angle, TRUE);
+        } else {
+            f32 diff = dist - check_dist;
+
+            if (diff > 0.0f && diff < 2.7f) {
+                s16 angle = atans_table(dz, dx);
+
+                mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, NULL, angle, TRUE);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006D7F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006D80C_jp.s")
+void mCoBG_ColumnCheck_AttrWall(xyz_t* rev, mCoBG_ActorInf_c* actor_info, const xyz_t* pos, const xyz_t* old_pos, mCoBG_column_c* col, s16 attr_wall) {
+    if (attr_wall != FALSE) {
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006D854_jp.s")
+        (*D_801041B0_jp[actor_info->old_on_ground])(rev, actor_info, pos, old_pos, col);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006D9C0_jp.s")
+void mCoBG_ColumnWallCheck(xyz_t* rev, mCoBG_ActorInf_c* actor_info, const xyz_t* pos, mCoBG_column_c* col, s32 col_count, s16 attr_wall) {
+
+    *rev = D_801041CC_jp;
+    if (col_count != 0) {
+        s32 i;
+
+        for (i = 0; i < col_count; i++) {
+            xyz_t reverse = D_801041B8_jp;
+            xyz_t tmp_pos;
+
+            tmp_pos.x = pos->x + rev->x;
+            tmp_pos.y = pos->y + rev->y;
+            tmp_pos.z = pos->z + rev->z;
+            (*D_801041C4_jp[col->atr_wall])(&reverse, actor_info, &tmp_pos, &actor_info->old_center_pos, col, attr_wall);
+            rev->x += reverse.x;
+            rev->z += reverse.z;
+            rev->y = 0.0f;
+
+            col++;
+        }
+    }
+}
+
+f32 mCoBG_GetBGHeight_Column(const xyz_t* pos, mCoBG_UnitInfo_c* ut_info) {
+    mCoBG_column_c col;
+
+    if (mCoBG_MakeOneColumnCollisionData(&col, ut_info, FALSE, 0, 0) && mCoBG_JudgePointInCircle_Xyz(pos, &col.pos, col.radius)) {
+        return col.height;
+    }
+
+    return 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006DA1C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006DE00_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006DF40_jp.s")
+s32 mCoBG_JudgeWallFromVector(f32* speed, f32* normal) {
+    f32 y = mCoBG_Get2VectorAngleF(speed, normal, mCoBG_UNIT_DEGREE);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006DF9C_jp.s")
+    if (ABS(y) > 89.5f) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+s32 mCoBG_RoughCheckWallHeight(f32 bot_y, mCoBG_WallBounds_c* bounds) {
+    f32 y = bot_y + 3.0f;
+
+    if (y <= bounds->start_top || y <= bounds->end_top) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006DFE4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E0AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E2DC_jp.s")
+s32 mCoBG_SearchWallFront(f32* point, mCoBG_unit_vec_info_c* unit_vec) {
+    return func_8006800C_jp(unit_vec->start, point, unit_vec->normal);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E30C_jp.s")
+s32 mCoBG_Check45Angle(s16 angle0, s16 angle1) {
+    if (ABS(angle1 - angle0) <= (u16)8192 || ABS(angle1 - angle0) >= (u16)(57343)) {
+        return TRUE;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E374_jp.s")
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E4B4_jp.s")
+void mCoBG_RegistWallCount(mCoBG_CheckResult* col_res, mCoBG_WallInfo* info, s16 angle) {
+    s32 i;
+    u32 count;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E548_jp.s")
+    count = 0;
+    for (i = 0; i < 2; i++) {
+        if (info[i].angleY != 0xB6) {
+            count++;
+        }
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E7A4_jp.s")
+    col_res->unk3 = count;
+    if (count == 2) {
+        f32 r0 = ((f32)info[0].angleY * 0.0000958738f);
+        f32 x0 = sinf_table(r0);
+        f32 z0 = cosf_table(r0);
+        f32 r1 = ((f32)info[1].angleY * 0.0000958738f);
+        f32 x1 = sinf_table(r1);
+        f32 z1 = cosf_table(r1);
+        s16 avg_angle = atans_table((z0 + z1) * 0.5f, (x0 + x1) * 0.5f);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E8CC_jp.s")
+        if (mCoBG_Check45Angle((32768-1) + avg_angle, angle)) {
+            col_res->unk11 = TRUE;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E900_jp.s")
+void mCoBG_MakeHitWallFalg(mCoBG_CheckResult* col_res, mCoBG_WallInfo* wall_info) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006EA38_jp.s")
+    for (i = 0; i < 2; i++) {
+        switch (wall_info[i].type) {
+            case 0:
+                col_res->hitWall |= mCoBG_HIT_WALL;
+                break;
+            case 1:
+                col_res->unk1 |= mCoBG_HIT_WALL;
+                break;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006EAE8_jp.s")
+void mCoBG_SearchColOwnPart(s16 actor_angleY, s16 wall_angleY, mCoBG_Check* check_p, s16 wall_type) {
+    if (mCoBG_Check45Angle((wall_angleY + 32768-1), actor_angleY)) {
+        if (wall_type == 0) {
+            check_p->colResult.hitWall |= mCoBG_HIT_WALL_FRONT;
+            check_p->unk2C = wall_angleY;
+            check_p->colResult.unk11 = TRUE;
+        } else {
+            check_p->colResult.unk1 |= mCoBG_HIT_WALL_FRONT;
+            check_p->unk2C = wall_angleY;
+            check_p->colResult.unk11 = TRUE;
+        }
+    } else if (mCoBG_Check45Angle((wall_angleY + -16384), actor_angleY)) {
+        if (wall_type == 0) {
+            check_p->colResult.hitWall |= mCoBG_HIT_WALL_RIGHT;
+        } else {
+            check_p->colResult.unk1 |= mCoBG_HIT_WALL_RIGHT;
+        }
+    } else if (mCoBG_Check45Angle((wall_angleY + 16384), actor_angleY)) {
+        if (wall_type == 0) {
+            check_p->colResult.hitWall |= mCoBG_HIT_WALL_LEFT;
+        } else {
+            check_p->colResult.unk1 |= mCoBG_HIT_WALL_LEFT;
+        }
+    } else if (mCoBG_Check45Angle(wall_angleY, actor_angleY)) {
+        if (wall_type == 0) {
+            check_p->colResult.hitWall |= mCoBG_HIT_WALL_BACK;
+        } else {
+            check_p->colResult.unk1 |= mCoBG_HIT_WALL_BACK;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006EBA0_jp.s")
+void mCoBG_MakePartDirectHitWallFlag(Actor* actorx) {
+    mCoBG_Check* check_p = &actorx->colCheck;
+    s32 count = check_p->colResult.unk3;
+    s16 wall_angleY;
+    s16 wall_type;
+    s16 actor_angleY = actorx->shape.rot.y;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006EDC0_jp.s")
+    if (check_p->colResult.hitWall != 0 || check_p->colResult.unk1 != 0) {
+        for (i = 0; i < count; i++) {
+            wall_angleY = check_p->wallInfo[i].angleY;
+            wall_type = check_p->wallInfo[i].type;
+            mCoBG_SearchColOwnPart(actor_angleY, wall_angleY, check_p, wall_type);
+        }
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006EE70_jp.s")
+    if (count == 2) {
+        u16 dangle = check_p->wallInfo[0].angleY - check_p->wallInfo[1].angleY;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006EFB4_jp.s")
+        if (dangle > (32768-3) && dangle < (32768+3)) {
+            check_p->colResult.unk9 = TRUE;
+        }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006F250_jp.s")
+        if (check_p->wallInfo[0].type == 0 && check_p->wallInfo[1].type == 0 && dangle < 12288) {
+            check_p->colResult.unk9 = TRUE;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006F36C_jp.s")
+s16 mCoBG_GetWallKind(mCoBG_unit_vec_info_c* unit_vec) {
+    if (unit_vec->regist_p != NULL) {
+        return mCoBG_WALL_KIND_MOVE;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006F540_jp.s")
+    if (unit_vec->atr_wall) {
+        return mCoBG_WALL_KIND_ATTRIBUTE;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006F62C_jp.s")
+    return mCoBG_WALL_KIND_NORMAL;
+}
+
+void mCoBG_Cross2Reverse_NormalWall(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_inf, Actor* actorx) {
+
+    if (mCoBG_RoughCheckWallHeight((actor_inf->old_ground_y + actor_inf->ground_y) * 0.5f, &unit_vec->wall_bounds)) {
+        mCoBG_WallHeight_c height;
+
+        if (func_8006E0AC_jp(&height, (actor_inf->old_ground_y + actor_inf->ground_y) * 0.5f, unit_vec, actor_start)) {
+            if (mCoBG_GetCrossJudge_2Vector(actor_start, actor_end, unit_vec->start, unit_vec->end)) {
+                f32 dist;
+                f32 rev_dist;
+
+                func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
+                rev_dist = actor_inf->range + dist + 0.00001f;
+
+                reverse[0] = unit_vec->normal[0] * rev_dist;
+                reverse[1] = unit_vec->normal[1] * rev_dist;
+                mCoBG_RegistCollisionWallInfo(actor_inf, actor_inf->wall_info, &height, unit_vec->normal_angle, unit_vec->atr_wall);
+                if (unit_vec->regist_p != NULL) {
+                    mCoBG_SetMoveBgContactSide(unit_vec->regist_p, actorx, unit_vec->normal_angle);
+                }
+            }
+        }
+    }
+}
+
+void mCoBG_Cross2Reverse_AttributeWall(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_inf, Actor* actorx) {
+    if (mCoBG_GetCrossJudge_2Vector(actor_start, actor_end, unit_vec->start, unit_vec->end)) {
+        f32 cross[2];
+
+        mCoBG_GetCross2Line(cross, actor_start, actor_end, unit_vec->start, unit_vec->end);
+        reverse[0] = cross[0] - actor_end[0];
+        reverse[1] = cross[1] - actor_end[1];
+        mCoBG_RegistCollisionWallInfo(actor_inf, actor_inf->wall_info, NULL, unit_vec->normal_angle, unit_vec->atr_wall);
+    }
+}
+
+void mCoBG_Cross2Reverse(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, s32 unit, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
+    f32 speed[2];
+
+    speed[0] = actor_end[0] - actor_start[0];
+    speed[1] = actor_end[1] - actor_start[1];
+
+    if (func_8006800C_jp(unit_vec->start, actor_start, unit_vec->normal) && mCoBG_JudgeWallFromVector(speed, unit_vec->normal)) {
+
+        s16 kind = mCoBG_GetWallKind(unit_vec);
+
+        (*D_801041E4_jp[kind])(reverse, unit_vec, actor_start, actor_end, actor_info, actorx);
+    }
+}
+
+s32 mCoBG_Distance2Reverse_NormalWall(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
+    f32 dist;
+
+    if (func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end)) {
+        mCoBG_WallHeight_c height;
+
+        if (dist < actor_info->range) {
+
+            if (mCoBG_RoughCheckWallHeight((actor_info->old_ground_y + actor_info->ground_y) * 0.5f, &unit_vec->wall_bounds) && func_8006E0AC_jp(&height, (actor_info->old_ground_y + actor_info->ground_y) * 0.5f, unit_vec, actor_end)) {
+                f32 rev_dist = (actor_info->range - dist) + 0.00001f;
+
+                reverse[0] = unit_vec->normal[0] * rev_dist;
+                reverse[1] = unit_vec->normal[1] * rev_dist;
+                mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, &height, unit_vec->normal_angle, unit_vec->atr_wall);
+
+                if (unit_vec->regist_p != NULL) {
+                    mCoBG_SetMoveBgContactSide(unit_vec->regist_p, actorx, unit_vec->normal_angle);
+                }
+
+                return TRUE;
+            }
+        } else if (ABS(dist - actor_info->range) < 2.7f && mCoBG_RoughCheckWallHeight((actor_info->old_ground_y + actor_info->ground_y) * 0.5f, &unit_vec->wall_bounds) && func_8006E0AC_jp(&height, (actor_info->old_ground_y + actor_info->ground_y) * 0.5f, unit_vec, actor_end)) {
+            mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, &height, unit_vec->normal_angle, unit_vec->atr_wall);
+
+            if (unit_vec->regist_p != NULL) {
+                mCoBG_SetMoveBgContactSide(unit_vec->regist_p, actorx, unit_vec->normal_angle);
+            }
+
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+void mCoBG_GetSpecialDistanceReverse(f32* reverse, f32* actor_end, mCoBG_unit_vec_info_c* unit_vec, f32* cross0, f32* cross1, f32* edge) {
+    if (!func_8006800C_jp(unit_vec->start, cross0, unit_vec->normal)) {
+        reverse[0] = edge[0] - cross0[0];
+        reverse[1] = edge[1] - cross0[1];
+    } else if (!func_8006800C_jp(unit_vec->start, cross1, unit_vec->normal)) {
+        reverse[0] = edge[0] - cross1[0];
+        reverse[1] = edge[1] - cross1[1];
+    }
+}
+
+s32 mCoBG_CheckDistSPCheck(mCoBG_unit_vec_info_c* unit_vec, f32* point) {
+    s32 count = B_801250E0_jp.unit_count;
+    mCoBG_unit_vec_info_c* cur_unit_vec_p = B_801250E0_jp.unit;
+    f32* start;
+    f32* end;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        if (cur_unit_vec_p != unit_vec) {
+            start = cur_unit_vec_p->start;
+            end = cur_unit_vec_p->end;
+
+            if ((ABS(start[0] - point[0]) < 0.1f && ABS(start[1] - point[1]) < 0.1f) ||
+                (ABS(end[0] - point[0]) < 0.1f && ABS(end[1] - point[1]) < 0.1f)) {
+                if ((u16)(unit_vec->normal_angle - cur_unit_vec_p->normal_angle) < (16384-0x100)) {
+                    return FALSE;
+                }
+            }
+        }
+
+        cur_unit_vec_p++;
+    }
+
+    return TRUE;
+}
+
+s32 mCoBG_Distance2Reverse_NormalWall_Special(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
+    if (func_8006800C_jp(unit_vec->start, actor_end, unit_vec->normal) && func_8006800C_jp(unit_vec->start, actor_start, unit_vec->normal)) {
+        f32 dist;
+
+        func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
+        if (dist < actor_info->range) {
+            f32 cross0[2];
+            f32 cross1[2];
+
+            if (mCoBG_JudgePointInCircle(unit_vec->start, actor_end, actor_info->range)) {
+                if (!mCoBG_CheckDistSPCheck(unit_vec, actor_end)) {
+                    return FALSE;
+                }
+
+                if (func_8006818C_jp(cross0, cross1, unit_vec->start, unit_vec->normal, actor_end, actor_info->range)) {
+                    mCoBG_WallHeight_c height;
+
+                    height.top = unit_vec->wall_bounds.start_top;
+                    height.bot = unit_vec->wall_bounds.start_btm;
+                    if (((actor_info->old_ground_y + actor_info->ground_y) * 0.5f) + 3.0f <= height.top) {
+                        mCoBG_GetSpecialDistanceReverse(reverse, actor_end, unit_vec, cross0, cross1, unit_vec->start);
+                        mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, &height, unit_vec->normal_angle, unit_vec->atr_wall);
+                        if (unit_vec->regist_p != NULL) {
+                            mCoBG_SetMoveBgContactSide(unit_vec->regist_p, actorx, unit_vec->normal_angle);
+                        }
+
+                        return TRUE;
+                    }
+                }
+            } else if (mCoBG_JudgePointInCircle(unit_vec->end, actor_end, actor_info->range)) {
+                if (!mCoBG_CheckDistSPCheck(unit_vec, actor_end)) {
+                    return FALSE;
+                }
+
+                if (func_8006818C_jp(cross0, cross1, unit_vec->end, unit_vec->normal, actor_end, actor_info->range)) {
+                    mCoBG_WallHeight_c height;
+
+                    height.top = unit_vec->wall_bounds.end_top;
+                    height.bot = unit_vec->wall_bounds.end_btm;
+                    if (((actor_info->old_ground_y + actor_info->ground_y) * 0.5f) + 3.0f <= height.top) {
+                        mCoBG_GetSpecialDistanceReverse(reverse, actor_end, unit_vec, cross0, cross1, unit_vec->end);
+                        mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, &height, unit_vec->normal_angle, unit_vec->atr_wall);
+                        if (unit_vec->regist_p != NULL) {
+                            mCoBG_SetMoveBgContactSide(unit_vec->regist_p, actorx, unit_vec->normal_angle);
+                        }
+
+                        return TRUE;
+                    }
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
+
+s32 mCoBG_Distance2Reverse_AttributeWall(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
+    f32 dist;
+
+    if (func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end)) {
+        if (dist < actor_info->range) {
+            f32 rev_dist = (actor_info->range - dist) + 0.00001f;
+
+            reverse[0] = unit_vec->normal[0] * rev_dist;
+            reverse[1] = unit_vec->normal[1] * rev_dist;
+            mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, NULL, unit_vec->normal_angle, unit_vec->atr_wall);
+            return TRUE;
+        } else if (ABS(dist - actor_info->range) < 2.7f) {
+            mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, NULL, unit_vec->normal_angle, unit_vec->atr_wall);
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+s32 mCoBG_Distance2Reverse_AttributeWall_Special(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
+    if (func_8006800C_jp(unit_vec->start, actor_end, unit_vec->normal) && func_8006800C_jp(unit_vec->start, actor_start, unit_vec->normal)) {
+        f32 dist;
+
+        func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
+        if (dist < actor_info->range) {
+            f32 cross0[2];
+            f32 cross1[2];
+
+            if (mCoBG_JudgePointInCircle(unit_vec->start, actor_end, actor_info->range)) {
+                if (!mCoBG_CheckDistSPCheck(unit_vec, actor_end)) {
+                    return FALSE;
+                }
+
+                if (func_8006818C_jp(cross0, cross1, unit_vec->start, unit_vec->normal, actor_end, actor_info->range)) {
+                    mCoBG_GetSpecialDistanceReverse(reverse, actor_end, unit_vec, cross0, cross1, unit_vec->start);
+                    mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, NULL, unit_vec->normal_angle, unit_vec->atr_wall);
+                    return TRUE;
+                }
+            } else if (mCoBG_JudgePointInCircle(unit_vec->end, actor_end, actor_info->range)) {
+                if (!mCoBG_CheckDistSPCheck(unit_vec, actor_end)) {
+                    return FALSE;
+                }
+
+                if (func_8006818C_jp(cross0, cross1, unit_vec->end, unit_vec->normal, actor_end, actor_info->range)) {
+                    mCoBG_GetSpecialDistanceReverse(reverse, actor_end, unit_vec, cross0, cross1, unit_vec->end);
+                    mCoBG_RegistCollisionWallInfo(actor_info, actor_info->wall_info, NULL, unit_vec->normal_angle, unit_vec->atr_wall);
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
+
+void mCoBG_Distance2Reverse(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, s32 unit, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
+
+    s16 kind;
+
+    if (func_8006800C_jp(unit_vec->start, actor_start, unit_vec->normal)) {
+        switch (actor_info->check_type) {
+            case 0:
+                if (mCoBG_RangeCheckLinePoint(unit_vec->start, unit_vec->end, actor_start)) {
+                    kind = mCoBG_GetWallKind(unit_vec);
+                    (*D_801041F0_jp[kind])(reverse, unit_vec, actor_start, actor_end, actor_info, actorx);
+                }
+                break;
+            default:
+                kind = mCoBG_GetWallKind(unit_vec);
+                (*D_801041FC_jp[kind])(reverse, unit_vec, actor_start, actor_end, actor_info, actorx);
+                break;
+        }
+    }
+}
+
+void mCoBG_MergeSortFloat(f32* data, s32 first, s32 last) {
+    if (first < last) {
+        s32 middle = (first + last) >> 1;
+        s32 pre_count = 0;
+        s32 bk_count = 0;
+        s32 set = first;
+        s32 pre;
+        s32 bk;
+
+        mCoBG_MergeSortFloat(data, first, middle);
+        mCoBG_MergeSortFloat(data, middle + 1, last);
+
+        // load in the obttom half of the data
+        for (pre = first; pre <= middle; pre++) {
+            B_FLT_80124170_jp[pre_count++] = data[pre];
+        }
+
+        // load in the top half of the data
+        for (bk = middle + 1; bk <= last; bk++) {
+            B_FLT_80124278_jp[bk_count++] = data[bk];
+        }
+
+        // compare each item that was pre sorted
+        pre = 0;
+        bk = 0;
+        while (pre < pre_count && bk < bk_count) {
+            if (B_FLT_80124170_jp[pre] <= B_FLT_80124278_jp[bk]) {
+                data[set++] = B_FLT_80124170_jp[pre++];
+            } else {
+                data[set++] = B_FLT_80124278_jp[bk++];
+            }
+        }
+
+        while (pre < pre_count) {
+            data[set++] = B_FLT_80124170_jp[pre++];
+        }
+
+        while (bk < bk_count) {
+            data[set++] = B_FLT_80124278_jp[bk++];
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006F928_jp.s")
 
@@ -1861,7 +2683,36 @@ void mCoBG_CrossOffDecalCircle(s32 idx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070290_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070590_jp.s")
+f32 mCoBG_GetAreaYSlatingUnit(mCoBG_UnitInfo_c* unit_info, s16 type, s16 area) {
+    switch (type) {
+        case mCoBG_WALL_SLATE_UP:
+            switch (area) {
+                case mCoBG_AREA_S:
+                case mCoBG_AREA_E:
+                    return unit_info->collision->data.bot_right * 10.0f;
+                case mCoBG_AREA_N:
+                case mCoBG_AREA_W:
+                    return unit_info->collision->data.top_left * 10.0f;
+                default:
+                    break;
+            }
+        // fallthrough
+        case mCoBG_WALL_SLATE_DOWN:
+            switch (area) {
+                case mCoBG_AREA_N:
+                case mCoBG_AREA_E:
+                    return unit_info->collision->data.top_right * 10.0f;
+                case mCoBG_AREA_W:
+                case mCoBG_AREA_S:
+                    return unit_info->collision->data.bot_left * 10.0f;
+                default:
+                    break;
+            }
+            break;
+    }
+
+    return 0.0f;
+}
 
 void mCoBG_GetCurrentCenterPosition(xyz_t* pos, Actor* actor) {
     *pos = actor->world.pos;
@@ -1873,17 +2724,57 @@ void mCoBG_GetOldCenterPosition(xyz_t* pos, Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8007075C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070880_jp.s")
+f32 mCoBG_GetBGHeight_Normal_SlateGround(s_xyz* angle, mCoBG_UnitInfo_c* unit_info) {
+    s16 area;
+    f32 ground_normal_y;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070950_jp.s")
+    if (unit_info->collision->data.top_left != unit_info->collision->data.bot_right) {
+        mCoBG_GetUnitArea(unit_info, &area);
+        ground_normal_y = mCoBG_GetAreaYSlatingUnit(unit_info, mCoBG_WALL_SLATE_UP, area) + func_8008907C_jp(unit_info->ut_x, unit_info->ut_z);
+    } else {
+        mCoBG_GetUnitArea(unit_info, &area);
+        ground_normal_y = mCoBG_GetAreaYSlatingUnit(unit_info, mCoBG_WALL_SLATE_DOWN, area) + func_8008907C_jp(unit_info->ut_x, unit_info->ut_z);
+    }
+
+    if (angle != NULL) {
+        angle->x = 0;
+        angle->y = 0;
+        angle->z = 0;
+    }
+
+    return ground_normal_y;
+}
+
+f32 mCoBG_GetBGHeight_Normal(s_xyz* angle, mCoBG_UnitInfo_c* unit_info) {
+    return (*D_80104220_jp[unit_info->collision->data.slate_flag & 1])(angle, unit_info);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070990_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800709A8_jp.s")
+void mCoBG_MakeJumpFlag_OldOnGround(mCoBG_CheckResult* result, mCoBG_ActorInf_c* actor_info, xyz_t* rev, f32 ground_normal_y) {
+    if (actor_info->ground_y + rev->y > (ground_normal_y + 0.01f)) {
+        result->unk4 = TRUE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800709E8_jp.s")
+void mCoBG_MakeJumpFlag(mCoBG_CheckResult* result, mCoBG_ActorInf_c* actor_info, xyz_t* rev, f32 ground_normal_y) {
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070A28_jp.s")
+
+    (*D_80104228_jp[actor_info->old_on_ground & 1])(result, actor_info, rev, ground_normal_y);
+}
+
+s32 mCoBG_Pos2UnitPos(xyz_t* unit_pos, const xyz_t* pos) {
+    xyz_t center_pos = RO_80116464_jp;
+
+    *unit_pos = RO_80116464_jp;
+    if (mFI_Wpos2UtCenterWpos(&center_pos, *pos)) {
+        unit_pos->x = pos->x - center_pos.x;
+        unit_pos->z = pos->z - center_pos.z;
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070AE4_jp.s")
 
@@ -1891,37 +2782,211 @@ void mCoBG_GetOldCenterPosition(xyz_t* pos, Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070D28_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070F5C_jp.s")
+u32 mCoBG_SearchWaterAttributeFrom4Area(xyz_t pos) {
+    mCoBG_UnitInfo_c unit_info;
+    u32 attr;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80070FBC_jp.s")
+    mCoBG_Wpos2UnitInfo(&unit_info, pos);
+    attr = unit_info.collision->data.unitAttribute;
+    return D_801042D0_jp[attr];
+}
+
+f32 mCoBG_GetBGHeight_NormalColumn(mCoBG_UnitInfo_c* unit_info, s_xyz* ground_angle, const xyz_t* pos) {
+    s_xyz normal_ground_angle;
+    f32 normal_ground_y = mCoBG_GetBGHeight_Normal(&normal_ground_angle, unit_info);
+    f32 column_ground_y;
+
+    column_ground_y = mCoBG_GetBGHeight_Column(pos, unit_info);
+
+    if (normal_ground_y > column_ground_y) {
+        if (ground_angle != NULL) {
+            *ground_angle = normal_ground_angle;
+        }
+        return normal_ground_y;
+    } else {
+        if (ground_angle != NULL) {
+            *ground_angle = B_80123FCC_jp;
+        }
+        return column_ground_y;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/RO_80116464_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80071064_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800713CC_jp.s")
+void mCoBG_InitBgCheckResult(mCoBG_CheckResult* result) {
+    result->onGround = FALSE;
+    result->unk6 = FALSE;
+    result->hitWall = 0;
+    result->unk1 = 0;
+    result->unk4 = FALSE;
+    result->inWater = FALSE;
+    result->unk5 = 0;
+    result->unk3 = 0;
+    result->unk9 = FALSE;
+    result->unk10 = FALSE;
+    result->unk11 = FALSE;
+    result->unk12 = FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80071460_jp.s")
+void mCoBG_InitBgCheckClass(mCoBG_Check* check) {
+    check->wallBottomY = 0.0f;
+    check->wallTopY = 0.0f;
+    check->groundY = 0.0f;
+    check->wallInfo[0].angleY = 0xB6;
+    check->wallInfo[1].angleY = 0xB6;
+    check->wallInfo[0].type = 2;
+    check->wallInfo[1].type = 2;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetShadowBgY_AngleS_FromWpos.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800715B4_jp.s")
+s16 mCoBG_ActorFearture2CheckRange(mCoBG_ActorInf_c* actor_info) {
+    f32 range = actor_info->range;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80071604_jp.s")
+    if (range <= 40.0f) {
+        return 3;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80071728_jp.s")
+    if (range <= 80.0f) {
+        return 5;
+    }
+
+    return 7;
+}
+
+void mCoBG_MakeActorInf(mCoBG_ActorInf_c* actor_info, Actor* actorx, f32 range, f32 ground_dist, s16 check_type) {
+    actor_info->old_in_water = actorx->colCheck.colResult.inWater;
+    actor_info->old_on_ground = actorx->colCheck.colResult.onGround;
+    mCoBG_InitBgCheckResult(&actorx->colCheck.colResult);
+    mCoBG_InitBgCheckClass(&actorx->colCheck);
+    actor_info->name = actorx->name;
+    actor_info->check_res_p = &actorx->colCheck.colResult;
+    mCoBG_GetSpeedByWpos(B_80126D0C_jp, actorx);
+    actor_info->range = range;
+    actor_info->ground_dist = ground_dist;
+    actor_info->old_ground_y = actorx->prevPos.y + ground_dist;
+    actor_info->ground_y = actorx->world.pos.y + ground_dist;
+    actor_info->ut_count = mCoBG_ActorFearture2CheckRange(actor_info);
+    actor_info->wall_height.top = 0.0f;
+    actor_info->wall_height.bot = 0.0f;
+    actor_info->wall_info[0].angleY = 0xB6;
+    actor_info->wall_info[1].angleY = 0xB6;
+    actor_info->wall_info[0].type = 2;
+    actor_info->wall_info[1].type = 2;
+    actor_info->check_type = check_type;
+    if ((fabsf(actor_info->speed_xz1[0]) < 0.008f) && (fabsf(actor_info->speed_xz1[1]) < 0.008f)) {
+        actor_info->unk64 = 1;
+    } else {
+        actor_info->unk64 = 0;
+    }
+}
+
+void mCoBG_GiveRevposToActor(xyz_t* actor_revpos, xyz_t revpos) {
+    if (actor_revpos != NULL) {
+        *actor_revpos = revpos;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8007175C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetBgY_AngleS_FromWpos.s")
+f32 mCoBG_GetBgY_AngleS_FromWpos(s_xyz* ground_angle, xyz_t pos, f32 ground_dist) {
+    mCoBG_UnitInfo_c ut_info;
+    s_xyz normal_ground_angle;
+    f32 normal_y;
+    f32 column_y;
+    f32 move_y;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetBgY_OnlyCenter_FromWpos.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80071AB8_jp.s")
+    if (ground_angle != NULL) {
+        *ground_angle = D_80104318_jp;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetBgY_OnlyCenter_FromWpos2.s")
+    mCoBG_Wpos2UnitInfo(&ut_info, pos);
+    normal_y = mCoBG_GetBGHeight_Normal(&normal_ground_angle, &ut_info);
+    column_y = mCoBG_GetBGHeight_Column(&pos, &ut_info);
+    func_8006B664_jp(&move_y, &pos);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetBgNorm_FromWpos.s")
+    if (ground_angle != NULL && normal_y >= column_y && normal_y >= move_y) {
+        *ground_angle = normal_ground_angle;
+        return normal_y - ground_dist;
+    }
+
+    return MAX(MAX(normal_y, column_y), MAX(normal_y, move_y)) - ground_dist;
+}
+
+f32 mCoBG_GetBgY_OnlyCenter_FromWpos(xyz_t pos, f32 ground_dist) {
+    f32 y;
+    mCoBG_unkStructUnion* collision;
+    s32 ux;
+    s32 uz;
+
+
+    mFI_Wpos2UtNum(&ux, &uz, pos);
+    collision = mFI_UtNum2UtCol(ux, uz);
+    y = 10.0f * collision->data.center;
+    return (func_8008907C_jp(ux, uz) + y) - ground_dist;
+}
+
+f32 mCoBG_Wpos2BgUtCenterHeight_AddColumn(xyz_t pos) {
+    f32 y;
+    mCoBG_UnitInfo_c ut_info;
+    mCoBG_column_c column;
+
+    mCoBG_Wpos2UnitInfo(&ut_info, pos);
+    if (mCoBG_MakeOneColumnCollisionData(&column, &ut_info, FALSE, 0, 0)) {
+        return column.height;
+    }
+
+    y = 10.0f * ut_info.collision->data.center;
+    return func_8008907C_jp(ut_info.ut_x, ut_info.ut_z) + y;
+}
+
+f32 mCoBG_GetBgY_OnlyCenter_FromWpos2(xyz_t pos, f32 ground_dist) {
+    s32 ux;
+    s32 uz;
+    u8 height;
+
+    mFI_Wpos2UtNum(&ux, &uz, pos);
+    height = func_800898F4_jp(ux, uz);
+    return (func_8008907C_jp(ux, uz) + height * 10.0f) - ground_dist;
+}
+
+void mCoBG_GetBgNorm_FromWpos(xyz_t* norm, xyz_t wpos) {
+
+    mCoBG_UnitInfo_c ut_info;
+    s16 area;
+
+    *norm = D_80104320_jp;
+    mCoBG_Wpos2UnitInfo(&ut_info, wpos);
+    mCoBG_GetUnitArea(&ut_info, &area);
+
+    switch (ut_info.collision->data.slate_flag) {
+        case 0:
+            if (
+                ut_info.collision->data.center != ut_info.collision->data.top_left ||
+                ut_info.collision->data.center != ut_info.collision->data.bot_left ||
+                ut_info.collision->data.center != ut_info.collision->data.bot_right ||
+                ut_info.collision->data.center != ut_info.collision->data.top_right
+            ) {
+                mCoBG_GetNormTriangle(norm, NULL, ut_info.collision, area);
+                norm->x *= 0.1f;
+                norm->y *= 0.1f;
+                norm->z *= 0.1f;
+            } else {
+                mCoBG_SetXyz_t(norm, 0.0f, 100.0f, 0.0f);
+            }
+            break;
+        case 1:
+            mCoBG_SetXyz_t(norm, 0.0f, 100.0f, 0.0f);
+            break;
+        default:
+            // this is impossible to hit because slate_flag is only 1 bit
+            mCoBG_SetXyz_t(norm, 0.0f, 0.0f, 0.0f);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80071DB4_jp.s")
 
@@ -1942,7 +3007,12 @@ s32 mCoBG_UtCheckPlace(s32 ux, s32 uz) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_Attribute2CheckPlant.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80072340_jp.s")
+s32 mCoBG_CheckPlant(xyz_t pos) {
+    mCoBG_unkStructUnion* collision = mFI_GetUnitCol(pos);
+    u32 org_attr = collision->data.unitAttribute;
+
+    return mCoBG_Attribute2CheckPlant(org_attr, &pos);
+}
 
 s32 mCoBG_Unit2CheckNpc(s32 ux, s32 uz) {
     mCoBG_unkStructUnion* col = mFI_UtNum2UtCol(ux, uz);
