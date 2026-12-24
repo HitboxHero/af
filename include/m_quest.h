@@ -58,7 +58,7 @@ typedef struct QuestErrand {
 
 typedef struct QuestContest {
     /* 0x00 */ QuestBase base;
-    /* 0x0C */ u8 unk0C[2];
+    /* 0x0C */ u16 requestedItem;
     /* 0x0E */ PersonalID_c playerId;
     /* 0x1E */ u8 unk1E[2];
     /* 0x20 */ u8 requiredCount;

@@ -1,12 +1,43 @@
 #include "ac_quest_manager.h"
 #include "m_lib.h"
+#include "m_name_table.h"
+#include "m_choice_main.h"
+extern s32 func_800BAAA4_jp(QuestBase*);
+extern s32 func_800BB634_jp(s32, s32);
+extern s32 func_800B5E30_jp(struct Game*);
+extern QuestSetData* D_80957940_jp[];
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "../ovl_Npc/ac_npc.h"
 #include "m_land.h"
 #include "m_demo.h"
 #include "m_msg_main.h"
+extern s32 func_8009E908_jp(MessageWindow*);
+extern void func_8009E9F8_jp(MessageWindow*);
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+// Native linker names retained; community names confirmed against the original instructions.
+#define aQMgr_actor_clear_regist func_80955344_jp
+#define aQMgr_talk_common_clear_talk_info func_80955668_jp
+#define aQMgr_talk_common_get_item_idx func_8095573C_jp
+#define aQMgr_talk_common_set_choice_str func_80955814_jp
+#define aQMgr_talk_common_get_set_data_p func_80955940_jp
+#define aQMgr_actor_get_my_msg func_80955BC0_jp
+#define aQMgr_talk_common_regist_set_target func_80955CA8_jp
+#define aQMgr_move_own_errand_cloth func_80955F38_jp
+#define aQMgr_move_own_errand_seed func_80955FA4_jp
+#define aQMgr_move_own_errand_letter func_80956028_jp
+#define aQMgr_actor_contest_snowman_clear func_80956278_jp
+#define aQMgr_actor_check_fin_snowman func_80956314_jp
+#define aQMgr_actor_contest_flower_clear func_8095639C_jp
+#define aQMgr_actor_check_flower func_80956424_jp
+#define aQMgr_actor_contest_insect_clear func_8095658C_jp
+#define aQMgr_save_contest_flower func_80956668_jp
+#define aQMgr_actor_move_talk_sub_wait func_80956760_jp
+#define aQMgr_actor_move_talk_sub_demo_order_wait func_809568F0_jp
+#define aQMgr_actor_move_talk_sub_npc_hand_wait_msg_wait func_80956974_jp
+#define aQMgr_actor_move_talk_sub_item_wait_end func_80956A24_jp
+#define aQMgr_actor_move_talk_sub_item_player_wait func_80956AC0_jp
 
 extern Anmmem_c* D_809571A8_jp;
 extern s32 D_809571B0_jp;
@@ -31,7 +62,7 @@ s32 func_8009E94C_jp(MessageWindow* window);
 
 s32 func_809553C0_jp(QuestContest* contest);
 s32 func_8095619C_jp(QuestContest* contest);
-s32 func_80956424_jp(QuestContest* contest, s32 arg1, s32 arg2);
+s32 aQMgr_actor_check_flower(QuestContest* contest, s32 arg1, s32 arg2);
 s32 func_809564F0_jp(QuestContest* contest, u8 category);
 extern void (*D_80957A34_jp[])(QuestRegistration* registration);
 
@@ -55,7 +86,7 @@ void func_80955990_jp(Quest_Manager* manager);
 void func_80955AAC_jp(Quest_Manager* manager);
 void func_80955B14_jp(Quest_Manager* manager);
 void func_80955B6C_jp(Quest_Manager* manager);
-s32 func_80955BC0_jp(s32 base, s32 looks);
+s32 aQMgr_actor_get_my_msg(s32 base, s32 looks);
 s32 func_80955BFC_jp(QuestTarget* target, s32 category);
 s32 func_80955C14_jp(Quest_Manager* manager);
 s32 func_80955D4C_jp(Quest_Manager* manager);
@@ -215,7 +246,20 @@ void func_809552E8_jp(Quest_Manager* manager) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955344_jp.s")
+void aQMgr_actor_clear_regist(QuestRegistration* regist, s32 count) {
+    for (; count != 0; count--) {
+        regist->checkLimit = (void*)none_proc1;
+        regist->checkFinish = NULL;
+        regist->questInfo = NULL;
+        regist->player = NULL;
+
+        mNpc_ClearAnimalPersonalID(&regist->fromId);
+        mNpc_ClearAnimalPersonalID(&regist->toId);
+
+        regist->animalIdx = -1;
+        regist++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809553C0_jp.s")
 
@@ -241,13 +285,127 @@ void func_80955658_jp(u16* data) {
     data[1] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955668_jp.s")
+s32 aQMgr_talk_common_clear_talk_info(Quest_Manager* this) {
+    QuestTarget* target = &this->target;
+    QuestChoice* choice = &this->choice;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095573C_jp.s")
+    *this->memory = NULL;
+    this->talkStep = 0;
+    this->subTalkState = 0;
+    this->handoverItem = EMPTY_NO;
+    this->message = 0;
+    this->categoryStart = 0;
+    this->category = 13;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955814_jp.s")
+    mQst_ClearQuestInfo(&target->questInfo);
+    target->fromId = NULL;
+    target->toId = NULL;
+    target->itemIdx = -1;
+    target->item = EMPTY_NO;
+    target->rewardKind = -1;
+    target->reward = EMPTY_NO;
+    target->pay = 0;
+    target->setData = NULL;
+    target->freeDataIdx = -1;
+    target->freeData = NULL;
+    target->errandType = 0;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955940_jp.s")
+    bzero(&target->work, sizeof(target->work));
+
+    choice->count = 0;
+    choice->action = -1;
+
+    for (i = 0; i < 4; i++) {
+        choice->ids[i] = -1;
+    }
+
+    this->registIdx = -1;
+    this->talkType = 0;
+    this->talkChangeType = 3;
+
+    func_80955658_jp(this->order);
+    return TRUE;
+}
+
+s32 aQMgr_talk_common_get_item_idx(Quest_Manager* this) {
+    s32 regist_index = this->registIdx;
+    s32 index = -1;
+    QuestRegistration* regist = &this->registrations[regist_index];
+    QuestBase* questInfo = regist->questInfo;
+
+    if (questInfo != NULL) {
+        s32 quest_type = questInfo->questType;
+        s32 quest_kind = questInfo->questKind;
+
+        if (quest_type == 0) {
+            index = regist->animalIdx;
+        } else if (quest_type == 1) {
+            index = ((QuestErrand*)questInfo)->pocketIdx;
+        } else if (quest_type == 2) {
+            u16 item = ((QuestContest*)questInfo)->requestedItem;
+            PrivateInfo* private_info = common_data.privateInfo;
+
+            switch (quest_kind) {
+                case 4:
+                    index = mPr_GetPossessionItemIdxItem1Category(private_info, 3);
+                    break;
+
+                case 5:
+                    index = mPr_GetPossessionItemIdxItem1Category(private_info, 13);
+                    break;
+
+                default:
+                    index = mPr_GetPossessionItemIdx(private_info, item);
+                    break;
+            }
+        }
+    }
+
+    return index;
+}
+
+s32 aQMgr_talk_common_set_choice_str(Quest_Manager* this) {
+    QuestChoice* choice_p = &this->choice;
+    char str[4][10];
+    char* str_p_tbl[4];
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        str_p_tbl[i] = NULL;
+    }
+
+    for (i = 0; i < choice_p->count; i++) {
+        if (i >= 4) {
+            break;
+        }
+
+        mChoice_Load_ChoseStringFromRom((s32)mChoice_Get_base_window_p(), str[i], choice_p->ids[i], NULL);
+        str_p_tbl[i] = str[i];
+    }
+
+    mChoice_Set_choice_data(mChoice_Get_base_window_p(), str_p_tbl[0], 10, str_p_tbl[1],
+                            10, str_p_tbl[2], 10, str_p_tbl[3],
+                            10);
+    return TRUE;
+}
+
+s32 aQMgr_talk_common_get_set_data_p(Quest_Manager* this) {
+    QuestTarget* target = &this->target;
+    QuestBase* questInfo = &target->questInfo;
+    QuestSetData* set_data = NULL;
+
+    if (target != NULL) {
+        s32 quest_type = questInfo->questType;
+        s32 quest_kind = questInfo->questKind;
+
+        QuestSetData* temp = D_80957940_jp[quest_type];
+        set_data = &temp[quest_kind];
+    }
+
+    this->target.setData = set_data;
+    return TRUE;
+}
 
 void func_80955990_jp(Quest_Manager* manager) {
     mQst_delivery_c* delivery = common_data.privateInfo->deliveries;
@@ -302,7 +460,12 @@ void func_80955B6C_jp(Quest_Manager* manager) {
     manager->registCount = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955BC0_jp.s")
+s32 aQMgr_actor_get_my_msg(s32 base_msg, s32 looks) {
+    s32 sp18 = base_msg + looks * 3;
+
+    sp18 = sp18 + mQst_GetRandom(3);
+    return sp18;
+}
 
 s32 func_80955BFC_jp(QuestTarget* target, s32 category) {
     QuestSetData* data = target->setData;
@@ -317,7 +480,7 @@ s32 func_80955C14_jp(Quest_Manager* manager) {
     base = manager->categoryStart;
     if (base != 15 && base != 0) {
         s32 looks = mNpc_GetNpcLooks(*manager->client);
-        msg = func_80955BC0_jp(base, looks);
+        msg = aQMgr_actor_get_my_msg(base, looks);
     } else {
         msg = base;
     }
@@ -327,7 +490,23 @@ s32 func_80955C14_jp(Quest_Manager* manager) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955CA8_jp.s")
+s32 aQMgr_talk_common_regist_set_target(Quest_Manager* this) {
+    QuestTarget* target = &this->target;
+    s32 regist_index = this->registIdx;
+    QuestRegistration* regist = &this->registrations[regist_index];
+    QuestBase* src_info = regist->questInfo;
+
+    target->questInfo.questType = src_info->questType;
+    target->questInfo.questKind = src_info->questKind;
+
+    this->talkCommon(this, 5);
+
+    target->item = regist->item;
+    target->toId = &regist->toId;
+    target->fromId = &regist->fromId;
+
+    return TRUE;
+}
 
 s32 func_80955D4C_jp(Quest_Manager* manager) {
     manager->talkState = 0;
@@ -367,11 +546,70 @@ s32 func_80955F08_jp(Quest_Manager* manager, s32 index) {
     return D_80957A0C_jp[index](manager);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955F38_jp.s")
+void aQMgr_move_own_errand_cloth(UNUSED Quest_Manager* this, QuestRegistration* regist) {
+    u16 player_cloth = common_data.privateInfo->cloth.item;
+    QuestErrand* errand = (QuestErrand*)regist->questInfo;
+    u16 cloth = errand->item;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955FA4_jp.s")
+    switch (errand->base.progress) {
+        case 2:
+            if (cloth == player_cloth) {
+                errand->base.progress = 0;
+            }
+            break;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956028_jp.s")
+        case 0:
+            if (cloth != player_cloth) {
+                errand->base.progress = 2;
+            }
+            break;
+    }
+}
+
+void aQMgr_move_own_errand_seed(UNUSED Quest_Manager* this, QuestRegistration* regist) {
+    u16* item_p = &common_data.privateInfo->inventory.pockets[0];
+    QuestErrand* errand = (QuestErrand*)regist->questInfo;
+
+    if (errand->base.progress == 2) {
+        s32 i;
+
+        for (i = 0; i < 15; i++, item_p++) {
+            if (GET_NAME_ITEM_TYPE(*item_p) == 2 && GET_NAME_ITEM_CATEGORY(*item_p) == 9) {
+                break;
+            }
+        }
+
+        if (i >= 15) {
+            errand->base.progress = 0;
+        }
+    }
+}
+
+void aQMgr_move_own_errand_letter(UNUSED Quest_Manager* this, QuestRegistration* regist) {
+    QuestErrand* errand = (QuestErrand*)regist->questInfo;
+    PrivateInfo* private_info = common_data.privateInfo;
+    Animal_c* animal = common_data.save.animals;
+    s32 i;
+    Anmmem_c* memory;
+    s32 idx;
+
+    if ((errand->base.progress == 2) || (errand->base.progress == 3)) {
+        for (i = 0; i < 15; i++, animal++) {
+            if (mNpc_CheckCmpAnimalPersonalID(&errand->recipient, &animal->id) == TRUE) {
+                memory = animal->memories;
+                idx = mNpc_GetAnimalMemoryIdx(&private_info->playerId, memory, ANIMAL_MEMORY_NUM);
+
+                if (idx != -1) {
+                    memory += idx;
+                    if (memory->letterInfo.exists == TRUE) {
+                        errand->base.progress = 0;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 void func_8095613C_jp(Quest_Manager* manager, QuestRegistration* registration) {
     QuestBase* quest = registration->questInfo;
@@ -406,16 +644,75 @@ s32 func_80956248_jp(QuestContest* contest, s32 unused) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956278_jp.s")
+void aQMgr_actor_contest_snowman_clear(UNUSED Quest_Manager* this, QuestRegistration* regist) {
+    lbRTC_time_c* rtc_time = &common_data.time.rtcTime;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956314_jp.s")
+    if (regist != NULL) {
+        if (regist->questInfo != NULL) {
+            QuestBase* questInfo = regist->questInfo;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095639C_jp.s")
+            if (((rtc_time->month == lbRTC_FEBRUARY) && (rtc_time->day >= 18)) ||
+                ((rtc_time->month >= lbRTC_MARCH) && (rtc_time->month <= lbRTC_NOVEMBER)) ||
+                ((rtc_time->month == lbRTC_DECEMBER) && (rtc_time->day < 25)) ||
+                (func_800BAAA4_jp(questInfo) == TRUE)) {
+                mQst_ClearContest((QuestContest*)questInfo);
+            }
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956424_jp.s")
+s32 aQMgr_actor_check_fin_snowman(QuestBase* questInfo, Animal_c* animal) {
+    QuestContest* contest = (QuestContest*)questInfo;
+    s32 ret = FALSE;
+
+    if ((animal != NULL) && (questInfo != NULL)) {
+        if (questInfo->progress == 1) {
+            if ((mPr_NullCheckPersonalID(&contest->playerId) == FALSE) &&
+                (mPr_CheckCmpPersonalID(&contest->playerId, &common_data.privateInfo->playerId) == TRUE)) {
+                ret = TRUE;
+            }
+        }
+    }
+
+    return ret;
+}
+
+void aQMgr_actor_contest_flower_clear(UNUSED Quest_Manager* this, QuestRegistration* regist) {
+    lbRTC_time_c* rtc_time = &common_data.time.rtcTime;
+
+    if (regist != NULL) {
+        if (regist->questInfo != NULL) {
+            QuestBase* questInfo = regist->questInfo;
+
+            if ((rtc_time->month == lbRTC_JANUARY) || ((rtc_time->month == lbRTC_FEBRUARY) && (rtc_time->day < 25)) ||
+                (rtc_time->month >= lbRTC_SEPTEMBER) || (func_800BAAA4_jp(questInfo) == TRUE)) {
+                mQst_ClearContest((QuestContest*)questInfo);
+            }
+        }
+    }
+}
+
+s32 aQMgr_actor_check_flower(QuestContest* contest, s32 bx, s32 bz) {
+    s32 flower_num;
+    s32 ret = FALSE;
+
+    flower_num = func_800BB634_jp(bx, bz);
+
+    if (contest->base.progress == 1) {
+        if (flower_num >= contest->requiredCount) {
+            if ((mPr_NullCheckPersonalID(&contest->playerId) == TRUE) ||
+                (mPr_CheckCmpPersonalID(&contest->playerId, &common_data.privateInfo->playerId) == TRUE)) {
+                ret = TRUE;
+            }
+        } else {
+            mPr_ClearPersonalID(&contest->playerId);
+        }
+    }
+    return ret;
+}
 
 s32 func_809564C8_jp(QuestContest* contest, Animal_c* animal) {
-    return func_80956424_jp(contest, animal->homeInfo.blockX, animal->homeInfo.blockZ);
+    return aQMgr_actor_check_flower(contest, animal->homeInfo.blockX, animal->homeInfo.blockZ);
 }
 
 s32 func_809564F0_jp(QuestContest* contest, u8 category) {
@@ -432,7 +729,20 @@ s32 func_80956568_jp(QuestContest* contest, s32 unused) {
     return func_809564F0_jp(contest, 3);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_8095658C_jp.s")
+void aQMgr_actor_contest_insect_clear(UNUSED Quest_Manager* this, QuestRegistration* regist) {
+    lbRTC_time_c* rtc_time = &common_data.time.rtcTime;
+
+    if (regist != NULL) {
+        if (regist->questInfo != NULL) {
+            QuestBase* questInfo = regist->questInfo;
+
+            if ((rtc_time->month < lbRTC_MARCH) || ((rtc_time->month == lbRTC_NOVEMBER) && (rtc_time->day > 28)) ||
+                (rtc_time->month == lbRTC_DECEMBER) || (func_800BAAA4_jp(questInfo) == TRUE)) {
+                mQst_ClearContest((QuestContest*)questInfo);
+            }
+        }
+    }
+}
 
 s32 func_80956614_jp(QuestContest* contest, s32 unused) {
     return func_809564F0_jp(contest, 13);
@@ -447,7 +757,16 @@ s32 func_80956638_jp(QuestContest* contest, s32 unused) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956668_jp.s")
+void aQMgr_save_contest_flower(QuestRegistration* regist) {
+    QuestContest* contest = (QuestContest*)regist->questInfo;
+    Animal_c* animal = common_data.save.animals;
+    Anmhome_c* home = &animal[regist->animalIdx].homeInfo;
+
+    if (aQMgr_actor_check_flower(contest, home->blockX, home->blockZ) == TRUE) {
+        mPr_ClearPersonalID(&contest->playerId);
+        mPr_CopyPersonalID(&contest->playerId, &common_data.privateInfo->playerId);
+    }
+}
 
 void func_809566F4_jp(QuestRegistration* registration) {
     s32 kind = registration->questInfo->questKind;
@@ -462,7 +781,21 @@ s32 func_80956750_jp(Quest_Manager* manager) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956760_jp.s")
+s32 aQMgr_actor_move_talk_sub_wait(Quest_Manager* this) {
+    s32* wait_info = this->waitFlags;
+    s32 ret = FALSE;
+
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        if (wait_info[2] == FALSE) {
+            wait_info[2] = TRUE;
+            ret = TRUE;
+        }
+    } else {
+        wait_info[2] = FALSE;
+    }
+
+    return ret;
+}
 
 s32 func_809567C0_jp(Quest_Manager* manager) {
     s32 result = FALSE;
@@ -506,13 +839,91 @@ void func_809568CC_jp(Quest_Manager* manager) {
     func_80955E88_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_809568F0_jp.s")
+s32 aQMgr_actor_move_talk_sub_demo_order_wait(Quest_Manager* this) {
+    UNUSED s32 pad; // Required by original IDO frame; removal tested and changes output.
+    s32 i;
+    s32 ret = FALSE;
+    u16* order = this->order;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956974_jp.s")
+    for (i = 0; i < DEMO_ORDER_VALUE_MAX; i++) {
+        u16 value = mDemo_Get_OrderValue(DEMO_ORDER_QUEST, i);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956A24_jp.s")
+        if (value != 0) {
+            order[0] = i;
+            order[1] = value;
+            mDemo_Set_OrderValue(DEMO_ORDER_QUEST, i, 0);
+            ret = TRUE;
+            break;
+        }
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80956AC0_jp.s")
+    return ret;
+}
+
+s32 aQMgr_actor_move_talk_sub_npc_hand_wait_msg_wait(Quest_Manager* this) {
+    s32* wait_info = this->waitFlags;
+    s32 ret = FALSE;
+
+    if (wait_info[0] == FALSE) {
+        wait_info[0] = func_80955D8C_jp();
+        func_8009E9E8_jp(mMsg_Get_base_window_p());
+    }
+
+    if (wait_info[1] == FALSE) {
+        if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+            wait_info[1] = TRUE;
+        }
+    }
+
+    if ((wait_info[0] == TRUE) && (wait_info[1] == TRUE)) {
+        wait_info[0] = FALSE;
+        wait_info[1] = FALSE;
+        ret = TRUE;
+    }
+
+    return ret;
+}
+
+s32 aQMgr_actor_move_talk_sub_item_wait_end(Quest_Manager* this) {
+    s32* wait_info = this->waitFlags;
+    s32 ret = FALSE;
+
+    if (wait_info[0] == FALSE) {
+        wait_info[0] = func_80955D8C_jp();
+    }
+
+    if (wait_info[0] == TRUE) {
+        wait_info[1] = func_80955E88_jp();
+    }
+
+    if ((wait_info[0] == TRUE) && (wait_info[1] == TRUE)) {
+        wait_info[0] = FALSE;
+        wait_info[1] = FALSE;
+        ret = TRUE;
+    }
+
+    return ret;
+}
+
+s32 aQMgr_actor_move_talk_sub_item_player_wait(Quest_Manager* this) {
+    UNUSED s32 pad; // Required by original IDO frame; removal tested and changes output.
+    s32* wait_info = this->waitFlags;
+    s32 ret = FALSE;
+
+    if (wait_info[0] == FALSE) {
+        wait_info[0] = func_80955E88_jp();
+    }
+
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+
+    if ((wait_info[0] == TRUE) && (func_800B5E30_jp(gamePT) == FALSE)) {
+        func_8009E9F8_jp(mMsg_Get_base_window_p());
+        ret = TRUE;
+        wait_info[0] = FALSE;
+    }
+
+    return ret;
+}
 
 void func_80956B58_jp(Quest_Manager* manager) {
     u32 event = common_data.playerNumber + 0x20000012U;
