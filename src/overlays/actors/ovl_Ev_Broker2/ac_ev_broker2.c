@@ -145,7 +145,7 @@ void func_809D8404_jp(Actor* thisx) {
 }
 
 void func_809D8440_jp(Ev_Broker2* broker, s32 action) {
-    common_data.clip.unk_040->unk_104(&broker->actor, D_809D9970_jp[action], 0, action);
+    common_data.clip.unk_040->animation_init_proc(&broker->actor, D_809D9970_jp[action], 0);
 }
 
 void func_809D8480_jp(Ev_Broker2* broker) {

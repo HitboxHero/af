@@ -105,7 +105,7 @@ void aTS0_actor_init(Actor* thisx, Game_Play* game_play) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Taisou_Npc0/ac_taisou_npc0/func_809E3750_jp.s")
 
 void func_809E37C4_jp(Taisou_Npc0* actor, s32 action) {
-    common_data.clip.unk_040->unk_104(&actor->actor, D_809E4750_jp[action] + (actor->anime_dir & 1), 0, action);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, D_809E4750_jp[action] + (actor->anime_dir & 1), 0);
 }
 
 void func_809E3814_jp(Taisou_Npc0* actor, s32 action) {

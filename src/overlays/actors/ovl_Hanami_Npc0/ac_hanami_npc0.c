@@ -69,7 +69,7 @@ void aHM0_actor_init(Actor* thisx, Game_Play* game_play) {
 void aHM0_set_animation(Actor* thisx, s32 index) {
     static UNK_TYPE4 D_809DEB00_jp[] = { 0x00000048, 0x0000004A, 0x00000049 };
 
-    common_data.clip.unk_040->unk_104(thisx, D_809DEB00_jp[index], 0, index);
+    common_data.clip.unk_040->animation_init_proc(thisx, D_809DEB00_jp[index], 0);
 }
 
 void aHM0_actor_move(Actor* thisx, Game_Play* game_play) {

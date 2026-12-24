@@ -16,7 +16,6 @@ void aHTC_actor_dt(Actor* thisx, Game_Play* game_play);
 void aHTC_actor_move(Actor* thisx, Game_Play* game_play);
 
 
-typedef void (*HatumodeAnimationInitProc)(Actor*, s32, s32);
 extern void func_80A8DDE4_jp(Hatumode_Control*, s16);
 extern s32 func_80A8D740_jp(s32);
 extern s32 func_80A8D810_jp(s32);
@@ -339,17 +338,17 @@ void func_80A8E480_jp(Hatumode_Npc0* actor) {
     switch (mNpc_GetNpcLooks(&actor->actor)) {
         case 1:
         case 3:
-    ((HatumodeAnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0xA, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0xA, 0);
             break;
         case 0:
         case 2:
-    ((HatumodeAnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0xB, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0xB, 0);
             break;
         case 4:
-    ((HatumodeAnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0xC, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0xC, 0);
             break;
         case 5:
-    ((HatumodeAnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0xD, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0xD, 0);
             break;
     }
 }
@@ -371,10 +370,10 @@ void func_80A8E5DC_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
 void func_80A8E63C_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
     switch (actor->think_idx) {
         case 4:
-            ((HatumodeAnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0x46, 0);
+            common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x46, 0);
             break;
         case 5:
-            ((HatumodeAnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0x47, 0);
+            common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x47, 0);
             if (common_data.clip.shrineClip != NULL) {
                 common_data.clip.shrineClip->notify();
             }
@@ -385,7 +384,7 @@ void func_80A8E63C_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
 
 void func_80A8E6E4_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
     func_80A8E54C_jp(actor, game_play);
-    ((HatumodeAnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 5, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 5, 0);
     actor->timer = 60;
 }
 
@@ -413,7 +412,7 @@ void func_80A8E770_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
 
 void func_80A8E870_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
     func_80A8E54C_jp(actor, game_play);
-    ((HatumodeAnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 5, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 5, 0);
 }
 
 void func_80A8E8B4_jp(Hatumode_Npc0* actor, Game_Play* game_play) {

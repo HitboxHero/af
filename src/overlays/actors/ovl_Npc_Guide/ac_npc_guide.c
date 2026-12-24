@@ -95,7 +95,7 @@ void func_809AF1B0_jp(Npc_Guide* guide, s32 action) {
             flag = 1;
         }
     }
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&guide->actor, animation, flag);
+    common_data.clip.unk_040->animation_init_proc(&guide->actor, animation, flag);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide/ac_npc_guide/func_809AF23C_jp.s")
@@ -491,7 +491,7 @@ void func_809B0400_jp(Npc_Guide* guide, Game_Play* play) {
     if (!mDemo_Check(8, &guide->actor)) {
         func_809B0B94_jp(guide, play, 26);
     } else if (guide->unk_188 == 1) {
-        ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&guide->actor, 0x3E, 1);
+        common_data.clip.unk_040->animation_init_proc(&guide->actor, 0x3E, 1);
     }
 }
 

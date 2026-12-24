@@ -42,7 +42,6 @@ void func_80A86FB4_jp(Actor* thisx, Game_Play* game_play);
 s32 func_80A867B4_jp(Tamaire_Npc0* actor, u8 prio, u8 idx, u8 type, u16 obj, s16 move_x, s16 move_z);
 
 // NPC clip +0x104 consumes three arguments; see research/tamaire-npc0.md.
-typedef void (*Tamaire_Npc0AnimationInitProc)(Actor*, s32, s32);
 
 typedef struct aTMN0_think_data_c {
     u8 think_proc_idx;
@@ -266,9 +265,9 @@ void func_80A86DF4_jp(Tamaire_Npc0* actor, Game_Play* game_play) {
     func_80A86D28_jp(actor, game_play);
     actor->main_animation.frameControl.mode = ANIMATION_REPEAT;
     if (fqrand() < 0.5f) {
-        ((Tamaire_Npc0AnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0x43, 0);
+        common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x43, 0);
     } else {
-        ((Tamaire_Npc0AnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0x42, 0);
+        common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x42, 0);
     }
 }
 

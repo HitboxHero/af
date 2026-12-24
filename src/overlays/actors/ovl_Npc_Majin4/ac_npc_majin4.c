@@ -79,7 +79,7 @@ void func_809B5AD0_jp(Actor* thisx, Game_Play* game_play) {
 
 void func_809B5B08_jp(Npc_Majin4* actor, s32 index) {
     extern s16 D_809B6720_jp[];
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, D_809B6720_jp[index], 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, D_809B6720_jp[index], 0);
 }
 
 void aMJN4_set_force_talk_info(Actor* thisx) {

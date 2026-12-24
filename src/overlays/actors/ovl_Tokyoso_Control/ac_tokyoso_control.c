@@ -243,20 +243,20 @@ void func_80A77F54_jp(Tokyoso_Npc1* actor, Game_Play* play) {
 
 void func_80A77F94_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x64, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x64, 0);
     event->flags &= ~(0x20 << ((actor->actor.fgName - 0xD02D) & 1));
     actor->timer = 110;
 }
 
 void func_80A78020_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     func_80A77D64_jp(actor, play);
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x65, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x65, 0);
     actor->talkAnimation = 0x65;
     actor->talkAnimMode = 2;
 }
 
 void func_80A78078_jp(Tokyoso_Npc1* actor, Game_Play* play) {
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x67, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x67, 0);
     actor->frame.mode = 0;
     actor->maxSpeed = 0.0f;
     actor->deceleration = 0.2f;
@@ -266,7 +266,7 @@ void func_80A78078_jp(Tokyoso_Npc1* actor, Game_Play* play) {
 }
 
 void func_80A780E4_jp(Tokyoso_Npc1* actor, Game_Play* play) {
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x68, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x68, 0);
     actor->frame.mode = 0;
     actor->deceleration = 0.6f;
     actor->talkAnimation = 0x68;
@@ -282,13 +282,13 @@ void func_80A78144_jp(Tokyoso_Npc1* actor, Game_Play* play) {
 
 void func_80A78178_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     func_80A77D64_jp(actor, play);
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x42, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x42, 0);
     actor->frame.mode = 1;
 }
 
 void func_80A781C4_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     func_80A77D64_jp(actor, play);
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x69, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x69, 0);
     actor->frame.mode = 1;
 }
 
@@ -299,7 +299,7 @@ void func_80A78210_jp(Tokyoso_Npc1* actor, Game_Play* play) {
 
 void func_80A7823C_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     func_80A77D64_jp(actor, play);
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x43, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x43, 0);
     actor->frame.mode = 1;
     actor->demoFlags |= 0x14;
 }

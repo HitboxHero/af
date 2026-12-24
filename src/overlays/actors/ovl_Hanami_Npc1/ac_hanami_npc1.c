@@ -67,7 +67,7 @@ void aHM1_actor_init(Actor* thisx, Game_Play* game_play) {
 void aHM1_set_animation(Hanami_Npc1* this, s32 processIndex) {
     static UNK_TYPE4 animeSeqNo[] = { 0x0000004B, 0x0000004B };
 
-    common_data.clip.unk_040->unk_104(&this->actor, animeSeqNo[processIndex], 0, processIndex);
+    common_data.clip.unk_040->animation_init_proc(&this->actor, animeSeqNo[processIndex], 0);
 }
 
 void aHM1_actor_move(Actor* thisx, Game_Play* game_play) {

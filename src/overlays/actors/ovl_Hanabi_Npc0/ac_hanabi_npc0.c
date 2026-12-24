@@ -97,7 +97,7 @@ void func_80528608(Actor* thisx, Game_Play* game_play) {
 void func_809DCCE4_jp(Hanabi_Npc0* actor, s32 action) {
     HanabiAnimInfo* info = &D_809DD6B0_jp[action];
     actor->sub_anim_type = info->sub_anim_type;
-    common_data.clip.unk_040->unk_104(&actor->actor, info->seq_idx, 0, action);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, info->seq_idx, 0);
 }
 
 void func_809DCD34_jp(Actor* thisx, Game_Play* game_play) {

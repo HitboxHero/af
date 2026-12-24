@@ -111,7 +111,7 @@ void func_80AACE60_jp(Npc_Majin5* actorx, Game_Play* play) {
     actorx->hide_request = 0;
     actorx->action_idx = 0;
     func_80AACD34_jp(majin, 4, 0, 0, 0, 0, 0);
-    ((NpcMajin5AnimationInitProc)common_data.clip.unk_040->unk_104)(&majin->actor, 0x4E, 0);
+    ((NpcMajin5AnimationInitProc)common_data.clip.unk_040->animation_init_proc)(&majin->actor, 0x4E, 0);
     actorx->main_animation_mode = ANIMATION_REPEAT;
 }
 

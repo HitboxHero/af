@@ -86,7 +86,7 @@ void aCD1_actor_init(Actor* thisx, Game_Play* game_play) {
 }
 
 void func_809E1874_jp(Countdown_Npc1* actor, s32 action) {
-    common_data.clip.unk_040->unk_104(&actor->actor, D_809E2950_jp[action], 0, action);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, D_809E2950_jp[action], 0);
 }
 
 void func_809E18B4_jp(Actor* thisx, Game_Play* game_play) {

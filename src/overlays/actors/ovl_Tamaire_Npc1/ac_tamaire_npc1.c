@@ -15,7 +15,6 @@ void aTMN1_actor_init(Actor* thisx, Game_Play* game_play);
 void aTMN1_actor_save(Actor* thisx, Game_Play* game_play);
 
 // The original NPC animation initializer at clip +0x104 accepts three arguments.
-typedef void (*Tamaire_Npc1AnimationInitProc)(Actor*, s32, s32);
 extern void func_80A88284_jp(Tamaire_Npc1*, Game_Play*, u8);
 extern void func_80A88420_jp(Actor*, Game_Play*, s32);
 extern void func_80A874A8_jp(Actor*, Game_Play*);
@@ -291,7 +290,7 @@ void func_80A88058_jp(Tamaire_Npc1* actor, Game_Play* game_play) {
 }
 
 void func_80A88084_jp(Tamaire_Npc1* actor, Game_Play* game_play) {
-    ((Tamaire_Npc1AnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0x32, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x32, 0);
     actor->frame.mode = ANIMATION_REPEAT;
     actor->timer = 62;
 }
@@ -303,7 +302,7 @@ void func_80A880D4_jp(Tamaire_Npc1* actor, Game_Play* game_play) {
 }
 
 void func_80A88128_jp(Tamaire_Npc1* actor, Game_Play* game_play) {
-    ((Tamaire_Npc1AnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0x71, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x71, 0);
 }
 
 void func_80A88160_jp(Tamaire_Npc1* actor, Game_Play* game_play) {
@@ -320,13 +319,13 @@ void func_80A881B8_jp(Tamaire_Npc1* actor, Game_Play* game_play) {
 }
 
 void func_80A881E8_jp(Tamaire_Npc1* actor, Game_Play* game_play) {
-    ((Tamaire_Npc1AnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 0x72, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x72, 0);
     actor->left--;
     actor->right = 1;
 }
 
 void func_80A88238_jp(Tamaire_Npc1* actor, Game_Play* game_play) {
-    ((Tamaire_Npc1AnimationInitProc)common_data.clip.unk_040->unk_104)(&actor->actor, 5, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 5, 0);
     actor->timer = 60;
     func_80A8780C_jp(actor);
 }

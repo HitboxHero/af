@@ -61,7 +61,7 @@ void aTM1_actor_init(Actor* thisx, Game_Play* play) {
 }
 
 void func_809E0304_jp(Actor* thisx, s32 idx) {
-    common_data.clip.unk_040->unk_104(thisx, D_809E09A0_jp[idx], 0, idx);
+    common_data.clip.unk_040->animation_init_proc(thisx, D_809E09A0_jp[idx], 0);
 }
 
 void func_809E0344_jp(Actor* thisx, Game_Play* play) {

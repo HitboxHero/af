@@ -239,7 +239,7 @@ void func_80A98A20_jp(Ev_Dozaemon* actor, Game_Play* game_play) {
 
 void func_80A98A58_jp(Ev_Dozaemon* actor, Game_Play* game_play) {
     actor->act_index = 0;
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x74, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x74, 0);
     func_80A98A20_jp(actor, game_play);
     actor->head_lock = 1;
     actor->request_type = 2;

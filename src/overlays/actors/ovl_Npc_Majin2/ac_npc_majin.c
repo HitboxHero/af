@@ -77,7 +77,7 @@ void func_809B3D70_jp(Actor* thisx, Game_Play* game_play) {
 
 void func_809B3DA8_jp(Npc_Majin2* actor, s32 index) {
     extern s16 D_809B47A0_jp[];
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, D_809B47A0_jp[index], 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, D_809B47A0_jp[index], 0);
 }
 
 void aMJN2_wait_talk_proc(Npc_Majin2* actor, Game_Play* play UNUSED) {

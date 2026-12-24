@@ -136,7 +136,7 @@ void aNSC_set_animation(Actor* actor, s32 action) {
     extern s32 D_809BCB80_jp[][2];
     s32* entry = D_809BCB80_jp[action];
 
-    common_data.clip.unk_040->unk_104(actor, entry[0], entry[1], action);
+    common_data.clip.unk_040->animation_init_proc(actor, entry[0], entry[1]);
 }
 
 void aNSC_BGcheck(Actor* actor) {

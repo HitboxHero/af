@@ -34,7 +34,6 @@ s32 func_809E0010_jp(Actor* thisx, Game_Play* game_play);
 void func_809DFEB0_jp(Actor* thisx);
 
 // Verified NPC animation callback takes three arguments; see research/tukimi-npc0.md.
-typedef void (*Tukimi_Npc0AnimationInitProc)(Actor*, s32, s32);
 
 extern struct_809AEFA4 D_809E00A4_jp;
 extern ActorFunc D_809E00C0_jp[3];
@@ -82,7 +81,7 @@ void aTM0_actor_init(Actor* thisx, Game_Play* game_play) {
 }
 
 void func_809DFB14_jp(Actor* thisx) {
-    ((Tukimi_Npc0AnimationInitProc)common_data.clip.unk_040->unk_104)(thisx, 0x4D, 0);
+    common_data.clip.unk_040->animation_init_proc(thisx, 0x4D, 0);
 }
 
 void func_809DFB48_jp(Actor* thisx, Game_Play* game_play) {

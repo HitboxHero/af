@@ -90,7 +90,7 @@ void func_809B4B40_jp(Actor* thisx, Game_Play* game_play) {
 
 void func_809B4B78_jp(Npc_Majin3* actor, s32 index) {
     extern s16 D_809B5720_jp[];
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, D_809B5720_jp[index], 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, D_809B5720_jp[index], 0);
 }
 
 s32 aMJN3_check_good_word(Npc_Majin3* actor) {

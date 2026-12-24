@@ -195,7 +195,7 @@ void func_80A7447C_jp(Tokyoso_Npc0* actor, Game_Play* play) {
 }
 
 void func_80A744B0_jp(Tokyoso_Npc0* actor, Game_Play* play) {
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x6A, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x6A, 0);
     actor->frame.mode = 0;
 }
 
@@ -206,7 +206,7 @@ void func_80A744F4_jp(Tokyoso_Npc0* actor, Game_Play* play) {
         default: sAdo_OngenTrgStart(0x116, &actor->actor.world.pos); break;
     }
     actor->timer = 40;
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, 0x6B, 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x6B, 0);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc0/ac_tokyoso_npc0/func_80A74594_jp.s")

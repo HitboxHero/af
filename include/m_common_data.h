@@ -99,7 +99,12 @@ typedef struct Save {
     /* 0x0EF58 */ u16 fruit;
     /* 0x0EF5A */ UNK_TYPE1 unk_0EF5A[2];
     /* 0x0EF5C */ lbRTC_time_c allGrowRenewTime;
-    /* 0x0EF64 */ UNK_TYPE1 unk_0EF64[0x4B8];
+    /* 0x0EF64 */ UNK_TYPE1 unk_0EF64[4];
+    /* 0x0EF68 */ s16 mailRecipientFlags;
+    /* 0x0EF6A */ UNK_TYPE1 unk_0EF6A[0x47E];
+    /* 0x0F3E8 */ s16 leafletRecipientFlags;
+    /* 0x0F3EA */ s16 eventMailFlags;
+    /* 0x0F3EC */ UNK_TYPE1 unk_0F3EC[0x30];
     /* 0x0F41C */ SnowmanData snowmanData[SNOWMAN_SAVE_COUNT];
     /* 0x0F428 */ u64 melody;
     /* 0x0F430 */ UNK_TYPE1 unk_F430[0x4];

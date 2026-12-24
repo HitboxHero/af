@@ -60,7 +60,7 @@ void aNSO_actor_init(Actor* thisx, Game_Play* game_play) {
 extern s32 D_809CF3F0_jp[];
 
 void func_809CEFE4_jp(Actor* thisx, s32 action) {
-    common_data.clip.unk_040->unk_104(thisx, D_809CF3F0_jp[action], 0, action);
+    common_data.clip.unk_040->animation_init_proc(thisx, D_809CF3F0_jp[action], 0);
 }
 
 void func_809CF024_jp(Actor* thisx, Game_Play* game_play) {

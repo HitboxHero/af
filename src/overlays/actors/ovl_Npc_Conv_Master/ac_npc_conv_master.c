@@ -223,7 +223,7 @@ void aNSC_set_animation(Npc_Conv_Master* self, s32 action) {
     extern s32 D_809A97C0_jp[][2];
     s32* entry = D_809A97C0_jp[action];
 
-    common_data.clip.unk_040->unk_104(&self->actor, entry[0], entry[1], action);
+    common_data.clip.unk_040->animation_init_proc(&self->actor, entry[0], entry[1]);
 }
 
 void aNSC_BGcheck(Actor* actor) {

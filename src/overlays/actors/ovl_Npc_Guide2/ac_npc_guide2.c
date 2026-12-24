@@ -80,7 +80,7 @@ void aNG2_actor_init(Actor* thisx, Game_Play* game_play) {
 void func_809B13D8_jp(Npc_Guide2* guide, s32 index) {
     extern s32 D_809B2D40_jp[][2];
     s32* entry = D_809B2D40_jp[index];
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&guide->actor, entry[0], entry[1]);
+    common_data.clip.unk_040->animation_init_proc(&guide->actor, entry[0], entry[1]);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Guide2/ac_npc_guide2/func_809B141C_jp.s")
@@ -469,7 +469,7 @@ void func_809B25D0_jp(Npc_Guide2* guide, Game_Play* play) {
     if (!mDemo_Check(8, &guide->actor)) {
         func_809B2BE8_jp(guide, play, 21);
     } else if (guide->unk_188 == 1) {
-        ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&guide->actor, 0x3E, 1);
+        common_data.clip.unk_040->animation_init_proc(&guide->actor, 0x3E, 1);
     }
 }
 

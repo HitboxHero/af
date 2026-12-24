@@ -114,7 +114,7 @@ void aEBRK_actor_init(Actor* thisx, Game_Play* game_play) {
 }
 
 void func_809D77FC_jp(Ev_Broker* broker, s32 action) {
-    common_data.clip.unk_040->unk_104(&broker->actor, D_809D8140_jp[action], 0, action);
+    common_data.clip.unk_040->animation_init_proc(&broker->actor, D_809D8140_jp[action], 0);
 }
 
 void func_809D783C_jp(Ev_Broker* guest) {
@@ -181,7 +181,7 @@ void func_809D7B20_jp(Ev_Broker* broker) {
     s32 anim = 5;
     if (!chase_angle(&broker->actor.shape.rot.y, 0, 0x400)) anim = 1;
     broker->actor.world.rot.y = broker->actor.shape.rot.y;
-    if (anim != broker->animation_id) ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&broker->actor, anim, 0);
+    if (anim != broker->animation_id) common_data.clip.unk_040->animation_init_proc(&broker->actor, anim, 0);
 }
 
 void func_809D7B94_jp(Ev_Broker* broker) {

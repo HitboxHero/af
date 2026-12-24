@@ -200,7 +200,7 @@ void func_80A920FC_jp(Actor* actorx, Game_Play* game_play) {
     Tunahiki_Npc0* actor = (Tunahiki_Npc0*)actorx;
 
     // Clip +0x104 points to func_809749D0_jp: three arguments, no game pointer.
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(actorx, 0x70, 0);
+    common_data.clip.unk_040->animation_init_proc(actorx, 0x70, 0);
     actor->npc_class.action_idx = 0;
     func_80A91C6C_jp(actor, 4, 0, 0, 0, 0, 0);
 }

@@ -118,7 +118,7 @@ void func_809C2080_jp(Actor* thisx) {
 }
 
 void func_809C20BC_jp(Npc_Police2* actor, s32 action) {
-    ((void (*)(Actor*, s32, s32))common_data.clip.unk_040->unk_104)(&actor->actor, D_809C31B0_jp[action], 0);
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, D_809C31B0_jp[action], 0);
 }
 
 void func_809C20FC_jp(Npc_Police2* actor) {
