@@ -862,9 +862,9 @@ void mSM_cbuf_copy(GraphicsContext* gfxCtx, PreRender* render, s32 arg2, s32 arg
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/submenu_ovl/m_submenu_ovl/mSM_cbuf_copy.s")
 #endif
 
-void mSM_set_drawMode(GraphicsContext* gfxCtx, struct_func_8085C20C_jp_arg1* arg1, f32 arg2, f32 xAt, s16 angle) {
-    s32 temp_a3 = arg1->unk_04;
-    s32 temp_t1 = arg1->unk_06;
+void mSM_set_drawMode(GraphicsContext* gfxCtx, PreRender* render, f32 arg2, f32 xAt, s16 angle) {
+    s32 temp_a3 = render->width_save;
+    s32 temp_t1 = render->height_save;
     f32 temp_fv1;
     f32 temp_fa0;
 
@@ -891,7 +891,7 @@ void mSM_set_drawMode(GraphicsContext* gfxCtx, struct_func_8085C20C_jp_arg1* arg
 
     gSPClipRatio(POLY_OPA_DISP++, FRUSTRATIO_1);
 
-    gDPSetColorImage(POLY_OPA_DISP++, G_IM_FMT_RGBA, G_IM_SIZ_16b, temp_a3, arg1->unk_20);
+    gDPSetColorImage(POLY_OPA_DISP++, G_IM_FMT_RGBA, G_IM_SIZ_16b, temp_a3, render->zbuf_save);
 
     gDPSetFillColor(POLY_OPA_DISP++, (GPACK_RGBA5551(255, 255, 240, 0) << 16) | GPACK_RGBA5551(255, 255, 240, 0));
 
@@ -899,10 +899,10 @@ void mSM_set_drawMode(GraphicsContext* gfxCtx, struct_func_8085C20C_jp_arg1* arg
 
     gDPPipeSync(POLY_OPA_DISP++);
 
-    gDPSetColorImage(POLY_OPA_DISP++, G_IM_FMT_RGBA, G_IM_SIZ_16b, temp_a3, arg1->unk_14);
+    gDPSetColorImage(POLY_OPA_DISP++, G_IM_FMT_RGBA, G_IM_SIZ_16b, temp_a3, render->fbuf_save);
 
     gDPPipeSync(POLY_OPA_DISP++);
-    gDPSetDepthImage(POLY_OPA_DISP++, arg1->unk_20);
+    gDPSetDepthImage(POLY_OPA_DISP++, render->zbuf_save);
 
     {
         Vp* vp = GRAPH_ALLOC(gfxCtx, sizeof(Vp));

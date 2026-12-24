@@ -10,7 +10,7 @@ typedef struct PreRender {
     /* 0x00 */ u16 width;
     /* 0x02 */ u16 height;
     /* 0x04 */ u16 width_save;
-    /* 0x04 */ u16 height_save;
+    /* 0x06 */ u16 height_save;
     /* 0x08 */ UNK_TYPE1 unk_08[0x8];
     /* 0x10 */ u16* fbuf;
     /* 0x14 */ u16* fbuf_save;

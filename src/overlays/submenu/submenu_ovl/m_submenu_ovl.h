@@ -43,16 +43,6 @@ typedef struct struct_mSM_return_func_arg1 {
     /* 0x30 */ UNK_TYPE unk_30;
 } struct_mSM_return_func_arg1; // size >= 0x34
 
-typedef struct struct_func_8085C20C_jp_arg1 {
-    /* 0x00 */ UNK_TYPE1 unk_00[0x4];
-    /* 0x04 */ u16 unk_04;
-    /* 0x06 */ u16 unk_06;
-    /* 0x08 */ UNK_TYPE1 unk_08[0xC];
-    /* 0x14 */ TexturePtr unk_14;
-    /* 0x18 */ UNK_TYPE1 unk_18[0x8];
-    /* 0x20 */ TexturePtr unk_20;
-} struct_func_8085C20C_jp_arg1; // size >= 0x24
-
 typedef struct struct_mSM_move_Move_arg1 {
     /* 0x00 */ UNK_TYPE1 unk_00[0x4];
     /* 0x04 */ s32 unk_04;
@@ -81,7 +71,8 @@ typedef struct struct_8085E9B0_unk_10000 {
     /* 0x10000 */ void* unk_00;
     /* 0x10004 */ s32 unk_04;
     /* 0x10008 */ void* unk_08;
-    /* 0x1000C */ UNK_TYPE1 unk_0C[0x58];
+    /* 0x1000C */ UNK_TYPE1 unk_0C[0x54];
+    /* 0x10060 */ void* haniwaPortraitBank;
     /* 0x10064 */ UNK_TYPE4 unk_64;
     /* 0x10068 */ SubmenuProgramOverlay* unk_68[UNK_SIZE];
 } struct_8085E9B0_unk_10000; // size >= 0x6C
@@ -129,7 +120,7 @@ typedef void (*struct_8085E9B0_unk_106AC)(struct Submenu*, struct_mSM_return_fun
 typedef void (*struct_8085E9B0_unk_106B0)(struct_mSM_move_chg_base_arg0*, u32);
 typedef void (*struct_8085E9B0_unk_106B4)(struct GraphicsContext*);
 typedef void (*struct_8085E9B0_unk_106B8)(struct GraphicsContext*, struct PreRender*, s32, s32, s32);
-typedef void (*struct_8085E9B0_unk_106BC)(struct GraphicsContext*, struct struct_func_8085C20C_jp_arg1*, f32, f32, s16);
+typedef void (*struct_8085E9B0_unk_106BC)(struct GraphicsContext*, struct PreRender*, f32, f32, s16);
 typedef void (*struct_8085E9B0_unk_106C0)(struct GraphicsContext*, f32, f32, f32, u16, s32, s32, s32, s32);
 typedef void (*struct_8085E9B0_unk_106C4)(struct GraphicsContext*, f32, f32, f32, struct struct_func_8085CE18_jp_arg4*, s32, s32);
 typedef void (*struct_8085E9B0_unk_106C8)(struct Submenu*, struct GraphicsContext*, s32);
@@ -153,13 +144,17 @@ typedef struct struct_8085E9B0 {
     /* 0x106C4 */ struct_8085E9B0_unk_106C4 drawMail;
     /* 0x106C8 */ struct_8085E9B0_unk_106C8 setupView;
     /* 0x106CC */ struct_8085E9B0_unk_106CC unk_106CC;
-    /* 0x106D0 */ UNK_TYPE1 unk_106D0[0x10];
+    /* 0x106D0 */ UNK_TYPE1 unk_106D0[8];
+    /* 0x106D8 */ struct HaniwaPortraitOverlay* haniwaPortrait;
+    /* 0x106DC */ UNK_TYPE1 unk_106DC[4];
     /* 0x106E0 */ struct Editor* editor;
     /* 0x106E4 */ struct BoardOverlay* board;
     /* 0x106E8 */ void* addressOverlay;
     /* 0x106EC */ UNK_TYPE1 unk_106EC[0x1C];
     /* 0x10708 */ struct MapOverlay* map;
-    /* 0x1070C */ UNK_TYPE1 unk_1070C[0x19];
+    /* 0x1070C */ UNK_TYPE1 unk_1070C[0x14];
+    /* 0x10720 */ struct CatalogOverlay* catalog;
+    /* 0x10724 */ UNK_TYPE1 unk_10724;
     /* 0x10725 */ u8 leditExists;
     /* 0x10726 */ UNK_TYPE1 unk_10726[6];
     /* 0x1072C */ Mtx* unk_1072C;

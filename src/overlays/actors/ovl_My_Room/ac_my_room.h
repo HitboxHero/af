@@ -87,7 +87,7 @@ typedef void (*FurnitureCreate)(FurnitureActor* this, u8* data);
 typedef void (*FurnitureMove)(FurnitureActor* this, struct Actor* myRoomActor, struct Game_Play* game_play, u8* data);
 typedef void (*FurnitureDraw)(FurnitureActor* this, struct Actor* myRoomActor, struct Game_Play* game_play, u8* data);
 typedef void (*FurnitureDestroy)(FurnitureActor* this, u8* data);
-typedef void (*FurnitureDma)(u16* name, u8* data);
+typedef void (*FurnitureDma)(u16 name, u8* data);
 
 typedef struct FurnitureActorFunctions {
     /* 0x00 */ FurnitureCreate furnitureCreate;
