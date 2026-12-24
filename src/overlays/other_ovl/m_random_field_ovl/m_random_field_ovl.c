@@ -10,6 +10,14 @@ typedef char field_combo_info_type[(offsetof(FieldMakeComboInfo, blockType) == 4
 #endif
 
 extern u8 keep_blocks[], challenge_flag[];
+/* Native signed halfword region tables, named after the equivalent GC arrays. */
+#define mRF_river_left_right_info B_80925350_jp
+#define mRF_cliff_up_down_info B_809253C0_jp
+extern s16 mRF_river_left_right_info[BLOCK_TOTAL_NUM];
+extern s16 mRF_cliff_up_down_info[BLOCK_TOTAL_NUM];
+s32 func_809246D4_jp(u8*, s32, s32);
+s32 func_809247E0_jp(u8*, s32, u8, s32, s32);
+s32 func_80924958_jp(u8*, u8, s32, s32);
 extern s16 l_use_data[BLOCK_TOTAL_NUM];
 extern FieldMakeCombination init_cmb;
 s32 func_80922E48_jp(u8*);
@@ -185,7 +193,34 @@ s32 func_80923734_jp(u8* riverBlocks, u8* cliffBlocks) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80923BC4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80923D80_jp.s")
+/* GameCube mRF_GetBlockBase */
+void func_80923D80_jp(u8* baseHeight, u8* blocks) {
+    s32 bx;
+    s32 bz;
+    /* The original keeps the previous threshold if a column contains no cliff. */
+    s32 cliffZ = 0;
+
+    for (bx = 0; bx < BLOCK_X_NUM; bx++) {
+        for (bz = 1; bz < BLOCK_Z_NUM - 1; bz++) {
+            if (func_809228E4_jp(
+                    blocks[func_80922840_jp(bx, bz)],
+                    mRF_BLOCK_GROUP_CLIFF_ANY) ||
+                blocks[func_80922840_jp(bx, bz)] ==
+                    mFM_BLOCK_TYPE_BORDER_CLIFF_TRANSITION_LEFT ||
+                blocks[func_80922840_jp(bx, bz)] ==
+                    mFM_BLOCK_TYPE_BORDER_CLIFF_TRANSITION_RIGHT) {
+                cliffZ = bz;
+                break;
+            }
+        }
+
+        for (bz = 0; bz < BLOCK_Z_NUM - 1; bz++) {
+            if (bz < cliffZ) {
+                baseHeight[func_80922840_jp(bx, bz)] = 1;
+            }
+        }
+    }
+}
 
 /* GameCube mRF_InitBlockBase */
 void func_80923EA8_jp(u8* baseTable) {
@@ -263,7 +298,70 @@ s16 func_80924050_jp(FieldMakeComboInfo* comboInfo, s32 comboCount, u8 type, s32
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924148_jp.s")
+/* GameCube mRF_SelectBlock */
+void func_80924148_jp(FieldMakeCombination* table,
+                      FieldMakeComboInfo* comboInfo,
+                      s32 comboCount, u8* blocks) {
+    s32 bx;
+    s32 bz;
+    s32 bnum;
+    u8 type;
+    s32 count;
+    s32 idx;
+    s16 blockNo;
+
+    func_80923ED4_jp(l_use_data, -1, BLOCK_TOTAL_NUM);
+
+    for (bz = 0; bz < BLOCK_Z_NUM; bz++) {
+        for (bx = 0; bx < BLOCK_X_NUM; bx++) {
+            bnum = func_80922840_jp(bx, bz);
+            type = blocks[func_80922840_jp(bx, bz)];
+
+            count = func_80923F8C_jp(comboInfo, comboCount,
+                                     type, FALSE);
+
+            if (count != 0) {
+                idx = mRF_GetRandom(count);
+
+                blockNo = func_80924050_jp(comboInfo, comboCount,
+                                           type, idx, FALSE);
+
+                if (blockNo != -1) {
+                    table[bnum].combinationType = blockNo;
+                    l_use_data[bnum] = blockNo;
+                } else {
+                    count = func_80923F8C_jp(comboInfo, comboCount,
+                                             type, TRUE);
+                    idx = mRF_GetRandom(count);
+
+                    blockNo = func_80924050_jp(comboInfo, comboCount,
+                                               type, idx, TRUE);
+
+                    if (blockNo != -1) {
+                        table[bnum].combinationType = blockNo;
+                        l_use_data[bnum] = blockNo;
+                    } else {
+                        table[bnum].combinationType = 161; /* Original default combination. */
+                    }
+                }
+            } else {
+                count = func_80923F8C_jp(comboInfo, comboCount,
+                                         type, TRUE);
+                idx = mRF_GetRandom(count);
+
+                blockNo = func_80924050_jp(comboInfo, comboCount,
+                                           type, idx, TRUE);
+
+                if (blockNo != -1) {
+                    table[bnum].combinationType = blockNo;
+                    l_use_data[bnum] = blockNo;
+                } else {
+                    table[bnum].combinationType = 161; /* Original default combination. */
+                }
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924384_jp.s")
 
@@ -300,19 +398,82 @@ void func_809244F4_jp(u8* baseHeight, u8* blocks) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924528_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_809246D4_jp.s")
+/* GameCube mRF_CountFlatBlock */
+s32 func_809246D4_jp(u8* blocks, s32 side, s32 height) {
+    s32 count = 0;
+    s32 i;
+    for (i = 0; i < BLOCK_TOTAL_NUM; i++) {
+        if (blocks[i] == mFM_BLOCK_TYPE_FLAT && mRF_river_left_right_info[i] == side && mRF_cliff_up_down_info[i] == height) {
+            count++;
+        }
+    }
+    return count;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_809247E0_jp.s")
+/* GameCube mRF_RewriteFlatType */
+s32 func_809247E0_jp(u8* blocks, s32 index, u8 type, s32 side, s32 height) {
+    s32 count = 0;
+    s32 i;
+    for (i = 0; i < BLOCK_TOTAL_NUM; i++) {
+        if (blocks[i] == mFM_BLOCK_TYPE_FLAT && mRF_river_left_right_info[i] == side && mRF_cliff_up_down_info[i] == height) {
+            if (count == index) {
+                blocks[i] = type;
+                return i;
+            }
+            count++;
+        }
+    }
+    return -1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924958_jp.s")
+/* GameCube mRF_FlatBlock2Unique */
+s32 func_80924958_jp(u8* blocks, u8 type, s32 side, s32 height) {
+    s32 count = func_809246D4_jp(blocks, side, height);
+    if (count != 0) {
+        s32 selected = mRF_GetRandom(count);
+        if (func_809247E0_jp(blocks, selected, type, side, height) != -1) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_809249D4_jp.s")
+/* GameCube mRF_SetUniqueFlatBlock */
+s32 func_809249D4_jp(u8* blocks) {
+    s32 side0 = mRF_GetRandom(100) & 1;
+    s32 side1 = (side0 ^ 1) & 1;
+
+    if (!func_80924958_jp(blocks, mFM_BLOCK_TYPE_SHRINE, side0, 1)) {
+        if (!func_80924958_jp(blocks, mFM_BLOCK_TYPE_SHRINE, side1, 1)) {
+            return FALSE;
+        }
+    }
+    if (!func_80924958_jp(blocks, mFM_BLOCK_TYPE_POLICE_BOX, side1, 1)) {
+        if (!func_80924958_jp(blocks, mFM_BLOCK_TYPE_POLICE_BOX, side0, 1)) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924A84_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924B98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924C9C_jp.s")
+/* GameCube mRF_SetMarinBlock */
+void func_80924C9C_jp(u8* blocks) {
+    s32 i;
+    for (i = 1; i < BLOCK_X_NUM - 1; i++) {
+        s32 bnum = 6 * BLOCK_X_NUM + i;
+        if (blocks[bnum] == mFM_BLOCK_TYPE_FLAT) {
+            blocks[bnum] = mFM_BLOCK_TYPE_BEACH;
+        } else if (blocks[bnum] == mFM_BLOCK_TYPE_RIVER_SOUTH) {
+            blocks[bnum] = mFM_BLOCK_TYPE_BEACH_RIVER;
+        }
+    }
+    blocks[6 * BLOCK_X_NUM] = mFM_BLOCK_TYPE_BORDER_CLIFF_OCEAN_LEFT;
+    blocks[7 * BLOCK_X_NUM - 1] = mFM_BLOCK_TYPE_BORDER_CLIFF_OCEAN_RIGHT;
+}
 
 /* GameCube mRF_InitCombTable */
 void func_80924DB0_jp(FieldMakeCombination* table) {

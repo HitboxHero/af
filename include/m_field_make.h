@@ -142,7 +142,7 @@ typedef struct Foreground {
 typedef struct FieldMakeComboInfo {
     /* 0x00 */ u16 bgId; // perhaps should be `bgName`?
     /* 0x02 */ u16 fgId; // perhaps should be `fgName`?
-    /* 0x05 */ u8 blockType;
+    /* 0x04 */ u8 blockType;
 } FieldMakeComboInfo; // size = 0x6
 
 typedef struct FieldMakeMoveActor {
