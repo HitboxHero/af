@@ -1,4 +1,8 @@
 #include "global.h"
+#include "m_mail.h"
+#include "code_variables.h"
+#include "gfx.h"
+#include "sys_matrix.h"
 #include "m_board_ovl.h"
 #include "m_submenu.h"
 #include "m_controller.h"
@@ -14,15 +18,45 @@ typedef struct_8085E9B0_unk_10088 BoardMenuInfo;
 typedef struct BoardScrollView {
     u8 page;
     u8 centerLine;
-    u8 unknown02[0xB6];
+    u8 promptState;
+    u8 recipientLength;
+    u8 first;
+    u8 headerLength;
+    u8 bodyLength;
+    u8 footerLength;
+    Mail_c mail;
+    Mail_c* destination;
+    f32 pointX;
+    f32 pointY;
     void* paperResource;
+    uintptr_t paperOffset;
 } BoardScrollView;
 #ifndef CC_CHECK
 typedef char board_menu_offset[(offsetof(struct_8085E9B0, unk_10088[SUBMENU_PROGRAM_BOARD]) == 0x103E8) ? 1 : -1];
 typedef char board_editor_offset[(offsetof(struct_8085E9B0, editor) == 0x106E0) ? 1 : -1];
 typedef char board_pointer_offset[(offsetof(struct_8085E9B0, board) == 0x106E4) ? 1 : -1];
 typedef char board_resource_offset[(offsetof(BoardScrollView, paperResource) == 0xB8) ? 1 : -1];
+typedef char board_mail_offset[(offsetof(BoardScrollView, mail) == 8) ? 1 : -1];
+typedef char board_mail_header_offset[(offsetof(BoardScrollView, mail.content.header) == 0x32) ? 1 : -1];
+typedef char board_mail_body_offset[(offsetof(BoardScrollView, mail.content.body) == 0x3C) ? 1 : -1];
+typedef char board_mail_footer_offset[(offsetof(BoardScrollView, mail.content.footer) == 0x9C) ? 1 : -1];
+typedef char board_size[(sizeof(BoardScrollView) == 0xC0) ? 1 : -1];
 #endif
+typedef struct BoardTextColor {
+    u8 r, g, b, a;
+} BoardTextColor;
+extern Gfx D_C000120[], D_C000158[], D_C0001C0[], D_C000040[];
+extern Gfx* D_8088A7A0_jp[];
+extern Gfx* D_8088A8A0_jp[];
+extern BoardTextColor D_8088AAA4_jp[];
+void func_80090E98_jp(Game_Play*, u8*, s32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, s32);
+void func_80889574_jp(GraphicsContext*, BoardMenuInfo*, f32, f32, BoardScrollView*);
+void func_8088973C_jp(Submenu*, Game_Play*, f32, f32);
+void func_80889878_jp(Submenu*, Game_Play*, f32, f32);
+void func_808899E4_jp(Submenu*, Game_Play*, f32, f32, BoardTextColor*);
+void func_80889A9C_jp(Submenu*, BoardMenuInfo*, Game_Play*, f32, f32*, f32*, f32*, BoardTextColor*);
+void func_80889CD8_jp(Submenu*, Game_Play*, BoardMenuInfo*, f32, f32, BoardTextColor*);
+void func_80889FB0_jp(Submenu*, Game_Play*, BoardMenuInfo*, f32, f32);
 extern void (*D_8088ABA4_jp[])(Submenu*, BoardMenuInfo*);
 void func_80888E90_jp(Submenu*, BoardMenuInfo*);
 void func_80889514_jp(Submenu*);
@@ -134,21 +168,153 @@ void func_80889514_jp(Submenu* submenu) {
     D_8088ABA4_jp[menuInfo->procStatus](submenu, menuInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889574_jp.s")
+/* GameCube mBD_set_frame_dl */
+void func_80889574_jp(GraphicsContext* gfxCtx, BoardMenuInfo* info,
+                      f32 x, f32 y, BoardScrollView* board) {
+    s32 type = board->mail.content.paperType;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_8088973C_jp.s")
+    SegmentBaseAddress[0xC] = (uintptr_t)info->resources - K0BASE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889878_jp.s")
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
+    Matrix_translate(x, y, 140.0f, MTXMODE_APPLY);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_808899E4_jp.s")
+    {
+        OPEN_POLY_OPA_DISP(gfxCtx);
+
+        gSPSegment(__polyOpa++, 0xC, info->resources);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(__polyOpa++, D_C000120);
+
+        gSPSegment(__polyOpa++, 0xC,
+                   (uintptr_t)board->paperResource - board->paperOffset);
+        gSPDisplayList(__polyOpa++, D_8088A7A0_jp[type]);
+
+        if (D_8088A8A0_jp[type] != NULL) {
+            gSPSegment(__polyOpa++, 0xC, info->resources);
+            gSPDisplayList(__polyOpa++, D_C000158);
+
+            gSPSegment(__polyOpa++, 0xC,
+                       (uintptr_t)board->paperResource - board->paperOffset);
+            gSPDisplayList(__polyOpa++, D_8088A8A0_jp[type]);
+        }
+
+        gSPSegment(__polyOpa++, 0xC, info->resources);
+
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    }
+}
+
+/* GameCube mBD_set_point */
+void func_8088973C_jp(Submenu* submenu, Game_Play* game_play, f32 x, f32 y) {
+    GraphicsContext* gfxCtx = game_play->state.gfxCtx;
+    BoardScrollView* board = ((BoardScrollView*)submenu->unk_2C->board);
+
+    ((BoardScrollView*)submenu->unk_2C->board)->pointX = ((f32) (board->mail.content.headerBackStart + 3) * 12.0f) + x + -96.0f;
+    board->pointY = y - -76.0f;
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
+    Matrix_translate(board->pointX, board->pointY, 140.0f, MTXMODE_APPLY);
+
+    {
+        OPEN_POLY_OPA_DISP(gfxCtx);
+
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(__polyOpa++, D_C000120);
+        gSPDisplayList(__polyOpa++, D_C0001C0);
+        gSPDisplayList(__polyOpa++, D_C000040);
+
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    }
+}
+
+/* GameCube mBD_set_cursol */
+void func_80889878_jp(Submenu* submenu, Game_Play* game_play, f32 x, f32 y) {
+    Editor* editor = submenu->unk_2C->editor;
+    BoardScrollView* board = ((BoardScrollView*)submenu->unk_2C->board);
+    f32 pageOffsetY;
+    f32 columnOffset;
+    f32 rowOffset;
+    s32 column;
+
+    if (board->promptState == 1) {
+        func_8088973C_jp(submenu, game_play, x, y);
+        return;
+    }
+
+    column = editor->column - 1;
+    if (board->page == 0) {
+        if (board->promptState == 2) {
+            column += 6;
+        }
+        columnOffset = column + 0.3f;
+        rowOffset = 0.0f;
+        pageOffsetY = 0.0f;
+    } else if (board->page == 1) {
+        columnOffset = column + 0.3f;
+        pageOffsetY = 12.0f;
+        rowOffset = editor->line + 1;
+    } else {
+        columnOffset = column - board->footerLength + 0x10 + 0.3f;
+        rowOffset = 7.0f;
+        pageOffsetY = 24.0f;
+    }
+
+    submenu->unk_2C->editor->drawNameCursor(submenu, game_play, 64.0f + x + (columnOffset * 12.0f), 36.0f - ((y - (rowOffset * 16.0f)) - pageOffsetY));
+}
+
+/* GameCube mBD_set_writing_footer */
+void func_808899E4_jp(Submenu* submenu, Game_Play* game_play, f32 x, f32 y, BoardTextColor* color) {
+    BoardScrollView* board = ((BoardScrollView*)submenu->unk_2C->board);
+
+    x += 12.0f * (0x10 - board->footerLength);
+    func_80090E98_jp(game_play, board->mail.content.footer, board->footerLength, x, y, color->r, color->g, color->b, 0xFF, 0, 0, 1.0f, 1.0f, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889A9C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889CD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889FB0_jp.s")
+/* GameCube mBD_set_character */
+void func_80889FB0_jp(Submenu* submenu, Game_Play* game_play, BoardMenuInfo* menuInfo, f32 x, f32 y) {
+    f32 textX;
+    s32 paperType = ((BoardScrollView*)submenu->unk_2C->board)->mail.content.paperType;
+    BoardTextColor* color;
+    f32 textY;
+    f32 endX;
+    f32 endY;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_8088A15C_jp.s")
+    color = &D_8088AAA4_jp[paperType];
+    textY = 36.0f - y;
+    textX = 64.0f + x;
+
+    func_80889CD8_jp(submenu, game_play, menuInfo, textX, textY, color);
+
+    textY = textY + 28.0f;
+    endX = textX - 160.0f;
+    endY = 120.0f - textY;
+    func_80889A9C_jp(submenu, menuInfo, game_play, textX, &textY, &endX, &endY, color);
+
+    textY = textY + 12.0f;
+    func_808899E4_jp(submenu, game_play, textX, textY, color);
+
+    if ((menuInfo->procStatus == 1) && (submenu->unk_2C->editor != NULL)) {
+        func_80889878_jp(submenu, game_play, x, y);
+        submenu->unk_2C->editor->drawEditorCursor(submenu, game_play, endX, endY);
+    }
+}
+
+/* GameCube mBD_set_dl */
+void func_8088A15C_jp(Submenu* submenu, Game_Play* game_play, BoardMenuInfo* menuInfo) {
+    GraphicsContext* gfxCtx = game_play->state.gfxCtx;
+    f32 x = menuInfo->unk_18;
+    f32 y = menuInfo->unk_1C;
+
+    func_80889574_jp(gfxCtx, menuInfo, x, y, ((BoardScrollView*)submenu->unk_2C->board));
+    if ((menuInfo->unk_38 == 1) || (((BoardScrollView*)submenu->unk_2C->board)->first == 0)) {
+        submenu->unk_2C->setCharMatrix(gfxCtx);
+        func_80889FB0_jp(submenu, game_play, menuInfo, x, y);
+    }
+}
 
 /* GameCube mBD_board_ovl_draw */
 void func_8088A230_jp(Submenu* submenu, struct Game_Play* game_play) {
