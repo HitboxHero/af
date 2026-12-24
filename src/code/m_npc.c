@@ -3597,8 +3597,8 @@ s32 mNpc_GetMakeUtNuminBlock_hard_area(s32* utX, s32* utZ, s32 bx, s32 bz, s32 r
             for (j = restrictArea; j < UT_X_NUM - restrictArea; j++) {
                 idx = i * UT_X_NUM + j;
                 if (mNpc_CheckNpcSet_fgcol_hard(items[idx], col[idx].data.unitAttribute) == TRUE) {
-                    if (col[idx].data.unk1 == col[idx].data.unk2 && col[idx].data.unk1 == col[idx].data.unk3 &&
-                        col[idx].data.unk1 == col[idx].data.unk4 && col[idx].data.unk1 == col[idx].data.unk5) {
+                    if (col[idx].data.center == col[idx].data.top_left && col[idx].data.center == col[idx].data.bot_left &&
+                        col[idx].data.center == col[idx].data.bot_right && col[idx].data.center == col[idx].data.top_right) {
                         nowUtX = 8 - j;
                         nowUtZ = 8 - i;
 

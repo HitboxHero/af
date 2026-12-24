@@ -104,13 +104,13 @@ typedef struct mCoBG_unkStruct2 {
 // clang-format off
 // collision bg data
 typedef struct mCoBG_unkStruct {
-    /* 0x0 */ u32 unk0 : 1; // [31] shape
-    /* 0x0 */ u32 unk1 : 5; // [30:25] center
-    /* 0x0 */ u32 unk2 : 5; // [25:20] top_left
-    /* 0x0 */ u32 unk3 : 5; // [20:15] bot_left
-    /* 0x0 */ u32 unk4 : 5; // [15:10] top_right
-    /* 0x0 */ u32 unk5 : 5; // [10:5] bot_right
-    /* 0x0 */ u32 unitAttribute : 6; // [5:0] unit_attribute
+    /* 31    */ u32 slate_flag    : 1;
+    /* 30:26 */ u32 center        : 5;
+    /* 25:21 */ u32 top_left      : 5;
+    /* 20:16 */ u32 bot_left      : 5;
+    /* 15:11 */ u32 bot_right     : 5;
+    /* 10:6  */ u32 top_right     : 5;
+    /* 5:0   */ u32 unitAttribute : 6;
 } mCoBG_unkStruct; // size = 0x4
 // clang-format on
 
@@ -166,7 +166,8 @@ typedef struct mCoBG_CheckResult {
 typedef struct mCoBG_Check {
     /* 0x00 */ u8 unk0[0x11];
     /* 0x14 */ mCoBG_CheckResult colResult;
-    /* 0x18 */ u8 unk18[0xC];
+    /* 0x18 */ u8 unk18[0x8];
+    /* 0x20 */ f32 groundY;
     /* 0x24 */ mCoBG_WallInfo wallInfo[2];
     /* 0x2C */ s16 unk2C;
 } mCoBG_Check; // size = 0x30
