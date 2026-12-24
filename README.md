@@ -3,7 +3,7 @@
 [gha]: https://github.com/zeldaret/af/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush
 [gha-badge]: https://img.shields.io/github/actions/workflow/status/zeldaret/af/ci.yml
 
-[Code jp Progress]: https://img.shields.io/badge/Code%20jp-39.46%25-blue
+[Code jp Progress]: https://img.shields.io/badge/Code%20jp-39.53%25-blue
 
 [discord]: https://discord.zelda.deco.mp/
 [discord-badge]: https://img.shields.io/discord/688807550715560050?color=%237289DA&logo=discord&logoColor=%23FFFFFF
@@ -13,7 +13,7 @@ There is a decompilation project for the GameCube versions (*Animal Crossing*, e
 
 This fork builds upon the original [zeldaret/af](https://github.com/zeldaret/af) project, with additional matching decompilation work and longer-term goals for localization, bug fixes, and improvements inspired by the GameCube releases.
 
-**Fork progress snapshot (December 24, 2026)** — 992,824 / 2,515,744 matched code bytes (39.46%) under the standard project metric. A separate conservative count of individually sized C-function bodies is 979,368 bytes (38.93%), including library C. Both original ROMs matched byte-for-byte in the verified build on December 24; the random-field checkpoint also passed a fresh extraction and rebuild. The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance). The [matching and maintainability strategy](docs/DECOMP_MAINTAINABILITY.md) and [technical-debt register](docs/DECOMP_TECHNICAL_DEBT.md) track semantic work separately.
+**Fork progress snapshot (December 24, 2026)** — 994,412 / 2,515,744 matched code bytes (39.53%) under the standard project metric. A separate conservative count of individually sized C-function bodies is 980,956 bytes (38.99%), including library C. Both original ROMs matched byte-for-byte in the verified build on December 24; the random-field checkpoint also passed a fresh extraction and rebuild. The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance). The [matching and maintainability strategy](docs/DECOMP_MAINTAINABILITY.md) and [technical-debt register](docs/DECOMP_TECHNICAL_DEBT.md) track semantic work separately.
 
 ```diff
 - WARNING! -
