@@ -3,6 +3,14 @@
 #include "overlays/actors/ovl_T_Umbrella/ac_t_umbrella.h"
 #include "m_demo.h"
 #include "m_name_table.h"
+#include "m_field_info.h"
+#include "m_event.h"
+#include "m_std_dma.h"
+#include "m_scene.h"
+#include "m_actor_dlftbls.h"
+#include "overlays/actors/ovl_Npc/ac_npc.h"
+#include "overlays/actors/ovl_Snowman/ac_snowman.h"
+#include "overlays/actors/ovl_Uki/ac_uki.h"
 #include "m_player_lib.h"
 #include "m_common_data.h"
 #include "m_submenu.h"
@@ -63,6 +71,42 @@
 #define mPlib_cancel_player_warp_forEvent func_800B3A60_jp
 #define mPlib_check_player_warp_forEvent func_800B3A74_jp
 
+#define mPlib_Check_HitAxe func_800B3A84_jp
+#define mPlib_Check_VibUnit_OneFrame func_800B3AD4_jp
+#define mPlib_Check_StopNet func_800B3B24_jp
+#define mPlib_Get_item_net_catch_label func_800B3B74_jp
+#define mPlib_Change_item_net_catch_label func_800B3BBC_jp
+#define mPlib_Check_HitScoop func_800B3C14_jp
+#define mPlib_Check_DigScoop func_800B3C64_jp
+#define mPlib_Get_address_able_display func_800B3CB4_jp
+#define mPlib_Search_exist_npc_or_psnowman_inCircle_forScoop func_800B3CDC_jp
+#define mPlib_Search_exist_ball_forScoop func_800B3F30_jp
+#define mPlib_Check_RotateOctagon func_800B5598_jp
+#define mPlib_Get_status_for_bee func_800B56D0_jp
+#define mPlib_Check_end_stung_bee func_800B5718_jp
+#define mPlib_Check_Label_main_push_snowball func_800B5760_jp
+#define mPlib_Check_Label_main_wade_snowball func_800B579C_jp
+#define mPlib_Set_ScrollDemo_forWade_snowball func_800B57D8_jp
+#define mPlib_GetSnowballPos_forWadeSnowball func_800B5830_jp
+#define mPlib_CheckCondition_forWadeSnowball func_800B5880_jp
+#define mPlib_SetParam_for_push_snowball func_800B58C4_jp
+#define mPlib_Set_crash_snowball_for_wade func_800B5910_jp
+#define mPlib_Clear_controller_data_for_title_demo func_800B594C_jp
+#define mPlib_SetData2_controller_data_for_title_demo func_800B5AA0_jp
+#define mPlib_Check_UKI_COMEBACK_STATUS func_800B5B1C_jp
+#define mPlib_Check_tree_shaken func_800B5B70_jp
+#define mPlib_Get_itemNo_forWindow func_800B5C60_jp
+#define mPlib_able_birth_bee func_800B5CD4_jp
+#define mPlib_check_able_change_camera_normal_index func_800B5D34_jp
+#define mPlib_check_player_actor_main_index_OutDoorMove func_800B5F18_jp
+#define mPlib_check_player_actor_main_index_OutDoorMove2 func_800B5FD0_jp
+#define mPlib_check_player_actor_main_index_AllWade func_800B6074_jp
+#define mPlib_Object_Exchange_keep_new_PlayerTex func_800B1960_jp
+#define mPlib_Object_Exchange_keep_new_PlayerPallet func_800B19C4_jp
+#define mPlib_Object_Exchange_keep_new_PlayerFaceTex func_800B1A60_jp
+#define mPlib_get_player_pallet_p func_800B1B3C_jp
+#define mPlib_get_player_face_pallet_p func_800B1BB8_jp
+
 /* Callback locations initialized by the native Player constructor.
  * Keep the typed view local until the shared header can be propagated
  * without disturbing other translation units. */
@@ -99,13 +143,31 @@ typedef struct PlayerRequestCallbacks {
 } PlayerRequestCallbacks;
 
 typedef struct PlayerControlChecks {
-    /* 0x1248 */ u8 unknown_1248[8];
+    /* 0x1248 */ s32 (*Check_Label_main_push_snowball_proc)(Game*, void*);
+    /* 0x124C */ s32 (*SetParam_for_push_snowball_proc)(Game*, const xyz_t*, s16, f32);
     /* 0x1250 */ s32 (*able_submenu_request_main_index_proc)(Game*);
-    /* 0x1254 */ u8 unknown_1254[4];
+    /* 0x1254 */ s32 (*check_able_change_camera_normal_index_proc)(Actor*);
     /* 0x1258 */ s32 (*check_cancel_request_change_proc_index_proc)(s32);
-    /* 0x125C */ u8 unknown_125C[0x1C];
+    /* 0x125C */ u32 (*Get_item_net_catch_label_proc)(Player*);
+    /* 0x1260 */ s32 (*Change_item_net_catch_label_proc)(Player*, u32, s8);
+    /* 0x1264 */ s32 (*Check_StopNet_proc)(Player*, xyz_t*);
+    /* 0x1268 */ s32 (*Check_HitAxe_proc)(Actor*, xyz_t*);
+    /* 0x126C */ s32 (*Check_VibUnit_OneFrame_proc)(Actor*, const xyz_t*);
+    /* 0x1270 */ s32 (*Check_HitScoop_proc)(Actor*, xyz_t*);
+    /* 0x1274 */ s32 (*Check_DigScoop_proc)(Actor*, xyz_t*);
     /* 0x1278 */ s32 (*check_request_change_item_proc)(Game*);
-    /* 0x127C */ u8 unknown_127C[0x30];
+    /* 0x127C */ s32 (*Check_RotateOctagon_proc)(Game*);
+    /* 0x1280 */ s32 (*Check_end_stung_bee_proc)(Actor*);
+    /* 0x1284 */ s8 (*Get_status_for_bee_proc)(Player*);
+    /* 0x1288 */ s32 (*Set_ScrollDemo_forWade_snowball_proc)(Actor*, s32, const xyz_t*);
+    /* 0x128C */ s32 (*Check_tree_shaken_proc)(Actor*, const xyz_t*);
+    /* 0x1290 */ s32 (*Check_tree_shaken_little_proc)(Actor*, const xyz_t*);
+    /* 0x1294 */ s32 (*Check_tree_shaken_big_proc)(Actor*, const xyz_t*);
+    /* 0x1298 */ s32 (*Check_Label_main_wade_snowball_proc)(Game*, void*);
+    /* 0x129C */ s32 (*GetSnowballPos_forWadeSnowball_proc)(Actor*, xyz_t*);
+    /* 0x12A0 */ s32 (*CheckCondition_forWadeSnowball_proc)(Game*, const xyz_t*, s16);
+    /* 0x12A4 */ u16 (*Get_itemNo_forWindow_proc)(Actor*);
+    /* 0x12A8 */ u8 unknown_12A8[4];
     /* 0x12AC */ s32 (*CheckScene_AbleSubmenu_proc)(void);
 } PlayerControlChecks;
 
@@ -166,6 +228,32 @@ typedef char PlayerForceSpeakLabelCheck[(offsetof(PlayerForceSpeak, label) == 4)
 typedef char PlayerTalkDataBaseCheck[(offsetof(Player, mainIndexData) == 0xD10) ? 1 : -1];
 
 s32 mPlib_request_main_demo_wait_type1(Game_Play*, s32, void*);
+
+/* Original title-demo input record; equipment occupies the final halfword. */
+#define controller_data_for_title_demo B_80143960_jp
+extern PlayerControllerData controller_data_for_title_demo;
+extern u16 B_8014399C_jp;
+
+typedef char PlayerQueryControllerSize[(sizeof(PlayerControllerData) == 0x40) ? 1 : -1];
+typedef char PlayerQueryControllerEquipment[(offsetof(PlayerControllerData, equippedItem) == 0x3C) ? 1 : -1];
+typedef char PlayerQueryCallbackTreeOffset[(offsetof(PlayerControlChecks, Check_tree_shaken_proc) == 0x44) ? 1 : -1];
+typedef char PlayerQueryCallbackItemOffset[(offsetof(PlayerControlChecks, Get_itemNo_forWindow_proc) == 0x5C) ? 1 : -1];
+
+#define CURRENT_PLAYER get_player_actor_withoutCheck((Game_Play*)gamePT)
+#define CURRENT_CHECKS PLAYER_CHECKS((Game_Play*)gamePT)
+
+extern s32 D_8010C0D4_jp[2];
+extern s32 D_8010C0DC_jp[2];
+extern s32 D_8010C0E4_jp;
+extern u8 D_B68000[];
+extern u8 D_B88000[];
+s32 func_800B1838_jp(Game_Play*, s16, u8*, u32);
+u32 func_800B11F8_jp(void);
+u32 func_800B1590_jp(void);
+u8* func_800B1AE0_jp(Game_Play*);
+u8* func_800B1B6C_jp(Game_Play*);
+
+f32 func_800DADAC_jp(f32 x, f32 z);
 
 extern u32 D_8010BD10_jp[2];
 extern u32 D_8010BD18_jp[2];
@@ -350,7 +438,10 @@ u8* func_800B1650_jp(s32 index) {
     return D_B8B000 + func_800B1614_jp(index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B167C_jp.s")
+void func_800B167C_jp(u8* dest, s32 index) {
+    u32 size = func_800B131C_jp(index);
+    DmaMgr_RequestSyncDebug(dest, (RomOffset)func_800B1650_jp(index), size, "../m_player_lib.c", 695);
+}
 
 u32 func_800B16D0_jp(s32 index, u32 end) {
     return end - func_800B1614_jp(index);
@@ -369,30 +460,59 @@ u8* mPlib_Get_UseFaceTexRom_p(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1838_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B190C_jp.s")
+void func_800B190C_jp(Game_Play* play) {
+    func_800B1838_jp(play, 9, NULL, func_800B11F8_jp());
+}
 
 u32 func_800B1944_jp(void) {
     D_8010C0D0_jp ^= 1;
     return D_8010C0D0_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1960_jp.s")
+void mPlib_Object_Exchange_keep_new_PlayerTex(Game_Play* play, s32 bankIndex, s32 offset) {
+    D_8010C0D4_jp[bankIndex] = offset + func_800B1838_jp(play, 14, D_B68000 + common_data.privateInfo->cloth.id * 0x200, 0x200);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B19C4_jp.s")
+void mPlib_Object_Exchange_keep_new_PlayerPallet(Game_Play* play, s32 bankIndex, s32 offset) {
+    D_8010C0DC_jp[bankIndex] = offset + func_800B1838_jp(play, 15, D_B88000 + common_data.privateInfo->cloth.id * 0x20, 0x20);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1A28_jp.s")
+void func_800B1A28_jp(Game_Play* play) {
+    func_800B1838_jp(play, 35, NULL, func_800B1590_jp());
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1A60_jp.s")
+void mPlib_Object_Exchange_keep_new_PlayerFaceTex(Game_Play* play) {
+    D_8010C0E4_jp = func_800B1838_jp(play, 52, mPlib_Get_UseFaceTexRom_p(), 0xE20);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_Object_Exchange_keep_Player_dt.s")
+void mPlib_Object_Exchange_keep_Player_dt(Game_Play* play) {
+    D_8010C0E4_jp = -1;
+    D_8010C0D0_jp = 0;
+    D_8010C0D4_jp[0] = -1;
+    D_8010C0D4_jp[1] = -1;
+    D_8010C0DC_jp[0] = -1;
+    D_8010C0DC_jp[1] = -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1AE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1B3C_jp.s")
+u8* mPlib_get_player_pallet_p(Game_Play* play) {
+    u8* tex = func_800B1AE0_jp(play);
+    if (tex != NULL) {
+        tex += 0x200;
+    }
+    return tex;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1B6C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1BB8_jp.s")
+u8* mPlib_get_player_face_pallet_p(Game_Play* play) {
+    u8* face = func_800B1B6C_jp(play);
+    if (face != NULL) {
+        face += 0xE00;
+    }
+    return face;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1BE8_jp.s")
 
@@ -427,7 +547,10 @@ u8* func_800B1D68_jp(s32 index) {
     return D_B36000 + func_800B1264_jp(index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1D94_jp.s")
+UNK_RET func_800B1D94_jp(void* segment, UNK_TYPE index) {
+    u32 size = func_800B11B0_jp(index);
+    return DmaMgr_RequestSyncDebug(segment, (RomOffset)func_800B1D68_jp(index), size, "../m_player_lib.c", 0x4DA);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1DE8_jp.s")
 
@@ -440,7 +563,12 @@ void mPlib_change_player_cloth_info_lv2(PrivateInfo* priv, u16 item) {
     mPlib_change_player_cloth_info(&priv->cloth, item);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_Load_PlayerTexAndPallet.s")
+void mPlib_Load_PlayerTexAndPallet(u8* tex, u8* pal, s32 index) {
+    if (index >= 0 && index < 256 && tex != NULL && pal != NULL) {
+        DmaMgr_RequestSyncDebug(tex, (RomOffset)(D_B68000 + index * 0x200), 0x200, "../m_player_lib.c", 0x54A);
+        DmaMgr_RequestSyncDebug(pal, (RomOffset)(D_B88000 + index * 0x20), 0x20, "../m_player_lib.c", 0x54B);
+    }
+}
 
 PlayerSubmenuRequest* mPlib_Get_change_data_from_submenu_p(void) {
     return &B_80143910_jp;
@@ -796,33 +924,100 @@ s32 mPlib_check_player_warp_forEvent(void) {
     return PLAYER_WARP_REQUEST;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3A84_jp.s")
+s32 mPlib_Check_HitAxe(xyz_t* pos) {
+    return CURRENT_CHECKS->Check_HitAxe_proc(&CURRENT_PLAYER->actor, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3AD4_jp.s")
+s32 mPlib_Check_VibUnit_OneFrame(const xyz_t* pos) {
+    return CURRENT_CHECKS->Check_VibUnit_OneFrame_proc(&CURRENT_PLAYER->actor, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3B24_jp.s")
+s32 mPlib_Check_StopNet(xyz_t* pos) {
+    return CURRENT_CHECKS->Check_StopNet_proc(CURRENT_PLAYER, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3B74_jp.s")
+Actor* mPlib_Get_item_net_catch_label(void) {
+    return (Actor*)CURRENT_CHECKS->Get_item_net_catch_label_proc(CURRENT_PLAYER);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3BBC_jp.s")
+s32 mPlib_Change_item_net_catch_label(s32 label, s32 type) {
+    return CURRENT_CHECKS->Change_item_net_catch_label_proc(CURRENT_PLAYER, label, (s8)type);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3C14_jp.s")
+s32 mPlib_Check_HitScoop(xyz_t* pos) {
+    return CURRENT_CHECKS->Check_HitScoop_proc(&CURRENT_PLAYER->actor, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3C64_jp.s")
+s32 mPlib_Check_DigScoop(xyz_t* pos) {
+    return CURRENT_CHECKS->Check_DigScoop_proc(&CURRENT_PLAYER->actor, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3CB4_jp.s")
+s32 mPlib_Get_address_able_display(void) {
+    return CURRENT_PLAYER->addressAbleDisplay;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3CDC_jp.s")
+Actor* mPlib_Search_exist_npc_or_psnowman_inCircle_forScoop(Game_Play* play, const xyz_t* pos, f32 radiusSq) {
+    Actor* actor;
+    f32 x = pos->x;
+    f32 z = pos->z;
+
+    actor = play->actorInfo.actorLists[ACTOR_PART_NPC].head;
+    for (; actor != NULL; actor = actor->next) {
+        f32 dx = actor->world.pos.x - x;
+        f32 dz = actor->world.pos.z - z;
+        if (func_800DADAC_jp(dx, dz) < radiusSq) {
+            if (((Npc*)actor)->hideFlag == FALSE) {
+                return actor;
+            }
+        }
+    }
+
+    actor = play->actorInfo.actorLists[ACTOR_PART_4].head;
+    for (; actor != NULL; actor = actor->next) {
+        if (actor->name == ACTOR_PSNOWMAN) {
+            f32 dx = actor->world.pos.x - x;
+            f32 dz = actor->world.pos.z - z;
+            if (func_800DADAC_jp(dx, dz) < radiusSq) {
+                return actor;
+            }
+        }
+    }
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3DD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3F30_jp.s")
+Actor* mPlib_Search_exist_ball_forScoop(Game_Play* play, const xyz_t* pos) {
+    Actor* actor = play->actorInfo.actorLists[ACTOR_PART_4].head;
+    f32 x = pos->x;
+    f32 y = pos->y;
+    f32 z = pos->z;
+
+    for (; actor != NULL; actor = actor->next) {
+        if (actor->name == ACTOR_BALL) {
+            xyz_t* actorPos = &actor->world.pos;
+            f32 dy = actorPos->y - y;
+            f32 absY = dy >= 0.0f ? dy : -dy;
+            if (absY <= 20.0f) {
+                f32 dx = actorPos->x - x;
+                f32 dz = actorPos->z - z;
+                f32 radius = 39.0f;
+                if (func_800DADAC_jp(dx, dz) < radius * radius) {
+                    return actor;
+                }
+            }
+        }
+    }
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B4038_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B553C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5598_jp.s")
+s32 mPlib_Check_RotateOctagon(void) {
+    return CURRENT_CHECKS->Check_RotateOctagon_proc(gamePT);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B55D0_jp.s")
 
@@ -830,49 +1025,111 @@ s32 mPlib_check_player_warp_forEvent(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5678_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_Set_able_hand_all_item_in_demo.s")
+void mPlib_Set_able_hand_all_item_in_demo(s8 value) {
+    CURRENT_PLAYER->ableHandAllItemInDemo = value;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B56D0_jp.s")
+s32 mPlib_Get_status_for_bee(void) {
+    return CURRENT_CHECKS->Get_status_for_bee_proc(CURRENT_PLAYER);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5718_jp.s")
+s32 mPlib_Check_end_stung_bee(void) {
+    return CURRENT_CHECKS->Check_end_stung_bee_proc(&CURRENT_PLAYER->actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5760_jp.s")
+s32 mPlib_Check_Label_main_push_snowball(void* label) {
+    return CURRENT_CHECKS->Check_Label_main_push_snowball_proc(gamePT, label);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B579C_jp.s")
+s32 mPlib_Check_Label_main_wade_snowball(void* label) {
+    return CURRENT_CHECKS->Check_Label_main_wade_snowball_proc(gamePT, label);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B57D8_jp.s")
+s32 mPlib_Set_ScrollDemo_forWade_snowball(s32 dir, const xyz_t* dist) {
+    return CURRENT_CHECKS->Set_ScrollDemo_forWade_snowball_proc(&CURRENT_PLAYER->actor, dir, dist);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5830_jp.s")
+s32 mPlib_GetSnowballPos_forWadeSnowball(xyz_t* pos) {
+    return CURRENT_CHECKS->GetSnowballPos_forWadeSnowball_proc(&CURRENT_PLAYER->actor, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5880_jp.s")
+s32 mPlib_CheckCondition_forWadeSnowball(const xyz_t* pos, s16 angle) {
+    return CURRENT_CHECKS->CheckCondition_forWadeSnowball_proc(gamePT, pos, angle);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B58C4_jp.s")
+s32 mPlib_SetParam_for_push_snowball(const xyz_t* pos, s16 angle, f32 speed) {
+    return CURRENT_CHECKS->SetParam_for_push_snowball_proc(gamePT, pos, angle, speed);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5910_jp.s")
+void mPlib_Set_crash_snowball_for_wade(s32 value) {
+    *(s32*)(void*)&CURRENT_PLAYER->unk_114F[0x1198 - 0x114F] = value;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_Get_controller_data_for_title_demo_p.s")
+PlayerControllerData* mPlib_Get_controller_data_for_title_demo_p(void) {
+    return &controller_data_for_title_demo;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B594C_jp.s")
+void mPlib_Clear_controller_data_for_title_demo(void) {
+    bzero(&controller_data_for_title_demo, sizeof(controller_data_for_title_demo));
+    B_8014399C_jp = 0x2000;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5980_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5AA0_jp.s")
+void mPlib_SetData2_controller_data_for_title_demo(u16 item) {
+    B_8014399C_jp = item;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5AB8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5B1C_jp.s")
+s32 mPlib_Check_UKI_COMEBACK_STATUS(void) {
+    if (PLAYER_EXISTS) {
+        Uki* uki = (Uki*)CURRENT_PLAYER->fishingRodActor;
+        if (uki != NULL) {
+            return uki->status == 6;
+        }
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5B70_jp.s")
+s32 mPlib_Check_tree_shaken(const xyz_t* pos) {
+    return CURRENT_CHECKS->Check_tree_shaken_proc(&CURRENT_PLAYER->actor, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_Check_tree_shaken_little.s")
+s32 mPlib_Check_tree_shaken_little(xyz_t* pos) {
+    return CURRENT_CHECKS->Check_tree_shaken_little_proc(&CURRENT_PLAYER->actor, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_Check_tree_shaken_big.s")
+s32 mPlib_Check_tree_shaken_big(xyz_t* pos) {
+    return CURRENT_CHECKS->Check_tree_shaken_big_proc(&CURRENT_PLAYER->actor, pos);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5C60_jp.s")
+u16 mPlib_Get_itemNo_forWindow(void) {
+    if (!PLAYER_EXISTS) {
+        return EMPTY_NO;
+    }
+    if (!SubmenuArea_IsPlayer()) {
+        return EMPTY_NO;
+    }
+    return CURRENT_CHECKS->Get_itemNo_forWindow_proc(&CURRENT_PLAYER->actor);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5CD4_jp.s")
+s32 mPlib_able_birth_bee(void) {
+    if (mEv_CheckFirstIntro() != FALSE || common_data.unk_10A68 != FALSE || common_data.unk_10A39 != FALSE || mEv_CheckTitleDemo() > 0) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5D34_jp.s")
+s32 mPlib_check_able_change_camera_normal_index(void) {
+    if (!PLAYER_EXISTS) {
+        return FALSE;
+    }
+    if (!SubmenuArea_IsPlayer()) {
+        return FALSE;
+    }
+    return CURRENT_CHECKS->check_able_change_camera_normal_index_proc(&CURRENT_PLAYER->actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5DA8_jp.s")
 
@@ -882,8 +1139,36 @@ s32 mPlib_check_player_warp_forEvent(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5EA4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5F18_jp.s")
+s32 mPlib_check_player_actor_main_index_OutDoorMove(Game_Play* play) {
+    if (mPlib_get_player_actor_main_index(play) == 0x0 ||
+        mPlib_get_player_actor_main_index(play) == 0x1 ||
+        mPlib_get_player_actor_main_index(play) == 0x11 ||
+        mPlib_get_player_actor_main_index(play) == 0x67 ||
+        mPlib_get_player_actor_main_index(play) == 0x5 ||
+        mPlib_get_player_actor_main_index(play) == 0x6 ||
+        mPlib_get_player_actor_main_index(play) == 0x47) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5FD0_jp.s")
+s32 mPlib_check_player_actor_main_index_OutDoorMove2(Game_Play* play) {
+    if (mPlib_get_player_actor_main_index(play) == 0x0 ||
+        mPlib_get_player_actor_main_index(play) == 0x1 ||
+        mPlib_get_player_actor_main_index(play) == 0x11 ||
+        mPlib_get_player_actor_main_index(play) == 0x5 ||
+        mPlib_get_player_actor_main_index(play) == 0x67 ||
+        mPlib_get_player_actor_main_index(play) == 0x47) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B6074_jp.s")
+s32 mPlib_check_player_actor_main_index_AllWade(Game_Play* play) {
+    if (mPlib_get_player_actor_main_index(play) == 0xf ||
+        mPlib_get_player_actor_main_index(play) == 0x4f ||
+        mPlib_get_player_actor_main_index(play) == 0x66) {
+        return TRUE;
+    }
+    return FALSE;
+}

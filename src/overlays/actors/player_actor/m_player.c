@@ -408,7 +408,7 @@ void func_808B33B8_jp(Player* player) {
     }
 
     if (valid) {
-        player->unk_1134 = D_808DDEF4_jp[index];
+        player->addressAbleDisplay = D_808DDEF4_jp[index];
     }
 }
 
@@ -534,7 +534,7 @@ void Player_actor_SetupItem_common(Player* player) {
     if (kind < 0) {
         func_808BDDB4_jp(player, -1, -1, 0.0f, 0.0f, -1.0f, 1);
         player->unk_0CFC = 0;
-        player->unk_1117 = kind;
+        player->itemKind = kind;
     }
 }
 
@@ -1650,7 +1650,7 @@ void func_808B9698_jp(Player* player, s32 index) {
 
 void func_808B96C8_jp(Player* player, s32 index) {
     if (func_808B6424_jp(index) == 0) {
-        player->unk_0E65 = 0;
+        player->ableHandAllItemInDemo = 0;
     }
 }
 

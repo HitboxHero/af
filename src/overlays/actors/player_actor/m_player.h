@@ -178,7 +178,7 @@ typedef struct Player {
     /* 0x0E5C */ Actor* umbrellaActor;
     /* 0x0E60 */ u8 unk_0E60[4];
     /* 0x0E64 */ u8 unk_0E64;
-    /* 0x0E65 */ u8 unk_0E65;
+    /* 0x0E65 */ u8 ableHandAllItemInDemo;
     /* 0x0E66 */ u8 unk_0E66[2];
     /* 0x0E68 */ u32 netCatchLabel;
     /* 0x0E6C */ u8 unk_0E6C[4];
@@ -202,10 +202,10 @@ typedef struct Player {
     /* 0x1008 */ ClObjPipe colliderPipe;
     /* 0x1024 */ u8 unk_1024[0x10FC - 0x1024];
     /* 0x10FC */ s8 partTable[0x1117 - 0x10FC];
-    /* 0x1117 */ s8 unk_1117;
+    /* 0x1117 */ s8 itemKind;
     /* 0x1118 */ s32 unk_1118;
     /* 0x111C */ u8 unk_111C[0x1134 - 0x111C];
-    /* 0x1134 */ s8 unk_1134;
+    /* 0x1134 */ s8 addressAbleDisplay;
     /* 0x1135 */ u8 unk_1135[7];
     /* 0x113C */ xyz_t forcePosition;
     /* 0x1148 */ s_xyz forceAngle;
