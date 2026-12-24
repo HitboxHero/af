@@ -110,7 +110,7 @@
       - [0x6F9B10, c, code/lb_reki]
       - [0x6FA030, c, code/listalloc]
       - [0x6FA180, c, code/main]
-      - [0x6FA6B0, asm, code/padmgr]
+      - [0x6FA6B0, c, code/padmgr]
       - [0x6FB340, asm, code/6FB340]
       - [0x6FC540, asm, code/speed_meter]
       - [0x6FD190, c, code/6FD190]
