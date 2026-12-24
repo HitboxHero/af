@@ -1,8 +1,18 @@
 #include "ac_t_utiwa.h"
 #include "m_lib.h"
+#include "libc/stddef.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+
+extern void (*D_80A1FD2C_jp[])(Actor*);
+extern f32 D_FLT_80A1FD40_jp[];
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+#ifndef CC_CHECK
+typedef char T_Utiwa_actionProc_offset_check[(offsetof(T_Utiwa, actionProc) == 0x1C8) ? 1 : -1];
+typedef char T_Utiwa_action_offset_check[(offsetof(T_Utiwa, action) == 0x1CC) ? 1 : -1];
+#endif
+
 
 void aTUT_actor_ct(Actor* thisx, Game_Play* game_play);
 void aTUT_actor_move(Actor* thisx, Game_Play* game_play);
@@ -53,8 +63,23 @@ void func_80A1FB6C_jp(Actor* thisx) {
     Actor_delete(thisx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_T_Utiwa/ac_t_utiwa/func_80A1FB8C_jp.s")
+void func_80A1FB8C_jp(Actor* thisx, s32 action) {
+    T_Utiwa* fan = (T_Utiwa*)thisx;
+    f32 scale;
+    fan->actionProc = D_80A1FD2C_jp[action];
+    fan->action = action;
+    scale = D_FLT_80A1FD40_jp[action];
+    thisx->scale.x = scale;
+    thisx->scale.y = scale;
+    thisx->scale.z = scale;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_T_Utiwa/ac_t_utiwa/aTUT_actor_move.s")
+void aTUT_actor_move(Actor* thisx, Game_Play* game_play UNUSED) {
+    T_Utiwa* fan = (T_Utiwa*)thisx;
+    if (fan->tool.unk1BC != fan->action) {
+        func_80A1FB8C_jp(thisx, fan->tool.unk1BC);
+    }
+    fan->actionProc(thisx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_T_Utiwa/ac_t_utiwa/aTUT_actor_draw.s")

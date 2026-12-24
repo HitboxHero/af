@@ -11,6 +11,24 @@ void My_Indoor_Actor_draw(Actor* thisx, Game_Play* game_play);
 #include "m_common_data.h"
 #include "m_field_info.h"
 
+#include "segment_symbols.h"
+#include "m_std_dma.h"
+#include "macros.h"
+
+typedef struct RoomModelResource {
+    uintptr_t segmentStart;
+    uintptr_t segmentEnd;
+    RomOffset romStart;
+    RomOffset romEnd;
+    Gfx* floorDisplayList;
+    Gfx* wallDisplayList;
+    Gfx* wallExtraDisplayList;
+} RoomModelResource;
+
+extern RoomModelResource* D_80952804_jp[];
+#define FLOOR_BANK_SIZE ((size_t)0x2020)
+#define WALL_BANK_SIZE ((size_t)0x1020)
+
 extern void func_8095205C_jp(Actor*, Game_Play*);
 extern void func_80952254_jp(Actor*, Game_Play*);
 s32 func_80951A70_jp(s32 playerNo);
@@ -53,11 +71,48 @@ s32 func_80951A70_jp(s32 playerNo) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Indoor/ac_my_indoor/func_80951A9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Indoor/ac_my_indoor/func_80951BC4_jp.s")
+/* GameCube counterpart: aMI_CopyFloorTexture (N64 texture banks differ). */
+void func_80951BC4_jp(Actor* thisx, s16 textureIdx, s16 bank) {
+    s32 i;
+    void** vramPtr = ((My_Indoor*)thisx)->floorData;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Indoor/ac_my_indoor/func_80951CDC_jp.s")
+    if (bank == 2) {
+        for (i = 0; i < 2; i++) {
+            if (vramPtr[i] != NULL) {
+                DmaMgr_RequestSyncDebug(vramPtr[i], SEGMENT_ROM_START(object_017A1000) + (textureIdx * FLOOR_BANK_SIZE), FLOOR_BANK_SIZE, "../ac_my_indoor.c", 364);
+            }
+        }
+    } else if (vramPtr[bank] != NULL) {
+        DmaMgr_RequestSyncDebug(vramPtr[bank], SEGMENT_ROM_START(object_017A1000) + (textureIdx * FLOOR_BANK_SIZE), FLOOR_BANK_SIZE, "../ac_my_indoor.c", 372);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Indoor/ac_my_indoor/func_80951DF4_jp.s")
+/* GameCube counterpart: aMI_CopyWallTexture (N64 texture banks differ). */
+void func_80951CDC_jp(Actor* thisx, s16 textureIdx, s16 bank) {
+    s32 i;
+    void** vramPtr = ((My_Indoor*)thisx)->wallData;
+
+    if (bank == 2) {
+        for (i = 0; i < 2; i++) {
+            if (vramPtr[i] != NULL) {
+                DmaMgr_RequestSyncDebug(vramPtr[i], SEGMENT_ROM_START(object_0182A000) + (textureIdx * WALL_BANK_SIZE), WALL_BANK_SIZE, "../ac_my_indoor.c", 404);
+            }
+        }
+    } else if (vramPtr[bank] != NULL) {
+        DmaMgr_RequestSyncDebug(vramPtr[bank], SEGMENT_ROM_START(object_0182A000) + (textureIdx * WALL_BANK_SIZE), WALL_BANK_SIZE, "../ac_my_indoor.c", 416);
+    }
+}
+
+void func_80951DF4_jp(Actor* thisx) {
+    My_Indoor* this = (My_Indoor*)thisx;
+    RoomModelResource* model = D_80952804_jp[this->roomKind];
+
+    if (this->modelData != NULL) {
+        RomOffset start = model->romStart;
+        size_t size = model->romEnd - start;
+        DmaMgr_RequestSyncDebug(this->modelData, start, ALIGN8(size), "../ac_my_indoor.c", 0x1BA);
+    }
+}
 
 /* Reload the room model and both texture banks; keep the floor sound index in sync. */
 void func_80951E64_jp(Actor* thisx, Game_Play* play) {
