@@ -1,16 +1,98 @@
 #include "global.h"
+#include "m_random_field.h"
+#include "sys_math.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/mRF_GetRandom.s")
+typedef enum RandomFieldBlockGroup {
+    /* 0 */ mRF_BLOCK_GROUP_CLIFF,
+    /* 1 */ mRF_BLOCK_GROUP_RIVER,
+    /* 2 */ mRF_BLOCK_GROUP_BRIDGE,
+    /* 3 */ mRF_BLOCK_GROUP_SLOPE,
+    /* 4 */ mRF_BLOCK_GROUP_RIVER_CLIFF_ANY,
+    /* 5 */ mRF_BLOCK_GROUP_RIVER_CLIFF_1,
+    /* 6 */ mRF_BLOCK_GROUP_RIVER_CLIFF_2,
+    /* 7 */ mRF_BLOCK_GROUP_RIVER_CLIFF_3,
+    /* 8 */ mRF_BLOCK_GROUP_CLIFF_ANY,
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80922840_jp.s")
+    /* 9 */ mRF_BLOCK_GROUP_NUM
+} RandomFieldBlockGroup;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80922854_jp.s")
+typedef struct block_group_s {
+    s32 min;
+    s32 max;
+} mRF_BlockGroup_c;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_8092288C_jp.s")
+extern s32 x_offset[], z_offset[];
+extern mRF_BlockGroup_c blockGroup[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_809228E4_jp.s")
+s32 mRF_GetRandom(s32 max) {
+    return RANDOM(max);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_809229C8_jp.s")
+/* GameCube mRF_D2ToD1 */
+s32 func_80922840_jp(s32 blockX, s32 blockZ) {
+    return blockZ * BLOCK_X_NUM + blockX;
+}
+
+/* GameCube mRF_Direct2BlockNo */
+void func_80922854_jp(s32* blockX, s32* blockZ, s32 baseBlockX, s32 baseBlockZ, u8 direct) {
+    blockX[0] = baseBlockX + x_offset[direct];
+    blockZ[0] = baseBlockZ + z_offset[direct];
+}
+
+/* GameCube mRF_CheckCorrectBlockNo */
+s32 func_8092288C_jp(s32 blockX, s32 blockZ, s32 blockXMin, s32 blockXMax, s32 blockZMin, s32 blockZMax) {
+    if (blockX < blockXMin) {
+        return FALSE;
+    }
+
+    if (blockX > blockXMax) {
+        return FALSE;
+    }
+
+    if (blockZ < blockZMin) {
+        return FALSE;
+    }
+
+    if (blockZ > blockZMax) {
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+/* GameCube mRF_CheckBlockGroup */
+s32 func_809228E4_jp(u8 type, s32 group) {
+    mRF_BlockGroup_c block_group;
+
+    if (group == mRF_BLOCK_GROUP_CLIFF_ANY) {
+          /* Check any acre with a cliff in it, even if it has rivers or slopes */
+        if (
+            (type >= blockGroup[mRF_BLOCK_GROUP_CLIFF].min && type <= blockGroup[mRF_BLOCK_GROUP_CLIFF].max) ||
+            (type >= blockGroup[mRF_BLOCK_GROUP_SLOPE].min && type <= blockGroup[mRF_BLOCK_GROUP_SLOPE].max) ||
+            (type >= blockGroup[mRF_BLOCK_GROUP_RIVER_CLIFF_ANY].min && type <= blockGroup[mRF_BLOCK_GROUP_RIVER_CLIFF_ANY].max)
+        ) {
+            return TRUE;
+        }
+        return FALSE;
+    } else {
+        block_group = blockGroup[group];
+
+        if (type >= block_group.min && type <= block_group.max) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+/* GameCube mRF_CpyBlockData */
+void func_809229C8_jp(u8* dst, u8* src) {
+    s32 i;
+
+    for (i = 0; i < BLOCK_TOTAL_NUM; i++) {
+        *dst++ = *src++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80922A08_jp.s")
 
