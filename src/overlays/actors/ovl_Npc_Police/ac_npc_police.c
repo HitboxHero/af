@@ -6,6 +6,29 @@
 #include "m_field_info.h"
 #include "m_name_table.h"
 
+/* Preserve original linker symbols while using confirmed GameCube roles. */
+#define aPOL_set_event_day_str func_809C19AC_jp
+#define aPOL_talk_request func_809C1798_jp
+#define aPOL_set_request_act func_809C1358_jp
+#define aPOL_think_init_proc func_809C1550_jp
+#define aPOL_think_proc func_809C1580_jp
+#define aPOL_schedule_init_proc func_809C15B0_jp
+#define aPOL_schedule_main_proc func_809C15F0_jp
+#define aPOL_schedule_proc func_809C165C_jp
+#define aPOL_check_player func_809C168C_jp
+#define aPOL_set_force_talk_info_talk_request func_809C16D8_jp
+#define aPOL_set_norm_talk_info_talk_request func_809C1704_jp
+#define aPOL_talk_init func_809C181C_jp
+#define aPOL_talk_end_chk func_809C18B4_jp
+#define aPOL_set_npc_block_no_str func_809C190C_jp
+#define aPOL_set_select_after_msg func_809C1B4C_jp
+#define aPOL_check_select func_809C1C00_jp
+#define aPOL_check_select2 func_809C1C6C_jp
+#define aPOL_setupAction func_809C1D28_jp
+#define aPOL_actor_move func_809C1D48_jp
+#define aPOL_actor_draw func_809C1D74_jp
+#define mPB_get_keep_item_sum func_800B6170_jp
+
 void aPOL_actor_ct(Actor* thisx, Game_Play* game_play);
 void aPOL_actor_dt(Actor* thisx, Game_Play* game_play);
 void aPOL_actor_init(Actor* thisx, Game_Play* game_play);
@@ -26,7 +49,7 @@ void aPOL_actor_save(Actor* thisx, Game_Play* game_play);
 #include "unknown_structs.h"
 #include "libc64/qrand.h"
 
-extern s32 func_800B6170_jp(void);
+extern s32 mPB_get_keep_item_sum(void);
 extern struct_809AEFA4 D_809C1DC4_jp;
 extern Npc_PoliceActionFunc D_809C1DE0_jp[], D_809C1DE8_jp[], D_809C1E68_jp[];
 extern s32 D_809C1DF0_jp[], D_809C1E10_jp[];
@@ -37,27 +60,27 @@ extern s32 func_809C1A48_jp(void);
 void aPOL_actor_ct(Actor* thisx, Game_Play* game_play);
 void aPOL_actor_dt(Actor* thisx, Game_Play* game_play);
 void aPOL_actor_init(Actor* thisx, Game_Play* game_play);
-void func_809C1D48_jp(Actor* thisx, Game_Play* game_play);
-void func_809C1D74_jp(Actor* thisx, Game_Play* game_play);
-void func_809C1358_jp(Npc_Police* actor, u8 idx);
+void aPOL_actor_move(Actor* thisx, Game_Play* game_play);
+void aPOL_actor_draw(Actor* thisx, Game_Play* game_play);
+void aPOL_set_request_act(Npc_Police* actor, u8 idx);
 void func_809C14D0_jp(Npc_Police* actor, Game_Play* game_play);
-void func_809C1550_jp(Npc_Police* actor, Game_Play* game_play);
-void func_809C1580_jp(Actor* thisx, Game_Play* game_play, s32 idx);
-void func_809C165C_jp(Actor* thisx, Game_Play* game_play, s32 idx);
-void func_809C15B0_jp(Npc_Police* actor, Game_Play* game_play);
-void func_809C15F0_jp(Actor* thisx, Game_Play* game_play);
-s32 func_809C168C_jp(void);
-void func_809C16D8_jp(Actor* thisx);
-void func_809C1704_jp(Actor* thisx);
+void aPOL_think_init_proc(Npc_Police* actor, Game_Play* game_play);
+void aPOL_think_proc(Actor* thisx, Game_Play* game_play, s32 idx);
+void aPOL_schedule_proc(Actor* thisx, Game_Play* game_play, s32 idx);
+void aPOL_schedule_init_proc(Npc_Police* actor, Game_Play* game_play);
+void aPOL_schedule_main_proc(Actor* thisx, Game_Play* game_play);
+s32 aPOL_check_player(void);
+void aPOL_set_force_talk_info_talk_request(Actor* thisx);
+void aPOL_set_norm_talk_info_talk_request(Actor* thisx);
 void func_809C1798_jp(Actor* thisx, Game_Play* game_play);
-s32 func_809C181C_jp(Npc_Police* actor, Game_Play* game_play);
-s32 func_809C18B4_jp(Npc_Police* actor, Game_Play* game_play);
-s32 func_809C190C_jp(s32 event);
+s32 aPOL_talk_init(Npc_Police* actor, Game_Play* game_play);
+s32 aPOL_talk_end_chk(Npc_Police* actor, Game_Play* game_play);
+s32 aPOL_set_npc_block_no_str(s32 event);
 void func_809C19AC_jp(void);
-void func_809C1B4C_jp(s32 choice);
-void func_809C1C00_jp(Npc_Police* actor, Game_Play* game_play);
-void func_809C1C6C_jp(Npc_Police* actor, Game_Play* game_play);
-void func_809C1D28_jp(Npc_Police* actor, Game_Play* game_play, s32 idx);
+void aPOL_set_select_after_msg(s32 choice);
+void aPOL_check_select(Npc_Police* actor, Game_Play* game_play);
+void aPOL_check_select2(Npc_Police* actor, Game_Play* game_play);
+void aPOL_setupAction(Npc_Police* actor, Game_Play* game_play, s32 idx);
 
 
 
@@ -97,7 +120,7 @@ void aPOL_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-void func_809C1358_jp(Npc_Police* actor, u8 idx) {
+void aPOL_set_request_act(Npc_Police* actor, u8 idx) {
     u16 args[6];
     bzero(args, sizeof(args));
     args[2] = (u16)actor->actor.world.pos.x;
@@ -110,63 +133,73 @@ void func_809C1358_jp(Npc_Police* actor, u8 idx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police/ac_npc_police/func_809C14D0_jp.s")
 
-void func_809C1550_jp(Npc_Police* actor, Game_Play* game_play) {
-    func_809C1358_jp(actor, 0);
+void aPOL_think_init_proc(Npc_Police* actor, Game_Play* game_play) {
+    aPOL_set_request_act(actor, 0);
     actor->hide_request = 0;
 }
 
-void func_809C1580_jp(Actor* thisx, Game_Play* game_play, s32 idx) {
+void aPOL_think_proc(Actor* thisx, Game_Play* game_play, s32 idx) {
     D_809C1DE0_jp[idx]((Npc_Police*)thisx, game_play);
 }
 
-void func_809C15B0_jp(Npc_Police* actor, Game_Play* game_play) {
-    actor->think_proc = func_809C1580_jp;
+void aPOL_schedule_init_proc(Npc_Police* actor, Game_Play* game_play) {
+    actor->think_proc = aPOL_think_proc;
     common_data.clip.unk_040->unk_110(&actor->actor, game_play, 8, 0);
 }
 
-void func_809C15F0_jp(Actor* thisx, Game_Play* game_play) {
+void aPOL_schedule_main_proc(Actor* thisx, Game_Play* game_play) {
     if (!common_data.clip.unk_040->unk_110(thisx, game_play, -1, 1)) common_data.clip.unk_040->unk_110(thisx, game_play, -1, 2);
 }
 
-void func_809C165C_jp(Actor* thisx, Game_Play* game_play, s32 idx) {
+void aPOL_schedule_proc(Actor* thisx, Game_Play* game_play, s32 idx) {
     D_809C1DE8_jp[idx]((Npc_Police*)thisx, game_play);
 }
 
-s32 func_809C168C_jp(void) {
+s32 aPOL_check_player(void) {
     s32 ret = 0;
     if (mLd_PlayerManKindCheckNo(common_data.playerNumber) == 1 && common_data.unk_10140 == 0) ret = 1;
     return ret;
 }
 
-void func_809C16D8_jp(Actor* thisx) {
+void aPOL_set_force_talk_info_talk_request(Actor* thisx) {
     mDemo_Set_msg_num(0x771);
     mDemo_Set_talk_turn(0);
 }
 
-void func_809C1704_jp(Actor* thisx) {
+void aPOL_set_norm_talk_info_talk_request(Actor* thisx) {
     s32 sec = common_data.time.nowSec;
     s32 idx;
     if (sec < 0x4650) idx = 3;
     else if (sec < 0x8CA0) idx = 0;
     else if (sec < 0xEF10) idx = 1;
     else idx = 2;
-    if (func_809C168C_jp() == 1) idx += 4;
+    if (aPOL_check_player() == 1) idx += 4;
     mDemo_Set_msg_num(D_809C1DF0_jp[idx]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police/ac_npc_police/func_809C1798_jp.s")
+void aPOL_talk_request(Actor* thisx, Game_Play* play) {
+    Npc_Police* actor = (Npc_Police*)thisx;
+    s32 idx;
+    if (!actor->first_talk_done && common_data.lastFieldId == 0x3004 && common_data.unk_104AC == 1) {
+        actor->first_talk = TRUE;
+        idx = 0;
+    } else {
+        idx = 1;
+    }
+    mDemo_Request(D_809C1E10_jp[idx], thisx, D_809C1E18_jp[idx]);
+}
 
-s32 func_809C181C_jp(Npc_Police* actor, Game_Play* game_play) {
+s32 aPOL_talk_init(Npc_Police* actor, Game_Play* game_play) {
     s32 idx = 0;
     if (!actor->first_talk_done && common_data.unk_10004 == 0x11 && common_data.unk_104AC == 1) actor->first_talk_done = 1;
-    else if (func_809C168C_jp() == 1) idx = 2;
+    else if (aPOL_check_player() == 1) idx = 2;
     else idx = 1;
     actor->setup_talk(actor, game_play, idx);
     mDemo_Set_ListenAble();
     return 1;
 }
 
-s32 func_809C18B4_jp(Npc_Police* actor, Game_Play* game_play) {
+s32 aPOL_talk_end_chk(Npc_Police* actor, Game_Play* game_play) {
     s32 unused[2];
     s32 ret = 0;
     actor->talk_proc(actor, game_play);
@@ -174,7 +207,7 @@ s32 func_809C18B4_jp(Npc_Police* actor, Game_Play* game_play) {
     return ret;
 }
 
-s32 func_809C190C_jp(s32 event) {
+s32 aPOL_set_npc_block_no_str(s32 event) {
     s32 a,b;
     s32 ret = 0;
     if (func_8007ED08_jp(event, &a, &b) == 1) {
@@ -189,29 +222,81 @@ s32 func_809C190C_jp(s32 event) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police/ac_npc_police/func_809C19AC_jp.s")
+void aPOL_set_event_day_str(void) {
+    u32 day = func_8007ECA0_jp();
+    if (day != 0) {
+        MessageWindow* window = mMsg_Get_base_window_p();
+        char str[8];
+        s32 i;
+        for (i = 4; i < 6; i++) {
+            mFont_UnintToString(str, day & 0xFF, 5, TRUE, FALSE);
+            mMsg_Set_free_str(window, i, str, 5);
+            day >>= 8;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police/ac_npc_police/func_809C1A48_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police/ac_npc_police/func_809C1B4C_jp.s")
+void aPOL_set_select_after_msg(s32 choice) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    s32 msg = 0x776;
+    switch (choice) {
+        case 0:
+            msg = func_809C1A48_jp();
+            break;
+        case 1: {
+            s32 sum = mPB_get_keep_item_sum();
+            if (sum != 0) {
+                char str[8];
+                mFont_UnintToString(str, sum, 5, TRUE, FALSE);
+                mMsg_Set_free_str(window, 0, str, 5);
+                msg = 0x782;
+            } else {
+                msg = 0x783;
+            }
+            break;
+        }
+        case 2:
+            msg = 0x777;
+            break;
+    }
+    func_8009DBA4_jp(window, msg);
+}
 
-void func_809C1C00_jp(Npc_Police* actor, Game_Play* game_play) {
+void aPOL_check_select(Npc_Police* actor, Game_Play* game_play) {
     if (func_8009E908_jp(mMsg_Get_base_window_p()) == 1) {
-        func_809C1B4C_jp(mChoice_Get_ChoseNum(mChoice_Get_base_window_p()));
+        aPOL_set_select_after_msg(mChoice_Get_ChoseNum(mChoice_Get_base_window_p()));
         actor->setup_talk(actor, game_play, 0);
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police/ac_npc_police/func_809C1C6C_jp.s")
+void aPOL_check_select2(Npc_Police* actor, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (func_8009E908_jp(window) == TRUE) {
+        s32 choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+        if (choice == 0) {
+            common_data.unk_10140 = TRUE;
+            mPr_SetNewMap(common_data.privateInfo->maps, 8);
+            func_8009DBA4_jp(window, 0x18CA);
+        } else {
+            if (choice < 3) {
+                choice--;
+            }
+            aPOL_set_select_after_msg(choice);
+        }
+        actor->setup_talk(actor, play, 0);
+    }
+}
 
-void func_809C1D28_jp(Npc_Police* actor, Game_Play* game_play, s32 idx) {
+void aPOL_setupAction(Npc_Police* actor, Game_Play* game_play, s32 idx) {
     actor->talk_proc = D_809C1E68_jp[idx];
 }
 
-void func_809C1D48_jp(Actor* thisx, Game_Play* game_play) {
+void aPOL_actor_move(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_D0(thisx, game_play);
 }
 
-void func_809C1D74_jp(Actor* thisx, Game_Play* game_play) {
+void aPOL_actor_draw(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_E4(thisx, game_play);
 }

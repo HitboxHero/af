@@ -104,7 +104,8 @@ typedef struct Save {
     /* 0x0EF6A */ UNK_TYPE1 unk_0EF6A[0x47E];
     /* 0x0F3E8 */ s16 leafletRecipientFlags;
     /* 0x0F3EA */ s16 eventMailFlags;
-    /* 0x0F3EC */ UNK_TYPE1 unk_0F3EC[0x30];
+    /* 0x0F3EC */ UNK_TYPE1 unk_0F3EC[0x8];
+    /* 0x0F3F4 */ u16 policeKeepItems[20];
     /* 0x0F41C */ SnowmanData snowmanData[SNOWMAN_SAVE_COUNT];
     /* 0x0F428 */ u64 melody;
     /* 0x0F430 */ UNK_TYPE1 unk_F430[0x4];
