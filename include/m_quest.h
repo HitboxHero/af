@@ -22,17 +22,18 @@ typedef struct QuestBase {
 typedef struct mQst_not_saved_c {
     /* 0x00 */ s32 work;
     /* 0x04 */ u8 h;
-} mQst_not_saved_c; // size = 0x5
+} mQst_not_saved_c; // size = 0x8
 
 typedef struct mQst_delivery_c {
     /* 0x00 */ QuestBase base;
-    /* 0x0C */ u8 unk0C[0x18];
+    /* 0x0C */ AnmPersonalID_c recipient;
+    /* 0x18 */ AnmPersonalID_c sender;
 } mQst_delivery_c; // size = 0x24
 
 typedef struct QuestFirstJob {
     /* 0x00 */ AnmPersonalID_c usedId[2]; /* villagers already used for first job quest (furniture, then letter) */
-    /* 0x1C */ u8 usedNum:7; /* used count for 'used_ids' */
-    /* 0x1C */ u8 wrongNum:1; /* set to TRUE if player changes out of work uniform during chores */
+    /* 0x18 */ u8 usedNum:7; /* used count for 'used_ids' */
+    /* 0x18 */ u8 wrongNum:1; /* set to TRUE if player changes out of work uniform during chores */
 } QuestFirstJob;
 
 typedef struct QuestErrandChain {
@@ -43,26 +44,28 @@ typedef struct QuestErrandChain {
 
 typedef union ErrandInfo{
     /* 0x00 */ QuestErrandChain chain;
-    /* 0x12 */ QuestFirstJob firstJob;
-} ErrandInfo; // size = 0x24
+    /* 0x00 */ QuestFirstJob firstJob;
+} ErrandInfo; // size = 0x26
 
 typedef struct QuestErrand {
     /* 0x00 */ QuestBase base; /* quest base info */
     /* 0x0C */ AnmPersonalID_c recipient; /* villager who will receive it */
-    /* 0x1A */ AnmPersonalID_c sender; /* villager who sent it */
-    /* 0x28 */ u16 item; /* errand item */
-    /* 0x2A */ s8 pocketIdx:5; /* index in player pockets where the errand item is */
-    /* 0x2A */ s8 errandType:3; /* errand type */
-    /* 0x2C */ ErrandInfo info; /* errand type-specific data */
+    /* 0x18 */ AnmPersonalID_c sender; /* villager who sent it */
+    /* 0x24 */ u16 item; /* errand item */
+    /* 0x26 */ s8 pocketIdx:5; /* index in player pockets where the errand item is */
+    /* 0x26 */ s8 errandType:3; /* errand type */
+    /* 0x28 */ ErrandInfo info; /* errand type-specific data */
 } QuestErrand; // size = 0x50
 
 typedef struct QuestContest {
     /* 0x00 */ QuestBase base;
     /* 0x0C */ u16 requestedItem;
     /* 0x0E */ PersonalID_c playerId;
-    /* 0x1E */ u8 unk1E[2];
-    /* 0x20 */ u8 requiredCount;
-    /* 0x21 */ u8 unk21[3];
+    /* 0x1E */ s8 type;
+    /* 0x1F */ u8 unk1F;
+    /* 0x20 */ u8 requiredCount; /* flower count, or letter score */
+    /* 0x21 */ u8 unk21;
+    /* 0x22 */ u16 letterPresent;
 } QuestContest; // size = 0x24
 
 
