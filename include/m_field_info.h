@@ -208,7 +208,7 @@ s32 func_8008B3E8_jp(xyz_t* arg0, UNK_TYPE arg1);
 // void func_8008B4C0_jp();
 // void func_8008B598_jp();
 // void func_8008B66C_jp();
-s32 func_8008B774_jp(s32,u16*);
+s32 func_8008B774_jp(u16 item, u16* fg);
 // void func_8008B7F4_jp();
 // void func_8008B878_jp();
 // void func_8008B9F8_jp();

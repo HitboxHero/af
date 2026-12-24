@@ -9,6 +9,9 @@
 #include "m_player_lib.h"
 
 /* Shared source names; preserve the original N64 linker symbols. */
+#define mFI_UtNum2BaseHeight func_8008907C_jp
+#define mFI_BkNum2BaseHeight func_80089114_jp
+#define mFI_GetItemNumInBlock func_8008B774_jp
 #define mFI_InitRegisterBgInfo func_80088D30_jp
 #define mFI_GetFreeRegisterBgInfo func_80088D9C_jp
 #define mFI_BGDispMatch func_80089CA0_jp
@@ -483,11 +486,40 @@ s32 func_8008902C_jp(xyz_t wpos) {
     return mFI_Wpos2BlockNum(&blockX, &blockZ, wpos);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008907C_jp.s")
+f32 mFI_UtNum2BaseHeight(s32 utX, s32 utZ) {
+    s32 bx;
+    s32 bz;
+    if (!mFI_UtNum2BlockNum(&bx, &bz, utX, utZ)) {
+        return 10000.0f;
+    } else {
+        s32 num = mFI_GetBlockNum(bx, bz);
+        f32 height = (s32)g_fdinfo->blockInfo[num].bgInfo.bgId.height * (3 * FI_UT_WORLDSIZE_X);
+        return height;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089114_jp.s")
+f32 mFI_BkNum2BaseHeight(s32 bx, s32 bz) {
+    if (!mFI_BlockCheck(bx, bz)) {
+        return 10000.0f;
+    } else {
+        s32 num = mFI_GetBlockNum(bx, bz);
+        f32 height = (s32)g_fdinfo->blockInfo[num].bgInfo.bgId.height * (3 * FI_UT_WORLDSIZE_X);
+        return height;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_800891AC_jp.s")
+/* Original world-position variant of the base-height lookup. */
+f32 func_800891AC_jp(xyz_t wpos) {
+    s32 bx;
+    s32 bz;
+    if (!mFI_Wpos2BlockNum(&bx, &bz, wpos)) {
+        return 10000.0f;
+    } else {
+        s32 num = mFI_GetBlockNum(bx, bz);
+        f32 height = (s32)g_fdinfo->blockInfo[num].bgInfo.bgId.height * (3 * FI_UT_WORLDSIZE_X);
+        return height;
+    }
+}
 
 u8 mFI_BkNum2BlockType(s32 blockX, s32 blockZ) {
     s32 blockNum;
@@ -967,7 +999,18 @@ s32 func_8008B598_jp(s32 blockX, s32 blockZ, u16 minItem, u16 maxItem) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B66C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B774_jp.s")
+s32 mFI_GetItemNumInBlock(u16 item, u16* fg) {
+    s32 count = 0;
+    s32 i;
+    if (fg != NULL) {
+        for (i = 0; i != UT_TOTAL_NUM; i++, fg++) {
+            if (item == *fg) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
 
 s32 func_8008B7F4_jp(s32* utX, s32* utZ, u16 item, s32 blockX, s32 blockZ) {
     u16* fg = mFI_BkNumtoUtFGTop(blockX, blockZ);
@@ -1833,7 +1876,27 @@ void func_8008E5F4_jp(xyz_t playerPos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_PrintFgAttr.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008E8E0_jp.s")
+/* Shrine marker position: original output order is X, Z, Y. */
+s32 func_8008E8E0_jp(s16* pos) {
+    xyz_t center;
+    s32 bx;
+    s32 bz;
+    s32 ux;
+    s32 uz;
+    if (mFI_BlockKind2BkNum(&bx, &bz, 4) == TRUE) {
+        if (!func_8008B7F4_jp(&ux, &uz, 0x5825, bx, bz)) {
+            if (!func_8008B7F4_jp(&ux, &uz, 0xF0EF, bx, bz)) {
+                return FALSE;
+            }
+        }
+        mFI_BkandUtNum2CenterWpos(&center, bx, bz, ux, uz);
+        pos[0] = center.x;
+        pos[1] = center.z;
+        pos[2] = center.y;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 /* Exclude any of the four reserved block coordinates. */
 s32 func_8008E9C4_jp(s32 (*blocks)[2], s32 bx, s32 bz) {
