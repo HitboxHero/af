@@ -31,6 +31,7 @@ def removed_fallback_paths(diff):
 SPLIT_BASELINES = (
     ("5f6b9d570d1a4c51bdde4c84d7af59b1adad9df7", "src/code/6D9D80.c"),
     ("c820845f91e2a72f0d5ea9ceaf4c687a0836342e", "src/code/m_player_lib.c"),
+    ("48b09d9790b058b93dcd94f95f90b34deaea80c7", "src/code/sys_math3d.c"),
 )
 
 
