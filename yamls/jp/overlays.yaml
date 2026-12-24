@@ -300,9 +300,9 @@
     compress: True
     bss_size: 0x5E0
     subsegments:
-      - [0x785700, asm, overlays/submenu/inventory_ovl/m_inventory_ovl]
+      - [0x785700, c, overlays/submenu/inventory_ovl/m_inventory_ovl]
       - [0x789430, data, overlays/submenu/inventory_ovl/m_inventory_ovl]
-      - [0x789820, rodata, overlays/submenu/inventory_ovl/m_inventory_ovl]
+      - [0x789820, .rodata, overlays/submenu/inventory_ovl/m_inventory_ovl]
       - { start: 0x7898C0, type: bss, vram: 0x80881640, name: overlays/other_ovl/inventory_ovl/m_inventory_ovl }
   - name: inventory_ovl_reloc
     type: code
