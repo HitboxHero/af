@@ -75,7 +75,11 @@ typedef struct FamicomEmuCommonData {
 } FamicomEmuCommonData; // size >= 0x26
 
 typedef struct Save {
-    /* 0x00000 */ u8 unk_00000[0x14];
+    /* 0x00000 */ s32 saveVersion;
+    /* 0x00004 */ u32 saveCode;
+    /* 0x00008 */ u16 saveLandId;
+    /* 0x0000A */ lbRTC_time_c saveTime;
+    /* 0x00012 */ u16 checksum;
     /* 0x00014 */ s32 sceneNo;
     /* 0x00018 */ u8 nowNpcMax;
     /* 0x00019 */ u8 removeAnimalIdx;
@@ -211,7 +215,9 @@ typedef struct CommonData {
     /* 0x10A6B */ u8 unk10A6B;
     /* 0x10A6C */ xyz_t unk_10A6C;
     /* 0x10A78 */ u8 unk_10A78;
-    /* 0x10A79 */ UNK_TYPE1 unk_10A79[0x7];
+    /* 0x10A79 */ UNK_TYPE1 unk_10A79[3];
+    /* 0x10A7C */ u8 saveValidationFailed;
+    /* 0x10A7D */ UNK_TYPE1 unk_10A7D[3];
     /* 0x10A80 */ UNK_TYPE1 unk_10A80[0x2];
     /* 0x10A82 */ s16 unk_10A82;
     /* 0x10A84 */ lbRTC_time_c newlySetTime;
