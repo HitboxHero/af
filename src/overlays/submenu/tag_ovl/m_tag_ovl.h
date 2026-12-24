@@ -38,7 +38,8 @@ typedef struct TagOverlay {
     /* 0x110 */ void (*changeTag)(struct Submenu*, s32, s32, f32, f32, s32);
     /* 0x114 */ Mail_c* (*getMail)(struct Submenu*, struct HandOverlay*);
     /* 0x118 */ s32 (*getTableIndex)(TagInfo*);
-    /* 0x11C */ u8 unk_11C[4];
+    /* 0x11C */ s16 itemNameWaitTime;
+    /* 0x11E */ u8 unk_11E[2];
 } TagOverlay; // size = 0x120
 
 void mTG_tag_ovl_construct(struct Submenu* submenu);

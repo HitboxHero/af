@@ -184,7 +184,14 @@ void func_80880510_jp(Game_Play* play, u8* str, s32 length, f32 x, f32 y, f32 sc
     func_80090E98_jp(&play->state, str, len, x, y, 255, 255, 255, 255, 0, 0, scaleX, scaleY, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_808805DC_jp.s")
+/* GameCube mIV_get_win_posY */
+f32 func_808805DC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, s32 page) {
+    InventoryOverlay* inv = submenu->unk_2C->inventory;
+    if (page == inv->nextPageId) {
+        return menu->unk_1C;
+    }
+    return -menu->unk_1C;
+}
 
 /* GameCube mIV_up_page_draw_check; N64 half-rate transition timer. */
 s32 func_80880610_jp(Submenu* submenu, s32 page) {

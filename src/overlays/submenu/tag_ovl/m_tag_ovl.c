@@ -6,6 +6,7 @@
 
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
 #include "m_tag_ovl.h"
+#include "overlays/submenu/inventory_ovl/m_inventory_ovl.h"
 
 s32 func_80072340_jp(xyz_t);
 s32 func_800721E4_jp(xyz_t);
@@ -49,7 +50,17 @@ f32 func_8086F310_jp(Submenu* submenu, s32 table) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F35C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F44C_jp.s")
+s32 func_8086F44C_jp(Submenu* submenu, s32 type) {
+    TagOverlay* overlay = submenu->unk_2C->tag;
+    s32 i = overlay->selectedTag;
+    TagInfo* tag = &overlay->tags[i];
+    for (; i >= 0; i--, tag--) {
+        if (tag->type == type) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F4AC_jp.s")
 
@@ -66,13 +77,28 @@ s16 func_8086F644_jp(TagInfo* tag) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F764_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F910_jp.s")
+s32 func_8086F910_jp(TagInfo* tag) {
+    s32 index = D_80878A00_jp[tag->table].colCount * tag->row + tag->col;
+    s32 result;
+    if (index >= 0) {
+        result = index;
+    } else {
+        result = 0;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F960_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F9D8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086FA30_jp.s")
+s32 func_8086FA30_jp(TagInfo* tag) {
+    f32 edge = (tag->basePos[1] + tag->bodyOffset[1]) - tag->bodyScale[1] * 128.0f * 0.5f;
+    if (edge < -108.0f) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086FA88_jp.s")
 
@@ -204,7 +230,12 @@ s32 func_808719FC_jp(u16 item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872118_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872580_jp.s")
+void func_80872580_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    InventoryOverlay* inv = submenu->unk_2C->inventory;
+    inv->removeTimer = 12;
+    func_8086F4AC_jp(submenu, 0, 0);
+    sAdo_SysTrgStart(0x435);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808725C8_jp.s")
 
@@ -242,7 +273,14 @@ void func_80873428_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
     func_80871DB4_jp(s, m, 1, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087344C_jp.s")
+void func_8087344C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    if (menu->unk_38 == 4) {
+        func_80871760_jp(submenu, (struct_mSM_move_chg_base_arg0*)menu, 1);
+    } else {
+        func_8086F4AC_jp(submenu, 0, 1);
+        sAdo_SysTrgStart(0x1003);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873498_jp.s")
 
@@ -296,15 +334,64 @@ void func_80873700_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874444_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874680_jp.s")
+/* GameCube mTG_move_cursol_base_left. */
+s32 func_80874680_jp(TagInfo* tag) {
+    s32 result;
+    if (tag->col > 0) {
+        tag->col--;
+        result = TRUE;
+    } else {
+        result = FALSE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808746A8_jp.s")
+/* GameCube mTG_move_cursol_base_right. */
+s32 func_808746A8_jp(TagInfo* tag) {
+    s32 result;
+    if (tag->col < D_80878A00_jp[tag->table].colCount - 1) {
+        tag->col++;
+        result = TRUE;
+    } else {
+        result = FALSE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808746F8_jp.s")
+/* GameCube mTG_move_cursol_base_upper. */
+s32 func_808746F8_jp(TagInfo* tag) {
+    s32 result;
+    if (tag->row > 0) {
+        tag->row--;
+        result = TRUE;
+    } else {
+        result = FALSE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874720_jp.s")
+/* GameCube mTG_move_cursol_base_lower. */
+s32 func_80874720_jp(TagInfo* tag) {
+    s32 result;
+    if (tag->row < D_80878A00_jp[tag->table].rowCount - 1) {
+        tag->row++;
+        result = TRUE;
+    } else {
+        result = FALSE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874770_jp.s")
+s32 func_80874770_jp(u16 item) {
+    s32 type = (item & 0xF000) >> 12;
+    if (type == 2) {
+        s32 cat = (item & 0xF00) >> 8;
+        if (cat == 4 || cat == 8 || cat == 2 || (cat == 15 && item != 0x2F03)) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808747D0_jp.s")
 
@@ -338,13 +425,28 @@ void func_80873700_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808759C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875A84_jp.s")
+/* GameCube mTG_select_tag_decide_player; native equipment action. */
+s32 func_80875A84_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo* tag) {
+    u16 item = common_data.privateInfo->equipment;
+    if (item != 0) {
+        return 8;
+    } else {
+        return 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875AB8_jp.s")
+/* GameCube mTG_select_tag_decide_bg. */
+s32 func_80875AB8_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo* tag) {
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875AD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875B60_jp.s")
+/* GameCube mTG_select_tag_decide_collect. */
+s32 func_80875B60_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo* tag) {
+    submenu->unk_2C->tag->itemNameWaitTime = 0;
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875B88_jp.s")
 
@@ -378,7 +480,15 @@ void func_80873700_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80876D90_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80877290_jp.s")
+/* GameCube mTG_get_special_color; native menu selection. */
+s32 func_80877290_jp(struct_8085E9B0_unk_10088* menu) {
+    if (menu->unk_00 == 19) {
+        return 1;
+    } else if (menu->unk_00 == 20) {
+        return 2;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808772C8_jp.s")
 
