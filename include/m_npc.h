@@ -118,7 +118,7 @@ typedef struct Anmmem_c {
 
 typedef struct Animal_c { 
     /* 0x000 */ AnmPersonalID_c id;
-    /* 0x00C */ Anmmem_c memories[ANIMAL_MEMORY_NUM];  
+    /* 0x010 */ Anmmem_c memories[ANIMAL_MEMORY_NUM];
     /* 0x4E0 */ Anmhome_c homeInfo;
     /* 0x4E5 */ char catchphrase[ANIMAL_CATCHPHRASE_LEN];
     /* 0x4E9 */ char unk4E9[0x3];

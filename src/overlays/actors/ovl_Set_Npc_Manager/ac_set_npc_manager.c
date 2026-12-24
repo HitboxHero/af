@@ -42,10 +42,7 @@
 extern void aSNMgr_init_winfo_p(NpcWalkInfo**, NpcWalkInfo*, Animal_c*, s32);
 extern void aSNMgr_renewal_set_scope(f32[2][2], s32*);
 extern void aSNMgr_renewal_guest_scope(f32[2][2], f32[2][2]);
-extern s32 func_80081EEC_jp(void);
-extern s32 func_80081EA0_jp(s32);
-extern void func_80082450_jp(u8*, s32);
-extern void func_800828AC_jp(u8*, s32);
+
 extern void aSNMgr_get_event_name(u16*, NpcPlacementEvent*, s32);
 extern s32 mFI_GetBlockNum(s32,s32);
 
@@ -195,10 +192,10 @@ s32 aSNMgr_set_event_info(NpcPlacementEvent* event) {
     s32 result = FALSE;
     s32 i;
     if (event->type == 0x46) {
-        type = func_80081EEC_jp();
+        type = mEvMN_GetEventTypeMap();
         if (type != -1) {
             event->type = type;
-            event->mapIndex = func_80081EA0_jp(type);
+            event->mapIndex = mEvMN_GetMapIdx(type);
             if (event->mapIndex != -1) {
                 event->animalIndices = mEv_get_save_area(type, 0xF);
                 if (event->animalIndices == NULL) {
@@ -206,9 +203,9 @@ s32 aSNMgr_set_event_info(NpcPlacementEvent* event) {
                     for (i = 0; i < NPCW_MAX; i++) {
                         event->animalIndices[i] = 0xFF;
                     }
-                    func_80082450_jp(event->animalIndices, type);
+                    mEvMN_GetNpcJointEv(event->animalIndices, type);
                 } else {
-                    func_800828AC_jp(event->animalIndices, type);
+                    mEvMN_SetNpcJointEv(event->animalIndices, type);
                 }
                 result = TRUE;
             }

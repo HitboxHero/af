@@ -2,6 +2,7 @@
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_event.h"
+#include "6A5B00.h"
 #include "m_field_info.h"
 #include "m_police_box.h"
 #include "m_malloc.h"
@@ -349,7 +350,7 @@ s32 func_8095DA20_jp(Event_Manager* manager UNUSED, EventManagerControl* control
 
 EventManagerPlace* func_8095DAD4_jp(Event_Manager* manager, EventManagerControl* control, s32 mapType, u32 blockKind, u8 id) {
     extern EventManagerPlace* func_80080C68_jp(s32, u8);
-    extern s32 func_800820B0_jp(u16*, s32*, s32*, s32, s32);
+
     EventManagerPlace placeData;
     EventManagerPlace* place;
 
@@ -383,7 +384,7 @@ EventManagerPlace* func_8095DAD4_jp(Event_Manager* manager, EventManagerControl*
                 }
                 break;
         }
-        if (!func_800820B0_jp(&placeData.actorName, &placeData.unit.coord1, &placeData.unit.coord0,
+        if (!mEvMN_GetEventSetUtInBlock(&placeData.actorName, &placeData.unit.coord1, &placeData.unit.coord0,
                              control->type, mapType)) {
             mEv_set_status(control->type, 0x20);
             return NULL;
@@ -400,7 +401,7 @@ EventManagerPlace* func_8095DAD4_jp(Event_Manager* manager, EventManagerControl*
 
 EventManagerPlace* func_8095DC64_jp(Event_Manager* manager, EventManagerControl* control, s32 mapType, u32 blockKind, u8 id) {
     extern EventManagerPlace* func_80080C68_jp(s32, u8);
-    extern s32 func_800820B0_jp(u16*, s32*, s32*, s32, s32);
+
     EventManagerPlace placeData;
     EventManagerPlace* place;
 
@@ -425,7 +426,7 @@ EventManagerPlace* func_8095DC64_jp(Event_Manager* manager, EventManagerControl*
                 }
                 break;
         }
-        if (!func_800820B0_jp(&placeData.actorName, &placeData.unit.coord1, &placeData.unit.coord0,
+        if (!mEvMN_GetEventSetUtInBlock(&placeData.actorName, &placeData.unit.coord1, &placeData.unit.coord0,
                              control->type, mapType)) {
             mEv_set_status(control->type, 0x20);
             return NULL;
@@ -558,10 +559,10 @@ s32 func_8095E534_jp(s32 bx, s32 bz, s32 ux, s32 uz) {
 }
 
 s32 func_8095E5B4_jp(s32 bx, s32 bz, s32 ux, s32 uz) {
-    extern s32 func_80082E40_jp(s32, s32);
+
     extern s32 func_8095E534_jp(s32, s32, s32, s32);
 
-    if (func_80082E40_jp(ux, uz)) {
+    if (mEvMN_CheckLapPlayer(ux, uz)) {
         return TRUE;
     }
     if (func_8095E534_jp(bx, bz, ux, uz)) {
