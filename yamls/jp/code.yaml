@@ -16,7 +16,7 @@
       - [0x67D890, asm, code/67D890]
       - [0x67E840, c, code/m_bgm]
       - [0x683020, pad] #extra alignment
-      - [0x683030, asm, code/683030]
+      - [0x683030, c, code/683030]
       - [0x688CE0, c, code/m_choice_main]
       - [0x68AAF0, c, code/m_clip]
       - [0x68AB30, c, code/m_cockroach]
@@ -229,7 +229,7 @@
       - [0x739EF0, .rodata, code/m_actor_shadow]
       - [0x739F20, rodata, code/739F20]
       - [0x739F70, .rodata, code/m_bgm]
-      - [0x739FA0, rodata, code/739FA0]
+      - [0x739FA0, .rodata, code/683030]
       - [0x73A080, .rodata, code/m_choice_main]
       - [0x73A0F0, .rodata, code/m_collision_bg]
       - [0x73A480, .rodata, code/m_collision_obj]
