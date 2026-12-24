@@ -230,14 +230,14 @@ void aPMAN_talk_check(Npc_Post_Man* post, Game_Play* game_play) {
 
 s32 aPMAN_check_delivery(s32 house) {
     extern s32 func_80094C10_jp(s32);
-    extern s32 func_800816C0_jp(s32);
+
     s32 deliveryFlags = common_data.save.mailRecipientFlags;
     s32 leafletFlags = common_data.save.leafletRecipientFlags;
     s32 eventFlags = common_data.save.eventMailFlags;
     s32 player = func_80094C10_jp(house);
     s32 ret = FALSE;
     if (player < PLAYER_NUM) {
-        if (!func_800816C0_jp(player)) {
+        if (!mEv_ArbeitPlayer(player)) {
             if (((deliveryFlags >> house) & 1) != 0 ||
                 ((leafletFlags >> house) & 1) == 0 ||
                 ((eventFlags >> house) & 1) == 0) {

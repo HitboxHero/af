@@ -20,14 +20,15 @@ typedef struct EventSaveInfo {
 } EventSaveInfo; // size = 0x9C
 
 typedef struct Event {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
+    /* 0x00 */ u8 day;
+    /* 0x01 */ u8 hour;
     /* 0x02 */ u8 unk_02;
     /* 0x03 */ u8 unk_03;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x04 */ u8 month;
+    /* 0x05 */ u8 unk_05;
+    /* 0x06 */ s16 changed_num;
+    /* 0x08 */ s32 block_z;
+    /* 0x0C */ s32 block_x;
 } Event; // size = 0x10
 
 // void func_8007D140_jp();
@@ -121,9 +122,11 @@ s32 mEv_set_status(s32,s32);
 void mEv_clear_status(s32, s16);
 // void func_8007FEBC_jp();
 s32 mEv_check_status(s32, s16);
-s32 mEv_check_status_edge(s32);
-// void func_8007FFC4_jp();
-// void func_80080000_jp();
+s32 mEv_check_status_edge(s16);
+void func_8007FFC4_jp(s32 event);
+#define mEv_set_keep func_8007FFC4_jp
+void func_80080000_jp(s32 event);
+#define mEv_clear_keep func_80080000_jp
 // void func_80080040_jp();
 u8* func_80080080_jp(s32 event, u8 id);
 // void func_80080200_jp();
@@ -138,22 +141,30 @@ u8* mEv_get_save_area(s32,s32);
 // void func_80080F0C_jp();
 // void func_8008114C_jp();
 // void func_80081360_jp();
-// void func_80081424_jp();
-// void func_80081434_jp();
+void func_80081424_jp(void);
+#define mEv_clear_rumor func_80081424_jp
+s32 func_80081434_jp(s32 type);
+#define mEv_spread_rumor func_80081434_jp
 // void func_80081460_jp();
 void func_800814B8_jp(s32 event, struct Actor* actor);
-// void func_800815F0_jp();
-// void func_800816C0_jp();
+s32 func_800815F0_jp(u32 player);
+#define mEv_LivePlayer func_800815F0_jp
+s32 func_800816C0_jp(u32 player);
+#define mEv_ArbeitPlayer func_800816C0_jp
 // void func_8008172C_jp();
-// void func_80081800_jp();
-// void func_8008180C_jp();
-// void func_80081818_jp();
+s32 func_80081800_jp(Event* event);
+#define mEv_GetMonth func_80081800_jp
+s32 func_8008180C_jp(Event* event);
+#define mEv_GetDay func_8008180C_jp
+s32 func_80081818_jp(Event* event);
+#define mEv_GetHour func_80081818_jp
 // void mEv_debug_print4f();
 // void mEv_sp_debug_print4f();
-// void func_80081B98_jp();
+s32 func_80081B98_jp(Event* event);
 // void func_80081BA4_jp();
 // void func_80081D24_jp();
-// void func_80081E38_jp();
-// void func_80081E48_jp();
+s32 func_80081E38_jp(void);
+#define mEv_someone_died func_80081E38_jp
+void func_80081E48_jp(s32 type);
 
 #endif

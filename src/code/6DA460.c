@@ -47,7 +47,6 @@ s32 func_800B6D80_jp(s32, PersonalID_c*, u16);
 void func_800B74E8_jp(struct Game_Play*);
 s32 func_80094C10_jp(s32);
 s32 func_8007ECD4_jp(void);
-s32 func_800816C0_jp(s32);
 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DA460/func_800B67C0_jp.s")
@@ -166,7 +165,7 @@ void func_800B706C_jp(s16* flags, Mail_c* leaflet, s32 houseNo) {
             *flags |= 1 << houseNo;
         } else {
             s32 playerNo = func_80094C10_jp(houseNo);
-            if (playerNo < PLAYER_NUM && func_800816C0_jp(playerNo) == FALSE) {
+            if (playerNo < PLAYER_NUM && mEv_ArbeitPlayer(playerNo) == FALSE) {
                 mMl_set_to_plname(leaflet, &house->ownerID);
                 if (func_800B6AC8_jp(houseNo, leaflet) == TRUE) {
                     *flags |= 1 << houseNo;

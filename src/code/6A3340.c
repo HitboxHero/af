@@ -1,9 +1,80 @@
 #include "global.h"
+#include "m_event.h"
+#include "m_common_data.h"
+#include "game.h"
+
+extern s32 D_80104F9C_jp;
+extern s32 D_80104FB4_jp;
+extern s32 D_8010500C_jp;
+extern s32 B_80139F70_jp[10];
+
+#define status_edge D_80104F9C_jp
+#define n_rumor D_8010500C_jp
+#define rumor_table B_80139F70_jp
+#define event_keep_flags ((u32*)common_data.unk_107B8) /* native event bitset begins at 0x107B8 */
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8007F6A0_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8007F764_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_init.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_init_force.s")
+extern s32 D_80104FB0_jp;
+extern void func_8007F6A0_jp(s32*, s32*);
+extern void func_8007E60C_jp(void);
+extern void func_8007D9C8_jp(void);
+extern void func_8007DBB0_jp(void);
+extern s32 func_8007E780_jp(s32);
+extern void func_8007ED70_jp(void);
+extern void func_8007F358_jp(Event*);
+extern void func_8007EF18_jp(Event*);
+extern void func_800806A0_jp(void);
+
+#define init_event func_8007F764_jp
+
+void init_event(Event* event, s32 mode) {
+    event->month = 99;
+    event->day = 99;
+    event->hour = 99;
+    event->unk_03 = 0;
+    event->unk_02 = 0;
+    event->changed_num = 0;
+    event->block_z = 0;
+    event->block_x = 0;
+    func_8007F6A0_jp(&event->block_x, &event->block_z);
+    D_80104FB0_jp = 0;
+    D_80104FB4_jp = 0;
+    func_8007E60C_jp();
+    if (mode != 0) {
+        func_8007D9C8_jp();
+        func_8007DBB0_jp();
+        if (func_8007E780_jp(0)) {
+            common_data.save.unk_0EE40[1] = 1;
+        }
+        func_8007ED70_jp();
+        if (mEv_LivePlayer(common_data.playerNumber)) {
+            func_8007F358_jp(event);
+            event->month = common_data.time.rtcTime.month;
+            event->day = common_data.time.rtcTime.day;
+            event->hour = common_data.time.rtcTime.hour;
+            func_8007EF18_jp(event);
+            func_800806A0_jp();
+        }
+    }
+}
+extern s32 func_8007F318_jp(void);
+void mEv_init(Event* event) {
+    s32 mode = 0;
+    if (!mEv_CheckTitleDemo()) {
+        if (func_8007F318_jp()) {
+            mode = 1;
+        }
+    }
+    init_event(event, mode);
+}
+void mEv_init_force(void* event) {
+    s32 mode = 0;
+    if (!mEv_CheckTitleDemo()) {
+        mode = 2;
+    }
+    init_event(event, mode);
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_2nd_init.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8007F950_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_run.s")
@@ -15,9 +86,20 @@
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_clear_status.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8007FEBC_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_check_status.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_check_status_edge.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8007FFC4_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80080000_jp.s")
+s32 mEv_check_status_edge(s16 status) {
+    /* The original uses OR, not AND. Preserve its behavior here. */
+    return (status_edge | status) ? TRUE : FALSE;
+}
+void mEv_set_keep(s32 event) {
+    u32 flags = event_keep_flags[event >> 5];
+    flags |= 1U << (event & 31);
+    event_keep_flags[event >> 5] = flags;
+}
+void mEv_clear_keep(s32 event) {
+    u32 flags = event_keep_flags[event >> 5];
+    flags &= ~(1U << (event & 31));
+    event_keep_flags[event >> 5] = flags;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80080040_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80080080_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80080200_jp.s")
@@ -32,20 +114,61 @@
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80080F0C_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8008114C_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081360_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081424_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081434_jp.s")
+void mEv_clear_rumor(void) {
+    n_rumor = 0;
+}
+s32 mEv_spread_rumor(s32 type) {
+    rumor_table[n_rumor++] = type;
+    return n_rumor;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081460_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_800814B8_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_800815F0_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_800816C0_jp.s")
+s32 mEv_LivePlayer(u32 player) {
+    if (mEv_CheckTitleDemo()) {
+        return FALSE;
+    }
+    if (common_data.unk_10A68 != 0) {
+        return FALSE;
+    }
+    if (player < 4) {
+        if (func_8007D318_jp(0x20000016 + player) == TRUE || func_8007D318_jp(0x20000006 + player) == TRUE) {
+            return FALSE;
+        }
+    } else if (player < 5) {
+        if (func_8007D318_jp(0x20000016 + player) == TRUE) {
+            return FALSE;
+        }
+    } else {
+        return FALSE;
+    }
+    return TRUE;
+}
+s32 mEv_ArbeitPlayer(u32 player) {
+    if (player < 4 && (func_8007D318_jp(0x20000002 + player) == TRUE || func_8007D318_jp(0x2000000A + player) == TRUE)) {
+        return TRUE;
+    }
+    return FALSE;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8008172C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081800_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8008180C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081818_jp.s")
+s32 mEv_GetMonth(Event* event) {
+    return event->month;
+}
+s32 mEv_GetDay(Event* event) {
+    return event->day;
+}
+s32 mEv_GetHour(Event* event) {
+    return event->hour;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_debug_print4f.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_sp_debug_print4f.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081B98_jp.s")
+s32 func_80081B98_jp(Event* event) {
+    return event->changed_num;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081BA4_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081D24_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081E38_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081E48_jp.s")
+s32 mEv_someone_died(void) {
+    return D_80104FB4_jp;
+}
+void func_80081E48_jp(s32 type) {
+    *(s32*)(common_data.save.unk_0EE40 + 0x10C) = type;
+}
