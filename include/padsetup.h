@@ -3,6 +3,6 @@
 
 #include "ultra64.h"
 
-// void PadSetup_Init();
+s32 PadSetup_Init(OSMesgQueue* mq, u8* outMask, OSContStatus* status);
 
 #endif

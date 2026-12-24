@@ -1,3 +1,4 @@
+#include "padmgr.h"
 #include "ac_npc_p_sel2.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -50,7 +51,6 @@ void aNPS2_actor_init(Actor* thisx, Game_Play* game_play) {
 
 void func_809BE948_jp(Actor* actor, Game_Play* play) {
     extern s32 func_809BF690_jp(Npc_P_Sel2*, Game_Play*);
-    extern s32 func_800D6AD4_jp(s32);
     Npc_P_Sel2* self = (Npc_P_Sel2*)actor;
 
     common_data.clip.unk_040->unk_D0(actor, play);
