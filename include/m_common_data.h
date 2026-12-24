@@ -222,7 +222,11 @@ typedef struct CommonData {
     /* 0x10A80 */ UNK_TYPE1 unk_10A80[0x2];
     /* 0x10A82 */ s16 unk_10A82;
     /* 0x10A84 */ lbRTC_time_c newlySetTime;
-    /* 0x10A8C */ UNK_TYPE1 unk_10A8C[0x18];
+    /* 0x10A8C */ UNK_TYPE1 unk_10A8C[0x8];
+    /* 0x10A94 */ s16 balloonState;
+    /* 0x10A96 */ s16 balloonLastSpawnMinute;
+    /* 0x10A98 */ f32 balloonSpawnPercent;
+    /* 0x10A9C */ UNK_TYPE1 unk_10A9C[8];
     /* 0x10AA4 */ s32 shop_status;
     /* 0x10AA8 */ u8 unk_10AA8[8];
     /* 0x10AB0 */ u8 unk_10AB0; // named "pad_connected" in AC GCN decomp
