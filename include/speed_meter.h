@@ -8,7 +8,9 @@ struct Game;
 struct GraphicsContext;
 
 typedef struct struct_80145020_jp {
-    /* 0x00 */ UNK_TYPE1 unk_00[0x20];
+    /* 0x00 */ UNK_TYPE1 unk_00[0x18];
+    /* 0x18 */ s32 x;
+    /* 0x1C */ s32 y;
 } struct_80145020_jp; // size <= 0x20
 
 // void func_800D88A0_jp();

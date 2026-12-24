@@ -2,6 +2,7 @@
 #include "m_event.h"
 #include "m_common_data.h"
 #include "game.h"
+#include "libu64/gfxprint.h"
 
 extern s32 D_80104F9C_jp;
 extern s32 D_80104FB4_jp;
@@ -159,7 +160,44 @@ s32 mEv_GetDay(Event* event) {
 s32 mEv_GetHour(Event* event) {
     return event->hour;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_debug_print4f.s")
+typedef struct EventToday {
+    s32 type;
+    u32 active_hours;
+    u16 begin_date;
+    u16 end_date;
+    s16 status;
+    u16 unk_0E;
+} EventToday;
+
+extern EventToday B_80139F98_jp[16];
+extern const char RO_STR_80116AAC_jp[];
+extern const char RO_STR_80116AB0_jp[];
+
+void mEv_debug_print4f(gfxprint* print) {
+    s32 i;
+    s32 event_idx = 0;
+    for (i = 0; i < 16; i++) {
+        EventToday* ev = &B_80139F98_jp[i];
+        if (ev->type != -1 && mEv_check_status(ev->type, 1)) {
+            gfxprint_color(print, 245, 200, 170, 255);
+            gfxprint_locate8x8(print, 3 + event_idx * 3, 5);
+            gfxprint_printf(print, RO_STR_80116AAC_jp, ev->type);
+            event_idx++;
+            if (event_idx >= 9) {
+                if (mEv_check_status(ev->type, 0x20) == FALSE) {
+                    gfxprint_color(print, 245, 150, 120, 255);
+                } else if (mEv_check_status(ev->type, 0x10)) {
+                    gfxprint_color(print, 180, 150, 160, 255);
+                } else {
+                    gfxprint_color(print, 140, 120, 120, 255);
+                }
+                gfxprint_locate8x8(print, 9 + event_idx * 3, 5);
+                gfxprint_printf(print, RO_STR_80116AB0_jp);
+                break;
+            }
+        }
+    }
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_sp_debug_print4f.s")
 s32 func_80081B98_jp(Event* event) {
     return event->changed_num;
