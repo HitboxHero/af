@@ -1,8 +1,55 @@
 #include "global.h"
+#include "m_inventory_ovl.h"
+#include "m_submenu.h"
+#include "m_bgm.h"
+#include "audio.h"
+#include "sys_matrix.h"
+#include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
+#include "overlays/submenu/hand_ovl/m_hand_ovl.h"
+#include "overlays/submenu/tag_ovl/m_tag_ovl.h"
+
+extern u16 tol_hata_e_pal[];
+extern Gfx D_6003420[];
+
+typedef char Inventory_item_matrix_offset[(offsetof(InventoryOverlay, itemMtx) == 0x2E8) ? 1 : -1];
+typedef char Inventory_render_offset[(offsetof(InventoryOverlay, render) == 0x368) ? 1 : -1];
+typedef char Inventory_money_offset[(offsetof(InventoryOverlay, displayMoney) == 0x3BC) ? 1 : -1];
+void func_808808A0_jp(Submenu*, struct_8085E9B0_unk_10088*, Game_Play*);
+void func_8088068C_jp(Submenu*, struct_8085E9B0_unk_10088*, Game_Play*, s32);
+s32 func_80880444_jp(u8*, s32, u8);
+void func_80090E98_jp(Game_Play*, u8*, s32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, s32);
+
+typedef char Inventory_size_check[(sizeof(InventoryOverlay) == 0x5E0) ? 1 : -1];
+typedef char Inventory_item_keyframe_offset[(offsetof(InventoryOverlay, itemKeyframe) == 0x224) ? 1 : -1];
+typedef char Inventory_page_order_offset[(offsetof(InventoryOverlay, pageOrder) == 0x3EE) ? 1 : -1];
+typedef char Inventory_effects_offset[(offsetof(InventoryOverlay, effects) == 0x3F8) ? 1 : -1];
+typedef char Inventory_callback_offset[(offsetof(InventoryOverlay, setCollectItemNo) == 0x5D8) ? 1 : -1];
+typedef char Private_equipment_offset[(offsetof(PrivateInfo, equipment) == 0x3EC) ? 1 : -1];
+void func_8087F58C_jp(Submenu* submenu);
+void func_80880BB0_jp(Submenu* submenu, struct Game_Play* play);
+void func_80880AE4_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, struct Game_Play* play);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087D480_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087D51C_jp.s")
+/* GameCube mIV_get_player_item_anime_id; original N64 equipment IDs. */
+s16 func_8087D51C_jp(void) {
+    u16 item = common_data.privateInfo->equipment;
+    s16 result;
+    if (item == 0x2200) {
+        result = 1;
+    } else if (item == 0x2201) {
+        result = 0;
+    } else if (item == 0x2203) {
+        result = 3;
+    } else if (item >= 0x2204 && item < 0x2224) {
+        result = 2;
+    } else if (item == 0x2202) {
+        result = 4;
+    } else {
+        result = 5;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087D5A4_jp.s")
 
@@ -14,17 +61,44 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087DF20_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E098_jp.s")
+/* Native item skeleton rendering and graphics arena allocation. */
+void func_8087E098_jp(Submenu* submenu, Game_Play* play) {
+    SkeletonInfoR* keyframe = &submenu->unk_2C->inventory->itemKeyframe;
+    Mtx* mtx = GRAPH_ALLOC_NO_ALIGN(play->state.gfxCtx, keyframe->skeleton->unk01 * sizeof(Mtx));
+    if (mtx != NULL) {
+        cKF_Si3_draw_R_SV(play, keyframe, mtx, NULL, NULL, NULL);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E108_jp.s")
+void func_8087E108_jp(Submenu* submenu, Game_Play* play) {
+    GraphicsContext* gfxCtx = play->state.gfxCtx;
+    gSPDisplayList(gfxCtx->polyOpa.p++, tol_hata_e_pal);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E138_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E2AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E450_jp.s")
+void func_8087E450_jp(Submenu* submenu, Game_Play* play) {
+    GraphicsContext* gfxCtx = play->state.gfxCtx;
+    gSPDisplayList(gfxCtx->polyOpa.p++, D_6003420);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E480_jp.s")
+/* GameCube mIV_pl_shape_after_draw; native joint indices. */
+s32 func_8087E480_jp(Game_Play* play, SkeletonInfoR* skeleton, s32 joint, Gfx** dlist,
+                   u8* bufferFlag, void* arg, s_xyz* rotation, xyz_t* translation) {
+    Submenu* submenu = arg;
+    if (joint == 20) {
+        if (submenu->unk_2C->unk_10000.playerItemAnimeIdx != 5) {
+            Matrix_get(&submenu->unk_2C->inventory->itemMtx);
+        }
+    } else if (joint == 16) {
+        if (submenu->unk_2C->unk_10000.playerMainAnimeIdx == 3) {
+            Matrix_get(&submenu->unk_2C->inventory->foodMtx);
+        }
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E518_jp.s")
 
@@ -38,15 +112,47 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087EF28_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087F08C_jp.s")
+/* GameCube mIV_move_Move */
+void func_8087F08C_jp(Submenu* submenu, struct_mSM_move_Move_arg1* menu) {
+    submenu->unk_2C->moveMove(submenu, menu);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087F0BC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087F3DC_jp.s")
+/* GameCube mIV_move_Wait; N64 has no special pattern editor branch. */
+void func_8087F3DC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    struct_8085E9B0_unk_10088* next = &submenu->unk_2C->unk_10088[menu->unk_14];
+    if (next->procStatus == 0 && next->nextProc == 4) {
+        submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 3);
+        submenu->unk_2C->tag->initItemWindow(submenu);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087F478_jp.s")
+/* GameCube mIV_move_Obey; original inventory/mailing transitions. */
+void func_8087F478_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    struct_8085E9B0_unk_10088* next = &submenu->unk_2C->unk_10088[menu->unk_14];
+    if (next->procStatus == 0) {
+        if (next->nextProc == 4) {
+            s32 dir;
+            if (menu->unk_38 == 14) {
+                dir = 2;
+                sAdo_SysTrgStart(0x31);
+            } else {
+                dir = 0;
+            }
+            submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, dir);
+        } else {
+            menu->unk_18 = next->unk_18;
+            menu->unk_1C = next->unk_1C;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087F544_jp.s")
+/* GameCube mIV_move_End */
+void func_8087F544_jp(Submenu* submenu, struct_mSM_return_func_arg1* menu) {
+    mBGMPsComp_pause(5);
+    submenu->unk_2C->moveEnd(submenu, menu);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087F58C_jp.s")
 
@@ -60,26 +166,87 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_808802A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_80880444_jp.s")
+/* Native fixed-width label terminator search. */
+s32 func_80880444_jp(u8* str, s32 length, u8 end) {
+    s32 remaining;
+    for (remaining = length; remaining != 0; remaining--, str++) {
+        if (*str == end) {
+            return length - remaining;
+        }
+    }
+    return length;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_80880510_jp.s")
+/* Native fixed-width centered label text drawing. */
+void func_80880510_jp(Game_Play* play, u8* str, s32 length, f32 x, f32 y, f32 scaleX, f32 scaleY) {
+    s32 len = func_80880444_jp(str, length, 0xCD);
+    x += 12.0f * (length - len) * 0.5f * scaleX;
+    func_80090E98_jp(play, str, len, x, y, 255, 255, 255, 255, 0, 0, scaleX, scaleY, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_808805DC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_80880610_jp.s")
+/* GameCube mIV_up_page_draw_check; N64 half-rate transition timer. */
+s32 func_80880610_jp(Submenu* submenu, s32 page) {
+    InventoryOverlay* inv = submenu->unk_2C->inventory;
+    if (inv->pageMoveTimer > 10) {
+        if (inv->nextPageId == page || inv->pageOrder[0] == page) {
+            return TRUE;
+        }
+    } else if (inv->pageMoveTimer != 0) {
+        if (inv->pageOrder[2] != page) {
+            return TRUE;
+        }
+    } else if (inv->pageOrder[0] == page) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8088068C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_808808A0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_80880AE4_jp.s")
+/* GameCube mIV_set_dl */
+void func_80880AE4_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, Game_Play* play) {
+    InventoryOverlay* inv = submenu->unk_2C->inventory;
+    u8* page = &inv->pageOrder[2];
+    s32 i;
+    for (i = 2; i >= 0; i--, page--) {
+        if (*page == 1) {
+            func_808808A0_jp(submenu, menu, play);
+        } else {
+            func_8088068C_jp(submenu, menu, play, *page);
+        }
+    }
+    submenu->unk_2C->unk_10670.unk_14(submenu, play, TRUE);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_80880BB0_jp.s")
+/* GameCube mIV_inventory_ovl_draw */
+void func_80880BB0_jp(Submenu* submenu, Game_Play* play) {
+    struct_8085E9B0_unk_10088* menu = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_1];
+    menu->unk_10(submenu, play);
+    func_80880AE4_jp(submenu, menu, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/mIV_inventory_ovl_set_proc.s")
+void mIV_inventory_ovl_set_proc(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+
+    overlay->unk_10670.unk_00 = func_8087F58C_jp;
+    overlay->unk_10670.unk_04 = func_80880BB0_jp;
+    if (overlay->hand != NULL && overlay->unk_10088[SUBMENU_PROGRAM_1].nextProc != 4) {
+        submenu->unk_2C->hand->setHand(submenu);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_80880C84_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/mIV_inventory_ovl_construct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/mIV_inventory_ovl_destruct.s")
+void mIV_inventory_ovl_destruct(Submenu* submenu) {
+    InventoryOverlay* inv = submenu->unk_2C->inventory;
+    cKF_SkeletonInfo_R_dt(&inv->playerMainKeyframe);
+    cKF_SkeletonInfo_R_dt(&inv->playerComKeyframe);
+    cKF_SkeletonInfo_R_dt(&inv->itemKeyframe);
+    submenu->unk_2C->inventory = NULL;
+}

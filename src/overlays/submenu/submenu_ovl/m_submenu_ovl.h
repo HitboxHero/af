@@ -73,7 +73,13 @@ typedef struct struct_8085E9B0_unk_10000 {
     /* 0x10008 */ void* unk_08;
     /* 0x1000C */ void* tagBank;
     /* 0x10010 */ void* handBank;
-    /* 0x10014 */ UNK_TYPE1 unk_14[0x4C];
+    /* 0x10014 */ s16 playerMainAnimeIdx;
+    /* 0x10016 */ s16 playerItemAnimeIdx;
+    /* 0x10018 */ s16 changePlayerMainAnimeIdx;
+    /* 0x1001A */ s16 playerAnimeTimer;
+    /* 0x1001C */ s16 unk_1C;
+    /* 0x1001E */ u8 unk_1E[2];
+    /* 0x10020 */ u8 unk_20[0x40];
     /* 0x10060 */ void* haniwaPortraitBank;
     /* 0x10064 */ UNK_TYPE4 unk_64;
     /* 0x10068 */ SubmenuProgramOverlay* unk_68[UNK_SIZE];
@@ -106,7 +112,7 @@ typedef struct struct_8085E9B0_unk_10670 {
     /* 0x08 */ UNK_FUN_PTR unk_08;
     /* 0x0C */ UNK_FUN_PTR unk_0C;
     /* 0x10 */ UNK_FUN_PTR unk_10;
-    /* 0x14 */ UNK_FUN_PTR unk_14;
+    /* 0x14 */ void (*unk_14)(struct Submenu*, struct Game_Play*, s32);
     /* 0x18 */ UNK_TYPE1 unk_18[0x4];
     /* 0x1C */ UNK_TYPE4 unk_1C;
     /* 0x20 */ UNK_TYPE4 unk_20;
@@ -149,7 +155,7 @@ typedef struct struct_8085E9B0 {
     /* 0x106D0 */ struct TagOverlay* tag;
     /* 0x106D4 */ struct HandOverlay* hand;
     /* 0x106D8 */ struct HaniwaPortraitOverlay* haniwaPortrait;
-    /* 0x106DC */ void* inventory;
+    /* 0x106DC */ struct InventoryOverlay* inventory;
     /* 0x106E0 */ struct Editor* editor;
     /* 0x106E4 */ struct BoardOverlay* board;
     /* 0x106E8 */ void* addressOverlay;
