@@ -26,6 +26,10 @@ void aDOU_actor_draw(Actor* thisx, Game_Play* game_play);
 extern BaseSkeletonR* D_80AA6EE0_jp[];
 extern xyz_t D_80AA6EE8_jp[], D_FLT_80AA6F18_jp[];
 #ifndef CC_CHECK
+typedef char house_flags_size[(sizeof(HomeBitfield) == 2) ? 1 : -1];
+typedef char house_flags_offset[(offsetof(mHm_hs_c, unk_022) == 0x22) ? 1 : -1];
+typedef char house_next_offset[(offsetof(mHm_hs_c, unk_024) == 0x24) ? 1 : -1];
+typedef char house_native_size[(sizeof(mHm_hs_c) == 0xB48) ? 1 : -1];
 typedef char douzou_size[(sizeof(Douzou) == 0x2D8) ? 1 : -1];
 typedef char douzou_skeleton_offset[(offsetof(Douzou, keyframe) == 0x178) ? 1 : -1];
 typedef char douzou_joints_offset[(offsetof(Douzou, joints) == 0x1EC) ? 1 : -1];
@@ -105,7 +109,9 @@ s32 func_80AA5C30_jp(s32 houseNo) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA5D54_jp.s")
+u32 func_80AA5D54_jp(s32 houseNo) {
+    return common_data.save.homes[houseNo].unk_022.statueType;
+}
 
 // Select the statue model using the resident sex and face.
 s32 func_80AA5D94_jp(s32 houseNo) {

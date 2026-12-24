@@ -60,7 +60,8 @@ typedef struct HomeBitfield {
     /* 0x00 */ u16 unk_22_0 : 2;
     /* 0x00 */ u16 unk_22_2 : 2;
     /* 0x00 */ u16 unk_22_4 : 1;
-    /* 0x00 */ u16 unk_22_5 : 3;
+    /* 0x00 */ u16 statueType : 2;
+    /* 0x00 */ u16 unk_22_7 : 1;
 } HomeBitfield;
 
 // Original name, taken from m_flashrom
