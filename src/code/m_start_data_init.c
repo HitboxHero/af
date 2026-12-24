@@ -415,7 +415,7 @@ void mSDI_StartInitAfter(Game* game, s32 renewalReserveFlag, s32 mallocFlag) {
     decide_fish_location(&common_data.fish_location);
     mTRC_init(game_play);
     common_data.gokiShockedFlag = FALSE;
-    func_800A6548_jp();
+    mNtc_auto_nwrite_time_ct();
     mPr_SendMailFromMother();
     mNpc_Remail();
     mPr_SendForeingerAnimalMail(common_data.privateInfo);

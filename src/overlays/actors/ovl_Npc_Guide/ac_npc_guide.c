@@ -1,3 +1,4 @@
+#include "6C97F0.h"
 #include "ac_npc_guide.h"
 #include "m_lib.h"
 #include "m_scene.h"
@@ -21,7 +22,7 @@
 
 void func_800B7700_jp(void);
 void func_800C1F5C_jp(s32 value);
-void func_800A5BC4_jp(void);
+
 void func_8007D59C_jp(void);
 void func_8007D784_jp(void);
 void func_809AF868_jp(Npc_Guide* guide);
@@ -668,7 +669,7 @@ void func_809B0A44_jp(Npc_Guide* guide, Game_Play* play) {
     func_800968C0_jp();
     func_800B7700_jp();
     func_800C1F5C_jp(0);
-    func_800A5BC4_jp();
+    mNtc_SetInitData();
     mPr_SetNowPrivateCloth();
     func_8007D59C_jp();
     func_8007D784_jp();
