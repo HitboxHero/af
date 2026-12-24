@@ -485,7 +485,7 @@ void aBALL_process_ground(Ball* this, Game_Play* game_play) {
 
                 if (zSpeed < 1.0f) {
                     this->unk_208 |= BALL_208_FLAG_2;
-                    this->collider.attribute.dim.unk_2 = 0x14;
+                    this->collider.attribute.dim.height = 0x14;
                     this->collider.attribute.dim.radius = 0x12;
                     this->actor.colStatus.mass = 0xFE;
                     this->actor.speed = 0.0f;
@@ -705,7 +705,7 @@ void aBALL_status_check(Ball* this, Game_Play* game_play) {
             this->actor.speed = 2.0f;
             this->actor.velocity.y = 4.5f;
             if (this->unk_208 & BALL_208_FLAG_2) {
-                this->collider.attribute.dim.unk_2 = 0x1E;
+                this->collider.attribute.dim.height = 0x1E;
                 this->collider.attribute.dim.radius = 0xD;
                 this->unk_208 &= ~BALL_208_FLAG_2;
                 this->actor.colStatus.mass = 0x64;
@@ -731,7 +731,7 @@ void aBALL_status_check(Ball* this, Game_Play* game_play) {
             if (common_data.clip.unk_0A8 != NULL) {
                 common_data.clip.unk_0A8->unk_0C(&this->actor.world.pos, 20.0f, 0);
             }
-            this->collider.attribute.dim.unk_2 = 0xA;
+            this->collider.attribute.dim.height = 0xA;
             common_data.clip.unk_090->unk_00(0x3A, this->actor.world.pos, 1, 0, &game_play->state, this->actor.fgName, 1, 0);
 
             for (i = 2; i < 6; i++) {

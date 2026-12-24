@@ -3,6 +3,13 @@
 #include "m_lib.h"
 #include "libc/math.h"
 
+/* Original native collision structure layouts. */
+typedef char SphereSizeCheck[(sizeof(Sphere) == 0x8) ? 1 : -1];
+typedef char PipeHeightCheck[(offsetof(Pipe, height) == 2) ? 1 : -1];
+typedef char PipePositionCheck[(offsetof(Pipe, pos) == 6) ? 1 : -1];
+typedef char TriangleNormalCheck[(offsetof(Triangle3, normal) == 0x24) ? 1 : -1];
+typedef char TriangleOriginCheck[(offsetof(Triangle3, originDistance) == 0x30) ? 1 : -1];
+
 /* IDO double-precision square root, as used by the native vector length. */
 extern double sqrt(double x);
 #pragma intrinsic(sqrt)
@@ -56,7 +63,19 @@ f32 Math3d_normalizeXyz_t(xyz_t* a) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DA148_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/Math3D_lineVsPosSuisenCross.s")
+// Project onto the line; native near-zero path copies pos but continues.
+void Math3D_lineVsPosSuisenCross(Math3DLine* line, xyz_t* pos, xyz_t* out) {
+    f32 length = func_800DAE5C_jp(&line->dir);
+    f32 t;
+    if (fabsf(length) < 0.008f) {
+        xyz_t_move(out, pos);
+    }
+    t = ((pos->x - line->pos.x) * line->dir.x + (pos->y - line->pos.y) * line->dir.y +
+         (pos->z - line->pos.z) * line->dir.z) / length;
+    out->x = line->dir.x * t + line->pos.x;
+    out->y = line->dir.y * t + line->pos.y;
+    out->z = line->dir.z * t + line->pos.z;
+}
 
 // Solve the pair of plane equations for two coordinates.
 void func_800DA4E0_jp(
@@ -116,7 +135,23 @@ s32 M3D_getCos2(xyz_t* a, xyz_t* b, f32* cosAngle) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/M3D_getRefVec.s")
+void M3D_getRefVec(xyz_t* in, xyz_t* normal, xyz_t* out) {
+    f32 cosAngle;
+    xyz_t opposite;
+    xyz_t projected;
+
+    opposite.x = -1.0f * in->x;
+    opposite.y = -1.0f * in->y;
+    opposite.z = -1.0f * in->z;
+    cosAngle = M3D_getCos(&opposite, normal);
+    projected.x = normal->x * cosAngle;
+    projected.y = normal->y * cosAngle;
+    projected.z = normal->z * cosAngle;
+
+    out->x = (in->x + projected.x) * 2.0f + opposite.x;
+    out->y = (in->y + projected.y) * 2.0f + opposite.y;
+    out->z = (in->z + projected.z) * 2.0f + opposite.z;
+}
 
 s32 func_800DA9E4_jp(f32 minX, f32 maxX, f32 minY, f32 maxY, f32 x, f32 y) {
     if (minX <= x && x <= maxX && minY <= y && y <= maxY) {
@@ -374,7 +409,12 @@ s32 func_800DB368_jp(
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DBF5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DC0C8_jp.s")
+// Compute a vertical plane passing through pos with the given angle.
+void func_800DC0C8_jp(xyz_t* pos, s16 angle, f32* nox, f32* noz, f32* dst) {
+    *nox = sin_s(angle) * 32767.0f;
+    *noz = cos_s(angle) * 32767.0f;
+    *dst = -(*nox * pos->x + *noz * pos->z);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/Math3DPlane.s")
 
@@ -449,15 +489,72 @@ s32 func_800DC704_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 z, f32 x) {
     return func_800DC3A0_jp(v0, v1, v2, z, x, 300.0f, 1.0f, 0.6f);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DC754_jp.s")
+// Projected triangle intersection along the Y axis.
+s32 func_800DC754_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 nox, f32 noy, f32 noz, f32 dst, f32 z, f32 x, f32* out, f32 dist) {
+    if (fabsf(noy) < 0.008f) {
+        return 0;
+    }
+    if (func_800DC3A0_jp(v0, v1, v2, z, x, 300.0f, dist, noy)) {
+        *out = ((-nox * x) - (noz * z) - dst) / noy;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DC804_jp.s")
+// Projected triangle intersection along the Y axis.
+s32 func_800DC804_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 nox, f32 noy, f32 noz, f32 dst, f32 z, f32 x, f32* out, f32 dist) {
+    if (fabsf(noy) < 0.008f) {
+        return 0;
+    }
+    if (func_800DC3A0_jp(v0, v1, v2, z, x, 0.0f, dist, noy)) {
+        *out = ((-nox * x) - (noz * z) - dst) / noy;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DC8B0_jp.s")
+s32 func_800DC8B0_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 noy, f32 z, f32 x) {
+    if (fabsf(noy) < 0.008f) {
+        return 0;
+    }
+    if (func_800DC3A0_jp(v0, v1, v2, z, x, 300.0f, 1.0f, noy)) {
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DC92C_jp.s")
+// GameCube: Math3DTriangleCrossYLine_scope (native arguments and workspace).
+s32 func_800DC92C_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 nox, f32 noy, f32 noz, f32 dst, f32 z, f32 x, f32* out, f32 scopeY0, f32 scopeY1) {
+    f32 das, dbs;
+    xyz_t pos;
+    if (fabsf(noy) < 0.008f) {
+        return 0;
+    }
+    pos.x = x;
+    pos.y = scopeY0;
+    pos.z = z;
+    das = func_800DC268_jp(nox, noy, noz, dst, &pos);
+    pos.y = scopeY1;
+    dbs = func_800DC268_jp(nox, noy, noz, dst, &pos);
+    if ((das > 0.0f && dbs > 0.0f) || (das < 0.0f && dbs < 0.0f)) {
+        return 0;
+    }
+    if (func_800DC3A0_jp(v0, v1, v2, z, x, 300.0f, 1.0f, noy)) {
+        *out = ((-nox * x) - (noz * z) - dst) / noy;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DCAA0_jp.s")
+s32 func_800DCAA0_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, xyz_t* normal, f32 z, f32 x, f32 dist) {
+    if (fabsf(normal->y) < 0.008f) {
+        return 0;
+    }
+    if (func_800DC3A0_jp(v0, v1, v2, z, x, 0.0f, dist, normal->y)) {
+        return 1;
+    }
+    return 0;
+}
 
 // GameCube: Math3DTriangleCrossXCheck_general.
 s32 func_800DCB14_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 y, f32 z, f32 dt, f32 dist, f32 nox) {
@@ -503,13 +600,39 @@ s32 func_800DCE30_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 y, f32 z, f32 dt, f32 
     return func_800DCB14_jp(v0, v1, v2, y, z, dt, 1.0f, nox);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DCE78_jp.s")
+// Projected triangle intersection along the X axis.
+s32 func_800DCE78_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 nox, f32 noy, f32 noz, f32 dst, f32 y, f32 z, f32* out) {
+    if (fabsf(nox) < 0.008f) {
+        return 0;
+    }
+    if (func_800DCB14_jp(v0, v1, v2, y, z, 300.0f, 1.0f, nox)) {
+        *out = ((-noy * y) - (noz * z) - dst) / nox;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DCF2C_jp.s")
+s32 func_800DCF2C_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 nox, f32 y, f32 z) {
+    if (fabsf(nox) < 0.008f) {
+        return 0;
+    }
+    if (func_800DCB14_jp(v0, v1, v2, y, z, 300.0f, 1.0f, nox)) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DCFA8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD130_jp.s")
+s32 func_800DD130_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, xyz_t* normal, f32 y, f32 z, f32 dist) {
+    if (fabsf(normal->x) < 0.008f) {
+        return 0;
+    }
+    if (func_800DCB14_jp(v0, v1, v2, y, z, 0.0f, dist, normal->x)) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD1A4_jp.s")
 
@@ -518,21 +641,93 @@ s32 func_800DD4EC_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 x, f32 y, f32 dt, f32 
     return func_800DD1A4_jp(v0, v1, v2, x, y, dt, 1.0f, noz);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD534_jp.s")
+// Projected triangle intersection along the Z axis.
+s32 func_800DD534_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 nox, f32 noy, f32 noz, f32 dst, f32 x, f32 y, f32* out) {
+    if (fabsf(noz) < 0.008f) {
+        return 0;
+    }
+    if (func_800DD1A4_jp(v0, v1, v2, x, y, 300.0f, 1.0f, noz)) {
+        *out = ((-nox * x) - (noy * y) - dst) / noz;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD5E8_jp.s")
+s32 func_800DD5E8_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 noz, f32 x, f32 y) {
+    if (fabsf(noz) < 0.008f) {
+        return 0;
+    }
+    if (func_800DD1A4_jp(v0, v1, v2, x, y, 300.0f, 1.0f, noz)) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD664_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD7F0_jp.s")
+s32 func_800DD7F0_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, xyz_t* normal, f32 x, f32 y, f32 dist) {
+    if (fabsf(normal->z) < 0.008f) {
+        return 0;
+    }
+    if (func_800DD1A4_jp(v0, v1, v2, x, y, 0.0f, dist, normal->z)) {
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD864_jp.s")
+// Interpolate the segment at its signed plane-distance zero crossing.
+s32 func_800DD864_jp(f32 da, f32 db, xyz_t* a, xyz_t* b, xyz_t* out) {
+    f32 diff = da - db;
+    if (fabsf(diff) < 0.008f) {
+        *out = *b;
+        return 0;
+    }
+    if (da == 0.0f) {
+        *out = *a;
+    } else if (db == 0.0f) {
+        *out = *b;
+    } else {
+        Math3DInDivPos2(a, b, da / diff, out);
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD940_jp.s")
+// Intersect a directed segment with a plane.
+s32 func_800DD940_jp(f32 nox, f32 noy, f32 noz, f32 dst, xyz_t* a, xyz_t* b, xyz_t* out, s32 oneSided) {
+    f32 da = func_800DC268_jp(nox, noy, noz, dst, a);
+    f32 db = func_800DC268_jp(nox, noy, noz, dst, b);
+    if (da * db > 0.0f) {
+        *out = *b;
+        return 0;
+    }
+    if (oneSided && da < 0.0f && db > 0.0f) {
+        *out = *b;
+        return 0;
+    }
+    return func_800DD864_jp(da, db, a, b, out);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DDA48_jp.s")
+s32 func_800DDA48_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 nox, f32 noy, f32 noz, f32 dst,
+                       xyz_t* a, xyz_t* b, xyz_t* out, s32 oneSided) {
+    if (!func_800DD940_jp(nox, noy, noz, dst, a, b, out, oneSided)) {
+        return 0;
+    }
+    if ((nox == 0.0f || func_800DCF2C_jp(v0, v1, v2, nox, out->y, out->z)) &&
+        (noy == 0.0f || func_800DC8B0_jp(v0, v1, v2, noy, out->z, out->x)) &&
+        (noz == 0.0f || func_800DD5E8_jp(v0, v1, v2, noz, out->x, out->y))) {
+        return 1;
+    }
+    *out = *b;
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DDBAC_jp.s")
+// Initialize three vertices and their plane.
+void func_800DDBAC_jp(Triangle3* tri, xyz_t* a, xyz_t* b, xyz_t* c) {
+    tri->triangle.vertices[0] = *a;
+    tri->triangle.vertices[1] = *b;
+    tri->triangle.vertices[2] = *c;
+    Math3DPlane(a, b, c, &tri->normal.x, &tri->normal.y, &tri->normal.z, &tri->originDistance);
+}
 
 // GameCube: Math3D_sphereCollisionPoint.
 s32 func_800DDC5C_jp(Sphere* sphere, xyz_t* pos) {
@@ -550,7 +745,18 @@ s32 func_800DDC5C_jp(Sphere* sphere, xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/Math3D_sphereCrossTriangle3_cp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DE55C_jp.s")
+// GameCube: Math3D_pipeVsPos. Native cylinder excludes the caps and curved boundary.
+s32 func_800DE55C_jp(Pipe* pipe, xyz_t* pos) {
+    f32 dx = (f32)pipe->pos.x - pos->x;
+    f32 dz = (f32)pipe->pos.z - pos->z;
+    f32 bottom = (f32)pipe->pos.y + (f32)pipe->yShift;
+    f32 top = (f32)pipe->height + bottom;
+    f32 radius = pipe->radius;
+    if (dx * dx + dz * dz < radius * radius && bottom < pos->y && pos->y < top) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DE618_jp.s")
 
@@ -600,11 +806,38 @@ s32 Math3D_pipeVsPipe_cl(Pipe* a, Pipe* b, f32* overlap) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DF924_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DFCA4_jp.s")
+// Test a point against the sphere's projected XZ disk.
+s32 func_800DFCA4_jp(Sphere* sphere, f32 x, f32 z) {
+    f32 dx = (f32)sphere->center.x - x;
+    f32 dz = (f32)sphere->center.z - z;
+    f32 radius = sphere->radius;
+    if (dx * dx + dz * dz <= radius * radius) {
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DFD10_jp.s")
+// Test a point against the sphere's projected XY disk.
+s32 func_800DFD10_jp(Sphere* sphere, f32 x, f32 y) {
+    f32 dx = (f32)sphere->center.x - x;
+    f32 dy = (f32)sphere->center.y - y;
+    f32 radius = sphere->radius;
+    if (dx * dx + dy * dy <= radius * radius) {
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DFD7C_jp.s")
+// Test a point against the sphere's projected YZ disk.
+s32 func_800DFD7C_jp(Sphere* sphere, f32 y, f32 z) {
+    f32 dy = (f32)sphere->center.y - y;
+    f32 dz = (f32)sphere->center.z - z;
+    f32 radius = sphere->radius;
+    if (dy * dy + dz * dz <= radius * radius) {
+        return 1;
+    }
+    return 0;
+}
 
 void sMath_RotateY(xyz_t* pos, f32 rad) {
     xyz_t p;

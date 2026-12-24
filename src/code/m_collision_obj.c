@@ -18,14 +18,14 @@ typedef void (*CollisionVsFunc)(struct Game_Play*, CollisionCheck*, ClObj*, ClOb
 typedef s32 (*ClearFunc)(struct Game_Play*, ClObj*);
 
 void CollisionCheck_workTrisElemCenter(ClObjTrisElem* arg0, xyz_t* arg1) {
-    arg1->x = (arg0->attr.unk_00.unk_00.vertices[0].x + arg0->attr.unk_00.unk_00.vertices[1].x +
-               arg0->attr.unk_00.unk_00.vertices[2].x) *
+    arg1->x = (arg0->attr.unk_00.triangle.vertices[0].x + arg0->attr.unk_00.triangle.vertices[1].x +
+               arg0->attr.unk_00.triangle.vertices[2].x) *
               (1.0f / 3.0f);
-    arg1->y = (arg0->attr.unk_00.unk_00.vertices[0].y + arg0->attr.unk_00.unk_00.vertices[1].y +
-               arg0->attr.unk_00.unk_00.vertices[2].y) *
+    arg1->y = (arg0->attr.unk_00.triangle.vertices[0].y + arg0->attr.unk_00.triangle.vertices[1].y +
+               arg0->attr.unk_00.triangle.vertices[2].y) *
               (1.0f / 3.0f);
-    arg1->z = (arg0->attr.unk_00.unk_00.vertices[0].z + arg0->attr.unk_00.unk_00.vertices[1].z +
-               arg0->attr.unk_00.unk_00.vertices[2].z) *
+    arg1->z = (arg0->attr.unk_00.triangle.vertices[0].z + arg0->attr.unk_00.triangle.vertices[1].z +
+               arg0->attr.unk_00.triangle.vertices[2].z) *
               (1.0f / 3.0f);
 }
 
@@ -250,17 +250,17 @@ s32 ClObjTrisElemAttr_set(UNUSED struct Game_Play* game_play, ClObjTrisElemAttr*
     f32 sp3C;
     f32 sp38;
 
-    for (var_v0 = attr->unk_00.unk_00.vertices, var_v1 = init->unk_00.vertices;
-         var_v0 < &attr->unk_00.unk_00.vertices[ARRAY_COUNT(attr->unk_00.unk_00.vertices)]; var_v0++, var_v1++) {
+    for (var_v0 = attr->unk_00.triangle.vertices, var_v1 = init->unk_00.vertices;
+         var_v0 < &attr->unk_00.triangle.vertices[ARRAY_COUNT(attr->unk_00.triangle.vertices)]; var_v0++, var_v1++) {
         *var_v0 = *var_v1;
     }
 
     Math3DPlane(&init->unk_00.vertices[0], &init->unk_00.vertices[1], &init->unk_00.vertices[2], &sp44, &sp40, &sp3C,
                 &sp38);
-    attr->unk_00.unk_24.x = sp44;
-    attr->unk_00.unk_24.y = sp40;
-    attr->unk_00.unk_24.z = sp3C;
-    attr->unk_00.unk_30 = sp38;
+    attr->unk_00.normal.x = sp44;
+    attr->unk_00.normal.y = sp40;
+    attr->unk_00.normal.z = sp3C;
+    attr->unk_00.originDistance = sp38;
 
     return 1;
 }
@@ -725,7 +725,7 @@ void CollisionCheck_OCC_Tris_Vs_Pipe(struct Game_Play* game_play, UNUSED Collisi
     ClObjPipe* colPipe = (ClObjPipe*)cl2;
     ClObjTrisElem* elem;
 
-    if ((colPipe->attribute.dim.radius <= 0) || (colPipe->attribute.dim.unk_2 <= 0) ||
+    if ((colPipe->attribute.dim.radius <= 0) || (colPipe->attribute.dim.height <= 0) ||
         !(colPipe->element.flags & ELEM_FLAG_1)) {
         return;
     }
@@ -737,7 +737,7 @@ void CollisionCheck_OCC_Tris_Vs_Pipe(struct Game_Play* game_play, UNUSED Collisi
     for (elem = colTris->elements; elem < &colTris->elements[colTris->count]; elem++) {
         xyz_t sp68;
 
-        if (Math3D_pipeCrossTriangle_cp(&colPipe->attribute.dim, &elem->attr.unk_00.unk_00, &sp68) != 0) {
+        if (Math3D_pipeCrossTriangle_cp(&colPipe->attribute.dim, &elem->attr.unk_00.triangle, &sp68) != 0) {
             xyz_t pipePos;
             xyz_t trisPos;
 

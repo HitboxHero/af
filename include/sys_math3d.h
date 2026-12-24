@@ -8,21 +8,21 @@
 typedef struct Sphere {
     /* 0x0 */ s_xyz center;
     /* 0x6 */ s16 radius;
-} Sphere; // size = 0x6
+} Sphere; // size = 0x8
 
 typedef struct Triangle {
     /* 0x00 */ xyz_t vertices[3];
 } Triangle; // size = 0x24
 
 typedef struct Triangle3 {
-    /* 0x00 */ Triangle unk_00;
-    /* 0x24 */ xyz_t unk_24;
-    /* 0x30 */ f32 unk_30;
+    /* 0x00 */ Triangle triangle;
+    /* 0x24 */ xyz_t normal;
+    /* 0x30 */ f32 originDistance;
 } Triangle3; // size = 0x34
 
 typedef struct Pipe {
     /* 0x0 */ s16 radius;
-    /* 0x2 */ s16 unk_2;
+    /* 0x2 */ s16 height;
     /* 0x4 */ s16 yShift;
     /* 0x6 */ s_xyz pos;
 } Pipe; // size = 0xC
@@ -62,7 +62,7 @@ f32 Math3d_normalizeXyz_t(xyz_t*);
 // void func_800DB4E4_jp();
 // void func_800DBF5C_jp();
 // void func_800DC0C8_jp();
-void Math3DPlane(xyz_t* arg0, xyz_t* arg1, xyz_t* arg2, f32* arg3, f32* arg4, f32* arg5, f32* arg6);
+void Math3DPlane(xyz_t* a, xyz_t* b, xyz_t* c, f32* nox, f32* noy, f32* noz, f32* originDistance);
 // void func_800DC268_jp();
 // void func_800DC2A8_jp();
 // void Math3DLengthPlaneAndPos();
