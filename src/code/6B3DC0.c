@@ -1,106 +1,468 @@
 #include "global.h"
+#include "6B3DC0.h"
+#include "gfx.h"
+#include "game.h"
+#include "color.h"
+#include "sys_matrix.h"
+#include "m_lib.h"
+#include "libc/math.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090120_jp.s")
+typedef char FontChar_size_check[(sizeof(FontChar) == 0x40) ? 1 : -1];
+typedef char FontChar_color_offset[(offsetof(FontChar, color) == 0x34) ? 1 : -1];
+typedef char FontSentence_size_check[(sizeof(FontSentence) == 0x88) ? 1 : -1];
+typedef char FontSentence_char_offset[(offsetof(FontSentence, character) == 0x48) ? 1 : -1];
+extern xy_t D_80106D30_jp;
+void func_80091554_jp(FontChar*, Gfx**);
+void func_80091900_jp(FontSentence*, Gfx**);
+void func_80091980_jp(FontSentence*, Gfx**);
+FontCharControl func_800915A4_jp(s32);
+FontSentenceControl func_800919D0_jp(s32);
+void func_80092440_jp(Gfx**);
+void func_800905D4_jp(Gfx**, s32, s32);
+void func_8009167C_jp(FontChar*, GraphicsContext*, Gfx**);
+void func_800917C8_jp(FontChar*, GraphicsContext*, Gfx**);
+void func_80091C00_jp(FontSentence*, Gfx**);
+void func_80091C98_jp(FontSentence*, Game*, Gfx**);
+void func_80091DFC_jp(FontSentence*, Gfx**);
+void func_80091AB0_jp(FontSentence*, u8*, s32, u32, xy_t*, s32, xy_t*, Color_RGBA8*, s32, u8, s16);
+void func_80091E0C_jp(FontSentence*, Game*, Gfx**);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090130_jp.s")
+extern s32 D_80106D20_jp;
+extern Mtx B_8013A640_jp;
+extern MtxF MtxF_clear;
+extern s8 D_80106AF0_jp;
+extern u8 D_80106AF4_jp[256];
+extern u8 B_8013A680_jp[0x6000];
+extern s8 D_80106BF4_jp[];
+extern s8 D_80106BF5_jp[];
+extern Gfx D_80106CB8_jp[];
+extern Gfx D_80106DA0_jp[];
+extern f32 D_FLT_80106D24_jp[];
+#define FONT_CC_FONT 0, 0, 0, PRIMITIVE, PRIMITIVE, 0, TEXEL0, 0
+#define FONT_CC_NOFONT 0, 0, 0, PRIMITIVE, 0, PRIMITIVE, TEXEL0, PRIMITIVE
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090140_jp.s")
+f32 func_80090140_jp(s32 code);
+s32 func_8009028C_jp(s32 code, s32 cut);
+s32 func_8009034C_jp(u8* str);
+s32 func_800903A8_jp(char* str, s32 idx);
+void func_800903E4_jp(Gfx** gfx);
+void func_8009040C_jp(GraphicsContext* gfx, s32 mode);
+Gfx* func_80090470_jp(Gfx*, s32, s32, s32, s32);
+void func_800904B8_jp(Gfx**, Color_RGBA8*);
+Gfx* func_80090564_jp(Gfx*, s32, s32);
+f32 func_80090CC0_jp(Game*, char*, s32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32);
+void func_80090188_jp(UNK_PTR, OSMesgQueue*, UNK_PTR);
+void func_80092034_jp(UNK_PTR, OSMesgQueue*, UNK_PTR);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090178_jp.s")
+
+/* Native font texture-load status. */
+s32 func_80090120_jp(void) {
+    return D_80106AF0_jp;
+}
+
+void func_80090130_jp(s32 status) {
+    D_80106AF0_jp = status;
+}
+
+/* Native glyph width adjustment table; byte is widened to signed int before float conversion. */
+f32 func_80090140_jp(s32 code) {
+    if (code < 0 || code >= 256) {
+        return 0.0f;
+    }
+    return (s32)D_80106AF4_jp[code];
+}
+
+/* GameCube mFont_Get_FontTex_p; native font texture buffer. */
+u8* func_80090178_jp(void) {
+    return B_8013A680_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090188_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009028C_jp.s")
+/* GameCube mFont_GetCodeWidth; native nominal width 12. */
+s32 func_8009028C_jp(s32 code, s32 cut) {
+    s32 adjustment;
+    if (cut) {
+        adjustment = func_80090140_jp(code);
+    } else {
+        adjustment = 0;
+    }
+    return 12 - adjustment;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_GetStringWidth.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009034C_jp.s")
+/* GameCube mFont_CodeSize_get; native control prefix and tag. */
+s32 func_8009034C_jp(u8* str) {
+    s32 size = 1;
+    s32 c = *str;
+    s32 control;
+    if (c == 0x7F) {
+        control = str[1];
+        if (control >= 0 && control < 97) {
+            size = D_80106BF4_jp[control * 2];
+        } else {
+            size = 2;
+        }
+    } else if (c == 0x80) {
+        size = 2;
+    }
+    return size;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800903A8_jp.s")
+/* GameCube mFont_CodeSize_idx_get */
+s32 func_800903A8_jp(char* str, s32 idx) {
+    return func_8009034C_jp((u8*)str + idx);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800903CC_jp.s")
+/* GameCube mFont_cont_attr_get */
+s32 func_800903CC_jp(s32 code) {
+    return D_80106BF5_jp[code * 2];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800903E4_jp.s")
+/* GameCube mFont_gppSetMode */
+void func_800903E4_jp(Gfx** gfx) {
+    gSPDisplayList((*gfx)++, D_80106CB8_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009040C_jp.s")
+/* GameCube font display mode wrapper; stock native graphics scope. */
+void func_8009040C_jp(GraphicsContext* graph, s32 mode) {
+    Gfx* gfx;
+    OPEN_DISPS(graph);
+    if (mode == 0) {
+        gfx = POLY_OPA_DISP;
+        func_800903E4_jp(&gfx);
+        POLY_OPA_DISP = gfx;
+    } else {
+        gfx = FONT_DISP;
+        func_800903E4_jp(&gfx);
+        FONT_DISP = gfx;
+    }
+    CLOSE_DISPS(graph);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090470_jp.s")
+/* GameCube mFont_gfxSetPrimColor */
+Gfx* func_80090470_jp(Gfx* gfx, s32 r, s32 g, s32 b, s32 a) {
+    gDPSetPrimColor(gfx++, 0, 0, r, g, b, a);
+    return gfx;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800904B8_jp.s")
+/* GameCube mFont_gppSetPrimColor */
+void func_800904B8_jp(Gfx** gfx, Color_RGBA8* color) {
+    Gfx* g = *gfx;
+    gDPSetPrimColor(g++, 0, 0, color->r, color->g, color->b, color->a);
+    *gfx = g;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090504_jp.s")
+/* GameCube mFont_SetPrimColor */
+void func_80090504_jp(GraphicsContext* graph, s32 r, s32 g, s32 b, s32 a, s32 mode) {
+    if (mode == 0) {
+        graph->polyOpa.p = func_80090470_jp(graph->polyOpa.p, r, g, b, a);
+    } else {
+        graph->font.p = func_80090470_jp(graph->font.p, r, g, b, a);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090564_jp.s")
+/* GameCube mFont_gfxSetCombineMode */
+Gfx* func_80090564_jp(Gfx* gfx, s32 noFont, s32 sync) {
+    if (sync) {
+        gDPPipeSync(gfx++);
+    }
+    if (noFont) {
+        gDPSetCombineMode(gfx++, FONT_CC_FONT, FONT_CC_NOFONT);
+    } else {
+        gDPSetCombineMode(gfx++, FONT_CC_FONT, FONT_CC_FONT);
+    }
+    return gfx;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800905D4_jp.s")
+/* GameCube mFont_gppSetCombineMode */
+void func_800905D4_jp(Gfx** gfx, s32 noFont, s32 sync) {
+    Gfx* g = *gfx;
+    if (sync) {
+        gDPPipeSync(g++);
+    }
+    if (noFont) {
+        gDPSetCombineMode(g++, FONT_CC_FONT, FONT_CC_NOFONT);
+    } else {
+        gDPSetCombineMode(g++, FONT_CC_FONT, FONT_CC_FONT);
+    }
+    *gfx = g;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090648_jp.s")
+/* GameCube mFont_SetCombineMode */
+void func_80090648_jp(GraphicsContext* graph, s32 noFont, s32 mode) {
+    if (mode == 0) {
+        graph->polyOpa.p = func_80090564_jp(graph->polyOpa.p, noFont, TRUE);
+    } else {
+        graph->font.p = func_80090564_jp(graph->font.p, noFont, TRUE);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009069C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090848_jp.s")
+/* GameCube mFont_SetVertex_dol; native flag is zero. */
+void func_80090848_jp(Vtx* vtx, s32 x, s32 y, s32 s, s32 t) {
+    vtx->v.ob[0] = x;
+    vtx->v.ob[1] = y;
+    vtx->v.ob[2] = 0;
+    vtx->v.flag = 0;
+    vtx->v.tc[0] = s;
+    vtx->v.tc[1] = t;
+    vtx->v.cn[0] = 0;
+    vtx->v.cn[1] = 0;
+    vtx->v.cn[2] = 0;
+    vtx->v.cn[3] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009087C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090CC0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_SetLineStrings_AndSpace.s")
+f32 mFont_SetLineStrings_AndSpace(Game* game, char* str, s32 len, f32 x, f32 y, s32 r, s32 g,
+                                 s32 b, s32 a, s32 revert, s32 cut, s32 space, f32 sx, f32 sy, s32 mode) {
+    return func_80090CC0_jp(game, str, len, x, y, r, g, b, a, revert, cut, space, sx, sy, mode);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090E98_jp.s")
+/* GameCube mFont_SetLineStrings */
+f32 func_80090E98_jp(Game* game, u8* str, s32 len, f32 x, f32 y, s32 r, s32 g,
+                    s32 b, s32 a, s32 revert, s32 cut, f32 sx, f32 sy, s32 mode) {
+    return mFont_SetLineStrings_AndSpace(game, (char*)str, len, x, y, r, g, b, a, revert, cut, 0, sx, sy, mode);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_SetMatrix.s")
+void mFont_SetMatrix(GraphicsContext* gfxCtx, s32 mode) {
+    if (D_80106D20_jp) {
+        guOrtho(&B_8013A640_jp, -2560.0f, 2560.0f, -1920.0f, 1920.0f, 400.0f, 2000.0f, 1.0f);
+        D_80106D20_jp = FALSE;
+    }
+    Matrix_push();
+    Matrix_put(&MtxF_clear);
+    if (mode == 1) {
+        gSPMatrix(gfxCtx->font.p++, &B_8013A640_jp, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+        gSPMatrix(gfxCtx->font.p++, &Mtx_clear, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    } else {
+        gSPMatrix(gfxCtx->polyOpa.p++, &B_8013A640_jp, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+        gSPMatrix(gfxCtx->polyOpa.p++, &Mtx_clear, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_UnSetMatrix.s")
+void mFont_UnSetMatrix(GraphicsContext* gfxCtx, s32 type) {
+    Matrix_pull();
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091074_jp.s")
+/* GameCube mFont_Main_start */
+void func_80091074_jp(GraphicsContext* gfxCtx) {
+    func_8009040C_jp(gfxCtx, 1);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091094_jp.s")
+/* Native next-character horizontal rectangle coordinate. */
+f32 func_80091094_jp(s32 code, f32 a, f32 b, f32 d, s32 cut, f32 scale) {
+    f32 offset;
+    if (cut) {
+        offset = func_80090140_jp(code);
+    } else {
+        offset = 0.0f;
+    }
+    return (a - d) - (b - offset) + 12.0f * scale;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091104_jp.s")
+/* Native next-character vertical rectangle coordinate. */
+f32 func_80091104_jp(s32 unused, f32 a, f32 b, f32 c, f32 scale) {
+    return (a - b) - c + 16.0f * scale;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009113C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800911E8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800913D4_jp.s")
+/* GameCube mFontChar_gppDraw_sentence_restore */
+void func_800913D4_jp(FontChar* ch, FontSentence* sentence, Gfx** gfx) {
+    if (ch->colorCtr > 0) {
+        ch->colorCtr--;
+        if (ch->colorCtr == 0) {
+            rgba_t_move(&ch->color, &sentence->color);
+            func_800904B8_jp(gfx, &ch->color);
+        }
+    }
+    if (ch->flags & 4) {
+        ch->flags &= ~4;
+        ch->flags |= 8;
+        ch->scale.x = 1.0f;
+        ch->scale.y = 1.0f;
+        ch->invScale.x = 1.0f;
+        ch->invScale.y = 1.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091470_jp.s")
+/* GameCube mFontChar_total_scale_reset */
+void func_80091470_jp(FontChar* ch, FontSentence* sentence) {
+    if (ch->flags & 8) {
+        ch->totalScale.x = ch->scale.x * sentence->scale.x * sentence->lineScale;
+        ch->totalScale.y = ch->scale.y * sentence->scale.y * sentence->lineScale;
+        ch->totalInvScale.x = ch->invScale.x * sentence->invScale.x * sentence->invLineScale;
+        ch->totalInvScale.y = ch->invScale.y * sentence->invScale.y * sentence->invLineScale;
+        ch->flags &= ~8;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800914FC_jp.s")
+/* GameCube mFontChar_ContProc_set_color_char */
+void func_800914FC_jp(FontChar* ch, Gfx** gfx) {
+    u8* str = ch->str;
+    ch->color.r = str[2];
+    ch->color.g = str[3];
+    ch->color.b = str[4];
+    ch->color.a = 255;
+    ch->colorCtr = str[5];
+    func_800904B8_jp(gfx, &ch->color);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091554_jp.s")
+/* GameCube mFontChar_ContProc_set_char_scale */
+void func_80091554_jp(FontChar* ch, Gfx** gfx) {
+    s32 val = ch->str[2];
+    f32 scale = val * (1.0f / 32.0f);
+    f32 inv = 1.0f / scale;
+    ch->flags |= 0xC;
+    ch->scale.x = scale;
+    ch->scale.y = scale;
+    ch->invScale.x = inv;
+    ch->invScale.y = inv;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800915A4_jp.s")
+/* GameCube mFontChar_cont_proc_get */
+FontCharControl func_800915A4_jp(s32 code) {
+    if (code == 0x50) {
+        return func_800914FC_jp;
+    } else if (code == 0x54) {
+        return func_80091554_jp;
+    }
+    return NULL;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800915D8_jp.s")
+/* GameCube mFontChar_set */
+void func_800915D8_jp(FontChar* ch, u8* str, s32 size, u8 flags, xy_t* pos, xy_t* scale,
+                     xy_t* invScale, f32 lineOffset, Color_RGBA8* color) {
+    bzero(ch, sizeof(*ch));
+    ch->str = str;
+    ch->size = size;
+    ch->flags = flags;
+    ch->pos = *pos;
+    ch->scale = *scale;
+    ch->invScale = *invScale;
+    ch->lineOffset = lineOffset;
+    rgba_t_move(&ch->color, color);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009167C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800917C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800918A8_jp.s")
+/* GameCube mFontChar_gppDraw */
+void func_800918A8_jp(FontChar* ch, GraphicsContext* gfxCtx, Gfx** gfx) {
+    if (ch->flags & 2) {
+        func_800917C8_jp(ch, gfxCtx, gfx);
+    } else {
+        func_8009167C_jp(ch, gfxCtx, gfx);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800918E8_jp.s")
+/* Native font time/scale table lookup. */
+f32 func_800918E8_jp(s32 index) {
+    return D_FLT_80106D24_jp[index];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091900_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009193C_jp.s")
+/* GameCube mFontSentence_ContProc_set_line_type */
+void func_8009193C_jp(FontSentence* sentence, Gfx** gfx) {
+    sentence->lineType = sentence->str[sentence->idx + 2];
+    sentence->character.lineOffset = func_800918E8_jp(sentence->lineType);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091980_jp.s")
+/* GameCube mFontSentence_ContProc_set_line_scale */
+void func_80091980_jp(FontSentence* sentence, Gfx** gfx) {
+    s32 val = sentence->str[sentence->idx + 2];
+    f32 scale = val * (1.0f / 32.0f);
+    sentence->character.flags |= 8;
+    sentence->lineScale = scale;
+    sentence->invLineScale = 1.0f / scale;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800919D0_jp.s")
+/* GameCube mFontSentence_cont_proc_get */
+FontSentenceControl func_800919D0_jp(s32 code) {
+    if (code == 0x52) {
+        return func_80091900_jp;
+    } else if (code == 0x53) {
+        return func_8009193C_jp;
+    } else if (code == 0x5A) {
+        return func_80091980_jp;
+    }
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091A18_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091AB0_jp.s")
+/* GameCube mFontSentence_set; native single voice ID. */
+void func_80091AB0_jp(FontSentence* sentence, u8* str, s32 len, u32 flags, xy_t* pos,
+                     s32 lineType, xy_t* scale, Color_RGBA8* color, s32 sePos, u8 voiceIdx, s16 voiceId) {
+    u8 charFlags = 0;
+    bzero(sentence, sizeof(*sentence));
+    sentence->str = str;
+    sentence->len = len;
+    sentence->flags = flags;
+    sentence->pos = *pos;
+    sentence->lineType = lineType;
+    sentence->scale = *scale;
+    sentence->invScale.x = 1.0f / scale->x;
+    sentence->invScale.y = 1.0f / scale->y;
+    sentence->lineScale = 1.0f;
+    sentence->invLineScale = 1.0f;
+    rgba_t_move(&sentence->color, color);
+    sentence->voicePos = sePos;
+    sentence->voiceIdx = voiceIdx;
+    sentence->voiceCharacterId = voiceId;
+    if (sentence->flags & 1) {
+        charFlags = 1;
+    }
+    if (sentence->flags & 4) {
+        charFlags |= 2;
+    }
+    charFlags |= 8;
+    func_800915D8_jp(&sentence->character, sentence->str, 1, charFlags,
+        &sentence->pos, &D_80106D30_jp, &D_80106D30_jp,
+        func_800918E8_jp(sentence->lineType), &sentence->color);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091C00_jp.s")
+/* GameCube mFontSentence_gppDraw_before */
+void func_80091C00_jp(FontSentence* sentence, Gfx** gfx) {
+    if (!(sentence->flags & 8)) {
+        if (sentence->flags & 4) {
+            func_800903E4_jp(gfx);
+        } else {
+            func_80092440_jp(gfx);
+        }
+    }
+    if (!(sentence->flags & 16)) {
+        func_800905D4_jp(gfx, sentence->flags & 2, FALSE);
+    }
+    if (!(sentence->flags & 32)) {
+        func_800904B8_jp(gfx, &sentence->color);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091C98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091DFC_jp.s")
+/* GameCube mFontSentence_gppDraw_after; native no-op. */
+void func_80091DFC_jp(FontSentence* sentence, Gfx** gfx) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091E0C_jp.s")
+/* GameCube mFontSentence_gppDraw */
+void func_80091E0C_jp(FontSentence* sentence, Game* game, Gfx** gfx) {
+    func_80091C00_jp(sentence, gfx);
+    while (sentence->idx < sentence->len) {
+        func_80091C98_jp(sentence, game, gfx);
+    }
+    func_80091DFC_jp(sentence, gfx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091E90_jp.s")
 
@@ -116,12 +478,60 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_SetMarkChar.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80092440_jp.s")
+/* GameCube mFont_gppSetRectMode */
+void func_80092440_jp(Gfx** gfx) {
+    gSPDisplayList((*gfx)++, D_80106DA0_jp);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80092468_jp.s")
+/* GameCube font display mode wrapper; stock native graphics scope. */
+void func_80092468_jp(GraphicsContext* graph, s32 mode) {
+    Gfx* gfx;
+    OPEN_DISPS(graph);
+    if (mode == 0) {
+        gfx = POLY_OPA_DISP;
+        func_80092440_jp(&gfx);
+        POLY_OPA_DISP = gfx;
+    } else {
+        gfx = FONT_DISP;
+        func_80092440_jp(&gfx);
+        FONT_DISP = gfx;
+    }
+    CLOSE_DISPS(graph);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800924CC_jp.s")
+/* Native font glyph and mark load setup. */
+void func_800924CC_jp(UNK_PTR req, OSMesgQueue queue[], UNK_PTR msg) {
+    func_80090188_jp(req, queue, msg);
+    func_80092034_jp(req, queue, msg);
+    if (req == NULL || queue == NULL || msg == NULL) {
+        func_80090130_jp(1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80092538_jp.s")
+/* GameCube mMsg_CutLeftSpace; retain native space code. */
+s32 func_80092538_jp(u8* str, s32 len) {
+    u8* dst;
+    u8* src;
+    s32 i, j;
+    for (i = 0; i < len; i++) {
+        if (str[i] != 0x20) {
+            break;
+        }
+    }
+    if (i == len) {
+        return 0;
+    } else if (i == 0) {
+        return len;
+    }
+    dst = str;
+    src = str + i;
+    for (j = i; j < len; j++) {
+        *dst++ = *src++;
+    }
+    for (j = 0; j < i; j++) {
+        *dst++ = 0x20;
+    }
+    return len - i;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_UnintToString.s")

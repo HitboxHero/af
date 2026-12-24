@@ -1,3 +1,4 @@
+#include "6B3DC0.h"
 #include "global.h"
 #include "m_mail.h"
 #include "code_variables.h"
@@ -49,7 +50,6 @@ extern Gfx D_C000120[], D_C000158[], D_C0001C0[], D_C000040[];
 extern Gfx* D_8088A7A0_jp[];
 extern Gfx* D_8088A8A0_jp[];
 extern BoardTextColor D_8088AAA4_jp[];
-void func_80090E98_jp(Game_Play*, u8*, s32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, s32);
 void func_80889574_jp(GraphicsContext*, BoardMenuInfo*, f32, f32, BoardScrollView*);
 void func_8088973C_jp(Submenu*, Game_Play*, f32, f32);
 void func_80889878_jp(Submenu*, Game_Play*, f32, f32);
@@ -267,7 +267,7 @@ void func_808899E4_jp(Submenu* submenu, Game_Play* game_play, f32 x, f32 y, Boar
     BoardScrollView* board = ((BoardScrollView*)submenu->unk_2C->board);
 
     x += 12.0f * (0x10 - board->footerLength);
-    func_80090E98_jp(game_play, board->mail.content.footer, board->footerLength, x, y, color->r, color->g, color->b, 0xFF, 0, 0, 1.0f, 1.0f, 0);
+    func_80090E98_jp(&game_play->state, board->mail.content.footer, board->footerLength, x, y, color->r, color->g, color->b, 0xFF, 0, 0, 1.0f, 1.0f, 0);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889A9C_jp.s")

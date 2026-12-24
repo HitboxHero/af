@@ -1,3 +1,4 @@
+#include "6B3DC0.h"
 #include "gfx.h"
 #include "sys_matrix.h"
 #include "ovl__0078CB80.h"
@@ -936,7 +937,6 @@ s32 mED_StringsDrawCheck_forRingOut(Editor* editor) {
 
 extern f32 D_FLT_8088894C_jp[3][2];
 extern u8 D_80888964_jp[3];
-void func_80090E98_jp(struct Game_Play*, u8*, s32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, s32);
 
 void func_8088798C_jp(struct Game_Play* play, f32 x, f32 y) {
     f32 (*pos)[2] = D_FLT_8088894C_jp;
@@ -944,7 +944,7 @@ void func_8088798C_jp(struct Game_Play* play, f32 x, f32 y) {
     s32 i;
 
     for (i = 0; i != 3; i++, pos++, glyph++) {
-        func_80090E98_jp(play, glyph, 1, (*pos)[0] + x, (*pos)[1] - y, 225, 135, 225,
+        func_80090E98_jp(&play->state, glyph, 1, (*pos)[0] + x, (*pos)[1] - y, 225, 135, 225,
                          255, 0, 0, 0.875f, 0.875f, 0);
     }
 }
@@ -971,9 +971,9 @@ void mED_StringsDraw_ornament(Editor* editor, struct Game_Play* play, f32 x, f32
         code = editor->exchangeCode;
         y = 120.0f - (y + 8.0f - 6.0f);
         x = x + 51.0f + 160.0f;
-        func_80090E98_jp(play, editor->inputStr + editor->cursorIdx - 1, 1, x + 8.0f, y,
+        func_80090E98_jp(&play->state, editor->inputStr + editor->cursorIdx - 1, 1, x + 8.0f, y,
             200, 200, 200, 255, FALSE, FALSE, 1.0f, 1.0f, FALSE);
-        func_80090E98_jp(play, &code, 1, x + 18.0f + 16.0f, y, 255, 255, 255,
+        func_80090E98_jp(&play->state, &code, 1, x + 18.0f + 16.0f, y, 255, 255, 255,
             255, FALSE, FALSE, 1.0f, 1.0f, FALSE);
     }
 }

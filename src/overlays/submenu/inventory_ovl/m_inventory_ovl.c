@@ -1,3 +1,4 @@
+#include "6B3DC0.h"
 #include "global.h"
 #include "m_inventory_ovl.h"
 #include "m_submenu.h"
@@ -17,7 +18,6 @@ typedef char Inventory_money_offset[(offsetof(InventoryOverlay, displayMoney) ==
 void func_808808A0_jp(Submenu*, struct_8085E9B0_unk_10088*, Game_Play*);
 void func_8088068C_jp(Submenu*, struct_8085E9B0_unk_10088*, Game_Play*, s32);
 s32 func_80880444_jp(u8*, s32, u8);
-void func_80090E98_jp(Game_Play*, u8*, s32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, s32);
 
 typedef char Inventory_size_check[(sizeof(InventoryOverlay) == 0x5E0) ? 1 : -1];
 typedef char Inventory_item_keyframe_offset[(offsetof(InventoryOverlay, itemKeyframe) == 0x224) ? 1 : -1];
@@ -181,7 +181,7 @@ s32 func_80880444_jp(u8* str, s32 length, u8 end) {
 void func_80880510_jp(Game_Play* play, u8* str, s32 length, f32 x, f32 y, f32 scaleX, f32 scaleY) {
     s32 len = func_80880444_jp(str, length, 0xCD);
     x += 12.0f * (length - len) * 0.5f * scaleX;
-    func_80090E98_jp(play, str, len, x, y, 255, 255, 255, 255, 0, 0, scaleX, scaleY, 0);
+    func_80090E98_jp(&play->state, str, len, x, y, 255, 255, 255, 255, 0, 0, scaleX, scaleY, 0);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_808805DC_jp.s")

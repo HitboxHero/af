@@ -1,3 +1,4 @@
+#include "6B3DC0.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 #include "gfx.h"
 #include "sys_matrix.h"
@@ -116,8 +117,6 @@ extern Gfx D_C016E90[];
 extern u8 D_80884E34_jp[];
 const char RO_STR_80884E40_jp[20] = "../m_ledit_ovl.c";
 const f32 RO_FLT_80884E54_jp[3] = {0.3f};
-extern void func_80090E98_jp(struct Game_Play*, u8*, s32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32,
-                            s32);
 
 /* Draw the LEDIT panel, text, spaces and name cursor. */
 void func_80884514_jp(Submenu* submenu, struct Game_Play* play, struct_8085E9B0_unk_10088* menuInfo) {
@@ -169,12 +168,12 @@ void func_80884514_jp(Submenu* submenu, struct Game_Play* play, struct_8085E9B0_
 
     if (editor != NULL) {
         submenu->unk_2C->setCharMatrix(gfx);
-        func_80090E98_jp(play, window->title, window->titleLength, window->titleX + x, window->titleY - y, 255, 255,
+        func_80090E98_jp(&play->state, window->title, window->titleLength, window->titleX + x, window->titleY - y, 255, 255,
                         255, 255, 0, 0, 0.875f, 0.875f, 0);
-        func_80090E98_jp(play, editor->inputStr, editor->inputLength, editX, editY, window->r, window->g, window->b,
+        func_80090E98_jp(&play->state, editor->inputStr, editor->inputLength, editX, editY, window->r, window->g, window->b,
                         255, 0, 0, 1.0f, 1.0f, 0);
         if (menuInfo->unk_38 == LEDIT_MODE_TOWN_NAME) {
-            func_80090E98_jp(play, D_80884E34_jp, 3, editX + 75.0f, editY, 145, 55, 0, 255, 0, 0, 0.875f, 0.875f,
+            func_80090E98_jp(&play->state, D_80884E34_jp, 3, editX + 75.0f, editY, 145, 55, 0, 255, 0, 0, 0.875f, 0.875f,
                             0);
         }
         /* Preserve the native fixed-pitch cursor calculation. */

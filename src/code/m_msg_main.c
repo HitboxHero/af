@@ -612,10 +612,10 @@ s32 func_8009E4C8_jp(u8* data) {
 
     do {
         if (func_8009DCD0_jp(data, index) || func_8009DD2C_jp(data, index) || func_8009E1A4_jp(data, index)) {
-            index += func_800903A8_jp(data, index);
+            index += func_800903A8_jp((char*)data, index);
             break;
         }
-        index += func_800903A8_jp(data, index);
+        index += func_800903A8_jp((char*)data, index);
     } while (index < 0x400);
 
     return index;
