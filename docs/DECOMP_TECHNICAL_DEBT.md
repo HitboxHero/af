@@ -34,3 +34,6 @@ A lightweight companion to [matching and maintainability](DECOMP_MAINTAINABILITY
 ## Update convention
 
 For a new entry, record source module and stable original function address/symbol, current evidence, concrete unresolved question, attempted approach or compiler constraint if important, and a trigger for the next investigation. If a related issue already exists, update its row instead of creating duplicates. Closing requires evidence and commit reference. Review this register opportunistically during the 15% maintenance effort, not as a mandatory lengthy review each half-hour. A separate subsystem-level cleanup becomes worthwhile when enough neighborhood functions, data structures and callsites are recovered.
+
+
+- **Quest wait IDO frames (Dec 24):** The community reconstruction of `aQMgr_actor_move_talk_sub_demo_order_wait` and `aQMgr_actor_move_talk_sub_item_player_wait` contains one unused local each. Removing either independently altered original linked instructions; retain the tested matching declarations until surrounding wait-state data flow or earlier original-source evidence explains the frame layout. These are not semantic variables or proof of original source spelling.
