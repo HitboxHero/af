@@ -12,6 +12,12 @@
  * limits, radial keyboard, glyph encoding, timing, and signatures are retained;
  * these aliases preserve original N64 linker symbols and audit provenance.
  */
+#define mED_edit_func_letter func_80886674_jp
+#define mED_StringsDrawCheck_forRingOut func_80886C78_jp
+#define mED_editor_ovl_construct func_808883F8_jp
+#define mED_StringsDraw_ornament func_80887DF0_jp
+#define mED_cursol_draw func_808881C0_jp
+#define mED_editor_ovl_draw func_80888294_jp
 #define mED_init func_8088587C_jp
 #define mED_set_se func_8088596C_jp
 #define mED_output_code func_80885D2C_jp
@@ -69,7 +75,7 @@ extern void (*D_80888824_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
 void func_808851D8_jp(Submenu* submenu);
 void mED_set_se(Submenu* submenu);
 void mED_editor_ovl_move(Submenu* submenu);
-void func_80888294_jp(Submenu* submenu, struct Game_Play* play);
+void mED_editor_ovl_draw(Submenu* submenu, struct Game_Play* play);
 
 s32 func_80885140_jp(Editor* editor, s32 group, s32 key, s32 preview) {
     s32 mode = editor->inputMode;
@@ -735,7 +741,19 @@ void mED_move_letter_table(Editor* editor, struct BoardOverlay* board) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886674_jp.s")
+void mED_edit_func_letter(Submenu* submenu, struct_8085E9B0_unk_10088* menuInfo) {
+    s32 tableKind;
+    struct BoardOverlay* board;
+    Editor* editor;
+    tableKind = submenu->unk_2C->board->page;
+    board = submenu->unk_2C->board;
+    editor = submenu->unk_2C->editor;
+    (*D_80888818_jp[tableKind])(submenu, menuInfo);
+    board->lengths[tableKind] = editor->nowStrLen;
+    if (editor->commandProcessed == 0) {
+        mED_move_letter_table(editor, board);
+    }
+}
 
 void mED_move_Move(Submenu* submenu, struct_mSM_move_Move_arg1* menuInfo) {
     submenu->unk_2C->moveMove(submenu, menuInfo);
@@ -904,7 +922,13 @@ void func_80886A60_jp(EditorAssetBaseView* menu) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886C78_jp.s")
+s32 mED_StringsDrawCheck_forRingOut(Editor* editor) {
+    if (!((editor->inputMode == 0 || editor->inputMode == 2) &&
+          (editor->selectedGroup != -1 || editor->stickArea < 5))) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886CC4_jp.s")
 
@@ -941,12 +965,23 @@ void func_80887D5C_jp(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887DF0_jp.s")
+void mED_StringsDraw_ornament(Editor* editor, struct Game_Play* play, f32 x, f32 y) {
+    if (editor->exchangeCode != -1) {
+        u8 code;
+        code = editor->exchangeCode;
+        y = 120.0f - (y + 8.0f - 6.0f);
+        x = x + 51.0f + 160.0f;
+        func_80090E98_jp(play, editor->inputStr + editor->cursorIdx - 1, 1, x + 8.0f, y,
+            200, 200, 200, 255, FALSE, FALSE, 1.0f, 1.0f, FALSE);
+        func_80090E98_jp(play, &code, 1, x + 18.0f + 16.0f, y, 255, 255, 255,
+            255, FALSE, FALSE, 1.0f, 1.0f, FALSE);
+    }
+}
 
-s32 func_80886C78_jp(Editor* editor);
+s32 mED_StringsDrawCheck_forRingOut(Editor* editor);
 void func_80887A78_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
 void func_80887BF4_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
-void func_80887DF0_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
+void mED_StringsDraw_ornament(Editor* editor, struct Game_Play* play, f32 x, f32 y);
 
 void func_80887F48_jp(Submenu* submenu, Editor* editor, struct Game_Play* play, f32 x, f32 y) {
     submenu->unk_2C->setCharMatrix(play->state.gfxCtx);
@@ -991,9 +1026,35 @@ void mED_endCode_draw(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
     CLOSE_POLY_OPA_DISP(gfx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808881C0_jp.s")
+void mED_cursol_draw(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
+    extern f32 mFont_SetMarkChar(struct Game*, u8, f32, f32, s32, s32, s32, s32, s32, f32, f32, s32);
+    Editor* editor = submenu->unk_2C->editor;
+    s32 alpha;
+    if (editor->cursorOpacityStep >= 11) {
+        alpha = 20 - editor->cursorOpacityStep;
+    } else {
+        alpha = editor->cursorOpacityStep;
+    }
+    alpha = (10 - alpha) * 255 / 10;
+    mFont_SetMarkChar(&play->state, 2, x, y, 0xC3, 0x50, 0x50, alpha, FALSE, 1.0f, 1.0f, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80888294_jp.s")
+void mED_editor_ovl_draw(Submenu* submenu, struct Game_Play* play) {
+    typedef struct EditorAddressDrawView {
+        u8 unk_00[0x194];
+        Gfx* displayList;
+    } EditorAddressDrawView;
+    struct_8085E9B0_unk_10088* menuInfo = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_10];
+    menuInfo->unk_10(submenu, play);
+    mED_set_dl(submenu, menuInfo, play);
+    if (menuInfo->unk_08 == 13) {
+        if (((EditorAddressDrawView*)submenu->unk_2C->addressOverlay)->displayList != NULL) {
+            OPEN_DISPS(play->state.gfxCtx);
+            gSPDisplayList(POLY_OPA_DISP++, ((EditorAddressDrawView*)submenu->unk_2C->addressOverlay)->displayList);
+            CLOSE_DISPS(play->state.gfxCtx);
+        }
+    }
+}
 
 void mED_editor_ovl_set_proc(Submenu* submenu) {
     struct_8085E9B0_unk_10670* control = &submenu->unk_2C->unk_10670;
@@ -1012,7 +1073,23 @@ void mED_editor_ovl_init(Submenu* submenu) {
 }
 
 /* Native mED_editor_ovl_construct role; assembly until exact C is recovered. */
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_808883F8_jp.s")
+void mED_editor_ovl_construct(Submenu* submenu) {
+    extern Editor B_80888AF0_jp;
+    extern struct_func_8085D43C_jp_arg2 D_80888A8C_jp;
+    extern void mED_cursol_draw(Submenu*, struct Game_Play*, f32, f32);
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    struct_8085E9B0_unk_10088* menuInfo = &overlay->unk_10088[SUBMENU_PROGRAM_10];
+    if (overlay->editor == NULL) {
+        submenu->unk_2C->unk_106CC(submenu, &menuInfo->resources, &D_80888A8C_jp);
+        overlay->editor = &B_80888AF0_jp;
+        func_80886A60_jp((EditorAssetBaseView*)menuInfo);
+    }
+    mED_init(submenu, menuInfo);
+    mED_editor_ovl_init(submenu);
+    mED_editor_ovl_set_proc(submenu);
+    submenu->unk_2C->editor->drawEditorCursor = mED_endCode_draw;
+    submenu->unk_2C->editor->drawNameCursor = func_808881C0_jp;
+}
 
 void mED_editor_ovl_destruct(Submenu* submenu) {
     submenu->unk_2C->editor = NULL;
