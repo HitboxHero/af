@@ -3,8 +3,43 @@
 
 #include "ultra64.h"
 #include "unk.h"
+#include "m_mail.h"
 
 struct Submenu;
+struct HandOverlay;
+struct struct_8085E9B0_unk_10088;
+
+typedef struct TagInfo {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ u8 arrowDir;
+    /* 0x02 */ u8 str2Type;
+    /* 0x03 */ u8 flags;
+    /* 0x04 */ f32 unk_04[2];
+    /* 0x0C */ f32 basePos[2];
+    /* 0x14 */ f32 bodyScale[2];
+    /* 0x1C */ f32 arrowScale[2];
+    /* 0x24 */ f32 bodyOffset[2];
+    /* 0x2C */ f32 textOffset[2];
+    /* 0x34 */ s32 table;
+    /* 0x38 */ s32 col;
+    /* 0x3C */ s32 row;
+    /* 0x40 */ f32 scale;
+    /* 0x44 */ u8 str0[10];
+    /* 0x4E */ u8 str1[6];
+} TagInfo; // size = 0x54
+
+typedef struct TagOverlay {
+    /* 0x000 */ s32 selectedTag;
+    /* 0x004 */ s32 returnTag;
+    /* 0x008 */ TagInfo tags[3];
+    /* 0x104 */ void (*setHandPos)(struct Submenu*, f32*, s32, s32);
+    /* 0x108 */ void (*unk_108)(struct Submenu*, struct struct_8085E9B0_unk_10088*);
+    /* 0x10C */ void (*initItemWindow)(struct Submenu*);
+    /* 0x110 */ void (*changeTag)(struct Submenu*, s32, s32, f32, f32, s32);
+    /* 0x114 */ Mail_c* (*getMail)(struct Submenu*, struct HandOverlay*);
+    /* 0x118 */ s32 (*getTableIndex)(TagInfo*);
+    /* 0x11C */ u8 unk_11C[4];
+} TagOverlay; // size = 0x120
 
 void mTG_tag_ovl_construct(struct Submenu* submenu);
 void mTG_tag_ovl_destruct(struct Submenu* submenu);

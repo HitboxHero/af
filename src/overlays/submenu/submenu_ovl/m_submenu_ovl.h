@@ -71,7 +71,9 @@ typedef struct struct_8085E9B0_unk_10000 {
     /* 0x10000 */ void* unk_00;
     /* 0x10004 */ s32 unk_04;
     /* 0x10008 */ void* unk_08;
-    /* 0x1000C */ UNK_TYPE1 unk_0C[0x54];
+    /* 0x1000C */ void* tagBank;
+    /* 0x10010 */ void* handBank;
+    /* 0x10014 */ UNK_TYPE1 unk_14[0x4C];
     /* 0x10060 */ void* haniwaPortraitBank;
     /* 0x10064 */ UNK_TYPE4 unk_64;
     /* 0x10068 */ SubmenuProgramOverlay* unk_68[UNK_SIZE];
@@ -144,9 +146,10 @@ typedef struct struct_8085E9B0 {
     /* 0x106C4 */ struct_8085E9B0_unk_106C4 drawMail;
     /* 0x106C8 */ struct_8085E9B0_unk_106C8 setupView;
     /* 0x106CC */ struct_8085E9B0_unk_106CC unk_106CC;
-    /* 0x106D0 */ UNK_TYPE1 unk_106D0[8];
+    /* 0x106D0 */ struct TagOverlay* tag;
+    /* 0x106D4 */ struct HandOverlay* hand;
     /* 0x106D8 */ struct HaniwaPortraitOverlay* haniwaPortrait;
-    /* 0x106DC */ UNK_TYPE1 unk_106DC[4];
+    /* 0x106DC */ void* inventory;
     /* 0x106E0 */ struct Editor* editor;
     /* 0x106E4 */ struct BoardOverlay* board;
     /* 0x106E8 */ void* addressOverlay;

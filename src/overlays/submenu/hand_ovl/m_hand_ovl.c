@@ -1,15 +1,78 @@
 #include "global.h"
+#include "m_submenu.h"
+#include "m_lib.h"
+#include "audio.h"
+#include "m_private.h"
+#include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
+#include "m_hand_ovl.h"
+#include "overlays/submenu/tag_ovl/m_tag_ovl.h"
 
+typedef struct HandAnimation {
+    BaseAnimationR* animation;
+    f32 unk_04;
+    f32 start;
+    f32 end;
+    s32 mode;
+    u32 unk_14;
+} HandAnimation;
+
+extern HandAnimation D_8087C5D0_jp[HAND_ACTION_MAX];
+extern f32 D_FLT_8087C660_jp[HAND_ACTION_MAX];
+extern f32 D_8087C678_jp[HAND_ACTION_MAX];
+extern f32 D_8087C690_jp[HAND_ACTION_MAX];
+extern BaseSkeletonR D_C00347C;
+extern void (*D_8087C6B8_jp[HAND_ACTION_MAX])(Submenu*);
+
+typedef char Hand_keyframe_offset[(offsetof(HandOverlay, keyframe) == 0x18) ? 1 : -1];
+typedef char Hand_morph_offset[(offsetof(HandOverlay, morph) == 0x13A) ? 1 : -1];
+typedef char Hand_render_offset[(offsetof(HandOverlay, render) == 0x1E8) ? 1 : -1];
+typedef char Hand_action_offset[(offsetof(HandOverlay, action) == 0x238) ? 1 : -1];
+typedef char Hand_mail_offset[(offsetof(HandOverlay, mail) == 0x23E) ? 1 : -1];
+typedef char Hand_setHand_offset[(offsetof(HandOverlay, setHand) == 0x2F4) ? 1 : -1];
+typedef char Hand_size_check[(sizeof(HandOverlay) == 0x300) ? 1 : -1];
+typedef char Hand_pointer_offset[(offsetof(struct_8085E9B0, hand) == 0x106D4) ? 1 : -1];
+
+void func_8087A474_jp(Submenu*, SkeletonInfoR*);
+void func_8087A654_jp(Submenu*);
+void func_8087B07C_jp(Submenu*);
+void func_8087B698_jp(Submenu*);
+void func_8087BEFC_jp(Submenu*, struct Game_Play*);
+void func_8087C2F8_jp(Submenu*);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087A330_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087A474_jp.s")
+/* GameCube mHD_set_anime; native action table and morph duration. */
+void func_8087A474_jp(Submenu* submenu, SkeletonInfoR* keyframe) {
+    s32 idx = submenu->unk_2C->hand->action;
+    HandAnimation* info = &D_8087C5D0_jp[idx];
+    f32 speed = D_FLT_8087C660_jp[idx];
+    cKF_SkeletonInfo_R_init(keyframe, keyframe->skeleton, info->animation, info->start, info->end,
+                            info->start, speed, -1.0f, info->mode, NULL);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087A514_jp.s")
+/* GameCube mHD_hand_shape_init */
+void func_8087A514_jp(Submenu* submenu) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    SkeletonInfoR* keyframe = &hand->keyframe;
+    SegmentBaseAddress[12] = (uintptr_t)submenu->unk_2C->unk_10000.handBank - K0BASE;
+    cKF_SkeletonInfo_R_ct(keyframe, &D_C00347C, NULL, hand->work, hand->morph);
+    func_8087A474_jp(submenu, keyframe);
+    keyframe->morphCounter = 0.0f;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087A590_jp.s")
+/* GameCube mHD_hand_shape_move */
+void func_8087A590_jp(Submenu* submenu) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    SegmentBaseAddress[12] = (uintptr_t)submenu->unk_2C->unk_10000.handBank - K0BASE;
+    hand->keyframeState = cKF_SkeletonInfo_R_play(&hand->keyframe);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087A5E0_jp.s")
+/* GameCube mHD_calc_hand_offset; native 1.0 step per update. */
+void func_8087A5E0_jp(Submenu* submenu) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    chase_f(&hand->offset[0], D_8087C678_jp[hand->action], 1.0f);
+    chase_f(&hand->offset[1], D_8087C690_jp[hand->action], 1.0f);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087A654_jp.s")
 
@@ -19,17 +82,55 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087AE40_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087AEE0_jp.s")
+/* GameCube mHD_drop_mail; native empty-slot and swap paths. */
+void func_8087AEE0_jp(Submenu* s, Mail_c* mail) {
+    HandOverlay* hand = s->unk_2C->hand;
+    if (mMl_check_not_used_mail(mail) == TRUE) {
+        mMl_copy_mail(mail, &hand->mail);
+        mMl_clear_mail(&hand->mail);
+        hand->moveFlag = 1;
+        hand->nextAction = HAND_ACTION_POINT;
+        sAdo_SysTrgStart(0x60);
+    } else {
+        Mail_c temp;
+        mMl_copy_mail(&temp, mail);
+        mMl_copy_mail(mail, &hand->mail);
+        mMl_copy_mail(&hand->mail, &temp);
+        hand->nextAction = HAND_ACTION_CLOSE;
+        sAdo_SysTrgStart(0x41C);
+    }
+    s->unk_2C->tag->initItemWindow(s);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087AFC0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087B07C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087B5D4_jp.s")
+/* GameCube mHD_close_move */
+void func_8087B5D4_jp(Submenu* submenu) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    if (hand->keyframeState == 1) {
+        hand->moveFlag = 1;
+        hand->nextAction = HAND_ACTION_HOLD;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087B608_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087B698_jp.s")
+/* GameCube mHD_hand_ovl_move */
+void func_8087B698_jp(Submenu* submenu) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    if (hand->type != 0) {
+        func_8087A590_jp(submenu);
+        func_8087A654_jp(submenu);
+        func_8087A5E0_jp(submenu);
+        D_8087C6B8_jp[hand->action](submenu);
+        if (hand->action != hand->nextAction) {
+            hand->action = hand->nextAction;
+            func_8087A474_jp(submenu, &hand->keyframe);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087B734_jp.s")
 
@@ -41,10 +142,22 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087BEFC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087C2F8_jp.s")
+/* GameCube mHD_nop_hand_func */
+void func_8087C2F8_jp(Submenu* submenu) {
+    submenu->unk_2C->unk_10670.unk_08 = none_proc1;
+    submenu->unk_2C->unk_10670.unk_0C = none_proc1;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087C328_jp.s")
+/* GameCube mHD_set_hand_func; shared control stores generic callbacks. */
+void func_8087C328_jp(Submenu* submenu) {
+    submenu->unk_2C->unk_10670.unk_08 = (UNK_FUN_PTR)func_8087B698_jp;
+    submenu->unk_2C->unk_10670.unk_0C = (UNK_FUN_PTR)func_8087BEFC_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/mHD_hand_ovl_construct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/mHD_hand_ovl_destruct.s")
+void mHD_hand_ovl_destruct(Submenu* submenu) {
+    cKF_SkeletonInfo_R_dt(&submenu->unk_2C->hand->keyframe);
+    func_8087C2F8_jp(submenu);
+    submenu->unk_2C->hand = NULL;
+}
