@@ -110,8 +110,16 @@ typedef struct BgItemDrawPosition {
     s8 subIndex;
 } BgItemDrawPosition; // 0x48
 
+typedef struct BgItemDrawTableView {
+    BgItemDrawPosition position[257];
+    u16* startIndex;
+    u16 drawTypeCount;
+    u16 unk_484E;
+    s16 drawFlag;
+} BgItemDrawTableView;
+
 typedef struct BgItemCommonData {
-    u8 unk_00000[0x12150];
+    BgItemDrawTableView drawTable[4];
     /* 0x12150 */ u8 blockInfo[0x404];
     /* 0x12554 */ u8 itemTable[0x44];
     u8 commonInfo[0x2C];
@@ -137,19 +145,22 @@ typedef void (*BgItemNativeDrawProc)(struct GraphicsContext*, Gfx**, BgItemDrawL
 /* The native dispatch uses only the first field of this descriptor. */
 struct BgItemDrawListView {
     BgItemNativeDrawProc draw;
+    u8 gfxIndex;
+    u8 matrixIndex;
 };
+
+typedef struct BgItemSingleDrawView {
+    MtxF matrix;
+    u8 unk_40[2];
+    u8 alpha;
+    u8 unk_43;
+    s8 gfxIndex;
+} BgItemSingleDrawView;
 
 typedef struct BgItemDrawPartView {
     Gfx** displayListTable;
     s32 drawListCount;
     BgItemDrawListView** drawListTable;
 } BgItemDrawPartView;
-
-typedef struct BgItemDrawTableView {
-    BgItemDrawPosition position[257];
-    u16* startIndex;
-    u32 unk_484C;
-    s16 drawFlag;
-} BgItemDrawTableView;
 
 #endif

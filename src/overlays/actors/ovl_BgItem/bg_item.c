@@ -17,6 +17,11 @@
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 /* Shared source names, preserving the original N64 linker identities. */
+#define bit_cmn_single_draw_loop_type1 func_80911768_jp
+#define bg_item_common_draw_loop_type1 func_80914330_jp
+#define bIT_actor_pit_entry func_80912850_jp
+#define bg_item_common_move func_80913F20_jp
+#define bg_item_common_draw_check func_80913E3C_jp
 #define bg_item_common_palload func_8090E6B4_jp
 #define bIT_common_clear_treeatr func_809124C8_jp
 #define bIT_copy_vtx func_8090D530_jp
@@ -587,7 +592,22 @@ void bIT_actor_drop_draw_nrm(Game_Play* play, void* info, BgItemActionEntry* ent
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80911690_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80911768_jp.s")
+void bit_cmn_single_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemSingleDrawView* pos,
+                                    BgItemDrawListView* list, Gfx** display) {
+    Gfx* dl = display[list->matrixIndex + pos->gfxIndex];
+    gSPDisplayList((*gfx)++, display[list->gfxIndex]);
+    if (pos->alpha == 255) {
+        gDPSetRenderMode((*gfx)++, G_RM_FOG_SHADE_A, G_RM_AA_ZB_TEX_EDGE2);
+        gDPSetCombineLERP((*gfx)++, TEXEL0, 0, SHADE, 0, 0, 0, 0, TEXEL0, PRIMITIVE, 0, COMBINED, 0, 0, 0, 0, COMBINED);
+    } else {
+        gDPSetRenderMode((*gfx)++, G_RM_FOG_SHADE_A, G_RM_AA_ZB_XLU_SURF2);
+        gDPSetCombineLERP((*gfx)++, TEXEL0, 0, SHADE, 0, TEXEL0, 0, ENVIRONMENT, 0, PRIMITIVE, 0, COMBINED, 0, 0, 0, 0, COMBINED);
+        gDPSetEnvColor((*gfx)++, 255, 255, 255, pos->alpha);
+    }
+    Matrix_put(&pos->matrix);
+    gSPMatrix((*gfx)++, _Matrix_to_Mtx_new(graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList((*gfx)++, dl);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_809118F0_jp.s")
 
@@ -640,7 +660,34 @@ void bIT_common_clear_treeatr(s32 bx, s32 bz, u8* tileInfo) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80912574_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80912850_jp.s")
+s32 bIT_actor_pit_entry(BgItemGroundEffect* pit, s16 mode, u16 item, xyz_t* pos, u16 key) {
+    s32 result = FALSE;
+    s32 i;
+    for (i = 0; result == FALSE && i != 13; i++, pit++) {
+        if (pit->type == 0) {
+            pit->type = mode;
+            pit->key = key;
+            pit->item = item;
+            pit->unk_16 = 0;
+            xyz_t_move(&pit->position, pos);
+            switch (mode) {
+                case 1:
+                    pit->scale = 0.0f;
+                    pit->phase = 1;
+                    result = TRUE;
+                    break;
+                case 4:
+                    /* Original foreground reservation marker. */
+                    mFI_SetFG_common(0xFFFF, pit->position, TRUE);
+                    pit->scale = 1.0f;
+                    pit->phase = 0;
+                    result = TRUE;
+                    break;
+            }
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80912998_jp.s")
 
@@ -778,9 +825,54 @@ s32 bg_item_common_check_talk_tree(BgItemCommonData* common, s32 idx) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80913E3C_jp.s")
+void bg_item_common_draw_check(Game_Play* play, BgItemCommonData* common, Actor* actor, BgItemDrawTableView* table) {
+    u16* index = table->startIndex;
+    s32 count = table->drawTypeCount;
+    BgItemDrawPosition* pos;
+    s32 i;
+    for (i = 0; i < count; i++, index++) {
+        if (*index != 0) {
+            pos = &table->position[*index];
+            if (bg_item_common_check_talk_tree(common, i) == TRUE) {
+                bg_item_common_culling_check_talk_loop(play, actor, pos);
+            } else {
+                bg_item_common_culling_check_loop(play, actor, pos);
+            }
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80913F20_jp.s")
+void bg_item_common_move(Game_Play* play, Actor* actor, BgItemCommonData* common) {
+    extern void func_80910454_jp(BgItemHoleEffect*);
+    extern void func_80912998_jp(Game_Play*, BgItemGroundEffect*);
+    extern s32 func_8008B300_jp(void);
+    extern s32 func_8008B200_jp(void);
+    s32 flags;
+    s32 i;
+    BgItemDrawTableView* table;
+    bIT_actor_drop_move(common->drop);
+    func_80910454_jp(common->hole);
+    bIT_actor_shin_effect_move(play, common->shine);
+    func_80912998_jp(play, common->pit);
+    bIT_actor_ten_coin_move(play, common->tenCoin);
+    bIT_actor_fade_move(play, common->fade);
+    flags = 0;
+    if (func_8008B300_jp() == TRUE || mFI_CheckPlayerWade(3)) {
+        flags |= 2;
+    }
+    if (func_8008B200_jp() == TRUE) {
+        flags |= 1;
+    }
+    if (flags != 0) {
+        bg_item_common_renew_draw_and_crs_data_perfect(play, common, flags);
+    }
+    table = common->drawTable;
+    for (i = 0; i < 4; i++, table++) {
+        if (table->drawFlag == TRUE) {
+            bg_item_common_draw_check(play, common, actor, table);
+        }
+    }
+}
 
 s32 bIT_actor_pit_entry_del(BgItemGroundEffect* pit, u16 mode, u16 holeItem, xyz_t* pos, u16 key) {
     s32 result = FALSE;
@@ -815,7 +907,19 @@ s32 bIT_actor_pit_fall_stop(u16 item, s32 x, s32 z, u16 key) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80914298_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80914330_jp.s")
+void bg_item_common_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemDrawListView* list,
+                                    BgItemDrawPosition* pos, Gfx** display) {
+    s32 baseIdx = list->matrixIndex;
+    gSPDisplayList((*gfx)++, display[list->gfxIndex]);
+    while (pos->nextAddCount != 256) {
+        if (pos->cullFlag == FALSE) {
+            Matrix_put(&pos->matrix);
+            gSPMatrix((*gfx)++, _Matrix_to_Mtx_new(graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList((*gfx)++, display[baseIdx + pos->subIndex]);
+        }
+        pos += pos->nextAddCount;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80914468_jp.s")
 
