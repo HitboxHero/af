@@ -9,10 +9,11 @@ struct GraphicsContext;
 struct Game_Play;
 struct Actor;
 
-// void func_8007A620_jp();
-// void func_8007A630_jp();
+void func_8007A620_jp(void);
+#define Debug_Print_reset func_8007A620_jp
+void func_8007A630_jp(s32 index, s32 color, u8* src);
 // void Debug_Print_output();
-// void func_8007A74C_jp();
+void func_8007A74C_jp(u8 x, u8 y, u8 color, const u8* msg);
 // void Debug_Print2_output();
 void Debug_mode_input(struct Input *input);
 // void Debug_mode_output_sub();
