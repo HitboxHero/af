@@ -375,9 +375,9 @@ s32 func_808B3308_jp(Game* game, s32 index) {
 void func_808B3334_jp(Game_Play* play, s32 mainIndex, s32 index) {
     Player* player = get_player_actor_withoutCheck(play);
 
-    player->unk_0D00 = mainIndex;
+    player->requestedMainIndex = mainIndex;
     player->unk_0D04 = index;
-    player->unk_0D08 = 1;
+    player->requestedMainIndexChanged = 1;
 }
 
 void func_808B3370_jp(Player* player, Game_Play* play) {
@@ -590,7 +590,7 @@ void Player_actor_Setup_status_for_bee(Player* player) {
 void Player_actor_setup_main_Base2(Player* player, Game_Play* play, s32 mainIndex) {
     player->unk_0CF4 = player->nowMainIndex;
     player->nowMainIndex = mainIndex;
-    player->unk_0D08 = 0;
+    player->requestedMainIndexChanged = 0;
     player->settledRequestedMainIndexPriority = 0;
     func_808B3370_jp(player, play);
     func_808B33B8_jp(player);
@@ -607,7 +607,7 @@ void Player_actor_setup_main_Base2(Player* player, Game_Play* play, s32 mainInde
 void func_808B3BD0_jp(Player* player, Game_Play* play) {
     extern void Player_actor_setup_main_Base2(Player*, Game_Play*, s32);
 
-    Player_actor_setup_main_Base2(player, play, player->unk_0D00);
+    Player_actor_setup_main_Base2(player, play, player->requestedMainIndex);
 }
 
 void func_808B3BF0_jp(Actor* actor) {
@@ -1387,7 +1387,7 @@ void func_808B856C_jp(Actor* actor, s32 animIndex, f32 rodSpeed, f32 morphSpeed,
     extern void func_808B83B4_jp(Actor* actor, s32 animIndex, s32 itemAnimIndex, f32 itemSpeed,
                                f32 morphSpeed, f32 startFrame, s32* animIndexOut, s32* partTableIndexOut);
     Player* player = (Player*)actor;
-    s32 itemKind = Player_actor_Get_ItemKind(actor, player->unk_0D00);
+    s32 itemKind = Player_actor_Get_ItemKind(actor, player->requestedMainIndex);
 
     if (itemKind != Player_ITEM_KIND_ROD) {
         s32 itemAnimIndex = mPlib_Get_BasicItemAnimeIndex_fromItemKind(itemKind);

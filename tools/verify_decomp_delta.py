@@ -30,6 +30,7 @@ def removed_fallback_paths(diff):
 # fallback baseline. No existing check or progress calculation is relaxed.
 SPLIT_BASELINES = (
     ("5f6b9d570d1a4c51bdde4c84d7af59b1adad9df7", "src/code/6D9D80.c"),
+    ("c820845f91e2a72f0d5ea9ceaf4c687a0836342e", "src/code/m_player_lib.c"),
 )
 
 
