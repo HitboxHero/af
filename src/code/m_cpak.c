@@ -534,13 +534,13 @@ s32 func_80079EA4_jp(UNK_PTR arg0, PakInfo* info) {
     return func_800792FC_jp(info, arg0);
 }
 
-void func_80079EDC_jp(void) {
+s32 func_80079EDC_jp(void) {
     PakInfo* info = mCPk_get_pkinfo();
 
     mCPk_ClearPassport(&l_pak_ctrl.passport);
     mCPk_SetForestPakState(info, 0);
     l_pak_ctrl.passport.unk_0000 = func_8008EEB4_jp(&l_pak_ctrl, sizeof(Passport), l_pak_ctrl.passport.unk_0000);
-    func_8007920C_jp(info, &l_pak_ctrl.passport);
+    return func_8007920C_jp(info, &l_pak_ctrl.passport);
 }
 
 s32 func_80079F44_jp(void) {

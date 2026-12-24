@@ -64,7 +64,7 @@ UNK_RET func_80079AAC_jp(void);
 UNK_RET func_80079D00_jp(void);
 s32 func_80079E54_jp(D801047B0Struct* arg0, PakInfo* info);
 UNK_RET func_80079EA4_jp(UNK_PTR, PakInfo* info);
-void func_80079EDC_jp(void);
+s32 func_80079EDC_jp(void);
 s32 func_80079F44_jp(void);
 void func_8007A008_jp(void);
 PakInfo* mCPk_get_pkinfo(void);

@@ -43,7 +43,7 @@ UNK_PTR func_800D97F8_jp(u32 arg0) {
     }
 }
 
-void func_800D986C_jp(s32 arg0) {
+void func_800D986C_jp(void* arg0) {
     if (arg0) {
         B_80146084_jp = NULL;
         B_80146080_jp = 0;

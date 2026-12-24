@@ -49,7 +49,7 @@ typedef struct PrivateInfo {
     /* 0x000 */ PersonalID_c playerId; 
     /* 0x010 */ s8 gender;
     /* 0x011 */ s8 face;
-    /* 0x012 */ s8 resetCount; 
+    /* 0x012 */ u8 resetCount;
     /* 0x013 */ MuseumRecord museumRecord;
     /* 0x014 */ PrivateInventory inventory;
     /* 0x040 */ mQst_delivery_c deliveries[mPr_DELIVERY_QUEST_NUM]; /* delivery quests */
@@ -69,7 +69,8 @@ typedef struct PrivateInfo {
     /* 0xAC0 */ s32 completedInsect;
     /* 0xAC4 */ u32 aircheckCollectBits[2];
     /* 0xACC */ Anmremail remail;
-    /* 0xADE */ UNK_TYPE1 unk_ADE[0x6];
+    /* 0xADE */ UNK_TYPE1 unk_ADE[2];
+    /* 0xAE0 */ u32 resetCode;
     /* 0xAE4 */ PrivateAnimalMemory animalMemory;
     /* 0xAEC */ u8 completeFishInsectFlags;
     /* 0xAEF */ UNK_TYPE1 unk_AEF[0x2];
