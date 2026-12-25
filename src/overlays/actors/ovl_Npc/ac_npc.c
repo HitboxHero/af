@@ -5,6 +5,12 @@
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 
 /* Established GameCube names for matching native roles; retain N64 linker symbols. */
+#define aNPC_blockRangeCheck func_80976C74_jp
+#define aNPC_circleRangeCheck func_80976D9C_jp
+#define aNPC_circleRangeRevice func_80976E90_jp
+#define aNPC_moveRangeCheck2 func_80976F74_jp
+#define aNPC_entranceCheck_sub func_809770B4_jp
+#define aNPC_around_obj_check func_809776B4_jp
 #define aNPC_moveRangeCheck func_8097703C_jp
 #define aNPC_set_over_friendship func_809771DC_jp
 #define aNPC_forward_check_sub func_80977274_jp
@@ -1049,7 +1055,7 @@ void func_8097F418_jp(Npc* npc);
 void aNPC_set_start_pos(Npc* npc);
 void func_8097FD50_jp(void);
 void func_80980CDC_jp(NpcOverlaySlot* slot, s32 count);
-extern u8 func_809770B4_jp(xyz_t*);
+extern u8 aNPC_entranceCheck_sub(xyz_t*);
 extern s32 func_8097875C_jp(Npc*);
 extern s32 D_8098332C_jp[];
 extern s32 D_80983338_jp[];
@@ -1432,31 +1438,117 @@ void aNPC_talk_request_check(Actor* actor, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976B28_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976C74_jp.s")
-
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976D9C_jp.s")
-
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976E90_jp.s")
-
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80976F74_jp.s")
-
-extern s32 func_80976F74_jp(Npc*, xyz_t*, xyz_t, u8);
-
-s32 aNPC_moveRangeCheck(Npc* npc, xyz_t* revised, xyz_t pos, u8 rangeType) {
+s32 aNPC_blockRangeCheck(Npc* npc, xyz_t pos) {
+    s32 bx;
+    s32 bz;
     s32 ret = TRUE;
-    if (!(npc->demoFlags & 1) && npc->collisionCheckKind == 3) {
-        ret = func_80976F74_jp(npc, revised, pos, rangeType);
+    if (mFI_Wpos2BlockNum(&bx, &bz, pos) == TRUE) {
+        if (bx != npc->actor.blockX || bz != npc->actor.blockZ) {
+            ret = FALSE;
+        } else {
+            f32 dx = pos.x - bx * 640.0f;
+            f32 dz = pos.z - bz * 640.0f;
+            f32 min = npc->bgCheckRadius;
+            f32 max = 640.0f - min;
+            if (dx <= min || dx >= max || dz <= min || dz >= max) {
+                ret = FALSE;
+            }
+        }
+    } else {
+        ret = FALSE;
     }
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809770B4_jp.s")
+s32 aNPC_circleRangeCheck(Npc* npc, xyz_t* revised, xyz_t pos) {
+    f32 distanceSq;
+    f32 dx = pos.x - npc->rangeCenterX;
+    f32 dz = pos.z - npc->rangeCenterZ;
+    xyz_t tmp;
+    f32 radius = npc->rangeRadius;
+    f32 radiusSq = radius * radius;
+    s32 ret = TRUE;
+
+    distanceSq = dx * dx + dz * dz;
+    if (distanceSq > radiusSq) {
+        s16 angle = atans_table(dz, dx);
+        tmp.x = radius * sin_s(angle) - dx;
+        tmp.z = radius * cos_s(angle) - dz;
+        ret = FALSE;
+    } else {
+        tmp.x = 0.0f;
+        tmp.z = 0.0f;
+    }
+    /* The native circle correction assigns only X and Z. */
+    if (revised != NULL) {
+        xyz_t_move(revised, &tmp);
+    }
+    return ret;
+}
+
+void aNPC_circleRangeRevice(Npc* npc) {
+    if (!(npc->demoFlags & 2) && !(npc->demoFlags & 0x2000) && npc->collisionCheckKind == 3) {
+        xyz_t revised;
+        s32 res = aNPC_circleRangeCheck(npc, &revised, npc->actor.world.pos);
+        if (npc->rangeType == 1) {
+            if (npc->actionType != 2 || (npc->movementTarget != NULL && npc->movementTarget->part != ACTOR_PART_PLAYER)) {
+                npc->actor.world.pos.x += revised.x;
+                npc->actor.world.pos.z += revised.z;
+            }
+        } else if (res == TRUE && npc->entranceFlag == 0) {
+            npc->rangeType = 1;
+        }
+    }
+}
+
+s32 aNPC_moveRangeCheck2(Npc* npc, xyz_t* revised, xyz_t pos, u8 rangeType) {
+    s32 ret = TRUE;
+    if (revised != NULL) {
+        bzero(revised, sizeof(xyz_t));
+    }
+    switch (rangeType) {
+        case 0:
+            ret = aNPC_blockRangeCheck(npc, pos);
+            break;
+        case 1:
+            ret = aNPC_circleRangeCheck(npc, revised, pos);
+            break;
+    }
+    return ret;
+}
+
+extern s32 aNPC_moveRangeCheck2(Npc*, xyz_t*, xyz_t, u8);
+
+s32 aNPC_moveRangeCheck(Npc* npc, xyz_t* revised, xyz_t pos, u8 rangeType) {
+    s32 ret = TRUE;
+    if (!(npc->demoFlags & 1) && npc->collisionCheckKind == 3) {
+        ret = aNPC_moveRangeCheck2(npc, revised, pos, rangeType);
+    }
+    return ret;
+}
+
+u8 aNPC_entranceCheck_sub(xyz_t* posPtr) {
+    extern u8 D_80982F04_jp[];
+    u16* fg;
+    xyz_t pos;
+    s32 i;
+
+    xyz_t_move(&pos, posPtr);
+    for (i = 0; i < 2; i++) {
+        pos.z -= 40.0f;
+        fg = mFI_GetUnitFG(pos);
+        if (fg != NULL && ((*fg >= 0xF005 && *fg < 0xF0DF) || (*fg >= 0x5000 && *fg < 0x50DA))) {
+            break;
+        }
+    }
+    return D_80982F04_jp[i];
+}
 
 void aNPC_check_entrance(Actor* actor) {
     Npc* npc = (Npc*)actor;
     u8 entrance = 0;
     if (!(npc->demoFlags & 0x200)) {
-        entrance = func_809770B4_jp(&npc->actor.world.pos);
+        entrance = aNPC_entranceCheck_sub(&npc->actor.world.pos);
     }
     npc->entranceFlag = entrance;
 }
@@ -1631,7 +1723,24 @@ void aNPC_set_body_angle(Actor* actor) {
     chase_angle(&npc->actor.shape.rot.x, angle, 0xE0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809776B4_jp.s")
+void aNPC_around_obj_check(Npc* npc, Actor* actor) {
+    if (npc->collider.base.prop.ocFlags1 & OC1_2) {
+        Actor* other = npc->collider.base.oc;
+        s16 angle = search_position_angleY(&actor->world.pos, &other->world.pos);
+        angle -= actor->shape.rot.y;
+        if ((angle >= 0 ? angle : -angle) < 0x4000) {
+            s32 flags = npc->collisionFlags;
+            if ((angle >= 0 ? angle : -angle) < 0x1000) {
+                flags |= 3;
+            } else if (angle < 0) {
+                flags |= 2;
+            } else {
+                flags |= 1;
+            }
+            npc->collisionFlags = flags;
+        }
+    }
+}
 
 void aNPC_calc_fatigue(Npc* npc) {
     extern s32 D_80982F18_jp[];
@@ -1667,7 +1776,7 @@ void aNPC_actor_move_show_before(Actor* actor, Game_Play* play) {
     extern void aNPC_position_move(Actor*);
     extern void func_80976B28_jp(Actor*, Actor*);
     extern void func_80977194_jp(Actor*);
-    extern void func_80976E90_jp(Actor*);
+    extern void aNPC_circleRangeRevice(Npc*);
     extern void aNPC_set_condition_info(Npc*);
 
     func_80974FD8_jp(actor, play);
@@ -1675,7 +1784,7 @@ void aNPC_actor_move_show_before(Actor* actor, Game_Play* play) {
     aNPC_position_move(actor);
     func_80976B28_jp(actor, actor);
     func_80977194_jp(actor);
-    func_80976E90_jp(actor);
+    aNPC_circleRangeRevice((Npc*)actor);
     aNPC_set_condition_info((Npc*)actor);
 }
 
@@ -1711,7 +1820,7 @@ void aNPC_actor_move_show_after(NpcFrameCollisionView* npc, Game_Play* play) {
 void aNPC_actor_move_show(Actor* actor, Game_Play* play) {
     extern void aNPC_set_over_friendship(Actor*);
     extern void aNPC_forward_check(Actor*);
-    extern void func_809776B4_jp(Actor*, Actor*);
+    extern void aNPC_around_obj_check(Npc*, Actor*);
     extern void func_80981838_jp(Actor*, Game_Play*);
     Npc* npc = (Npc*)actor;
 
@@ -1719,7 +1828,7 @@ void aNPC_actor_move_show(Actor* actor, Game_Play* play) {
     aNPC_actor_move_show_before(actor, play);
     if (!(npc->demoFlags & 0x20)) {
         aNPC_forward_check(actor);
-        func_809776B4_jp(actor, actor);
+        aNPC_around_obj_check((Npc*)actor, actor);
         func_80981838_jp(actor, play);
     }
     aNPC_schedule_proc(actor, play);

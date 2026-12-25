@@ -135,7 +135,7 @@ typedef struct Npc {
     /* 0x8ED */ u8 demoMoveTimer;
     /* 0x8EE */ UNK_TYPE1 unk_8EE[2];
     /* 0x8F0 */ ClObjPipe collider;
-    /* 0x90C */ UNK_TYPE1 unk_90C[4];
+    /* 0x90C */ f32 bgCheckRadius;
     /* 0x910 */ u8 collisionFlags;
     /* 0x911 */ u8 collisionCheckKind;
     /* 0x912 */ UNK_TYPE1 unk_912[0xA];
