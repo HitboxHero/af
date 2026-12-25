@@ -6,6 +6,14 @@
 /* Native save fields verified against the original absolute accesses.
  * This partial view avoids asserting unverified surrounding Save layout.
  */
+/* PrivateInfo +0xA94: five native catalog order records. */
+typedef struct ShopCatalogOrder {
+    u16 item;
+    u8 shopLevel;
+    u8 unk_03;
+} ShopCatalogOrder;
+typedef char ShopCatalogOrderSizeCheck[(sizeof(ShopCatalogOrder) == 4) ? 1 : -1];
+
 typedef struct ShopPriority {
     u8 a : 2;
     u8 b : 2;

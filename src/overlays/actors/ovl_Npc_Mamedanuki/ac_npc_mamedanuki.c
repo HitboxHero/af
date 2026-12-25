@@ -245,16 +245,8 @@ void aNSC_set_run_spd(Npc_Mamedanuki* self) {
     self->movementTuning.z = 0.8f;
 }
 
-/* Native PrivateInfo +0xA94: five four-byte entries, as in post and travel. */
-typedef struct MamedanukiCatalogOrder {
-    u16 item;
-    u8 shopLevel;
-    u8 unk_03;
-} MamedanukiCatalogOrder;
-typedef char MamedanukiCatalogStrideCheck[(sizeof(MamedanukiCatalogOrder) == 4) ? 1 : -1];
-
-MamedanukiCatalogOrder* aNSC_getP_free_ftr_order(void) {
-    MamedanukiCatalogOrder* order = (MamedanukiCatalogOrder*)common_data.privateInfo->unk_A94;
+ShopCatalogOrder* aNSC_getP_free_ftr_order(void) {
+    ShopCatalogOrder* order = (ShopCatalogOrder*)common_data.privateInfo->unk_A94;
     s32 i;
     for (i = 0; i < 5; i++, order++) {
         if (order->item == 0) {
@@ -265,7 +257,7 @@ MamedanukiCatalogOrder* aNSC_getP_free_ftr_order(void) {
 }
 
 void aNSC_set_ftr_order(Npc_Mamedanuki* self) {
-    MamedanukiCatalogOrder* order = aNSC_getP_free_ftr_order();
+    ShopCatalogOrder* order = aNSC_getP_free_ftr_order();
     order->item = self->orderItem;
     order->shopLevel = SHOP_NATIVE.shopInfo.level;
 }

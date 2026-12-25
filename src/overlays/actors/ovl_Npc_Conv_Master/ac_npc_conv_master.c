@@ -13,6 +13,7 @@
 #include "m_field_info.h"
 #include "m_player_lib.h"
 #include "m_common_data.h"
+#include "m_shop_native.h"
 #include "m_collision_bg.h"
 #include "m_demo.h"
 #include "m_msg_main.h"
@@ -300,9 +301,26 @@ void aNSC_set_rehouse_order_date(mHm_hs_c* home) {
     home->renovationDay = common_data.time.rtcTime.day;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A6384_jp.s")
+#define aNSC_getP_free_ftr_order func_809A6384_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A6410_jp.s")
+ShopCatalogOrder* aNSC_getP_free_ftr_order(void) {
+    ShopCatalogOrder* order = (ShopCatalogOrder*)common_data.privateInfo->unk_A94;
+    s32 i;
+    for (i = 0; i < 5; i++, order++) {
+        if (order->item == 0) {
+            return order;
+        }
+    }
+    return NULL;
+}
+
+#define aNSC_set_ftr_order func_809A6410_jp
+
+void aNSC_set_ftr_order(Npc_Conv_Master* self) {
+    ShopCatalogOrder* order = aNSC_getP_free_ftr_order();
+    order->item = self->orderItem;
+    order->shopLevel = SHOP_NATIVE.shopInfo.level;
+}
 
 void aNSC_set_last_day_str(void) {
     char daysText[2];
@@ -346,9 +364,48 @@ void aNSC_set_player_angl(Npc_Conv_Master* self) {
     self->playerAngle = self->actor.yawTowardsPlayer;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A6838_jp.s")
+#define aNSC_money_check func_809A6838_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A6908_jp.s")
+s32 aNSC_money_check(u32 price) {
+    extern u16 D_809A9CE8_jp[];
+    extern u32 D_809A9CD8_jp[];
+    u32 wallet = common_data.privateInfo->inventory.wallet;
+    s32 result = FALSE;
+    s32 i;
+    if (wallet < price) {
+        for (i = 0; i < 4; i++) {
+            wallet += mPr_GetPossessionItemSumWithCond(common_data.privateInfo, D_809A9CE8_jp[i], 0) * D_809A9CD8_jp[i];
+            if (wallet >= price) {
+                result = TRUE;
+                break;
+            }
+        }
+    } else {
+        result = TRUE;
+    }
+    return result;
+}
+
+u32 func_809A6908_jp(u32 wallet, u32 price) {
+    extern u16 D_809A9CE8_jp[];
+    extern u32 D_809A9CD8_jp[];
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        s32 count = mPr_GetPossessionItemSumWithCond(common_data.privateInfo, D_809A9CE8_jp[i], 0);
+        if (count != 0) {
+            do {
+                s32 slot = mPr_GetPossessionItemIdxWithCond(common_data.privateInfo, D_809A9CE8_jp[i], 0);
+                mPr_SetPossessionItem(common_data.privateInfo, slot, 0, 0);
+                wallet += D_809A9CD8_jp[i];
+                count--;
+                if (wallet >= price) {
+                    return wallet - price;
+                }
+            } while (count != 0);
+        }
+    }
+    return 0;
+}
 
 void aNSC_get_sell_price(u32 price) {
     extern u32 func_809A6908_jp(u32 total, u32 price);
@@ -507,7 +564,23 @@ void aNSC_set_talk_info_start_wait1(Actor* actor) {
     mDemo_Set_msg_num(aNSC_get_msg_no(D_809A9D08_jp[common_data.save.homes[mHS_get_arrange_idx(common_data.playerNumber)].unk_022.unk_22_0]));
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A7614_jp.s")
+#define aNSC_set_talk_info_start_wait func_809A7614_jp
+
+void aNSC_set_talk_info_start_wait(Actor* actor) {
+    Npc_Conv_Master* self = (Npc_Conv_Master*)actor;
+    s32 msg;
+    if (func_8007D318_jp(0) == TRUE) {
+        if (actor->fgName == 0xD00B) {
+            msg = 0x10;
+        } else {
+            msg = 0x25;
+        }
+    } else {
+        msg = 0x16;
+    }
+    mDemo_Set_msg_num(aNSC_get_msg_no(msg));
+    self->nextAction = 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A7680_jp.s")
 
@@ -661,7 +734,40 @@ void aNSC_receive_check(Npc_Conv_Master* self, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A83A0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A847C_jp.s")
+#define aNSC_order_check func_809A847C_jp
+
+void aNSC_order_check(Npc_Conv_Master* self, Game_Play* play) {
+    extern void func_800C1498_jp(u32);
+    extern void func_8009E9C0_jp(MessageWindow*);
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (func_8009DBB0_jp(window) == self->msgNo) {
+        if (func_8009E908_jp(window)) {
+            s32 result = -1;
+            u32 price;
+            switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+                case 0:
+                    price = func_800C0194_jp(self->orderItem);
+                    if (!aNSC_money_check(price)) {
+                        result = 0x30;
+                    } else {
+                        result = 0x2F;
+                        aNSC_set_ftr_order(self);
+                        aNSC_get_sell_price(price);
+                        func_800C1498_jp(price);
+                    }
+                    break;
+                case 1:
+                    result = 0x2E;
+                    break;
+            }
+            if (result != -1) {
+                func_8009E9C0_jp(window);
+                aNSC_Set_continue_msg_num(window, self, aNSC_get_msg_no(result));
+                aNSC_setupAction(self, play, 7);
+            }
+        }
+    }
+}
 
 void aNSC_sell_check_before(Npc_Conv_Master* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Conv_Master*, Game_Play*, s32);
@@ -711,7 +817,16 @@ void aNSC_sell_item_with_ticket(Npc_Conv_Master* self, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8AD4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8B3C_jp.s")
+#define aNSC_chg_cloth_end_wait func_809A8B3C_jp
+
+void aNSC_chg_cloth_end_wait(Npc_Conv_Master* self, Game_Play* play) {
+    extern void func_8009E9F8_jp(MessageWindow*);
+    s32 changing = mPlib_get_player_actor_main_index(play) == 0x63;
+    if (changing == FALSE) {
+        func_8009E9F8_jp(mMsg_Get_base_window_p());
+        aNSC_setupAction(self, play, self->nextAction);
+    }
+}
 
 void aNSC_wait(Npc_Conv_Master* self, Game_Play* play) {
     if (aNSC_message_ctrl(self, play) != TRUE) {

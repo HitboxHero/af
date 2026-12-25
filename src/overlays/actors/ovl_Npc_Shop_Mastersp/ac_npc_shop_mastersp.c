@@ -1,5 +1,6 @@
 #include "ac_npc_shop_mastersp.h"
 #include "m_lib.h"
+#include "macros.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -333,7 +334,18 @@ s32 check_null_lottery(void) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6CC24_jp.s")
+#define search_lottery_ticket func_80A6CC24_jp
+
+s32 search_lottery_ticket(s32 slot, s32 month) {
+    u16 item = common_data.privateInfo->inventory.pockets[slot];
+    if (mPr_GET_ITEM_COND(common_data.privateInfo->inventory.item_conditions, slot) == 0 &&
+        ((item & 0xF000) >> 12) == 2 &&
+        (((item - 0x2000) & 0xF00) >> 8) == 12 &&
+        month == ((item >> 3) & 0xF) + 1) {
+        return (item & 7) + 1;
+    }
+    return 0;
+}
 
 s32 check_lottery_ticket(s32 month) {
     s32 count = 0, i = 0;
@@ -446,7 +458,18 @@ void aSHM_talk_retry(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6D3D4_jp.s")
+#define aSHM_stop_player func_80A6D3D4_jp
+
+void aSHM_stop_player(Npc_Shop_Mastersp* actor, Game_Play* play) {
+    if (!mDemo_Check(7, &actor->actor) && !mDemo_Check(8, &actor->actor)) {
+        s32 waiting = mPlib_get_player_actor_main_index(play) == 0x49;
+        if (waiting == FALSE) {
+            func_800B2C3C_jp(play, FALSE, NULL);
+        } else {
+            aSHM_change_talk_proc(actor, 6);
+        }
+    }
+}
 
 void aSHM_give_player(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
     mDemo_Set_OrderValue(4, 1, 2);
@@ -557,11 +580,39 @@ void aSHM_normal_wait_common(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
         aSHM_setup_think_proc(actor, game_play, 5);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6DA18_jp.s")
+#define aSHM_normal_wait func_80A6DA18_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6DA80_jp.s")
+void aSHM_normal_wait(Npc_Shop_Mastersp* actor, Game_Play* play) {
+    Actor* actorx = &actor->actor;
+    if (ABS(actorx->yawTowardsPlayer) > 4000) {
+        aSHM_setup_think_proc(actor, play, 2);
+        actorx->unk_144 = 55.0f;
+    }
+    aSHM_normal_wait_common(actor, play);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6DADC_jp.s")
+#define aSHM_normal_wait2 func_80A6DA80_jp
+
+void aSHM_normal_wait2(Npc_Shop_Mastersp* actor, Game_Play* play) {
+    Actor* actorx = &actor->actor;
+    if (ABS(actorx->yawTowardsPlayer) > 4000) {
+        actorx->unk_144 = 55.0f;
+    } else {
+        actorx->unk_144 = 100.0f;
+    }
+    aSHM_normal_wait_common(actor, play);
+}
+
+#define aSHM_normal_wait3 func_80A6DADC_jp
+
+void aSHM_normal_wait3(Npc_Shop_Mastersp* actor, Game_Play* play) {
+    Actor* actorx = &actor->actor;
+    if (ABS(actorx->yawTowardsPlayer) < 4000) {
+        aSHM_setup_think_proc(actor, play, 0);
+        actorx->unk_144 = 100.0f;
+    }
+    aSHM_normal_wait_common(actor, play);
+}
 
 void aSHM_normal_turn(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
     if (actor->action_status == 3)
@@ -582,9 +633,25 @@ void aSHM_move_turn(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
         aSHM_setup_think_proc(actor, game_play, 13);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6DC04_jp.s")
+#define aSHM_move_player func_80A6DC04_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6DC8C_jp.s")
+void aSHM_move_player(Npc_Shop_Mastersp* actor, Game_Play* play) {
+    s32 walking = mPlib_get_player_actor_main_index(play) == 0x4A;
+    if (walking == FALSE) {
+        func_800B2C80_jp(play, (f32)actor->points[0][0], (f32)(actor->points[0][1] + 80), 2.0f, FALSE);
+    } else {
+        aSHM_setup_think_proc(actor, play, 0x11);
+    }
+}
+
+#define aSHM_wait_player func_80A6DC8C_jp
+
+void aSHM_wait_player(Npc_Shop_Mastersp* actor, Game_Play* play) {
+    s32 walking = mPlib_get_player_actor_main_index(play) == 0x4A;
+    if (walking == FALSE) {
+        aSHM_setup_think_proc(actor, play, 0x12);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6DCD0_jp.s")
 
