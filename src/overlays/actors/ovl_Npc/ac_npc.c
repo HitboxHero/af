@@ -5,6 +5,13 @@
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 
 /* Established GameCube names for matching native roles; retain N64 linker symbols. */
+#define aNPC_actor_move_hide func_809778D0_jp
+#define aNPC_actor_move_show_after func_80977970_jp
+#define aNPC_actor_move_show_before func_80977910_jp
+#define aNPC_actor_move_show func_80977A00_jp
+#define aNPC_actor_move func_80977AB0_jp
+#define aNPC_actor_init_for_special func_8097F27C_jp
+#define aNPC_actor_init_common_proc func_8097F1C0_jp
 #define aNPC_actor_init_for_normal func_8097F230_jp
 #define aNPC_set_start_pos func_8097F450_jp
 #define aNPC_think_wander_main_proc func_8097DB2C_jp
@@ -1060,7 +1067,7 @@ extern s32 func_8097D110_jp(Npc*, Game_Play*);
 extern void func_8097DDBC_jp(Npc*, Game_Play*);
 extern s32 D_8098361C_jp[];
 extern u8 D_8098362C_jp[];
-extern void func_80974FD8_jp(Actor*);
+extern void func_80974FD8_jp(Actor*, Game_Play*);
 s32 aNPC_set_request_act(Npc* npc, u8 priority, u8 idx, u8 type, u16* args);
 void aNPC_chk_request_act(Npc* npc, Game_Play* play);
 void aNPC_action_proc(Actor* actor, Game_Play* play);
@@ -1079,7 +1086,7 @@ void aNPC_schedule_init_proc(Npc* npc, Game_Play* play);
 void aNPC_set_schedule(Npc* npc, Game_Play* play);
 void aNPC_first_set_schedule(Npc* npc);
 void aNPC_set_hide_request(Npc* npc, u8 hide);
-void func_8097F1C0_jp(Npc* npc, Game_Play* play);
+void aNPC_actor_init_common_proc(Npc* npc, Game_Play* play);
 extern s32 (*D_809832D0_jp[])(Npc*);
 extern u8 D_80983374_jp[];
 extern void func_8097B854_jp(Npc*, Game_Play*);
@@ -1547,7 +1554,7 @@ void aNPC_calc_fatigue(Npc* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097782C_jp.s")
 
-void func_809778D0_jp(Actor* actor, Game_Play* play) {
+void aNPC_actor_move_hide(Actor* actor, Game_Play* play) {
     extern void func_8097F108_jp(Actor*, Game_Play*);
     extern void func_8097C00C_jp(Actor*, Game_Play*);
 
@@ -1556,8 +1563,8 @@ void func_809778D0_jp(Actor* actor, Game_Play* play) {
     func_809774DC_jp((Npc*)actor);
 }
 
-void func_80977910_jp(Actor* actor) {
-    extern void func_80974FD8_jp(Actor*);
+void aNPC_actor_move_show_before(Actor* actor, Game_Play* play) {
+    extern void func_80974FD8_jp(Actor*, Game_Play*);
     extern void func_809757D0_jp(Actor*);
     extern void func_80977588_jp(Actor*);
     extern void func_80976B28_jp(Actor*, Actor*);
@@ -1565,7 +1572,7 @@ void func_80977910_jp(Actor* actor) {
     extern void func_80976E90_jp(Actor*);
     extern void func_809777B0_jp(Actor*);
 
-    func_80974FD8_jp(actor);
+    func_80974FD8_jp(actor, play);
     func_809757D0_jp(actor);
     func_80977588_jp(actor);
     func_80976B28_jp(actor, actor);
@@ -1584,7 +1591,7 @@ typedef struct NpcFrameCollisionView {
     ClObjPipe collider;
 } NpcFrameCollisionView;
 
-void func_80977970_jp(NpcFrameCollisionView* npc, Game_Play* play) {
+void aNPC_actor_move_show_after(NpcFrameCollisionView* npc, Game_Play* play) {
     extern void func_80977644_jp(Actor*);
     extern void func_80975FB8_jp(Actor*, Game_Play*);
     s32 unusedStack; /* Retain the original IDO stack layout. */
@@ -1603,9 +1610,42 @@ void func_80977970_jp(NpcFrameCollisionView* npc, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977A00_jp.s")
+void aNPC_actor_move_show(Actor* actor, Game_Play* play) {
+    extern void func_809771DC_jp(Actor*);
+    extern void func_8097736C_jp(Actor*);
+    extern void func_809776B4_jp(Actor*, Actor*);
+    extern void func_80981838_jp(Actor*, Game_Play*);
+    Npc* npc = (Npc*)actor;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977AB0_jp.s")
+    func_809771DC_jp(actor);
+    aNPC_actor_move_show_before(actor, play);
+    if (!(npc->demoFlags & 0x20)) {
+        func_8097736C_jp(actor);
+        func_809776B4_jp(actor, actor);
+        func_80981838_jp(actor, play);
+    }
+    aNPC_schedule_proc(actor, play);
+    aNPC_action_proc(actor, play);
+    aNPC_talk_request_check(actor, play);
+    func_8097760C_jp(npc);
+    aNPC_calc_fatigue(npc);
+    aNPC_actor_move_show_after((NpcFrameCollisionView*)actor, play);
+}
+
+void aNPC_actor_move(Actor* actor, Game_Play* play) {
+    extern void aNPC_actor_move_show(Actor*, Game_Play*);
+    Npc* npc = (Npc*)actor;
+    if (npc->hideFlag != npc->hideRequest) {
+        u8 hidden = npc->hideRequest;
+        npc->hideFlag = hidden;
+        actor->shape.drawShadow = hidden ^ 1;
+    }
+    if (npc->hideFlag == TRUE) {
+        aNPC_actor_move_hide(actor, play);
+    } else {
+        aNPC_actor_move_show(actor, play);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977B0C_jp.s")
 
@@ -2984,26 +3024,55 @@ void aNPC_first_set_schedule(Npc* npc) {
     npc->schedule = schedule;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F1C0_jp.s")
+void aNPC_actor_init_common_proc(Npc* npc, Game_Play* play) {
+    npc->actor.update = npc->moveProc;
+    npc->actor.draw = npc->drawProc;
+    if (npc->scheduleType != 0xFF) {
+        aNPC_set_schedule(npc, play);
+        aNPC_action_proc(&npc->actor, play);
+    }
+    npc->mainMorphCounter = 0.0f;
+    npc->subMorphCounter = 0.0f;
+    npc->blendMorphCounter = 0.0f;
+    func_80974FD8_jp(&npc->actor, play);
+}
 
 void aNPC_actor_init_for_normal(Npc* npc, Game_Play* play) {
     Actor* control = D_80981970_jp;
     Animal_c* animal = npc->npcInfo.animal;
     npc->clothBankIndex = func_80973B8C_jp((NpcClothLoadEntry*)(control + 1), animal->cloth);
-    func_8097F1C0_jp(npc, play);
+    aNPC_actor_init_common_proc(npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F27C_jp.s")
+void aNPC_actor_init_for_special(Npc* npc, Game_Play* play) {
+    NpcEvent* event = mNpc_GetSameEventNpc(npc->actor.fgName);
+    if (event != NULL) {
+        u16 cloth = event->clothId;
+        if (cloth == 0) {
+            u16 texture = event->textureId;
+            if (((texture & 0xF000) >> 12) == 0xE) {
+                s32 index = mNpc_SearchAnimalinfo(common_data.save.animals, event->textureId, ANIMAL_NUM_MAX);
+                cloth = common_data.save.animals[index].cloth;
+            }
+        }
+        if (cloth != 0) {
+            Actor* control = D_80981970_jp;
+            npc->clothBankIndex = func_80973B8C_jp((NpcClothLoadEntry*)(control + 1), cloth);
+        }
+    }
+    aNPC_set_request_act(npc, 1, 0, 0, D_80981940_jp);
+    aNPC_actor_init_common_proc(npc, play);
+}
 
 extern void aNPC_actor_init_for_normal(Npc*, Game_Play*);
-extern void func_8097F27C_jp(Npc*, Game_Play*);
+extern void aNPC_actor_init_for_special(Npc*, Game_Play*);
 void func_8097F358_jp(Npc* npc, Game_Play* play) {
     switch ((npc->actor.fgName & 0xF000) >> 12) {
         case 0xE:
             aNPC_actor_init_for_normal(npc, play);
             break;
         case 0xD:
-            func_8097F27C_jp(npc, play);
+            aNPC_actor_init_for_special(npc, play);
             break;
     }
 }
