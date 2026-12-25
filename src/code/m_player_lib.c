@@ -906,7 +906,23 @@ s32 mPlib_Get_space_putin_item(void) {
     return mPr_GetPossessionItemIdxWithCond(common_data.privateInfo, EMPTY_NO, mPr_ITEM_COND_NORMAL);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B37AC_jp.s")
+#define mPlib_Get_space_putin_item_forTICKET func_800B37AC_jp
+
+s32 mPlib_Get_space_putin_item_forTICKET(u16* item_p) {
+    u16 item = *item_p;
+    if (((item & 0xF000) >> 12) == 2 && ((item & 0xF00) >> 8) == 0xC) {
+        s32 month = (item >> 3) & 0xF;
+        s32 count = item & 7;
+        s32 begin = 0x2C00 | (month << 3);
+        s32 end = begin - count + 4;
+        s32 idx = mPr_GetPossessionItemIdxKindWithCond(common_data.privateInfo, begin, end, mPr_ITEM_COND_NORMAL);
+        if (idx >= 0) {
+            *item_p = common_data.privateInfo->inventory.pockets[idx] + count + 1;
+            return idx;
+        }
+    }
+    return mPlib_Get_space_putin_item();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3864_jp.s")
 
