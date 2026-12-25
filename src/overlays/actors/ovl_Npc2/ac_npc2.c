@@ -1,5 +1,6 @@
 #include "audio.h"
 #include "libc/stddef.h"
+#include "game.h"
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 
@@ -78,6 +79,9 @@ ActorProfile Npc2_Profile = {
 void func_80999AEC_jp(Game_Play*, NpcFrameView*, s32, s16, s16);
 
 /* Shared GameCube roles, retaining the original native linker symbols. */
+#define aNPC_takeout_right_item func_80997FC8_jp
+#define aNPC_check_look_range func_80998280_jp
+#define aNPC_look_target func_809982E4_jp
 #define aNPC_putaway_right_item func_80997F3C_jp
 #define aNPC_chk_right_hand func_809980FC_jp
 #define aNPC_clear_left_hand_info func_80998180_jp
@@ -184,7 +188,8 @@ typedef struct NpcActionView {
     u8 unk_84C[0xC];
     u8 rightHandItemType;
     u8 rightHandRequestType;
-    u8 unk_85A[6];
+    u8 unk_85A[5];
+    u8 umbrellaType;
     ToolActor* rightHandActor;
     u8 unk_864[0x44];
     Actor* palActor;
@@ -222,6 +227,7 @@ typedef struct NpcActionView {
     u8 unk_935[3];
 } NpcActionView;
 
+typedef char Npc2UmbrellaTypeOffsetCheck[(offsetof(NpcActionView, umbrellaType) == 0x85F) ? 1 : -1];
 typedef char Npc2RightHandTypeOffsetCheck[(offsetof(NpcActionView, rightHandItemType) == 0x858) ? 1 : -1];
 typedef char Npc2RightHandRequestOffsetCheck[(offsetof(NpcActionView, rightHandRequestType) == 0x859) ? 1 : -1];
 typedef char Npc2TalkRequestOffsetCheck[(offsetof(NpcActionView, talkRequestProc) == 0x91C) ? 1 : -1];
@@ -880,7 +886,43 @@ s32 aNPC_putaway_right_item(NpcActionView* npc) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80997FC8_jp.s")
+s32 func_80997FC8_jp(NpcActionView* npc) {
+    extern s32 D_809A24BC_jp[];
+    extern u8 D_809A24BB_jp[];
+    s32 result = TRUE;
+    if (common_data.clip.toolClip != NULL) {
+        s32 requested = npc->rightHandRequestType;
+        ToolActor* tool;
+        s32 kind;
+        s32 mode = 0;
+        s32 bank;
+        if (requested == 1) {
+            if (npc->talkCondition != 0) {
+                return TRUE;
+            }
+            kind = npc->umbrellaType;
+            if (npc->requestUmbFlag == TRUE) {
+                mode = 3;
+            }
+        } else {
+            kind = D_809A24BC_jp[requested];
+        }
+        tool = common_data.clip.toolClip->aTOL_birth_proc(kind, mode, (ToolActor*)npc, (Game_Play*)gamePT, -1, &bank);
+        if (tool == NULL) {
+            if (bank != -1 && npc->requestUmbFlag == TRUE) {
+                npc->requestUmbFlag = FALSE;
+            }
+        } else {
+            npc->rightHandItemType = requested;
+            npc->rightHandRequestType = 0;
+            npc->rightHandActor = tool;
+            func_8099C578_jp(npc, 4, D_809A24BB_jp[requested], 0, D_809A1320_jp);
+            xyz_t_move(&tool->actor.world.pos, &npc->actor.world.pos);
+            result = FALSE;
+        }
+    }
+    return result;
+}
 
 s32 aNPC_chk_right_hand(NpcActionView* npc) {
     extern s32 func_80997FC8_jp(NpcActionView*);
@@ -937,9 +979,52 @@ s32 aNPC_chk_left_hand(NpcActionView* npc) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80998280_jp.s")
+s32 func_80998280_jp(NpcActionView* npc, xyz_t* pos) {
+    s16 angle;
+    s32 result = FALSE;
+    angle = search_position_angleY(&npc->actor.world.pos, pos);
+    angle -= npc->actor.shape.rot.y;
+    if ((angle >= 0 ? angle : -angle) < 0x3000) {
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809982E4_jp.s")
+void func_809982E4_jp(NpcActionView* npc, Game_Play* play) {
+    extern s32 func_8099867C_jp(NpcActionView*, u8, u8, Actor*, xyz_t*);
+    Actor* target = NULL;
+    u8 priority = 1;
+    if (npc->palActor != NULL) {
+        if (npc->actionIndex == 5 && npc->talkTurn != 2) {
+            target = npc->palActor;
+            priority = 4;
+        }
+    } else {
+        if (npc->actor.xzDistToPlayer < 120.0f) {
+            s16 angle = npc->actor.yawTowardsPlayer - npc->actor.shape.rot.y;
+            if ((angle >= 0 ? angle : -angle) < 0x3000) {
+                target = (Actor*)get_player_actor_withoutCheck(play);
+            }
+        }
+    }
+    if (target != NULL) {
+        func_8099867C_jp(npc, priority, 1, target, NULL);
+    }
+    {
+        NpcAttention* attention = &common_data.clip.unk_040->attention;
+        xyz_t pos;
+        if (attention->type != 0) {
+            if (attention->type == 1) {
+                xyz_t_move(&pos, &attention->actor->world.pos);
+            } else {
+                xyz_t_move(&pos, &attention->pos);
+            }
+            if (func_80998280_jp(npc, &pos) == TRUE) {
+                func_8099867C_jp(npc, 2, attention->type, attention->actor, &attention->pos);
+            }
+        }
+    }
+}
 
 s32 func_8099844C_jp(NpcMoodView* npc) {
     return func_809967C4_jp(npc) != 4;

@@ -1,4 +1,5 @@
 #include "libc/stddef.h"
+#include "game.h"
 #include "audio.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 #include "overlays/actors/ovl_Tools/ac_tools.h"
@@ -6,6 +7,9 @@
 /* Established GameCube names for matching native roles; retain N64 linker symbols. */
 #define aNPC_WalkSe func_809759B0_jp
 #define aNPC_TumbleSe func_80975A08_jp
+#define aNPC_takeout_right_item func_80975AEC_jp
+#define aNPC_check_look_range func_80975DBC_jp
+#define aNPC_look_target func_80975E20_jp
 #define aNPC_putaway_right_item func_80975A60_jp
 #define aNPC_clear_left_hand_info func_80975CBC_jp
 #define aNPC_chk_left_hand func_80975CD8_jp
@@ -54,6 +58,7 @@ typedef struct NpcFaceSequence {
 #include "ac_npc.h"
 typedef char Npc_native_size_check[sizeof(Npc) == 0x93C ? 1 : -1];
 #include "m_lib.h"
+#include "m_player_lib.h"
 #include "m_common_data.h"
 #include "sys_math.h"
 #include "attributes.h"
@@ -702,7 +707,48 @@ s32 aNPC_putaway_right_item(Npc* npc) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975AEC_jp.s")
+s32 func_80975AEC_jp(Npc* npc) {
+    extern s32 D_80982B08_jp[];
+    extern u8 D_80982B07_jp[];
+    extern u16 D_80981940_jp[];
+    extern s32 func_8097BF90_jp(Npc*, u8, u8, u8, u16*);
+    s32 result = TRUE;
+    if (common_data.clip.toolClip != NULL) {
+        s32 requested = npc->rightHandRequestType;
+        ToolActor* tool;
+        s32 kind;
+        s32 mode = 0;
+        s32 bank;
+        if (requested == 1) {
+            if (npc->talkCondition != 0) {
+                return TRUE;
+            }
+            kind = (u8)npc->unk_85F[0] /* native umbrella tool type */;
+            if (npc->requestUmbFlag == TRUE) {
+                mode = 3;
+            }
+        } else {
+            kind = D_80982B08_jp[requested];
+        }
+        tool = common_data.clip.toolClip->aTOL_birth_proc(kind, mode, (ToolActor*)npc, (Game_Play*)gamePT, -1, &bank);
+        if (tool == NULL) {
+            if (bank != -1 && npc->requestUmbFlag == TRUE) {
+                npc->requestUmbFlag = FALSE;
+            }
+        } else {
+            npc->rightHandItemType = requested;
+            npc->rightHandRequestType = 0;
+            npc->rightHandActor = &tool->actor;
+            if (mode == 3) {
+                npc->subAnimType = 1;
+            }
+            func_8097BF90_jp(npc, 4, D_80982B07_jp[requested], 0, D_80981940_jp);
+            xyz_t_move(&tool->actor.world.pos, &npc->actor.world.pos);
+            result = FALSE;
+        }
+    }
+    return result;
+}
 
 s32 aNPC_chk_right_hand(Npc* npc) {
     extern s32 func_80975AEC_jp(Npc*);
@@ -762,11 +808,58 @@ s32 aNPC_chk_left_hand(Npc* npc) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975DBC_jp.s")
+s32 func_80975DBC_jp(Npc* npc, xyz_t* pos) {
+    s16 angle;
+    s32 result = FALSE;
+    angle = search_position_angleY(&npc->actor.world.pos, pos);
+    angle -= npc->actor.shape.rot.y;
+    if ((angle >= 0 ? angle : -angle) < 0x3000) {
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80975E20_jp.s")
+void func_80975E20_jp(Npc* npc, Game_Play* play) {
+    extern s32 func_809761C0_jp(Npc*, u8, u8, Actor*, xyz_t*);
+    Actor* target = NULL;
+    u8 priority = 1;
+    if (npc->palActor != NULL) {
+        switch (npc->actionIndex) {
+            case 5:
+            case 6:
+                if (npc->talkTurn != 2) {
+                    target = npc->palActor;
+                    priority = 4;
+                }
+                break;
+        }
+    } else {
+        if (npc->actor.xzDistToPlayer < 120.0f) {
+            s16 angle = npc->actor.yawTowardsPlayer - npc->actor.shape.rot.y;
+            if ((angle >= 0 ? angle : -angle) < 0x3000) {
+                target = (Actor*)get_player_actor_withoutCheck(play);
+            }
+        }
+    }
+    if (target != NULL) {
+        func_809761C0_jp(npc, priority, 1, target, NULL);
+    }
+    {
+        NpcAttention* attention = &common_data.clip.unk_040->attention;
+        xyz_t pos;
+        if (attention->type != 0) {
+            if (attention->type == 1) {
+                xyz_t_move(&pos, &attention->actor->world.pos);
+            } else {
+                xyz_t_move(&pos, &attention->pos);
+            }
+            if (func_80975DBC_jp(npc, &pos) == TRUE) {
+                func_809761C0_jp(npc, 2, attention->type, attention->actor, &attention->pos);
+            }
+        }
+    }
+}
 
-#include "m_player_lib.h"
 #include "m_field_info.h"
 #include "m_npc_walk.h"
 #include "6E3240.h"
