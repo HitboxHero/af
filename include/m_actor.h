@@ -162,7 +162,7 @@ typedef struct ActorListEntry {
 // a.k.a. ActorContext
 typedef struct ActorInfo {
     /* 0x00 */ s32 unk_00;
-    /* 0x00 */ ActorListEntry actorLists[ACTOR_PART_MAX];
+    /* 0x04 */ ActorListEntry actorLists[ACTOR_PART_MAX];
 } ActorInfo; // size = 0x44
 
 // 

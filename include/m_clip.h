@@ -136,7 +136,9 @@ typedef void (*Clip_unk_074_unk_30)(UNK_TYPE, UNK_TYPE, UNK_TYPE, UNK_TYPE);
 typedef struct Clip_unk_074 {
     /* 0x00 */ u8* itemData;
     /* 0x04 */ Clip_unk_074_unk_04 unk_04;
-    /* 0x08 */ UNK_TYPE1 unk_08[0x28];
+    /* 0x08 */ UNK_TYPE1 unk_08[0x18];
+    /* 0x20 */ s32 (*pitExitProc)(u16, s32, s32, u16);
+    /* 0x24 */ UNK_TYPE1 unk_24[0xC];
     /* 0x30 */ Clip_unk_074_unk_30 unk_30;
     /* 0x34 */ UNK_TYPE1 unk_34[0x4];
     /* 0x38 */ s32 unk_38;
