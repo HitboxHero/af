@@ -1,3 +1,5 @@
+#define bIT_actor_pit_exit func_808F2F38_jp
+#define bIT_actor_pit_fall func_808F2D98_jp
 #include "bg_cherry_item.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -913,7 +915,20 @@ s32 bIT_actor_pit_entry_del(BgItemGroundEffect* pit, u16 mode, u16 holeItem, xyz
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F2D98_jp.s")
+s32 bIT_actor_pit_fall(u16 item, s32 x, s32 z, u16 key) {
+    u16 pitfall;
+    u16 hole;
+    xyz_t pos;
+    u8* data = common_data.clip.unk_074->itemData;
+
+    mFI_UtNum2CenterWpos(&pos, x, z);
+    pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, -1.0f);
+    pitfall = item - 0x2A;
+    mFI_SetFG_common(pitfall + 0x43, pos, FALSE);
+    hole = pitfall + 0x11;
+    bIT_actor_pit_entry((BgItemGroundEffect*)(data + 0x125C4), 1, hole, &pos, key);
+    return FALSE;
+}
 
 s32 bIT_actor_pit_fall_stop(u16 item, s32 x, s32 z, u16 key) {
     extern s32 func_808F2D08_jp(BgItemGroundEffect*, u16, u16, xyz_t*, u16);
@@ -928,7 +943,17 @@ s32 bIT_actor_pit_fall_stop(u16 item, s32 x, s32 z, u16 key) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F2F38_jp.s")
+s32 bIT_actor_pit_exit(u16 item, s32 x, s32 z, u16 key) {
+    u16 relative;
+    xyz_t pos;
+    u8* data = common_data.clip.unk_074->itemData;
+
+    mFI_UtNum2CenterWpos(&pos, x, z);
+    pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, -1.0f);
+    relative = item - 0x11;
+    bIT_actor_pit_entry((BgItemGroundEffect*)(data + 0x125C4), 4, relative + 0x11, &pos, key);
+    return FALSE;
+}
 
 void bg_item_common_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemDrawListView* list,
                                     BgItemDrawPosition* pos, Gfx** display) {
