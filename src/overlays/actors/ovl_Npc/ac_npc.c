@@ -1,3 +1,5 @@
+#define aNPC_keep_cloth_data_area func_80973FAC_jp
+
 #define aNPC_setupActor_proc func_80980328_jp
 #define aNPC_get_overlay_area_proc func_80980624_jp
 #define aNPC_free_overlay_area_proc func_80980764_jp
@@ -209,9 +211,11 @@ CollisionCheck_Status_Init aNPC_StatusData = { 0, 0x14, 0x1E, 0, 50 };
 #endif
 
 typedef struct NpcClothBank {
-    u8 unk_00[4];
+    s16 bankIndex;
+    u8 unk_02[2];
     void* dst;
-    u8 unk_08[0xC];
+    u8 unk_08[8];
+    u32 allocationSize;
     DmaRequest request;
     OSMesgQueue queue;
     OSMesg message;
@@ -432,7 +436,34 @@ s32 func_80973F50_jp(u16 item) {
     return ready;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80973FAC_jp.s")
+void aNPC_keep_cloth_data_area(ObjectExchangeBank* exc) {
+    Actor* control = D_80981970_jp;
+    NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(control + 1);
+    int bankId = exc->num;
+    ObjectStatus* bank = exc->status + bankId;
+    int i;
+    int size = 0x220;
+    for (i = 0; i < 10; i++) {
+        if (mSc_secure_exchange_keep_bank(exc, 0, size) != 0) {
+            entry->texture.allocationSize = size;
+            entry->texture.dst = bank->segment;
+            entry->palette.dst = (u8*)entry->texture.dst + 0x200;
+            entry->bankId = bankId;
+            bankId++;
+            bank++;
+        } else {
+            entry->texture.dst = NULL;
+            entry->palette.dst = NULL;
+            entry->bankId = 0xFF;
+        }
+        entry->item = 0;
+        entry->texture.bankIndex = -1;
+        entry->palette.bankIndex = -1;
+        entry->useCount = 0;
+        entry->loading = FALSE;
+        entry++;
+    }
+}
 
 
 void func_809740AC_jp(void) {
@@ -471,13 +502,41 @@ s32 func_80974184_jp(Npc* npc) {
     return mood;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809741B4_jp.s")
-
 typedef struct NpcAnimationBank {
     s16 id;
     s8 useCount;
     u8 unk_03[5];
 } NpcAnimationBank;
+
+typedef struct NpcAnimationBanksView {
+    u8 unk_000[0x854];
+    s32 objectBankIndex;
+    s32 allocatedCount;
+    u8* bankStorage;
+    NpcAnimationBank banks[20];
+} NpcAnimationBanksView;
+
+void func_809741B4_jp(ObjectExchangeBank* exc) {
+    NpcAnimationBanksView* ctrl = (NpcAnimationBanksView*)D_80981970_jp;
+    int bankId = exc->num;
+    NpcAnimationBank* bank;
+    int i;
+    if (mSc_secure_exchange_keep_bank(exc, 0, 0xF000) != 0) {
+        ctrl->objectBankIndex = bankId;
+        ctrl->bankStorage = exc->status[bankId].segment;
+    } else {
+        ctrl->objectBankIndex = -1;
+    }
+    bank = ctrl->banks;
+    for (i = 0; i < 20; i++) {
+        bank->id = -1;
+        bank->useCount = 0;
+        bank++;
+    }
+    ctrl->allocatedCount = 0;
+}
+
+
 
 void func_80974270_jp(NpcAnimationBank* bank, s32 idx) {
     if (idx >= 0) {
@@ -489,11 +548,7 @@ void func_80974270_jp(NpcAnimationBank* bank, s32 idx) {
     }
 }
 
-typedef struct NpcAnimationBanksView {
-    u8 unk_000[0x85C];
-    u8* bankStorage;
-    NpcAnimationBank banks[20];
-} NpcAnimationBanksView;
+
 
 typedef struct NpcAnimationSlotsView {
     u8 unk_000[0x34C];
@@ -528,7 +583,31 @@ s32 func_809742F4_jp(NpcAnimationBanksView* actor, s32 id) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809743A4_jp.s")
+s32 func_809743A4_jp(NpcAnimationBanksView* actor) {
+    int count = actor->allocatedCount;
+    NpcAnimationBank* bank;
+    int i;
+    if (count < 20) {
+        bank = actor->banks;
+        for (i = 0; i < 20; i++) {
+            if (bank->id < 0) {
+                bank->useCount = 0;
+                actor->allocatedCount++;
+                return i;
+            }
+            bank++;
+        }
+    } else {
+        bank = &actor->banks[19];
+        for (i = 19; i >= 0; i--) {
+            if (bank->useCount == 0) {
+                return i;
+            }
+            bank--;
+        }
+    }
+    return -1;
+}
 
 extern u8* D_809821CC_jp[];
 extern u8 D_6000000[];
