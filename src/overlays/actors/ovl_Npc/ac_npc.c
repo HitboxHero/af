@@ -1,3 +1,5 @@
+#define aNPC_think_wander_check_ones_way func_8097D460_jp
+
 #define aNPC_keep_cloth_data_area func_80973FAC_jp
 
 #define aNPC_setupActor_proc func_80980328_jp
@@ -634,7 +636,21 @@ void func_809746BC_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
     slots->subBank1 = func_80974610_jp(actor, sub1, &slots->subBank1Data);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80974734_jp.s")
+extern u8* func_809744E0_jp(NpcAnimationBanksView*, s32, s32, s32);
+
+void func_80974734_jp(void) {
+    NpcAnimationBanksView* ctrl = (NpcAnimationBanksView*)D_80981970_jp;
+    NpcAnimationBank* bank = ctrl->banks;
+    int i;
+    for (i = 0; i < 20; i++) {
+        if (bank->useCount != 0) {
+            func_809744E0_jp(ctrl, i, bank->id, 0);
+        } else {
+            bank->id = -1;
+        }
+        bank++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809747BC_jp.s")
 
@@ -3488,7 +3504,16 @@ s32 aNPC_check_obj_crs_player(Npc* npc) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097C180_jp.s")
+s32 func_8097C180_jp(Npc* npc, Game_Play* play) {
+    Anmhome_c* home = &npc->npcInfo.animal->homeInfo;
+    int ux = home->utX + home->blockX * 16;
+    int uz = home->utZ + home->blockZ * 16;
+    int ret = TRUE;
+    if (!aNPC_check_entrance_pl(play, ux, uz)) {
+        ret = FALSE;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097C1E8_jp.s")
 
@@ -3538,7 +3563,22 @@ void aNPC_think_wait_proc(Npc* npc, Game_Play* play, s32 type) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D460_jp.s")
+s32 aNPC_think_wander_check_ones_way(Npc* npc, u16* argData) {
+    s16 angle;
+    s16 dangle;
+    xyz_t dest;
+    int ret = FALSE;
+
+    dest.x = argData[2];
+    dest.y = 0.0f;
+    dest.z = argData[3];
+    angle = search_position_angleY(&npc->actor.world.pos, &dest);
+    dangle = angle - npc->actor.shape.rot.y;
+    if ((dangle >= 0 ? dangle : -dangle) > 0x4000) {
+        ret = TRUE;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D520_jp.s")
 

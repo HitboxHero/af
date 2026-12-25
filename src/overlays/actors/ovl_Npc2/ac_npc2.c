@@ -1,3 +1,5 @@
+#define aNPC_check_cond_to_greeting func_809A0F98_jp
+
 #define aNPC_keep_cloth_data_area func_809965EC_jp
 
 #include "audio.h"
@@ -804,7 +806,21 @@ void func_80996C00_jp(NpcAnimationBanksView* actor, NpcAnimationSlotsView* slots
     slots->subBank1 = func_80996B54_jp(actor, sub1, &slots->subBank1Data);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996C78_jp.s")
+extern u8* func_80996A24_jp(NpcAnimationBanksView*, s32, s32, s32);
+
+void func_80996C78_jp(void) {
+    NpcAnimationBanksView* ctrl = (NpcAnimationBanksView*)D_809A1350_jp;
+    NpcAnimationBank* bank = ctrl->banks;
+    int i;
+    for (i = 0; i < 3; i++) {
+        if (bank->useCount != 0) {
+            func_80996A24_jp(ctrl, i, bank->id, 0);
+        } else {
+            bank->id = -1;
+        }
+        bank++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80996D00_jp.s")
 
@@ -4194,7 +4210,21 @@ void func_805453b8(Actor* actor, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0E50_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0F98_jp.s")
+s32 aNPC_check_cond_to_greeting(NpcActionView* npc) {
+    int ret = TRUE;
+    if (npc->actor.ct != NULL || npc->palActor != NULL || npc->palActorIgnoreTimer != 0 || npc->hidden == TRUE) {
+        ret = FALSE;
+    } else {
+        switch (func_809967C4_jp((NpcMoodView*)npc)) {
+            case 2:
+            case 3:
+            case 4:
+                ret = FALSE;
+                break;
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A1020_jp.s")
 
