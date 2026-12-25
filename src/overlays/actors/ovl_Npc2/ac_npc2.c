@@ -2714,15 +2714,302 @@ s32 aNPC_check_fatigue(NpcActionView* npc) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C794_jp.s")
+#define aNPC_think_turn_this_unit func_8099C794_jp
+#define aNPC_decide_turn_this_unit func_8099C8F8_jp
+#define aNPC_forward_search_turn_point func_8099C968_jp
+#define aNPC_back_search_turn_point func_8099CC40_jp
+#define aNPC_copy_route func_8099CE08_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C8F8_jp.s")
+#define aNPC2_UNIT_NUM 42
+#define aNPC2_UNIT_X_NUM 6
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C968_jp.s")
+typedef struct {
+    Npc2RouteNode unit_info;
+    int unit;
+    int move_dir;
+} aNPC_route_work_c;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099CC40_jp.s")
+typedef struct {
+    aNPC_route_work_c work[aNPC2_UNIT_NUM];
+    int n_work;
+    u8 visited[aNPC2_UNIT_NUM];
+    int* unit_info_p;
+    u8 dst_ux;
+    u8 dst_uz;
+    s8 dx;
+    s8 dz;
+    u8 now_ux;
+    u8 now_uz;
+    u8 now_dir;
+    u8 now_idx;
+    int* now_unit_p;
+    aNPC_route_work_c* now_work_p;
+    u8 first;
+    u8 initial_lookup;
+    u8 player_ux;
+    u8 player_uz;
+    int calc_dx;
+    int calc_dz;
+} aNPC_route_search_table_c;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099CE08_jp.s")
+extern aNPC_route_search_table_c B_809A32D0_jp;
+extern s32 D_809A2D88_jp[5];
+extern s32 D_809A2D9C_jp[5];
+extern s32 D_809A2DB0_jp[5];
+extern s32 D_809A2DC4_jp[4];
+extern s32 D_809A2DD4_jp[5];
+extern s32 D_809A2DE8_jp[5];
+
+typedef char Npc2SearchCountOffsetCheck[(offsetof(aNPC_route_search_table_c, n_work) == 0x348) ? 1 : -1];
+typedef char Npc2SearchUnitOffsetCheck[(offsetof(aNPC_route_search_table_c, now_unit_p) == 0x384) ? 1 : -1];
+typedef char Npc2SearchSizeCheck[(sizeof(aNPC_route_search_table_c) == 0x398) ? 1 : -1];
+
+#define tbl B_809A32D0_jp
+#define NPC2_ABS(x) (((x) >= 0) ? (x) : -(x))
+#define aNPC_UNIT_UP 8
+#define aNPC_UNIT_DOWN 4
+#define aNPC_UNIT_LEFT 2
+#define aNPC_UNIT_RIGHT 1
+#define aNPC_UNIT_ALL 15
+#define aNPC_SEARCH_ROUTE_CANCEL 2
+#define aNPC_SEARCH_ROUTE_BACKWARD 1
+#define aNPC_SEARCH_ROUTE_FORWARD 0
+#define aNPC_back_drt_table D_809A2D88_jp
+#define aNPC_left_drt_table D_809A2D9C_jp
+#define aNPC_right_drt_table D_809A2DB0_jp
+#define aNPC_pl_chk_drt_table D_809A2DC4_jp
+#define aNPC_add_numX D_809A2DD4_jp
+#define aNPC_add_numZ D_809A2DE8_jp
+
+s32 aNPC_think_turn_this_unit(void) {
+    int ret = FALSE;
+
+    tbl.dx = tbl.dst_ux - tbl.now_ux;
+    tbl.dz = tbl.dst_uz - tbl.now_uz;
+
+    if (tbl.now_dir == aNPC_UNIT_UP || tbl.now_dir == aNPC_UNIT_DOWN) {
+        if (tbl.dx != 0) {
+            if (NPC2_ABS(tbl.dx) > NPC2_ABS(tbl.dz)) {
+                if (tbl.dx < 0) {
+                    if ((*tbl.now_unit_p) & aNPC_UNIT_LEFT) {
+                        tbl.now_dir = aNPC_UNIT_LEFT;
+                        ret = TRUE;
+                    }
+                } else {
+                    if ((*tbl.now_unit_p) & aNPC_UNIT_RIGHT) {
+                        tbl.now_dir = aNPC_UNIT_RIGHT;
+                        ret = TRUE;
+                    }
+                }
+            }
+        }
+    } else {
+        if (tbl.dz != 0) {
+            if (NPC2_ABS(tbl.dz) > NPC2_ABS(tbl.dx)) {
+                if (tbl.dz < 0) {
+                    if ((*tbl.now_unit_p) & aNPC_UNIT_UP) {
+                        tbl.now_dir = aNPC_UNIT_UP;
+                        ret = TRUE;
+                    }
+                } else {
+                    if ((*tbl.now_unit_p) & aNPC_UNIT_DOWN) {
+                        tbl.now_dir = aNPC_UNIT_DOWN;
+                        ret = TRUE;
+                    }
+                }
+            }
+        }
+    }
+
+    return ret;
+}
+
+s32 aNPC_decide_turn_this_unit(void) {
+    int ret = FALSE;
+
+    if (((*tbl.now_unit_p) & aNPC_left_drt_table[tbl.now_dir >> 1]) != 0) {
+        tbl.now_dir = aNPC_left_drt_table[tbl.now_dir >> 1];
+    } else if (((*tbl.now_unit_p) & aNPC_right_drt_table[tbl.now_dir >> 1]) != 0) {
+        tbl.now_dir = aNPC_right_drt_table[tbl.now_dir >> 1];
+    } else {
+        ret = TRUE;
+    }
+
+    return ret;
+}
+
+s32 aNPC_forward_search_turn_point(void) {
+    if (tbl.n_work >= aNPC2_UNIT_NUM) {
+        tbl.n_work = -1;
+        return aNPC_SEARCH_ROUTE_CANCEL;
+    }
+
+    if (!tbl.first) {
+        tbl.n_work++;
+        tbl.now_work_p = tbl.work + tbl.n_work;
+        tbl.now_work_p->unit_info.x = tbl.now_ux + aNPC_add_numX[tbl.now_dir >> 1];
+        tbl.now_work_p->unit_info.z = tbl.now_uz + aNPC_add_numZ[tbl.now_dir >> 1];
+        tbl.now_work_p->unit_info.direction = tbl.now_dir;
+        tbl.now_work_p->move_dir = tbl.now_dir;
+    } else {
+        tbl.now_work_p = tbl.work + tbl.n_work;
+        tbl.first = FALSE;
+    }
+
+    tbl.now_ux = tbl.now_work_p->unit_info.x;
+    tbl.now_uz = tbl.now_work_p->unit_info.z;
+    tbl.now_dir = tbl.now_work_p->unit_info.direction;
+    tbl.now_idx = tbl.now_ux + tbl.now_uz * aNPC2_UNIT_X_NUM;
+    tbl.now_unit_p = &tbl.now_work_p->unit;
+
+    if (!tbl.initial_lookup) {
+        *tbl.now_unit_p = tbl.unit_info_p[tbl.now_idx];
+    }
+
+    tbl.initial_lookup = FALSE;
+    tbl.calc_dx = tbl.player_ux - tbl.now_ux;
+    tbl.calc_dz = tbl.player_uz - tbl.now_uz;
+
+    if (NPC2_ABS(tbl.calc_dx) + NPC2_ABS(tbl.calc_dz) == 1) {
+        (*tbl.now_unit_p) &= aNPC_pl_chk_drt_table[((tbl.calc_dz + 1) >> 1) + NPC2_ABS(tbl.calc_dx) * 2 +
+                                                   ((tbl.calc_dx + 1) >> 1)] ^
+                             aNPC_UNIT_ALL;
+    }
+
+    if (*tbl.now_unit_p == 0) {
+        tbl.n_work = -1;
+        return aNPC_SEARCH_ROUTE_CANCEL;
+    }
+
+    if (tbl.now_ux == tbl.dst_ux && tbl.now_uz == tbl.dst_uz) {
+        return aNPC_SEARCH_ROUTE_CANCEL;
+    }
+
+    if (tbl.visited[tbl.now_idx] == TRUE) {
+        return aNPC_SEARCH_ROUTE_BACKWARD;
+    }
+
+    if (!aNPC_think_turn_this_unit() && ((*tbl.now_unit_p) & tbl.now_dir) == 0 &&
+        aNPC_decide_turn_this_unit() == TRUE) {
+        return aNPC_SEARCH_ROUTE_BACKWARD;
+    }
+
+    tbl.visited[tbl.now_idx] = TRUE;
+    tbl.now_work_p->unit_info.direction = tbl.now_dir;
+    (*tbl.now_unit_p) &= tbl.now_dir ^ aNPC_UNIT_ALL;
+    return aNPC_SEARCH_ROUTE_FORWARD;
+}
+
+s32 aNPC_back_search_turn_point(void) {
+    int unit;
+    int back_dir;
+    int i;
+
+    tbl.initial_lookup = TRUE;
+    if (tbl.n_work == 0) {
+        if (((*tbl.now_unit_p) & aNPC_back_drt_table[tbl.now_dir >> 1]) == 0) {
+            if (((*tbl.now_unit_p) & aNPC_left_drt_table[tbl.now_dir >> 1]) == 0) {
+                if (((*tbl.now_unit_p) & aNPC_right_drt_table[tbl.now_dir >> 1]) == 0) {
+                    tbl.n_work = -1;
+                    return aNPC_SEARCH_ROUTE_CANCEL;
+                } else {
+                    tbl.now_work_p->unit_info.direction = aNPC_right_drt_table[tbl.now_dir >> 1];
+                }
+            } else {
+                tbl.now_work_p->unit_info.direction = aNPC_left_drt_table[tbl.now_dir >> 1];
+            }
+        } else {
+            tbl.now_work_p->unit_info.direction = aNPC_back_drt_table[tbl.now_dir >> 1];
+        }
+
+        tbl.first = TRUE;
+        return aNPC_SEARCH_ROUTE_FORWARD;
+    }
+
+    tbl.n_work--;
+    tbl.now_work_p = &tbl.work[tbl.n_work];
+    tbl.now_ux = tbl.now_work_p->unit_info.x;
+    tbl.now_uz = tbl.now_work_p->unit_info.z;
+    tbl.now_dir = tbl.now_work_p->unit_info.direction;
+    tbl.now_idx = tbl.now_ux + tbl.now_uz * aNPC2_UNIT_X_NUM;
+    tbl.now_unit_p = &tbl.now_work_p->unit;
+
+    (*tbl.now_unit_p) &= (tbl.now_dir ^ aNPC_UNIT_ALL);
+
+    if ((*tbl.now_unit_p) == 0) {
+        tbl.n_work = -1;
+        return aNPC_SEARCH_ROUTE_CANCEL;
+    }
+
+    unit = *tbl.now_unit_p;
+    back_dir = aNPC_back_drt_table[tbl.now_work_p->move_dir >> 1];
+    for (i = 0; i < 4; i++) {
+        if (unit & aNPC_UNIT_UP) {
+            if (back_dir != aNPC_pl_chk_drt_table[i]) {
+                break;
+            }
+        }
+
+        unit <<= 1;
+    }
+
+    if (i == 4) {
+        tbl.visited[tbl.now_idx] = FALSE;
+        return aNPC_SEARCH_ROUTE_BACKWARD;
+    }
+
+    tbl.now_dir = aNPC_pl_chk_drt_table[i];
+    tbl.now_work_p->unit_info.direction = tbl.now_dir;
+    tbl.initial_lookup = FALSE;
+    return aNPC_SEARCH_ROUTE_FORWARD;
+}
+
+
+void aNPC_copy_route(Npc2RouteView* ctrl, aNPC_route_search_table_c* search, int n) {
+    Npc2RouteNode* route = ctrl->route;
+    int dir;
+    int dir_flag;
+    int i;
+    int node_count;
+
+    route->x = search->work[1].unit_info.x;
+    route->z = search->work[1].unit_info.z;
+    dir = search->work[0].unit_info.direction;
+    route->direction = dir;
+    route++;
+
+    dir_flag = FALSE;
+    for (i = 1, node_count = 1; i <= n; i++) {
+        if (dir != (i + search->work)->unit_info.direction) {
+            if (dir_flag == TRUE) {
+                route->x = (i + search->work)->unit_info.x;
+                route->z = (i + search->work)->unit_info.z;
+                route->direction = dir;
+                route++;
+                node_count++;
+            }
+
+            dir_flag = FALSE;
+            route->x = (i + 1 + search->work)->unit_info.x;
+            route->z = (i + 1 + search->work)->unit_info.z;
+            route->direction = (i + search->work)->unit_info.direction;
+            route++;
+            node_count++;
+
+            dir = (i + search->work)->unit_info.direction;
+        } else {
+            dir_flag = TRUE;
+        }
+    }
+
+    route->x = (n + search->work)->unit_info.x;
+    route->z = (n + search->work)->unit_info.z;
+    route->direction = (n + search->work)->unit_info.direction;
+    ctrl->routeNodeCount = node_count;
+}
+
+#undef tbl
+#undef NPC2_ABS
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099CFA4_jp.s")
 
