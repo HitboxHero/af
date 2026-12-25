@@ -5,6 +5,13 @@
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 
+#define aNPC_set_safe_ut func_809A0074_jp
+#define aNPC_make_unitInfo_sub func_809A0114_jp
+#define aNPC_make_unitInfo func_809A01B0_jp
+#define aNPC_check_dma_cloth_data func_809A0654_jp
+#define aNPC_setupNpc_check func_809A06F0_jp
+#define aNPC_setupActor_sub func_809A07F4_jp
+
 #define aNPC_turn_to_another_route func_8099D354_jp
 #define aNPC_think_chk_interrupt_proc func_8099DE30_jp
 #define aNPC_think_exit_wait_decide_next_act_idx func_8099E77C_jp
@@ -1758,11 +1765,17 @@ typedef struct Npc2RouteNode {
 } Npc2RouteNode;
 
 typedef struct Npc2RouteView {
-    u8 unk_000[0x930];
+    u8 unk_000[0x888];
+    int unitInfo[7][6];
     Npc2RouteNode route[20];
     s32 routeNodeCount;
+    int safeX[4];
+    int safeZ[4];
 } Npc2RouteView;
 
+typedef char Npc2GridOffsetCheck[(offsetof(Npc2RouteView, unitInfo) == 0x888) ? 1 : -1];
+typedef char Npc2SafeXOffsetCheck[(offsetof(Npc2RouteView, safeX) == 0xA24) ? 1 : -1];
+typedef char Npc2SafeZOffsetCheck[(offsetof(Npc2RouteView, safeZ) == 0xA34) ? 1 : -1];
 typedef char Npc2RouteCountOffsetCheck[(offsetof(Npc2RouteView, routeNodeCount) == 0xA20) ? 1 : -1];
 typedef char Npc2AvoidDirectionOffsetCheck[(offsetof(NpcActionView, avoidDirection) == 0x8CE) ? 1 : -1];
 
@@ -3632,11 +3645,85 @@ void func_809A004C_jp(void) {
     func_80996C78_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0074_jp.s")
+void aNPC_set_safe_ut(Npc2RouteView* ctrl) {
+    extern s32 D_809A2F40_jp[4][9];
+    extern s32 D_809A2FD0_jp[4][9];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0114_jp.s")
+    int* unit_info_p = (int*)ctrl->unitInfo;
+    int* safe_ux_p = ctrl->safeX;
+    int* safe_uz_p = ctrl->safeZ;
+    int i;
+    int j;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A01B0_jp.s")
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 9; j++) {
+            if (*(unit_info_p + D_809A2FD0_jp[i][j] * 6 + D_809A2F40_jp[i][j]) != 0) {
+                *safe_ux_p = D_809A2F40_jp[i][j];
+                *safe_uz_p = D_809A2FD0_jp[i][j];
+                break;
+            }
+        }
+
+        safe_ux_p++;
+        safe_uz_p++;
+    }
+}
+
+s32 aNPC_make_unitInfo_sub(int ux, int uz, int* unit_info_p) {
+    int ret = 0;
+
+    if (*((unit_info_p + ux) + uz * 6) == 0) {
+        if (uz != 0 && *((unit_info_p + ux) + (uz - 1) * 6) == 0) {
+            ret |= aNPC_UNIT_UP;
+        }
+
+        if (uz != (7 - 1) && *((unit_info_p + ux) + (uz + 1) * 6) == 0) {
+            ret |= aNPC_UNIT_DOWN;
+        }
+
+        if (ux != 0 && *((unit_info_p + (ux - 1)) + uz * 6) == 0) {
+            ret |= aNPC_UNIT_LEFT;
+        }
+
+        if (ux != (6 - 1) && *((unit_info_p + (ux + 1)) + uz * 6) == 0) {
+            ret |= aNPC_UNIT_RIGHT;
+        }
+    }
+
+    return ret;
+}
+
+void aNPC_make_unitInfo(Npc2RouteView* ctrl) {
+    int table[7 * 6];
+    int x;
+    int z;
+    u16* fg_p = func_8008A410_jp(1, 1);
+
+    for (z = 0; z < 7; z++) {
+        for (x = 0; x < 6; x++) {
+            *((table + x) + z * 6) = *fg_p++ != 0xFFFF;
+        }
+
+        fg_p += (16 - 6);
+    }
+
+    {
+        int* unit_info_p = (int*)ctrl->unitInfo;
+
+        for (z = 0; z < 7; z++) {
+            for (x = 0; x < 6; x++) {
+                *unit_info_p = aNPC_make_unitInfo_sub(x, z, table);
+                unit_info_p++;
+            }
+
+            /* Native exit tiles are initialized after every row. */
+            ctrl->unitInfo[6][2] = aNPC_UNIT_UP;
+            ctrl->unitInfo[6][3] = aNPC_UNIT_UP;
+        }
+    }
+
+    aNPC_set_safe_ut(ctrl);
+}
 
 void func_809A0300_jp(u8 type, Actor* target, xyz_t* pos) {
     NpcAttention* request = &common_data.clip.unk_040->attentionRequest;
@@ -3755,11 +3842,66 @@ s32 func_809A0558_jp(NpcRecordView* records, NpcRecordOwner* owner) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A059C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0654_jp.s")
+s32 aNPC_check_dma_cloth_data(s32 idx) {
+    s32 ret = FALSE;
+    if (idx >= 0 && idx < ANIMAL_NUM_MAX) {
+        Animal_c* animal = &common_data.save.animals[idx];
+        if (!func_80996590_jp(animal->cloth)) {
+            func_809964EC_jp(animal->cloth);
+        } else {
+            ret = TRUE;
+        }
+    } else {
+        ret = TRUE;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A06F0_jp.s")
+s32 aNPC_setupNpc_check(s8 idx, u16 name) {
+    s32 res;
+    s32 ret = FALSE;
+    if (((name & 0xF000) >> 12) == 0xD) {
+        NpcEvent* event;
+        res = FALSE;
+        event = mNpc_GetSameEventNpc(name);
+        if (event != NULL) {
+            u16 cloth = event->clothId;
+            if (cloth != 0) {
+                if (!func_80996590_jp(cloth)) {
+                    func_809964EC_jp(cloth);
+                } else {
+                    res = TRUE;
+                }
+            } else {
+                res = event->textureId;
+                if (((res & 0xF000) >> 12) == 0xE) {
+                    res = aNPC_check_dma_cloth_data(mNpc_SearchAnimalinfo(common_data.save.animals, event->textureId, ANIMAL_NUM_MAX));
+                } else {
+                    res = TRUE;
+                }
+            }
+        } else {
+            res = TRUE;
+        }
+    } else {
+        res = aNPC_check_dma_cloth_data(idx);
+    }
+    if (res == TRUE) {
+        ret = TRUE;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A07F4_jp.s")
+s32 aNPC_setupActor_sub(Game_Play* play, s8 idx, u16 name, s16 profile, xyz_t* pos, s16 mvlist_no, s16 arg) {
+    s32 ret = FALSE;
+    if (aNPC_setupNpc_check(idx, name) == TRUE) {
+        if (Actor_info_make_actor(&play->actorInfo, play, profile, pos->x, pos->y, pos->z, 0, 0, 0,
+                                  play->unk_00E4, play->unk_00E5, mvlist_no, name, arg, idx, -1) != NULL) {
+            ret = TRUE;
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A08B0_jp.s")
 
