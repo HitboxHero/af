@@ -369,7 +369,7 @@ void mSM_submenu_ctrl(Game_Play* game_play) {
     }
 
     if ((!((chkTrigger(START_BUTTON) == 0) || (common_data.unk_10A68 != 0)) ||
-         ((((chkTrigger(R_TRIG) != 0) && (common_data.unk_10140 == 1)) == 1) && (common_data.unk_10A68 == 0))) &&
+         ((((chkTrigger(R_TRIG) != 0) && (common_data.mapFlag == 1)) == 1) && (common_data.unk_10A68 == 0))) &&
         ((submenu->unk_E2 == 0) && (submenu->unk_E3 <= 0) && (mPlib_able_submenu_type1(game_play) != 0) &&
          (mEv_CheckFirstIntro() == 0))) {
         if (chkTrigger(START_BUTTON) != 0) {

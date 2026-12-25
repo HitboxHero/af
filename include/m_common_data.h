@@ -153,7 +153,7 @@ typedef struct CommonData {
     /* 0x1010C */ Time time;
     /* 0x10138 */ PrivateInfo* privateInfo;
     /* 0x1013C */ mHm_hs_c* nowHome;
-    /* 0x10140 */ u8 unk_10140;
+    /* 0x10140 */ u8 mapFlag;
     /* 0x10141 */ u8 fish_location;
     /* 0x10142 */ u8 unk_10142[0x6];
     /* 0x10148 */ u8 unk_10148;

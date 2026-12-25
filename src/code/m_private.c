@@ -1338,7 +1338,7 @@ void mPr_SetNewMap(mPr_map_info_c* map_info, s32 max) {
 
 void mPr_SetUseMap(mPr_map_info_c* map_info, s32 max) {
     if (mPr_GetThisLandMapIdx(map_info, max) != -1) {
-        common_data.unk_10140 = 1;
+        common_data.mapFlag = 1;
     }
 }
 

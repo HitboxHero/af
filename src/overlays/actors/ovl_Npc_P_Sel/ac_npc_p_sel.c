@@ -85,7 +85,7 @@ s32 func_809BDC54_jp(Game_Play* play) {
     if (func_80095BC4_jp(0, 0, 0, 0) == TRUE) {
         goto_other_scene(play, &D_809BE5C8_jp, 1);
         common_data.unk_1014B = 3;
-        common_data.unk_10140 = 0;
+        common_data.mapFlag = 0;
         result = TRUE;
     }
     return result;

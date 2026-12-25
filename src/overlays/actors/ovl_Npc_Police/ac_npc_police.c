@@ -155,7 +155,7 @@ void aPOL_schedule_proc(Actor* thisx, Game_Play* game_play, s32 idx) {
 
 s32 aPOL_check_player(void) {
     s32 ret = 0;
-    if (mLd_PlayerManKindCheckNo(common_data.playerNumber) == 1 && common_data.unk_10140 == 0) ret = 1;
+    if (mLd_PlayerManKindCheckNo(common_data.playerNumber) == 1 && common_data.mapFlag == 0) ret = 1;
     return ret;
 }
 
@@ -274,7 +274,7 @@ void aPOL_check_select2(Npc_Police* actor, Game_Play* play) {
     if (func_8009E908_jp(window) == TRUE) {
         s32 choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
         if (choice == 0) {
-            common_data.unk_10140 = TRUE;
+            common_data.mapFlag = TRUE;
             mPr_SetNewMap(common_data.privateInfo->maps, 8);
             func_8009DBA4_jp(window, 0x18CA);
         } else {

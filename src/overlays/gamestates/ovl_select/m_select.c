@@ -57,7 +57,7 @@ void game_next_play(Game* game, s32 scene) {
     mHm_SetNowHome();
     common_data.doorData.nextSceneId = 0;
     func_800968C0_jp();
-    common_data.unk_10140 = 1;
+    common_data.mapFlag = 1;
 }
 
 char data2fcode(char data) {
