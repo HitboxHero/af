@@ -119,6 +119,14 @@ typedef struct BgItemDrawTableView {
     s16 drawFlag;
 } BgItemDrawTableView;
 
+typedef struct BgItemTypeData {
+    s8 unk_00;
+    s16 type;
+    f32* posXTable;
+    f32* posZTable;
+} BgItemTypeData;
+typedef char BgItemTypeDataSizeCheck[(sizeof(BgItemTypeData) == 0xC) ? 1 : -1];
+
 /* Original N64 common-info prefix. Table roles are corroborated by the
  * seasonal actor initializers and the corresponding GameCube source. */
 typedef struct BgItemCommonInfo {

@@ -1,3 +1,5 @@
+#define bit_cmn_single_drawS func_809123AC_jp
+#define bit_cmn_single_drawS_shadow func_80911E8C_jp
 #define bIT_actor_pit_exit func_80914298_jp
 #define bIT_actor_pit_fall func_809140F8_jp
 #include "bg_item.h"
@@ -76,7 +78,7 @@
 extern u8 D_8010F4AC_jp[];
 extern u16* func_8008A410_jp(s32,s32);
 extern void func_8090F098_jp(u16,u16,xyz_t*,s32);
-extern void func_809123AC_jp(Game_Play*,void*,u16,xyz_t*,void*,f32*,s32,s32,s32,s32);
+extern void bit_cmn_single_drawS(Game_Play*,BgItemCommonInfo*,u16,xyz_t*,void*,f32*,u8,s32,s32,s32);
 extern s32 func_80912D40_jp(BgItemCommonData*,s32,s32);
 s32 bIT_actor_fade_entry(u16 item, xyz_t* pos);
 s32 bIT_actor_shin_effect_check(BgItemShineEffect* shine);
@@ -185,14 +187,13 @@ void bIT_actor_fade_move(void* unused, BgItemTimedEffect* effect) {
 }
 
 void bIT_actor_fade_draw(Game_Play* game_play, void* data, BgItemTimedEffect* effect) {
-    extern void func_809123AC_jp(Game_Play*, void*, u16, xyz_t*, void*, f32*, s32, s32, s32, s32);
     extern u8 D_8010F4AC_jp[];
     extern f32 D_FLT_80916B14_jp[];
     s32 i;
 
     for (i = 0; i < 3; i++, effect++) {
         if (effect->active) {
-            func_809123AC_jp(game_play, data, effect->item, &effect->position, D_8010F4AC_jp, D_FLT_80916B14_jp, effect->ticks,
+            bit_cmn_single_drawS(game_play, data, effect->item, &effect->position, D_8010F4AC_jp, D_FLT_80916B14_jp, effect->ticks,
                  0, 0, 0);
         }
     }
@@ -601,7 +602,7 @@ void bIT_actor_drop_draw_nrm(Game_Play* play, void* info, BgItemActionEntry* ent
     scale.y = entry->scale.y * 0.01f;
     scale.z = entry->scale.z * 0.01f;
     xyz_t_add(&entry->position, &entry->displacement, &pos);
-    func_809123AC_jp(play, info, entry->displayItem, &pos, &entry->angle, (f32*)&scale, entry->opacity, 0, 0, 0);
+    bit_cmn_single_drawS(play, info, entry->displayItem, &pos, &entry->angle, (f32*)&scale, entry->opacity, 0, 0, 0);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80911690_jp.s")
@@ -627,9 +628,29 @@ void bit_cmn_single_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemSin
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80911AE4_jp.s")
 
+void func_80911CD8_jp(u16 fg_no, BgItemTypeData* type_data, mCoBG_unkStructUnion* collision,
+                          BgItemTypeData** type_data_table);
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80911CD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80911E8C_jp.s")
+extern void func_80911AE4_jp(Game_Play*, BgItemCommonInfo*, BgItemTypeData*, xyz_t*, void*, f32*, u8, f32, Color_RGBA8*);
+
+void bit_cmn_single_drawS_shadow(Game_Play* play, BgItemCommonInfo* info, u16 fg_no, xyz_t* pos,
+                              void* angle, f32* scale, u8 alpha, f32 shadow_pos, Color_RGBA8* shadow_color) {
+    s32 fg_type = (fg_no & 0xF000) >> 12;
+
+    if (fg_type < 4) {
+        BgItemTypeData type_data;
+        s32 ut_x;
+        s32 ut_z;
+        mCoBG_unkStructUnion* col;
+
+        mFI_Wpos2UtNum(&ut_x, &ut_z, *pos);
+        col = mFI_UtNum2UtCol(ut_x, ut_z);
+        func_80911CD8_jp(fg_no, &type_data, col, info->typeDataTable);
+        func_80911AE4_jp(play, info, &type_data, pos, angle, scale, alpha, shadow_pos, shadow_color);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80911F58_jp.s")
 
@@ -643,12 +664,29 @@ void bit_cmn_single_draw(Game_Play* play, u16 item, xyz_t* pos, f32 scaleValue, 
     scale.y = scaleValue;
     scale.z = scaleValue;
     info = &((BgItemCommonData*)common_data.clip.unk_074->itemData)->commonInfo;
-    func_809123AC_jp(play, info, item, pos, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
+    bit_cmn_single_drawS(play, info, item, pos, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_809120C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_809123AC_jp.s")
+extern void func_809120C8_jp(Game_Play*, BgItemCommonInfo*, BgItemTypeData*, xyz_t*, void*, f32*, u8, s32, s32, s32);
+
+void bit_cmn_single_drawS(Game_Play* play, BgItemCommonInfo* info, u16 fg_no, xyz_t* pos,
+                       void* angle, f32* scale, u8 alpha, s32 before, s32 after, s32 color) {
+    s32 fg_type = (fg_no & 0xF000) >> 12;
+
+    if (fg_type < 4) {
+        BgItemTypeData type_data;
+        s32 ut_x;
+        s32 ut_z;
+        mCoBG_unkStructUnion* col;
+
+        mFI_Wpos2UtNum(&ut_x, &ut_z, *pos);
+        col = mFI_UtNum2UtCol(ut_x, ut_z);
+        func_80911CD8_jp(fg_no, &type_data, col, info->typeDataTable);
+        func_809120C8_jp(play, info, &type_data, pos, angle, scale, alpha, before, after, color);
+    }
+}
 
 void bIT_common_info_tbl_copy(u8* dst, u8* src) {
     u8* dst_p = dst;
@@ -993,7 +1031,7 @@ void bIT_actor_pit_draw_nrm(Game_Play* play, void* info, BgItemGroundEffect* pit
     scale.x = pit->scale * 0.01f;
     scale.y = pit->scale * 0.01f;
     scale.z = pit->scale * 0.01f;
-    func_809123AC_jp(play, info, pit->item, &pit->position, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
+    bit_cmn_single_drawS(play, info, pit->item, &pit->position, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
 }
 
 void bIT_actor_pit_draw(Game_Play* play, void* info, BgItemGroundEffect* pit) {

@@ -933,7 +933,35 @@ s32 mED_StringsDrawCheck_forRingOut(Editor* editor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80886CC4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887768_jp.s")
+extern Color_RGBA8 D_80888934_jp[];
+extern Gfx D_C016E90[];
+
+#define mED_StringsDraw_RingSingle func_80887768_jp
+
+void mED_StringsDraw_RingSingle(struct Game_Play* play, u8* glyph, f32 x, f32 y, f32 scale, s32 color, s32 variant) {
+    Color_RGBA8* rgb = &D_80888934_jp[color];
+
+    if (*glyph != ' ') {
+        func_80090E98_jp(&play->state, glyph, 1, x, y, rgb->r, rgb->g, rgb->b, 255, 0, 0, scale, scale, 0);
+    } else {
+        GraphicsContext* gfx = play->state.gfxCtx;
+
+        OPEN_POLY_OPA_DISP(gfx);
+        Matrix_scale(16.0f, 16.0f, 1.0f, 0);
+        Matrix_translate(x - 160.0f, -(y - 120.0f), 0.0f, 1);
+        if (variant != 0) {
+            Matrix_scale(scale, scale, 1.0f, 1);
+        } else {
+            Matrix_scale(scale * 0.75f, scale, 1.0f, 1);
+        }
+        Matrix_translate(7.0f, -9.0f, 0.0f, 1);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gDPSetPrimColor(__polyOpa++, 0, 255, rgb->r, rgb->g, rgb->b, 255);
+        gSPDisplayList(__polyOpa++, D_C016E90);
+        gSPMatrix(__polyOpa++, &Mtx_clear, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        CLOSE_POLY_OPA_DISP(gfx);
+    }
+}
 
 extern f32 D_FLT_8088894C_jp[3][2];
 extern u8 D_80888964_jp[3];
@@ -953,15 +981,13 @@ void func_8088798C_jp(struct Game_Play* play, f32 x, f32 y) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887BF4_jp.s")
 
-void func_80887768_jp(struct Game_Play* play, u8* glyph, f32 x, f32 y, f32 scale, s32 color, s32 variant);
-
 void func_80887D5C_jp(Submenu* submenu, struct Game_Play* play, f32 x, f32 y) {
     s32 code = func_80885690_jp(submenu->unk_2C->editor);
     u8 glyph;
 
     if (code != -1) {
         glyph = code;
-        func_80887768_jp(play, &glyph, 239.0f + x, 182.0f - y, 1.0f, 0, 0);
+        mED_StringsDraw_RingSingle(play, &glyph, 239.0f + x, 182.0f - y, 1.0f, 0, 0);
     }
 }
 
