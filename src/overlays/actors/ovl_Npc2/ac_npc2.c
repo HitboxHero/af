@@ -1,8 +1,26 @@
 #include "audio.h"
 #include "libc/stddef.h"
+#include "libc/math.h"
 #include "game.h"
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
+
+#define aNPC_chk_request_act func_8099C478_jp
+#define aNPC_avoid_obstacle func_8099D4E8_jp
+#define aNPC_think_out_of_room_route_check func_8099E4BC_jp
+#define aNPC_think_out_of_room_chk_interrupt func_8099E5B4_jp
+#define aNPC_think_out_of_room_main_proc func_8099E668_jp
+#define aNPC_field_schedule_main_proc func_8099EDB8_jp
+#define aNPC_in_house_schedule_main_proc func_8099EF28_jp
+#define aNPC_set_request_act func_8099C578_jp
+#define aNPC_think_out_of_room_init_proc func_8099E708_jp
+#define aNPC_think_out_of_room_proc func_8099E74C_jp
+#define aNPC_think_init_proc func_8099EC1C_jp
+#define aNPC_think_main_proc func_8099EC68_jp
+#define aNPC_field_schedule_think_init func_8099ED88_jp
+#define aNPC_field_schedule_init_proc func_8099EE5C_jp
+#define aNPC_field_schedule_proc func_8099EEC8_jp
+#define aNPC_in_house_schedule_think_init func_8099EEF8_jp
 
 #define aNPC_talk_end_check func_8099B064_jp
 #define aNPC_act_talk_wait func_8099B168_jp
@@ -247,7 +265,8 @@ typedef struct NpcActionView {
     s16 movementAngleAdd;
     f32 arrivalRadiusSquared;
     Actor* moveTarget;
-    u8 unk_8E8[2];
+    s8 moveUnitX;
+    s8 moveUnitZ;
     s16 bodyAngle;
     u8 overrideBodyAngle;
     u8 demoMoveTimer;
@@ -547,7 +566,7 @@ extern void aNPC_set_avoid_pos(NpcActionView*, f32, f32);
 extern void aNPC_calc_fatigue(NpcActionView*);
 extern void aNPC_actor_move_show(Actor*, Game_Play*);
 extern void aNPC_action_proc(Actor*, Game_Play*);
-extern s32 func_8099C578_jp(NpcActionView*, u8, u8, u8, u8*);
+extern s32 aNPC_set_request_act(NpcActionView*, u8, u8, u8, u8*);
 extern u8 D_809A1320_jp[12];
 extern void aNPC_set_schedule(NpcActionView*, Game_Play*);
 
@@ -926,7 +945,7 @@ s32 aNPC_putaway_right_item(NpcActionView* npc) {
     if (common_data.clip.toolClip != NULL) {
         if (common_data.clip.toolClip->aTOL_chg_request_mode_proc(&npc->actor, npc->rightHandActor, 1) == TRUE) {
             s32 index = npc->rightHandItemType - 1;
-            func_8099C578_jp(npc, 4, D_809A24B8_jp[index], 0, D_809A1320_jp);
+            aNPC_set_request_act(npc, 4, D_809A24B8_jp[index], 0, D_809A1320_jp);
             result = FALSE;
         }
     }
@@ -963,7 +982,7 @@ s32 func_80997FC8_jp(NpcActionView* npc) {
             npc->rightHandItemType = requested;
             npc->rightHandRequestType = 0;
             npc->rightHandActor = tool;
-            func_8099C578_jp(npc, 4, D_809A24BB_jp[requested], 0, D_809A1320_jp);
+            aNPC_set_request_act(npc, 4, D_809A24BB_jp[requested], 0, D_809A1320_jp);
             xyz_t_move(&tool->actor.world.pos, &npc->actor.world.pos);
             result = FALSE;
         }
@@ -1014,7 +1033,7 @@ s32 aNPC_chk_left_hand(NpcActionView* npc) {
                 npc->leftHandRequestType = 0;
                 npc->leftHandType = 4;
                 npc->leftHandActor = item;
-                func_8099C578_jp(npc, 4, 0xA, 0, D_809A1320_jp);
+                aNPC_set_request_act(npc, 4, 0xA, 0, D_809A1320_jp);
                 result = FALSE;
             }
         } else {
@@ -1724,7 +1743,7 @@ s32 aNPC_check_arrive_destination(NpcActionView* npc) {
 typedef struct Npc2RouteNode {
     s32 x;
     s32 z;
-    s32 unk_08;
+    s32 direction;
 } Npc2RouteNode;
 
 typedef struct Npc2RouteView {
@@ -1842,7 +1861,7 @@ extern s32 aNPC_chk_talk_start(NpcActionView*);
 extern s32 aNPC_chk_right_hand(NpcActionView*);
 extern s32 aNPC_chk_left_hand(NpcActionView*);
 extern void func_8099E020_jp(NpcActionView*, Game_Play*);
-extern s32 func_8099E4BC_jp(NpcActionView*, Game_Play*);
+extern u8 aNPC_think_out_of_room_route_check(NpcActionView*, Game_Play*);
 extern void func_8099E77C_jp(NpcActionView*);
 extern void aNPC_set_be_out_home(NpcActionView*);
 extern void aNPC_actor_init_for_special(NpcActionView*, Game_Play*);
@@ -1867,11 +1886,11 @@ void func_8099DF30_jp(NpcActionView* npc, Game_Play* play);
 void func_8099E3E0_jp(NpcActionView* npc, Game_Play* play);
 void func_8099E8A8_jp(NpcActionView* npc);
 s32 func_8099E908_jp(NpcActionView* npc, Game_Play* play);
-void func_8099EC1C_jp(NpcActionView* npc, Game_Play* play, s32 index);
-void func_8099EC68_jp(NpcActionView* npc, Game_Play* play);
+void aNPC_think_init_proc(NpcActionView* npc, Game_Play* play, s32 index);
+void aNPC_think_main_proc(NpcActionView* npc, Game_Play* play);
 void aNPC_set_hide_request(NpcActionView* npc, u8 hide);
 void func_8099ED4C_jp(NpcActionView* npc, u8 hide);
-void func_8099ED88_jp(NpcActionView* npc, Game_Play* play);
+void aNPC_field_schedule_think_init(NpcActionView* npc, Game_Play* play);
 void func_8099F284_jp(NpcActionView* npc, Game_Play* play);
 void func_8099F308_jp(Actor* actor, Game_Play* play);
 
@@ -1910,7 +1929,7 @@ s32 func_8099A62C_jp(NpcActionView* npc) {
 }
 
 s32 aNPC_act_search_move(NpcActionView* npc, Game_Play* play) {
-    extern void func_8099CFA4_jp(NpcActionView*, Game_Play*, s32, s32, s32);
+    extern s32 func_8099CFA4_jp(NpcActionView*, Game_Play*, s32, s32, s32);
     Actor* target = npc->moveTarget;
     s32 ret = TRUE;
     xyz_t pos;
@@ -2024,7 +2043,7 @@ void func_8099AA00_jp(NpcActionView* npc, Game_Play* play) {
 
 void aNPC_act_return_trans_item(NpcActionView* npc) {
     if (npc->talkCondition != 0) {
-        if (func_8099C578_jp(npc, 4, 5, 0, D_809A1320_jp) == TRUE) {
+        if (aNPC_set_request_act(npc, 4, 5, 0, D_809A1320_jp) == TRUE) {
             npc->demoFlags = npc->greetingDemoFlagsSave;
             npc->actionStep = 0xFF;
         }
@@ -2473,7 +2492,21 @@ void func_8099BEC4_jp(NpcActionView* npc, u8 step) {
     aNPC_setupAction(npc, D_809A2CF8_jp[step]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BEF8_jp.s")
+s32 func_8099BEF8_jp(NpcActionView* npc) {
+    s32 ret = FALSE;
+    if (npc->talkCondition != 0) {
+        if (aNPC_set_request_act(npc, 4, 5, 0, D_809A1320_jp) == TRUE) {
+            npc->demoFlags = 0;
+            npc->actionStep = 0xFF;
+            ret = TRUE;
+        }
+    } else {
+        npc->demoFlags = 0;
+        npc->actionStep = 0xFF;
+        ret = TRUE;
+    }
+    return ret;
+}
 
 void aNPC_act_get(NpcActionView* npc, Game_Play* play) {
     if (npc->animationState == 1) {
@@ -2601,9 +2634,27 @@ void aNPC_act_special_proc(NpcCallback_7D0* npc, Game_Play* play, s32 type) {
     npc->run(npc, play, type);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099C478_jp.s")
+void aNPC_chk_request_act(NpcActionView* npc, Game_Play* play) {
+    extern void (*D_809A2D34_jp[])(NpcActionView*, Game_Play*, s32);
+    if (npc->requestPriority >= npc->actionPriority && npc->requestPriority != 0) {
+        u8 prevIdx = npc->actionIndex;
+        u8 prevObj = npc->actionObject;
+        u16 prevObjId = npc->actionObjectId;
+        npc->actionPriority = npc->requestPriority;
+        npc->actionIndex = npc->requestAction;
+        npc->actionType = npc->requestType;
+        D_809A2D34_jp[npc->actionIndex](npc, play, 1);
+        if (npc->actionObject != prevObj || npc->actionObjectId != prevObjId) {
+            aNPC_set_act_obj(npc, play);
+        }
+        if (npc->requestAction != prevIdx) {
+            D_809A2D34_jp[npc->actionIndex](npc, play, 0);
+        }
+    }
+    npc->requestPriority = 0;
+}
 
-s32 func_8099C578_jp(NpcActionView* npc, u8 priority, u8 action, u8 type, u8* args) {
+s32 aNPC_set_request_act(NpcActionView* npc, u8 priority, u8 action, u8 type, u8* args) {
     s32 result = FALSE;
     if (priority >= npc->requestPriority) {
         npc->requestPriority = priority;
@@ -2616,10 +2667,10 @@ s32 func_8099C578_jp(NpcActionView* npc, u8 priority, u8 action, u8 type, u8* ar
 }
 
 void aNPC_action_proc(Actor* actor, Game_Play* play) {
-    extern void func_8099C478_jp(NpcActionView*, Game_Play*);
+    extern void aNPC_chk_request_act(NpcActionView*, Game_Play*);
     extern void (*D_809A2D34_jp[])(NpcActionView*, Game_Play*, s32);
     NpcActionView* npc = (NpcActionView*)actor;
-    func_8099C478_jp(npc, play);
+    aNPC_chk_request_act(npc, play);
     if (npc->actionStep != 0xFF && npc->actionIndex != 0xFF) {
         D_809A2D34_jp[npc->actionIndex](npc, play, 2);
     }
@@ -2639,7 +2690,7 @@ s32 aNPC_chk_talk_start(NpcActionView* npc) {
     if (npc->palActor != NULL) {
         switch (npc->talkCondition) {
             case 1:
-                func_8099C578_jp(npc, 4, npc->talkDefaultAction, 0, D_809A1320_jp);
+                aNPC_set_request_act(npc, 4, npc->talkDefaultAction, 0, D_809A1320_jp);
                 ret = TRUE;
                 break;
             case 2:
@@ -2677,7 +2728,24 @@ s32 aNPC_check_fatigue(NpcActionView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099D354_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099D4E8_jp.s")
+s32 aNPC_avoid_obstacle(NpcActionView* npc, Game_Play* play) {
+    extern void func_8099D354_jp(NpcActionView*, Game_Play*);
+    s32 ret = FALSE;
+    if (npc->interruptFlags & 4) {
+        if (npc->collider.base.prop.ocFlags1 & 2) {
+            if (npc->collider.base.prop.ocFlags2 & 1) {
+                s16 angle = npc->actor.yawTowardsPlayer - npc->actor.shape.rot.y;
+                if ((angle >= 0 ? angle : -angle) < 0x2000) {
+                    func_8099D354_jp(npc, play);
+                } else {
+                    aNPC_set_request_act(npc, 1, 0, 0, D_809A1320_jp);
+                }
+                ret = TRUE;
+            }
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099D594_jp.s")
 
@@ -2721,7 +2789,7 @@ s32 aNPC_chk_friendship(NpcActionView* npc, Game_Play* play) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099DE30_jp.s")
 
 void func_8099DF30_jp(NpcActionView* npc, Game_Play* play UNUSED) {
-    func_8099C578_jp(npc, 1, 0, 0, D_809A1320_jp);
+    aNPC_set_request_act(npc, 1, 0, 0, D_809A1320_jp);
 }
 
 void func_8099DF68_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -2752,27 +2820,77 @@ void func_8099E410_jp(NpcActionView* npc, Game_Play* play) {
 void func_8099E44C_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     npc->demoFlags = 0;
     npc->forceCallFlag = 0;
-    func_8099C578_jp(npc, 1, 0, 0, D_809A1320_jp);
+    aNPC_set_request_act(npc, 1, 0, 0, D_809A1320_jp);
 }
 
 void func_8099E48C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2E0C_jp[index](npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099E4BC_jp.s")
-
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099E5B4_jp.s")
-
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099E668_jp.s")
-
-void func_8099E708_jp(NpcActionView* npc, Game_Play* play) {
-    u8 action;
-    npc->forceCallFlag = 0;
-    action = func_8099E4BC_jp(npc, play);
-    func_8099C578_jp(npc, 1, action, 0, D_809A1320_jp);
+u8 aNPC_think_out_of_room_route_check(NpcActionView* npc, Game_Play* play) {
+    extern s32 func_8099CFA4_jp(NpcActionView*, Game_Play*, s32, s32, s32);
+    extern s32 D_809A2D78_jp[];
+    u8 action = 0;
+    s32 result;
+    s32 i;
+    npc->moveUnitX = -1;
+    npc->moveUnitZ = -1;
+    for (i = 2; i < 4; i++) {
+        result = func_8099CFA4_jp(npc, play, i, 6, 0);
+        if (result == 2) {
+            Npc2RouteView* ctrl = (Npc2RouteView*)D_809A1350_jp;
+            s32 facing = D_809A2D78_jp[((npc->actor.world.rot.y + 0x2000) >> 14) & 3];
+            if (facing != ctrl->route[0].direction) {
+                action = 3;
+            } else {
+                action = 1;
+            }
+            break;
+        }
+        if (result == 1) {
+            npc->thinkEnd = TRUE;
+            break;
+        }
+    }
+    return action;
 }
 
-void func_8099E74C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+s32 aNPC_think_out_of_room_chk_interrupt(NpcActionView* npc, Game_Play* play) {
+    s32 ret = FALSE;
+    if (aNPC_chk_talk_start(npc) == TRUE) {
+        ret = TRUE;
+    } else if (!aNPC_chk_right_hand(npc)) {
+        ret = TRUE;
+    } else if (!aNPC_chk_left_hand(npc)) {
+        ret = TRUE;
+    } else if (!(fabsf(npc->actor.speed) < 0.008f)) {
+        ret = aNPC_avoid_obstacle(npc, play);
+    }
+    return ret;
+}
+
+void aNPC_think_out_of_room_main_proc(NpcActionView* npc, Game_Play* play) {
+    if (!aNPC_think_out_of_room_chk_interrupt(npc, play)) {
+        if (npc->actor.world.pos.z >= 294.0f) {
+            npc->thinkEnd = TRUE;
+        } else if (npc->actionStep == 0xFF) {
+            u8 action = aNPC_think_out_of_room_route_check(npc, play);
+            if (action == npc->actionIndex) {
+                npc->actionStep = 0;
+            }
+            aNPC_set_request_act(npc, 1, action, 0, D_809A1320_jp);
+        }
+    }
+}
+
+void aNPC_think_out_of_room_init_proc(NpcActionView* npc, Game_Play* play) {
+    u8 action;
+    npc->forceCallFlag = 0;
+    action = aNPC_think_out_of_room_route_check(npc, play);
+    aNPC_set_request_act(npc, 1, action, 0, D_809A1320_jp);
+}
+
+void aNPC_think_out_of_room_proc(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2E14_jp[index](npc, play);
 }
 
@@ -2841,14 +2959,14 @@ void aNPC_think_special_proc(NpcCallback_7A4* npc, Game_Play* play, s32 type) {
     npc->run(npc, play, type);
 }
 
-void func_8099EC1C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+void aNPC_think_init_proc(NpcActionView* npc, Game_Play* play, s32 index) {
     npc->interruptFlags = 7;
     npc->thinkIndex = index;
     D_809A2E2C_jp[index](npc, play, 0);
     npc->thinkEnd = FALSE;
 }
 
-void func_8099EC68_jp(NpcActionView* npc, Game_Play* play) {
+void aNPC_think_main_proc(NpcActionView* npc, Game_Play* play) {
     s32 index = npc->thinkIndex;
     D_809A2E2C_jp[index](npc, play, 1);
 }
@@ -2856,9 +2974,9 @@ void func_8099EC68_jp(NpcActionView* npc, Game_Play* play) {
 s32 func_8099ECA0_jp(NpcActionView* npc, Game_Play* play, s32 index, s32 procType) {
     s32 result = FALSE;
     switch (procType) {
-        case 0: func_8099EC1C_jp(npc, play, index); break;
+        case 0: aNPC_think_init_proc(npc, play, index); break;
         case 1: result = func_8099DE30_jp(npc, play); break;
-        case 2: func_8099EC68_jp(npc, play); break;
+        case 2: aNPC_think_main_proc(npc, play); break;
     }
     return result;
 }
@@ -2879,13 +2997,26 @@ void func_8099ED4C_jp(NpcActionView* npc, u8 hide) {
     npc->hidden = hide;
 }
 
-void func_8099ED88_jp(NpcActionView* npc, Game_Play* play) {
-    func_8099EC1C_jp(npc, play, D_809A2E48_jp[npc->scheduleStep]);
+void aNPC_field_schedule_think_init(NpcActionView* npc, Game_Play* play) {
+    aNPC_think_init_proc(npc, play, D_809A2E48_jp[npc->scheduleStep]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099EDB8_jp.s")
+void aNPC_field_schedule_main_proc(NpcActionView* npc, Game_Play* play) {
+    aNPC_think_main_proc(npc, play);
+    if (npc->thinkEnd == TRUE) {
+        npc->scheduleStep++;
+        if (npc->scheduleStep > 2) {
+            npc->scheduleStep = 2;
+        }
+        aNPC_field_schedule_think_init(npc, play);
+    } else if (npc->scheduleStep == 2) {
+        if (npc->scheduleType != npc->schedule->currentType && npc->talkCondition == 0) {
+            aNPC_set_schedule(npc, play);
+        }
+    }
+}
 
-void func_8099EE5C_jp(NpcActionView* npc, Game_Play* play) {
+void aNPC_field_schedule_init_proc(NpcActionView* npc, Game_Play* play) {
     u8 index = 0;
     u8 hide = 0;
     if (!npc->animal->isHome) {
@@ -2896,18 +3027,31 @@ void func_8099EE5C_jp(NpcActionView* npc, Game_Play* play) {
     }
     func_8099ED4C_jp(npc, hide);
     npc->scheduleStep = index;
-    func_8099ED88_jp(npc, play);
+    aNPC_field_schedule_think_init(npc, play);
 }
 
-void func_8099EEC8_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+void aNPC_field_schedule_proc(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2E54_jp[index](npc, play);
 }
 
-void func_8099EEF8_jp(NpcActionView* npc, Game_Play* play) {
-    func_8099EC1C_jp(npc, play, D_809A2E5C_jp[npc->scheduleStep]);
+void aNPC_in_house_schedule_think_init(NpcActionView* npc, Game_Play* play) {
+    aNPC_think_init_proc(npc, play, D_809A2E5C_jp[npc->scheduleStep]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099EF28_jp.s")
+void aNPC_in_house_schedule_main_proc(NpcActionView* npc, Game_Play* play) {
+    aNPC_think_main_proc(npc, play);
+    if (npc->thinkEnd == TRUE) {
+        npc->scheduleStep++;
+        aNPC_in_house_schedule_think_init(npc, play);
+    } else {
+        u8 type = npc->schedule->currentType;
+        if (npc->scheduleType != type) {
+            if (type != 2 && npc->talkCondition == 0) {
+                aNPC_set_schedule(npc, play);
+            }
+        }
+    }
+}
 
 void aNPC_in_house_schedule_init_proc(NpcActionView* npc, Game_Play* play) {
     u8 step = 2;
@@ -2920,7 +3064,7 @@ void aNPC_in_house_schedule_init_proc(NpcActionView* npc, Game_Play* play) {
     }
     func_8099ED4C_jp(npc, hide);
     npc->scheduleStep = step;
-    func_8099EEF8_jp(npc, play);
+    aNPC_in_house_schedule_think_init(npc, play);
 }
 
 void func_8099F034_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -2935,7 +3079,7 @@ void aNPC_sleep_schedule_main_proc(NpcActionView* npc, Game_Play* play) {
 
 void func_8099F098_jp(NpcActionView* npc, Game_Play* play) {
     func_8099ED4C_jp(npc, 1);
-    func_8099EC1C_jp(npc, play, 0);
+    aNPC_think_init_proc(npc, play, 0);
 }
 
 void func_8099F0D4_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -2944,14 +3088,14 @@ void func_8099F0D4_jp(NpcActionView* npc, Game_Play* play, s32 index) {
 
 void func_8099F104_jp(NpcActionView* npc, Game_Play* play) {
     if (!func_8099DE30_jp(npc, play) && npc->actionStep == 0xFF) {
-        if (npc->actionIndex == 0) func_8099EC68_jp(npc, play);
-        else func_8099EC1C_jp(npc, play, 0);
+        if (npc->actionIndex == 0) aNPC_think_main_proc(npc, play);
+        else aNPC_think_init_proc(npc, play, 0);
     }
 }
 
 void func_8099F168_jp(NpcActionView* npc, Game_Play* play) {
     func_8099ED4C_jp(npc, 0);
-    func_8099EC1C_jp(npc, play, 0);
+    aNPC_think_init_proc(npc, play, 0);
 }
 
 void func_8099F1A4_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -2959,12 +3103,12 @@ void func_8099F1A4_jp(NpcActionView* npc, Game_Play* play, s32 index) {
 }
 
 void func_8099F1D4_jp(NpcActionView* npc, Game_Play* play) {
-    func_8099EC68_jp(npc, play);
+    aNPC_think_main_proc(npc, play);
 }
 
 void func_8099F1F4_jp(NpcActionView* npc, Game_Play* play) {
     func_8099ED4C_jp(npc, 0);
-    func_8099EC1C_jp(npc, play, 2);
+    aNPC_think_init_proc(npc, play, 2);
 }
 
 void func_8099F230_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -3049,7 +3193,7 @@ void aNPC_actor_init_for_special(NpcActionView* npc, Game_Play* play) {
             npc->clothBankIndex = func_809961CC_jp((NpcClothLoadEntry*)(control + 1), cloth);
         }
     }
-    func_8099C578_jp(npc, 1, 0, 0, D_809A1320_jp);
+    aNPC_set_request_act(npc, 1, 0, 0, D_809A1320_jp);
     aNPC_actor_init_common_proc(npc, play);
 }
 
