@@ -20,6 +20,7 @@
 #include "m_malloc.h"
 #include "libc64/qrand.h"
 #include "bg_item_common.h"
+#include "m_field_item_table.h"
 #include "libc/math.h"
 #include "sys_matrix.h"
 #include "m_skin_matrix.h"
@@ -1016,7 +1017,110 @@ void bIT_common_clear_treeatr(s32 bx, s32 bz, u8* tileInfo) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F1214_jp.s")
+/* Visible field-block coordinates and per-tile tree-cut counters. */
+typedef struct {
+    s32 bx;
+    s32 bz;
+} bIT_block_info_c;
+
+typedef struct {
+    s32 count;
+    bIT_block_info_c info[4];
+} bIT_block_c;
+
+typedef struct {
+    u8 info[256];
+} bg_item_tbl_c;
+
+typedef struct {
+    s32 unk_000;
+    bg_item_tbl_c info_tbl[4];
+} bg_item_block_info_tbl_c;
+
+#define m_GetCItTable_TreeTblChk func_808F1214_jp
+void m_GetCItTable_TreeTblChk(bg_item_block_info_tbl_c* block_info_table, mFIItemTable* item_table, xyz_t wpos) {
+    u8 remove_cut_tree_info_bitfield;
+    s32 dst_idx_tbl[4];
+    s32 update_flag;
+    s32 i;
+    bIT_block_c block_info[2];
+    mFIBlockTable* block_table;
+
+    block_info[0].count = item_table->count;
+    for (i = 0; i < 4; i++) {
+        if (i < block_info[0].count) {
+            block_info[0].info[i].bx = item_table->blocks[i].blockX;
+            block_info[0].info[i].bz = item_table->blocks[i].blockZ;
+        } else {
+            block_info[0].info[i].bx = -1;
+            block_info[0].info[i].bz = -1;
+        }
+    }
+
+    func_8008B1A0_jp(item_table, wpos, "../bg_item_common.c_inc", 4227);
+    remove_cut_tree_info_bitfield = *(u8*)&common_data.unk_107B4;
+    block_info[1].count = item_table->count;
+    for (i = 0; i < 4; i++) {
+        if (i < block_info[1].count) {
+            block_info[1].info[i].bx = item_table->blocks[i].blockX;
+            block_info[1].info[i].bz = item_table->blocks[i].blockZ;
+        } else {
+            block_info[1].info[i].bx = -1;
+            block_info[1].info[i].bz = -1;
+        }
+    }
+
+    update_flag = FALSE;
+    for (i = 0; i < 4; i++) {
+        dst_idx_tbl[i] = i;
+    }
+
+    for (i = 0; i < 4; i++) {
+        s32 j;
+        if (block_info[0].info[i].bx != -1) {
+            for (j = 0; j < 4; j++) {
+                if (i != j && block_info[1].info[j].bx != -1) {
+                    if (block_info[0].info[i].bx == block_info[1].info[j].bx &&
+                        block_info[0].info[i].bz == block_info[1].info[j].bz) {
+                        dst_idx_tbl[j] = i;
+                        update_flag = TRUE;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    if (update_flag) {
+        static bg_item_tbl_c tmp_info_tbl[4];
+        for (i = 0; i < 4; i++) {
+            bIT_common_info_tbl_copy(tmp_info_tbl[i].info, block_info_table->info_tbl[dst_idx_tbl[i]].info);
+        }
+        for (i = 0; i < 4; i++) {
+            bIT_common_info_tbl_copy(block_info_table->info_tbl[i].info, tmp_info_tbl[i].info);
+        }
+    }
+
+    {
+        s32 bx;
+        s32 bz;
+        bg_item_tbl_c* info_table;
+        block_table = item_table->blocks;
+        info_table = block_info_table->info_tbl;
+        for (i = 0; i < item_table->count; i++) {
+            if ((remove_cut_tree_info_bitfield & (1 << i)) != 0) {
+                bx = block_table->blockX;
+                bz = block_table->blockZ;
+                bIT_common_clear_treeatr(bx, bz, info_table->info);
+                func_8008CCFC_jp(bx, bz);
+                func_8008CD74_jp(bx, bz);
+            }
+            block_table++;
+            info_table++;
+        }
+    }
+}
+
 
 s32 bIT_actor_pit_entry(BgItemGroundEffect* pit, s16 mode, u16 item, xyz_t* pos, u16 key) {
     s32 result = FALSE;
@@ -1111,11 +1215,10 @@ void bg_item_common_set_draw_tbl(Game_Play* play, BgItemDrawTableView* table, vo
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F2294_jp.s")
 
 void bg_item_common_renew_draw_and_crs_data_perfect(Game_Play* play, BgItemCommonData* common, s32 flags) {
-    extern void func_808F1214_jp(void*, void*, xyz_t);
     extern void func_808F2294_jp(Game_Play*, BgItemCommonData*, s32);
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
     if (player != NULL) {
-        func_808F1214_jp(common->blockInfo, common->itemTable, player->world.pos);
+        m_GetCItTable_TreeTblChk((bg_item_block_info_tbl_c*)common->blockInfo, (mFIItemTable*)common->itemTable, player->world.pos);
     }
     func_808F2294_jp(play, common, flags);
 }

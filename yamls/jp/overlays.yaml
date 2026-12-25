@@ -937,7 +937,8 @@
       - [0x7E5880, c, overlays/actors/ovl_BgCherryItem/bg_cherry_item]
       - [0x7ED370, data, overlays/actors/ovl_BgCherryItem/bg_cherry_item]
       - [0x7EF100, .rodata, overlays/actors/ovl_BgCherryItem/bg_cherry_item]
-      - { start: 0x7EF1F0, type: bss, vram: 0x808F5B40, name: overlays/actors/ovl_BgCherryItem/bg_cherry_item }
+      - { start: 0x7EF1F0, type: .bss, vram: 0x808F5B40, name: overlays/actors/ovl_BgCherryItem/bg_cherry_item }
+      - { start: 0x7EF1F0, type: bss, vram: 0x808F5F40, name: overlays/actors/ovl_BgCherryItem/bg_cherry_item_bss_tail }
   - name: ovl_BgCherryItem_reloc
     type: code
     start: 0x7EF1F0
@@ -958,7 +959,8 @@
       - [0x7F0350, c, overlays/actors/ovl_BgWinterItem/bg_winter_item]
       - [0x7F7F00, data, overlays/actors/ovl_BgWinterItem/bg_winter_item]
       - [0x7F9C50, .rodata, overlays/actors/ovl_BgWinterItem/bg_winter_item]
-      - { start: 0x7F9D60, type: bss, vram: 0x80900B40, name: overlays/actors/bg_winter_item/ovl_BgWinterItem }
+      - { start: 0x7F9D60, type: .bss, vram: 0x80900B40, name: overlays/actors/ovl_BgWinterItem/bg_winter_item }
+      - { start: 0x7F9D60, type: bss, vram: 0x80900F40, name: overlays/actors/ovl_BgWinterItem/bg_winter_item_bss_tail }
   - name: ovl_BgWinterItem_reloc
     type: code
     start: 0x7F9D60
@@ -979,7 +981,8 @@
       - [0x7FAEB0, c, overlays/actors/ovl_BgXmasItem/bg_xmas_item]
       - [0x802E40, data, overlays/actors/ovl_BgXmasItem/bg_xmas_item]
       - [0x804BD0, .rodata, overlays/actors/ovl_BgXmasItem/bg_xmas_item]
-      - { start: 0x804CC0, type: bss, vram: 0x8090BF30, name: overlays/actors/ovl_BgXmasItem/bg_xmas_item }
+      - { start: 0x804CC0, type: .bss, vram: 0x8090BF30, name: overlays/actors/ovl_BgXmasItem/bg_xmas_item }
+      - { start: 0x804CC0, type: bss, vram: 0x8090C330, name: overlays/actors/ovl_BgXmasItem/bg_xmas_item_bss_tail }
   - name: ovl_BgXmasItem_reloc
     type: code
     start: 0x804CC0
@@ -1000,7 +1003,8 @@
       - [0x805E30, c, overlays/actors/ovl_BgItem/bg_item]
       - [0x80D900, data, overlays/actors/ovl_BgItem/bg_item]
       - [0x80F670, .rodata, overlays/actors/ovl_BgItem/bg_item]
-      - { start: 0x80F760, type: bss, vram: 0x80916E60, name: overlays/actors/ovl_BgItem/bg_item }
+      - { start: 0x80F760, type: .bss, vram: 0x80916E60, name: overlays/actors/ovl_BgItem/bg_item }
+      - { start: 0x80F760, type: bss, vram: 0x80917260, name: overlays/actors/ovl_BgItem/bg_item_bss_tail }
   - name: ovl_BgItem_reloc
     type: code
     start: 0x80F760

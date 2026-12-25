@@ -8,20 +8,7 @@
 #include "m_police_box.h"
 #include "m_player_lib.h"
 
-/* Visible foreground blocks: native signed block coordinates and world position. */
-typedef struct mFIBlockTable {
-    s8 blockX;
-    s8 blockZ;
-    f32 posX;
-    f32 posZ;
-    u16* items;
-} mFIBlockTable;
-
-typedef struct mFIItemTable {
-    s32 count;
-    mFIBlockTable blocks[4];
-} mFIItemTable;
-
+#include "m_field_item_table.h"
 
 /* Shared source names; preserve the original N64 linker symbols. */
 #define mFI_InitItemTable func_8008AC74_jp
@@ -1068,7 +1055,7 @@ s32 mFI_GetItemTable_NoReset(mFIItemTable* table, xyz_t wpos) {
     return TRUE;
 }
 
-s32 mFI_GetItemTable(mFIItemTable* table, xyz_t wpos) {
+s32 mFI_GetItemTable(mFIItemTable* table, xyz_t wpos, const char* file, s32 line) {
     g_fdinfo->foregroundDirty = FALSE;
     g_fdinfo->blockLoadDirty = FALSE;
     return mFI_GetItemTable_NoReset(table, wpos);
