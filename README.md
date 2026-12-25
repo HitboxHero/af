@@ -3,7 +3,7 @@
 [gha]: https://github.com/zeldaret/af/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush
 [gha-badge]: https://img.shields.io/github/actions/workflow/status/zeldaret/af/ci.yml
 
-[Code jp Progress]: https://img.shields.io/badge/Code%20jp-44.74%25-blue
+[Code jp Progress]: https://img.shields.io/badge/Code%20jp-44.77%25-blue
 
 [discord]: https://discord.zelda.deco.mp/
 [discord-badge]: https://img.shields.io/discord/688807550715560050?color=%237289DA&logo=discord&logoColor=%23FFFFFF
@@ -13,7 +13,7 @@ There is a decompilation project for the GameCube versions (*Animal Crossing*, e
 
 This fork builds upon the original [zeldaret/af](https://github.com/zeldaret/af) project, with additional matching decompilation work and longer-term goals for localization, bug fixes, and improvements inspired by the GameCube releases.
 
-**Fork progress snapshot (December 25, 2026 UTC)** — 1,125,516 / 2,515,744 matched code bytes (44.74%) under the standard project metric. A separate conservative count of individually sized C-function bodies is 1,111,936 bytes (44.20%), including library C. Both original ROMs matched byte-for-byte in the verified build on December 25 UTC; the player request and resource checkpoint passed an independent fresh extraction and rebuild, following the separate 40% milestone archive verification. The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance). The [matching and maintainability strategy](docs/DECOMP_MAINTAINABILITY.md) and [technical-debt register](docs/DECOMP_TECHNICAL_DEBT.md) track semantic work separately.
+**Fork progress snapshot (December 25, 2026 UTC)** — 1,126,276 / 2,515,744 matched code bytes (44.77%) under the standard project metric. A separate conservative count of individually sized C-function bodies is 1,112,696 bytes (44.23%), including library C. Both original ROMs matched byte-for-byte in the verified build on December 25 UTC; the player dialogue and submenu checkpoint passed an independent fresh extraction and rebuild, following the separate 40% milestone archive verification. The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance). The [matching and maintainability strategy](docs/DECOMP_MAINTAINABILITY.md) and [technical-debt register](docs/DECOMP_TECHNICAL_DEBT.md) track semantic work separately.
 
 ```diff
 - WARNING! -
