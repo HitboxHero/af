@@ -1,3 +1,15 @@
+#define aNPC_actor_schedule func_8097F47C_jp
+#define aNPC_check_dma_cloth_data func_809800CC_jp
+#define aNPC_setupNpc_check func_80980168_jp
+#define aNPC_setupActor_sub func_8098026C_jp
+#define aNPC_get_overlay_area_proc_sub func_809805C0_jp
+#define aNPC_free_actor_area_proc func_80980950_jp
+#define aNPC_dma_draw_data_proc func_809809FC_jp
+#define aNPC_keep_n_overlay_area func_80980C2C_jp
+#define aNPC_keep_s_overlay_area func_80980C58_jp
+#define aNPC_keep_k_overlay_area func_80980C84_jp
+#define aNPC_keep_e_overlay_area func_80980CB0_jp
+
 #include "libc/stddef.h"
 #include "macros.h"
 #include "game.h"
@@ -3863,7 +3875,34 @@ void aNPC_set_start_pos(Npc* npc) {
     mNpcW_GetAppearStatusWay(&npc->appearFlag, &npc->appearRotation, animal);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F47C_jp.s")
+void aNPC_actor_schedule(Npc* npc, int type) {
+    NpsSchedule* schedule = &npc->localSchedule;
+    switch (type) {
+        case 1:
+            aNPC_first_set_schedule(npc);
+            break;
+        case 2:
+            schedule->currentType = 3;
+            npc->schedule = schedule;
+            npc->scheduleType = 3;
+            break;
+        case 3:
+            schedule->currentType = 4;
+            npc->schedule = schedule;
+            npc->scheduleType = 4;
+            break;
+        case 4:
+            schedule->currentType = 5;
+            npc->schedule = schedule;
+            npc->scheduleType = 5;
+            break;
+        default:
+            schedule->currentType = 3;
+            npc->schedule = schedule;
+            npc->scheduleType = 3;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F520_jp.s")
 
@@ -4125,11 +4164,66 @@ s32 func_8097FFD0_jp(NpcRecordView* records, NpcRecordOwner* owner) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980014_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809800CC_jp.s")
+s32 aNPC_check_dma_cloth_data(int idx) {
+    int ret = FALSE;
+    if (idx >= 0 && idx < ANIMAL_NUM_MAX) {
+        Animal_c* animal = &common_data.save.animals[idx];
+        if (!func_80973F50_jp(animal->cloth)) {
+            func_80973EAC_jp(animal->cloth);
+        } else {
+            ret = TRUE;
+        }
+    } else {
+        ret = TRUE;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980168_jp.s")
+s32 aNPC_setupNpc_check(s8 idx, u16 name) {
+    s32 res;
+    s32 ret = FALSE;
+    if (((name & 0xF000) >> 12) == 0xD) {
+        NpcEvent* event;
+        res = FALSE;
+        event = mNpc_GetSameEventNpc(name);
+        if (event != NULL) {
+            u16 cloth = event->clothId;
+            if (cloth != 0) {
+                if (!func_80973F50_jp(cloth)) {
+                    func_80973EAC_jp(cloth);
+                } else {
+                    res = TRUE;
+                }
+            } else {
+                res = event->textureId;
+                if (((res & 0xF000) >> 12) == 0xE) {
+                    res = aNPC_check_dma_cloth_data(mNpc_SearchAnimalinfo(common_data.save.animals, event->textureId, ANIMAL_NUM_MAX));
+                } else {
+                    res = TRUE;
+                }
+            }
+        } else {
+            res = TRUE;
+        }
+    } else {
+        res = aNPC_check_dma_cloth_data(idx);
+    }
+    if (res == TRUE) {
+        ret = TRUE;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8098026C_jp.s")
+s32 aNPC_setupActor_sub(Game_Play* play, s8 idx, u16 name, s16 profile, xyz_t* pos, s16 mvlist_no, s16 arg) {
+    s32 ret = FALSE;
+    if (aNPC_setupNpc_check(idx, name) == TRUE) {
+        if (Actor_info_make_actor(&play->actorInfo, play, profile, pos->x, pos->y, pos->z, 0, 0, 0,
+                                  play->unk_00E4, play->unk_00E5, mvlist_no, name, arg, idx, -1) != NULL) {
+            ret = TRUE;
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980328_jp.s")
 
@@ -4145,7 +4239,15 @@ s32 func_80980510_jp(NpcOverlaySlot* slot, s32 max) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809805C0_jp.s")
+void aNPC_get_overlay_area_proc_sub(ActorOverlay* overlay, size_t size, size_t maxSize, NpcOverlaySlot* slot, int count, u16 name) {
+    int idx = func_80980510_jp(slot, count);
+    if (idx != -1) {
+        overlay->loadedRamAddr = slot[idx].buffer;
+        slot[idx].used = TRUE;
+    } else {
+        overlay->loadedRamAddr = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980624_jp.s")
 
@@ -4153,9 +4255,31 @@ s32 func_80980510_jp(NpcOverlaySlot* slot, s32 max) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980830_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980950_jp.s")
+void aNPC_free_actor_area_proc(Actor* actor) {
+    Npc** keep = common_data.clip.unk_040->keepActors;
+    int* used = common_data.clip.unk_040->keepActorUsed;
+    int i;
+    for (i = 0; i < 9; i++) {
+        if (*keep == (Npc*)actor) {
+            *used = FALSE;
+            return;
+        }
+        keep++;
+        used++;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809809FC_jp.s")
+void aNPC_dma_draw_data_proc(u8* dst, u16 name) {
+    extern s32 func_80980014_jp(u16);
+    extern u8 D_E05000[];
+    s32 idx = func_80980014_jp(name);
+    u8 data[0x64];
+    RomOffset offset = (RomOffset)D_E05000 + idx * 0x64 + 8;
+
+    DmaMgr_RequestSyncDebug(data, offset,
+                            sizeof(data), "../ac_npc_ctrl.c_inc", 1142);
+    mem_copy(dst, data, sizeof(data));
+}
 
 s32 func_80980A78_jp(ObjectExchangeBank* bank, s32 count, s32 size) {
     s32 i;
@@ -4181,13 +4305,49 @@ void func_80980BA4_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980C2C_jp.s")
+extern u8 B_80989050_jp[1][0x808];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980C58_jp.s")
+void aNPC_keep_n_overlay_area(NpcOverlaySlot* slot) {
+    int i;
+    for (i = 0; i < 1; i++) {
+        slot->buffer = B_80989050_jp[i];
+        slot->used = FALSE;
+        slot++;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980C84_jp.s")
+extern u8 B_80989858_jp[1][0x2008];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980CB0_jp.s")
+void aNPC_keep_s_overlay_area(NpcOverlaySlot* slot) {
+    int i;
+    for (i = 0; i < 1; i++) {
+        slot->buffer = B_80989858_jp[i];
+        slot->used = FALSE;
+        slot++;
+    }
+}
+
+extern u8 B_8098B860_jp[2][0x2808];
+
+void aNPC_keep_k_overlay_area(NpcOverlaySlot* slot) {
+    int i;
+    for (i = 0; i < 2; i++) {
+        slot->buffer = B_8098B860_jp[i];
+        slot->used = FALSE;
+        slot++;
+    }
+}
+
+extern u8 B_80990870_jp[2][0x2008];
+
+void aNPC_keep_e_overlay_area(NpcOverlaySlot* slot) {
+    int i;
+    for (i = 0; i < 2; i++) {
+        slot->buffer = B_80990870_jp[i];
+        slot->used = FALSE;
+        slot++;
+    }
+}
 
 void func_80980CDC_jp(NpcOverlaySlot* slot, s32 count);
 

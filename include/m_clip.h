@@ -69,7 +69,7 @@ typedef struct Clip_unk_040 {
     /* 0x014 */ Clip_unk_040_unk_14 unk_14;
     /* 0x018 */ UNK_TYPE1 unk_18[4];
     /* 0x01C */ struct Npc* keepActors[9];
-    /* 0x040 */ UNK_TYPE1 unk_40[0x24];
+    /* 0x040 */ int keepActorUsed[9];
     /* 0x064 */ NpcOverlaySlot keepNOverlay[1];
     /* 0x06C */ NpcOverlaySlot keepSOverlay[1];
     /* 0x074 */ NpcOverlaySlot keepKOverlay[2];
