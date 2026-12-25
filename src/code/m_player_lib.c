@@ -12,6 +12,7 @@
 #include "overlays/actors/ovl_Snowman/ac_snowman.h"
 #include "overlays/actors/ovl_Uki/ac_uki.h"
 #include "m_player_lib.h"
+#include "m_player_submenu_request.h"
 #include "m_common_data.h"
 #include "m_submenu.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -275,38 +276,6 @@ extern u32 func_800B1264_jp(s32);
 extern u32 func_800B1614_jp(s32);
 extern u8 D_B8B000[];
 extern u8 D_B36000[];
-
-typedef struct PlayerReleaseInsectRequest {
-    xyz_t position;
-    s32 insectType;
-} PlayerReleaseInsectRequest;
-
-typedef struct PlayerReleaseRequest {
-    s32 type;
-    PlayerReleaseInsectRequest insect;
-} PlayerReleaseRequest;
-
-/* Native 0x50-byte request record shared between the submenu and player. */
-typedef struct PlayerSubmenuRequest {
-    s32 requestedIndex;
-    s32 pending;
-    union {
-        struct {
-            xyz_t position;
-            u16 item;
-            s32 mode;
-            s32 present;
-            s32 surface;
-        } item;
-        struct {
-            s32 type;
-            s16 angle;
-            s16 item;
-        } release;
-        PlayerReleaseRequest releaseInsect;
-        u8 unknown[0x48];
-    } data;
-} PlayerSubmenuRequest;
 
 extern PlayerSubmenuRequest B_80143910_jp;
 
