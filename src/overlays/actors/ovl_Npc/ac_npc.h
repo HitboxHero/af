@@ -33,7 +33,8 @@ typedef struct Npc {
     /* 0x530 */ f32 blendMorphCounter;
     /* 0x534 */ UNK_TYPE1 unk_534[0x1D4];
     /* 0x708 */ s32 unk_708;
-    /* 0x70C */ UNK_TYPE1 unk_70C[0x1C];
+    /* 0x70C */ UNK_TYPE1 unk_70C[0x1A];
+    /* 0x726 */ u16 requestedCloth;
     /* 0x728 */ s8 clothBankIndex;
     /* 0x729 */ u8 subAnimType;
     /* 0x72A */ UNK_TYPE1 unk_72A[1];
