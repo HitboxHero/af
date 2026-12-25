@@ -79,6 +79,8 @@ ActorProfile Npc2_Profile = {
 void func_80999AEC_jp(Game_Play*, NpcFrameView*, s32, s16, s16);
 
 /* Shared GameCube roles, retaining the original native linker symbols. */
+#define aNPC_set_over_friendship func_80999244_jp
+#define aNPC_angle_calc func_8099941C_jp
 #define aNPC_actor_move_hide func_809995AC_jp
 #define aNPC_actor_move_show_after func_80999634_jp
 #define aNPC_actor_move_show_before func_809995EC_jp
@@ -1243,7 +1245,24 @@ f32 aNPC_get_rev_val(f32 value, f32 max) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099910C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999244_jp.s")
+void aNPC_set_over_friendship(Actor* actor) {
+    s32 overFriendship;
+    NpcActionView* npc = (NpcActionView*)actor;
+    if (((actor->fgName & 0xF000) >> 12) != 0xD) {
+        overFriendship = 0;
+        switch (common_data.privateInfo->destiny.type) {
+            case 2:
+                overFriendship = -0x100;
+                break;
+            case 1:
+                if (mNpc_GetLooks2Sex(npc->animal->id.looks) != common_data.privateInfo->gender) {
+                    overFriendship = 0x100;
+                }
+                break;
+        }
+        npc->overFriendship = overFriendship;
+    }
+}
 
 typedef struct NpcFacingView {
     Actor actor;
@@ -1311,7 +1330,7 @@ void aNPC_position_move(Actor* actor) {
     Actor_position_moveF(actor);
 }
 
-void func_8099941C_jp(NpcFacingView* npc) {
+void aNPC_angle_calc(NpcFacingView* npc) {
     chase_angle(&npc->actor.shape.rot.y, npc->targetYaw, npc->turnStep);
     npc->actor.world.rot.y = npc->actor.shape.rot.y;
 }
@@ -1392,14 +1411,14 @@ void aNPC_actor_move_show_after(NpcFrameCollisionView* npc, Game_Play* play) {
 }
 
 void aNPC_actor_move_show(Actor* actor, Game_Play* play) {
-    extern void func_80999244_jp(Actor*);
+    extern void aNPC_set_over_friendship(Actor*);
     extern void func_8099F308_jp(Actor*, Game_Play*);
-    func_80999244_jp(actor);
+    aNPC_set_over_friendship(actor);
     aNPC_actor_move_show_before(actor, play);
     func_8099F308_jp(actor, play);
     aNPC_action_proc(actor, play);
     aNPC_talk_request_check(actor, play);
-    func_8099941C_jp((NpcFacingView*)actor);
+    aNPC_angle_calc((NpcFacingView*)actor);
     aNPC_calc_fatigue((NpcActionView*)actor);
     aNPC_actor_move_show_after((NpcFrameCollisionView*)actor, play);
 }
