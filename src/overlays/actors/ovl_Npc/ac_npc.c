@@ -2933,7 +2933,21 @@ void func_8097F418_jp(Npc* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FA44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FB5C_jp.s")
+typedef struct NpcEventView {
+    Actor actor;
+    NpcActorInfo npcInfo;
+    NpsSchedule* schedule;
+    NpcEvent* event;
+} NpcEventView;
+
+typedef char NpcEventOffsetCheck[(offsetof(NpcEventView, event) == 0x180) ? 1 : -1];
+
+void func_8097FB5C_jp(NpcEventView* npc) {
+    NpcEvent* event = npc->event;
+    if (event != NULL && ((event->npcId & 0xF000) >> 12) != 0xE && event->clothId != 0) {
+        func_80973E6C_jp(&npc->actor);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FBAC_jp.s")
 
