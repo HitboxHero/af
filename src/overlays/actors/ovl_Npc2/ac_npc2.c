@@ -95,6 +95,11 @@ void func_80999AEC_jp(Game_Play*, NpcFrameView*, s32, s16, s16);
 #define aNPC_actor_move_show func_809996BC_jp
 #define aNPC_actor_move func_8099973C_jp
 #define aNPC_actor_init_for_special func_8099F458_jp
+#define aNPC_act_to_point_move func_8099A80C_jp
+#define aNPC_act_return_trans_item func_8099AA38_jp
+#define aNPC_check_live_target func_8099A5B4_jp
+#define aNPC_act_wait func_8099A5E4_jp
+#define aNPC_act_anm_seq func_8099A9DC_jp
 #define aNPC_trace_route func_8099A3BC_jp
 #define aNPC_actor_init_common_proc func_8099F39C_jp
 #define aNPC_actor_init_for_normal func_8099F40C_jp
@@ -1782,7 +1787,7 @@ void aNPC_set_act_obj(NpcActionView* npc, Game_Play* play) {
     }
 }
 
-s32 func_8099A5B4_jp(Actor* actor) {
+s32 aNPC_check_live_target(Actor* actor) {
     s32 active = 1;
 
     if (actor == NULL || (actor->update == NULL && actor->draw == NULL)) {
@@ -1795,9 +1800,9 @@ extern void aNPC_setupAction(NpcActionView*, u8);
 extern void aNPC_act_talk_chg_step(NpcActionView*, u8);
 extern void func_8099B4AC_jp(NpcActionView*, u8);
 extern void func_8099B85C_jp(NpcActionView*, u8);
-extern s32 func_8099A9DC_jp(NpcActionView*);
+extern s32 aNPC_act_anm_seq(NpcActionView*);
 extern void aNPC_setup_talk_end(NpcActionView*);
-extern void func_8099AA38_jp(NpcActionView*);
+extern void aNPC_act_return_trans_item(NpcActionView*);
 extern u8 D_809A2CBB_jp[];
 extern u8 D_809A2CF8_jp[];
 extern void (*D_809A2C48_jp[])(NpcActionView*, Game_Play*);
@@ -1867,7 +1872,7 @@ typedef struct NpcTimerTestView {
     u16 elapsed;
 } NpcTimerTestView;
 
-s32 func_8099A5E4_jp(NpcTimerTestView* npc) {
+s32 aNPC_act_wait(NpcTimerTestView* npc) {
     s32 ready = 1;
 
     if (npc->state == 2) {
@@ -1898,7 +1903,7 @@ s32 aNPC_act_search_move(NpcActionView* npc, Game_Play* play) {
     s32 ret = TRUE;
     xyz_t pos;
     s32 ux, uz;
-    if (!func_8099A5B4_jp(target)) {
+    if (!aNPC_check_live_target(target)) {
         ret = FALSE;
     } else {
         xyz_t_move(&pos, &target->world.pos);
@@ -1915,7 +1920,7 @@ s32 aNPC_act_search_move(NpcActionView* npc, Game_Play* play) {
 s32 func_8099A728_jp(NpcActionView* npc) {
     Actor* target = npc->moveTarget;
     s32 moving = TRUE;
-    if (!func_8099A5B4_jp(target)) {
+    if (!aNPC_check_live_target(target)) {
         moving = FALSE;
     } else {
         func_809992DC_jp((NpcFacingView*)npc);
@@ -1930,7 +1935,7 @@ s32 func_8099A728_jp(NpcActionView* npc) {
 s32 func_8099A788_jp(NpcActionView* npc) {
     Actor* target = npc->moveTarget;
     s32 moving = TRUE;
-    if (!func_8099A5B4_jp(target)) {
+    if (!aNPC_check_live_target(target)) {
         moving = FALSE;
     } else {
         xyz_t pos;
@@ -1944,7 +1949,20 @@ s32 func_8099A788_jp(NpcActionView* npc) {
     return moving;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099A80C_jp.s")
+s32 aNPC_act_to_point_move(NpcActionView* npc) {
+    s32 ret = TRUE;
+    if (npc->dstPosX == npc->avoidPosX && npc->dstPosZ == npc->avoidPosZ) {
+        aNPC_set_dst_pos(npc, npc->moveX, npc->moveZ);
+    } else {
+        npc->dstPosX = npc->moveX;
+        npc->dstPosZ = npc->moveZ;
+    }
+    func_809992DC_jp((NpcFacingView*)npc);
+    if (aNPC_check_arrive_destination(npc) == TRUE) {
+        ret = FALSE;
+    }
+    return ret;
+}
 
 s32 aNPC_act_turn(NpcActionView* npc) {
     s32 ret = TRUE;
@@ -1958,7 +1976,7 @@ s32 aNPC_act_search_turn(NpcActionView* npc) {
     Actor* target = npc->moveTarget;
     s32 result = TRUE;
 
-    if (!func_8099A5B4_jp(target)) {
+    if (!aNPC_check_live_target(target)) {
         result = FALSE;
     } else {
         aNPC_set_dst_pos(npc, target->world.pos.x, target->world.pos.z);
@@ -1978,7 +1996,7 @@ s32 aNPC_act_to_point_turn(NpcActionView* npc) {
     return result;
 }
 
-s32 func_8099A9DC_jp(NpcActionView* npc) {
+s32 aNPC_act_anm_seq(NpcActionView* npc) {
     s32 active = TRUE;
     if (npc->animationState == 1) {
         active = FALSE;
@@ -1987,12 +2005,22 @@ s32 func_8099A9DC_jp(NpcActionView* npc) {
 }
 
 void func_8099AA00_jp(NpcActionView* npc, Game_Play* play) {
-    if (!func_8099A9DC_jp(npc)) {
+    if (!aNPC_act_anm_seq(npc)) {
         npc->actionStep = 0xFF;
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099AA38_jp.s")
+void aNPC_act_return_trans_item(NpcActionView* npc) {
+    if (npc->talkCondition != 0) {
+        if (func_8099C578_jp(npc, 4, 5, 0, D_809A1320_jp) == TRUE) {
+            npc->demoFlags = npc->greetingDemoFlagsSave;
+            npc->actionStep = 0xFF;
+        }
+    } else {
+        npc->demoFlags = 0;
+        npc->actionStep = 0xFF;
+    }
+}
 
 void aNPC_act_wait_main_proc(NpcActionView* npc, Game_Play* play) {
     if (npc->animationState == 2) {
@@ -2002,7 +2030,7 @@ void aNPC_act_wait_main_proc(NpcActionView* npc, Game_Play* play) {
             aNPC_setupAction(npc, D_809A2BC8_jp[feel]);
         }
     }
-    if (!func_8099A5E4_jp((NpcTimerTestView*)npc)) {
+    if (!aNPC_act_wait((NpcTimerTestView*)npc)) {
         npc->actionStep = 0xFF;
     }
 }
@@ -2207,7 +2235,7 @@ void func_8099B3B0_jp(NpcActionView* npc, Game_Play* play, s32 index) {
 }
 
 void func_8099B3E0_jp(NpcActionView* npc, Game_Play* play UNUSED) {
-    if (!func_8099A9DC_jp(npc) && common_data.clip.toolClip != NULL) {
+    if (!aNPC_act_anm_seq(npc) && common_data.clip.toolClip != NULL) {
         if (common_data.clip.toolClip->aTOL_chg_request_mode_proc(&npc->actor, npc->rightHandActor, 2) == TRUE) {
             npc->rightHandItemType = 0;
             npc->rightHandActor = NULL;
@@ -2258,7 +2286,7 @@ void aNPC_act_trans_wait(NpcActionView* npc, Game_Play* play) {
     func_80998740_jp(&npc->actor);
     if (common_data.clip.handoverClip->master != &npc->actor) {
         aNPC_clear_left_hand_info(npc);
-        func_8099AA38_jp(npc);
+        aNPC_act_return_trans_item(npc);
     }
 }
 
@@ -2330,7 +2358,7 @@ void func_8099BA60_jp(NpcActionView* npc, Game_Play* play UNUSED) {
 void func_8099BBC8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     if (npc->animationState == 1) {
         aNPC_clear_left_hand_info(npc);
-        func_8099AA38_jp(npc);
+        aNPC_act_return_trans_item(npc);
     }
 }
 
