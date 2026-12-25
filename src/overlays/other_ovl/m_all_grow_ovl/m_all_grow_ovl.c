@@ -374,7 +374,11 @@ u8 func_80AB19D4_jp(u16* blockItems) {
     return normalStone;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1A88_jp.s")
+/* GameCube mAGrw_ToMoneyStone */
+u16 func_80AB1A88_jp(u16 stone) {
+    u16 index = stone - 0x63;
+    return index + 0x6A;
+}
 
 /* GameCube mAGrw_SetMoneyStoneBlock */
 void func_80AB1AA4_jp(u16* items, u8 candidateNum) {
