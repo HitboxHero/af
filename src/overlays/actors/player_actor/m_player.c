@@ -1,3 +1,4 @@
+#include "libc/stddef.h"
 #include "m_player.h"
 #include "sys_matrix.h"
 #include "code_variables.h"
@@ -15,6 +16,24 @@ typedef struct Player_MainDemoWait {
     s32 effectId;
     u32 label;
 } Player_MainDemoWait;
+
+typedef struct Player_MainWadeSnowball {
+    s32 dir;
+    xyz_t startPos;
+    xyz_t endPos;
+    f32 timer;
+    xyz_t snowballDist;
+    u32 snowballLabel;
+} Player_MainWadeSnowball;
+
+typedef char Player_WadeSnowballDistCheck[(offsetof(Player_MainWadeSnowball, snowballDist) == 0x20) ? 1 : -1];
+typedef char Player_WadeSnowballLabelCheck[(offsetof(Player_MainWadeSnowball, snowballLabel) == 0x2C) ? 1 : -1];
+
+typedef struct Player_MainPickupTarget {
+    xyz_t targetPos;
+} Player_MainPickupTarget;
+typedef void (*PlayerLeafPickupProc)(void);
+extern s32 func_808B400C_jp(Game*, const xyz_t*, s16, f32, s32, s32);
 
 extern void func_808D373C_jp(Actor*, s32*);
 extern void func_808D37C0_jp(Actor*, Game*, s32, s32, s32*);
@@ -41,6 +60,16 @@ extern PlayerSubmenuProc D_808DFA54_jp[];
 #include "m_lib.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 #include "overlays/actors/ovl_Npc/ac_npc.h"
+#define Player_actor_settle_main_Fail_emu func_808DD0F0_jp
+#define Player_actor_Reset_able_force_speak_label func_808BC3A0_jp
+#define Player_actor_settle_main_Pickup_jump func_808C843C_jp
+#define Player_actor_settle_main_Pickup_furniture func_808C8B94_jp
+#define Player_actor_settle_main_Talk func_808D3614_jp
+#define Player_actor_settle_main_Demo_wait func_808D5960_jp
+#define Player_actor_settle_main_Struggle_pitfall func_808DA16C_jp
+#define Player_actor_SetParam_for_push_snowball func_808BB570_jp
+#define Player_actor_GetSnowballPos_forWadeSnowball func_808BB604_jp
+#define Player_actor_CheckCondition_forWadeSnowball func_808BB650_jp
 #define Player_actor_Check_able_request_main_wait_bed func_808C6EB8_jp
 #define Player_actor_Check_able_request_main_roll_bed func_808C721C_jp
 #define Player_actor_Check_able_request_main_standup_bed func_808C75AC_jp
@@ -1777,13 +1806,57 @@ s32 func_808BAAE4_jp(Actor* actor, const xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BB520_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BB570_jp.s")
+s32 Player_actor_SetParam_for_push_snowball(Game* game, const xyz_t* pos,
+                     s16 angleY, f32 animSpeed) {
+    Player* player =
+        get_player_actor_withoutCheck((Game_Play*)game);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BB604_jp.s")
+    s32 mainIndex = player->nowMainIndex;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BB650_jp.s")
+    if (mainIndex == 0x64) {
+        Actor* actor = (Actor*)
+            get_player_actor_withoutCheck((Game_Play*)gamePT);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_Culc_player_frame_counter.s")
+        actor->world.pos = *pos;
+        actor->shape.rot.y = angleY;
+        actor->world.rot.y = actor->shape.rot.y;
+        player->skeletonInfo0.frameControl.speed = animSpeed;
+        player->skeletonInfo1.frameControl.speed = animSpeed;
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+s32 Player_actor_GetSnowballPos_forWadeSnowball(Actor* actor, xyz_t* pos) {
+    Player* player = (Player*)actor;
+
+    s32 mainIndex = player->nowMainIndex;
+
+    if (mainIndex == 0x66) {
+        xyz_t* dist =
+            &((Player_MainWadeSnowball*)
+                &player->mainIndexData)->snowballDist;
+
+        pos->x = actor->world.pos.x + dist->x;
+        pos->y = actor->world.pos.y + dist->y;
+        pos->z = actor->world.pos.z + dist->z;
+    }
+
+    return FALSE;
+}
+
+s32 Player_actor_CheckCondition_forWadeSnowball(Game* game, const xyz_t* pos,
+                     s16 angleY) {
+    return func_808B400C_jp(game, pos, angleY, 0.65f,
+                            0x38E, mEv_CheckTitleDemo() <= 0);
+}
+
+void Player_actor_Culc_player_frame_counter(Actor* actor) {
+    Player* player = (Player*)actor;
+
+    player->unk_11B4++;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_Reset_excute_cancel_wade.s")
 
@@ -1958,7 +2031,13 @@ s32 Player_actor_Check_able_force_speak_label(Game* game, Actor* label) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BC3A0_jp.s")
+void Player_actor_Reset_able_force_speak_label(Actor* actor, s32 mainIndex) {
+    Player* player = (Player*)actor;
+
+    if (func_808B6424_jp(mainIndex) == FALSE) {
+        *(Actor**)(void*)&player->unk_1248[0x6C] = NULL;
+    }
+}
 
 // m_player_audio
 
@@ -5500,7 +5579,14 @@ void Player_actor_main_Pickup(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C82A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C843C_jp.s")
+void Player_actor_settle_main_Pickup_jump(Actor* actor, Game* game) {
+    MyRoomClip* room = common_data.clip.myRoomClip;
+
+    if (room != NULL) {
+        (*(PlayerLeafPickupProc*)(void*)
+            &room->unk_38[0x18])();
+    }
+}
 
 void Player_actor_Movement_Pickup_jump_common(Actor* actor, const xyz_t* target) {
     f32 dx = target->x - actor->world.pos.x;
@@ -5512,7 +5598,15 @@ void Player_actor_Movement_Pickup_jump_common(Actor* actor, const xyz_t* target)
     func_808B3C10_jp(actor, 0.75f);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C850C_jp.s")
+void Player_actor_Movement_Pickup_jump(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainPickupTarget* pickup =
+        (Player_MainPickupTarget*)&player->mainIndexData;
+
+    Player_actor_Movement_Pickup_jump_common(
+        actor, &pickup->targetPos);
+    actor->world.rot.y = actor->shape.rot.y;
+}
 
 s32 Player_actor_CulcAnimation_Pickup_jump(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
@@ -5555,7 +5649,14 @@ void Player_actor_main_Pickup_jump(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C8A64_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C8B94_jp.s")
+void Player_actor_settle_main_Pickup_furniture(Actor* actor, Game* game) {
+    MyRoomClip* room = common_data.clip.myRoomClip;
+
+    if (room != NULL) {
+        (*(PlayerLeafPickupProc*)(void*)
+            &room->unk_38[0x18])();
+    }
+}
 
 void Player_actor_Movement_Pickup_furniture_common(Actor* actor, const xyz_t* target) {
     f32 dx = target->x - actor->world.pos.x;
@@ -5567,7 +5668,15 @@ void Player_actor_Movement_Pickup_furniture_common(Actor* actor, const xyz_t* ta
     func_808B3C10_jp(actor, 0.75f);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C8C64_jp.s")
+void Player_actor_Movement_Pickup_furniture(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainPickupTarget* pickup =
+        (Player_MainPickupTarget*)&player->mainIndexData;
+
+    Player_actor_Movement_Pickup_furniture_common(
+        actor, &pickup->targetPos);
+    actor->world.rot.y = actor->shape.rot.y;
+}
 
 s32 Player_actor_CulcAnimation_Pickup_furniture(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
@@ -8057,7 +8166,16 @@ s32 func_808D34C0_jp(Game* game, Actor* talkActor, s32 turnFlag, f32 morphSpeed,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3544_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3614_jp.s")
+void Player_actor_settle_main_Talk(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Player_MainTalk* talk =
+        (Player_MainTalk*)&player->mainIndexData;
+
+    if (talk->feelType > 0) {
+        common_data.clip.unk_090->effect_kill_proc(
+            talk->feelType - 1, 0xFFFF);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3660_jp.s")
 
@@ -8563,7 +8681,16 @@ s32 Player_actor_request_main_demo_wait_all(Game* game, s32 umbrellaFlag, s32 la
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D58BC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D5960_jp.s")
+void Player_actor_settle_main_Demo_wait(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Player_MainDemoWait* demoWait =
+        (Player_MainDemoWait*)&player->mainIndexData;
+
+    if (demoWait->effectId > 0) {
+        common_data.clip.unk_090->effect_kill_proc(
+            demoWait->effectId - 1, 0xFFFF);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D59AC_jp.s")
 
@@ -9925,7 +10052,10 @@ s32 Player_actor_request_main_struggle_pitfall_all(Game* game, s32 priority) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DA0D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DA16C_jp.s")
+void Player_actor_settle_main_Struggle_pitfall(Actor* actor, Game* game) {
+    common_data.clip.unk_090->effect_kill_proc(
+        0x1E, 0xFFFF);
+}
 
 void Player_actor_Movement_Struggle_pitfall(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
@@ -10524,7 +10654,9 @@ s32 Player_actor_request_main_fail_emu(Game* game, s32 priority) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DD07C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DD0F0_jp.s")
+void Player_actor_settle_main_Fail_emu(Actor* actor, Game* game) {
+    common_data.unk_10A3C[1] = FALSE;
+}
 
 void Player_actor_Movement_Fail_emu(Actor* actor) {
     func_808B3C10_jp(actor, 0.55f);
