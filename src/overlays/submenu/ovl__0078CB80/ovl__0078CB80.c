@@ -977,7 +977,41 @@ void func_8088798C_jp(struct Game_Play* play, f32 x, f32 y) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887A78_jp.s")
+extern f32 D_FLT_80888968_jp[10][2];
+extern f32 D_FLT_808889B8_jp[10][2];
+
+#define mED_StringsDraw_forRingIn func_80887A78_jp
+
+void mED_StringsDraw_forRingIn(Editor* editor, struct Game_Play* play, f32 x, f32 y) {
+    u8 glyphs[10];
+    f32 (*point)[2];
+    s32 i;
+    s32 color;
+    f32 scale;
+
+    if (editor->keyScrollTimer == 0 || (editor->keyScrollTimer >= 2 && editor->keyScrollTimer < 3)) {
+        point = D_FLT_80888968_jp;
+    } else {
+        point = D_FLT_808889B8_jp;
+    }
+    for (i = 0; i != 10; i++) {
+        glyphs[i] = func_80885140_jp(editor, editor->keyOffset, i, 1);
+    }
+    for (i = 0; i != 10; i++, point++) {
+        if ((*point)[1] > D_FLT_80888968_jp[0][1]) {
+            color = 1;
+            scale = 0.75f;
+        } else {
+            scale = 1.125f;
+            if (i == editor->stickArea) {
+                color = 0;
+            } else {
+                color = 2;
+            }
+        }
+        mED_StringsDraw_RingSingle(play, &glyphs[i], (*point)[0] + x, (*point)[1] - y, scale, color, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078CB80/ovl__0078CB80/func_80887BF4_jp.s")
 
@@ -1005,14 +1039,13 @@ void mED_StringsDraw_ornament(Editor* editor, struct Game_Play* play, f32 x, f32
 }
 
 s32 mED_StringsDrawCheck_forRingOut(Editor* editor);
-void func_80887A78_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
 void func_80887BF4_jp(Editor* editor, struct Game_Play* play, f32 x, f32 y);
 void mED_StringsDraw_ornament(Editor* editor, struct Game_Play* play, f32 x, f32 y);
 
 void func_80887F48_jp(Submenu* submenu, Editor* editor, struct Game_Play* play, f32 x, f32 y) {
     submenu->unk_2C->setCharMatrix(play->state.gfxCtx);
     if (editor->selectedGroup == -1) {
-        func_80887A78_jp(editor, play, x, y);
+        mED_StringsDraw_forRingIn(editor, play, x, y);
     } else {
         func_8088798C_jp(play, x, y);
     }

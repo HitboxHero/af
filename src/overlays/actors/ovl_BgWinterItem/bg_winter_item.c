@@ -1,3 +1,5 @@
+#define bIT_actor_shin_effect_entry func_808F8664_jp
+#define bit_cmn_s_single_draw_loop_type1 func_808FB290_jp
 #define bit_cmn_single_drawS func_808FBFAC_jp
 #define bit_cmn_single_drawS_shadow func_808FBA8C_jp
 #define bIT_actor_pit_exit func_808FDEB8_jp
@@ -331,7 +333,44 @@ s32 bIT_actor_rand_pos_get(xyz_t* out, xyz_t* position) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F8664_jp.s")
+s32 bIT_actor_shin_effect_entry(BgItemShineEffect* shine, u16 item, xyz_t* pos, u16 mode) {
+    s32 result = FALSE;
+    s32 i;
+
+    for (i = 0; result == FALSE && i != 1; i++, shine++) {
+        switch (shine->mode) {
+            case 0:
+                shine->item = item;
+                shine->mode = mode;
+                xyz_t_move(&shine->position, pos);
+                result = TRUE;
+                break;
+            case 5:
+                if (pos->x == shine->position.x && pos->z == shine->position.z) {
+                    if (mode == 1) {
+                        shine->mode = 3;
+                        result = TRUE;
+                    } else if (mode == 2) {
+                        shine->mode = 2;
+                        result = TRUE;
+                    }
+                }
+                break;
+            case 6:
+                if (pos->x == shine->position.x && pos->z == shine->position.z) {
+                    if (mode == 1) {
+                        shine->mode = 1;
+                        result = TRUE;
+                    } else if (mode == 2) {
+                        shine->mode = 4;
+                        result = TRUE;
+                    }
+                }
+                break;
+        }
+    }
+    return result;
+}
 
 s32 bIT_actor_shin_effect_check(BgItemShineEffect* shine) {
     s32 i;
@@ -605,7 +644,16 @@ void bIT_actor_drop_draw_nrm(Game_Play* play, void* info, BgItemActionEntry* ent
     bit_cmn_single_drawS(play, info, entry->displayItem, &pos, &entry->angle, (f32*)&scale, entry->opacity, 0, 0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FB290_jp.s")
+void bit_cmn_s_single_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemDrawListView* list,
+                                   s32 vertexCount, Vtx* vertices, BgItemSingleDrawView* pos, Gfx** display) {
+    s32 matrixIndex = list->matrixIndex;
+    Gfx* dl = display[matrixIndex + pos->gfxIndex];
+
+    Matrix_put(&pos->matrix);
+    gSPMatrix((*gfx)++, _Matrix_to_Mtx_new(graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPVertex((*gfx)++, vertices, vertexCount, 0);
+    gSPDisplayList((*gfx)++, dl);
+}
 
 void bit_cmn_single_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemSingleDrawView* pos,
                                     BgItemDrawListView* list, Gfx** display) {
