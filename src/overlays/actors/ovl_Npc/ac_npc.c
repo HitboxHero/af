@@ -1,3 +1,12 @@
+#define aNPC_setupActor_proc func_80980328_jp
+#define aNPC_get_overlay_area_proc func_80980624_jp
+#define aNPC_free_overlay_area_proc func_80980764_jp
+#define aNPC_get_actor_area_proc func_80980830_jp
+#define aNPC_keep_actor_class func_80980AE8_jp
+#define aNPC_check_cond_to_greeting func_809811E8_jp
+#define aNPC_set_talk_area_info func_80981738_jp
+
+#include "alignment.h"
 #define aNPC_actor_schedule func_8097F47C_jp
 #define aNPC_check_dma_cloth_data func_809800CC_jp
 #define aNPC_setupNpc_check func_80980168_jp
@@ -154,9 +163,17 @@ typedef char Npc_native_size_check[sizeof(Npc) == 0x93C ? 1 : -1];
 #include "m_std_dma.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+typedef struct NpcTalkArea {
+    u32 frame;
+    Actor* talkActor;
+    f32 radiusSquared;
+    xyz_t center;
+} NpcTalkArea;
+
 typedef struct NpcControl {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ u8 unk_174[0x7B4];
+    /* 0x174 */ u8 unk_174[0x79C];
+    /* 0x910 */ NpcTalkArea talkArea;
     /* 0x928 */ Actor* doorExitActor;
     /* 0x92C */ s32 doorExitTimer;
     /* 0x930 */ Actor* umbrellaOpenActor;
@@ -4225,7 +4242,62 @@ s32 aNPC_setupActor_sub(Game_Play* play, s8 idx, u16 name, s16 profile, xyz_t* p
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980328_jp.s")
+s32 aNPC_setupActor_proc(Game_Play* play, u16 name, s8 idx, int mvlist_no, s16 arg, int bx, int bz,
+                         int ux, int uz) {
+    extern s16 D_80983690_jp[];
+    extern f32 D_FLT_8098376C_jp[];
+    s16 profile;
+    xyz_t pos;
+
+    profile = 0x71;
+    switch ((name & 0xF000) >> 12) {
+        case 0xD:
+            switch (name) {
+                case 0xD003:
+                    if (common_data.unk10A6B == 1) {
+                        name = 0xD012;
+                    }
+                    break;
+                case 0xD008:
+                case 0xD009:
+                case 0xD00A:
+                case 0xD00B:
+                    if (mEv_CheckFirstJob() == TRUE) {
+                        name = name + 0x11;
+                    } else if (common_data.shop_status == 3) {
+                        switch (name) {
+                            case 0xD009:
+                                name = 0xD03A;
+                                break;
+                            case 0xD00A:
+                                name = 0xD03B;
+                                break;
+                            case 0xD00B:
+                                name = 0xD03C;
+                                break;
+                            default:
+                                name = 0xD01E;
+                                break;
+                        }
+                    }
+                    break;
+            }
+            profile = D_80983690_jp[name - 0xD000];
+            break;
+        case 0xE:
+            break;
+    }
+
+    {
+        f32 x;
+        f32 z;
+        mFI_BkNum2WposXZ(&x, &z, bx, bz);
+        pos.x = x + D_FLT_8098376C_jp[ux];
+        pos.z = z + D_FLT_8098376C_jp[uz];
+        pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos(pos, 0.0f);
+    }
+    return aNPC_setupActor_sub(play, idx, name, profile, &pos, mvlist_no, arg);
+}
 
 s32 func_80980510_jp(NpcOverlaySlot* slot, s32 max) {
     s32 i;
@@ -4249,11 +4321,92 @@ void aNPC_get_overlay_area_proc_sub(ActorOverlay* overlay, size_t size, size_t m
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980624_jp.s")
+void aNPC_get_overlay_area_proc(ActorOverlay* overlay, const u8* name_p, size_t size, u16 name) {
+    switch ((name & 0xF000) >> 12) {
+        case 0xE:
+            aNPC_get_overlay_area_proc_sub(overlay, size, 0x800, common_data.clip.unk_040->keepNOverlay, 1, name);
+            break;
+        case 0xD: {
+            NpcEvent* event = mNpc_GetSameEventNpc(name);
+            if (event != NULL) {
+                aNPC_get_overlay_area_proc_sub(overlay, size, 0x2000, common_data.clip.unk_040->keepEOverlay, 2, name);
+            } else {
+                switch (name) {
+                    case 0xD007:
+                    case 0xD00D:
+                    case 0xD00E:
+                    case 0xD011:
+                    case 0xD064:
+                    case 0xD067:
+                    case 0xD06B:
+                        aNPC_get_overlay_area_proc_sub(overlay, size, 0x2800, common_data.clip.unk_040->keepKOverlay, 2, name);
+                        break;
+                    default:
+                        aNPC_get_overlay_area_proc_sub(overlay, size, 0x2000, common_data.clip.unk_040->keepSOverlay, 1, name);
+                        break;
+                }
+            }
+        } break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980764_jp.s")
+void aNPC_free_overlay_area_proc(ActorOverlay* overlay) {
+    NpcOverlaySlot* slot = common_data.clip.unk_040->keepNOverlay;
+    int i;
+    for (i = 0; i < 1; i++) {
+        if (slot->buffer == overlay->loadedRamAddr) {
+            slot->used = FALSE;
+            overlay->loadedRamAddr = NULL;
+            return;
+        }
+        slot++;
+    }
+    slot = common_data.clip.unk_040->keepSOverlay;
+    for (i = 0; i < 1; i++) {
+        if (slot->buffer == overlay->loadedRamAddr) {
+            slot->used = FALSE;
+            overlay->loadedRamAddr = NULL;
+            return;
+        }
+        slot++;
+    }
+    slot = common_data.clip.unk_040->keepKOverlay;
+    for (i = 0; i < 2; i++) {
+        if (slot->buffer == overlay->loadedRamAddr) {
+            slot->used = FALSE;
+            overlay->loadedRamAddr = NULL;
+            return;
+        }
+        slot++;
+    }
+    slot = common_data.clip.unk_040->keepEOverlay;
+    for (i = 0; i < 2; i++) {
+        if (slot->buffer == overlay->loadedRamAddr) {
+            slot->used = FALSE;
+            overlay->loadedRamAddr = NULL;
+            return;
+        }
+        slot++;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980830_jp.s")
+Actor* aNPC_get_actor_area_proc(size_t size, const u8* name, int line) {
+    Npc** actor = common_data.clip.unk_040->keepActors;
+    int* used = common_data.clip.unk_040->keepActorUsed;
+    int i;
+    if (size > 0x960) {
+        return NULL;
+    }
+    for (i = 0; i < 9; i++) {
+        if (*actor != NULL && *used == FALSE) {
+            *used = TRUE;
+            return (Actor*)*actor;
+        }
+        actor++;
+        used++;
+    }
+    return NULL;
+}
 
 void aNPC_free_actor_area_proc(Actor* actor) {
     Npc** keep = common_data.clip.unk_040->keepActors;
@@ -4291,7 +4444,18 @@ s32 func_80980A78_jp(ObjectExchangeBank* bank, s32 count, s32 size) {
     return i;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80980AE8_jp.s")
+void aNPC_keep_actor_class(void) {
+    extern u8 B_80983BA8_jp[9][0x968];
+    Npc** actor = common_data.clip.unk_040->keepActors;
+    int* used = common_data.clip.unk_040->keepActorUsed;
+    int i;
+    for (i = 0; i < 9; i++) {
+        *actor = (Npc*)ALIGN16((u32)B_80983BA8_jp[i]);
+        *used = FALSE;
+        actor++;
+        used++;
+    }
+}
 
 void func_80980BA4_jp(void) {
     Npc** actor = common_data.clip.unk_040->keepActors;
@@ -4376,7 +4540,21 @@ void func_8053a6fc(UNUSED Actor* thisx, UNUSED Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809810A0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809811E8_jp.s")
+s32 aNPC_check_cond_to_greeting(Npc* npc) {
+    int ret = TRUE;
+    if (npc->actor.ct != NULL || npc->palActor != NULL || npc->palActorIgnoreTimer != 0 || npc->hideFlag == TRUE) {
+        ret = FALSE;
+    } else {
+        switch (func_80974184_jp(npc)) {
+            case 2:
+            case 3:
+            case 4:
+                ret = FALSE;
+                break;
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80981270_jp.s")
 
@@ -4416,6 +4594,26 @@ void aNPC_reset_umb_open_flg(NpcControl* ctrl, Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8053aab0.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80981738_jp.s")
+void aNPC_set_talk_area_info(Game_Play* play) {
+    NpcControl* ctrl = (NpcControl*)D_80981970_jp;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    if (ctrl != NULL && player != NULL) {
+        NpcTalkArea* area = &ctrl->talkArea;
+        if (area->frame != play->unk_1EA0) {
+            Actor* talkActor = mDemo_Get_talk_actor();
+            if (talkActor != NULL && talkActor->part == ACTOR_PART_NPC) {
+                f32 dx;
+                f32 dz;
+                area->frame = play->unk_1EA0;
+                area->talkActor = talkActor;
+                dx = talkActor->world.pos.x - player->world.pos.x;
+                dz = talkActor->world.pos.z - player->world.pos.z;
+                area->radiusSquared = (dx * dx + dz * dz) * 0.25f + 3600.0f;
+                area->center.x = (player->world.pos.x + talkActor->world.pos.x) * 0.5f;
+                area->center.z = (player->world.pos.z + talkActor->world.pos.z) * 0.5f;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80981838_jp.s")
