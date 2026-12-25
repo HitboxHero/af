@@ -147,7 +147,7 @@ typedef struct Player {
     /* 0x0CF8 */ s32 changedMainIndex;
     /* 0x0CFC */ s32 unk_0CFC;
     /* 0x0D00 */ s32 requestedMainIndex;
-    /* 0x0D04 */ s32 unk_0D04;
+    /* 0x0D04 */ s32 requestedMainIndexPriority;
     /* 0x0D08 */ s32 requestedMainIndexChanged;
     /* 0x0D0C */ s32 settledRequestedMainIndexPriority;
     /* 0x0D10 */ Player_MainIndexData mainIndexData;

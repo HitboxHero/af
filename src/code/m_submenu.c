@@ -203,7 +203,7 @@ void func_800C47B4_jp(UNUSED void* arg0, UNUSED void* arg1) {
             FaultDrawer_Printf("\n");
             FaultDrawer_Printf("player infomation\n");
             FaultDrawer_Printf("main_index         :%d %d\n", temp_v0_3->nowMainIndex, temp_v0_3->unk_0CF4);
-            FaultDrawer_Printf("request_main_index :%d %d %d\n", temp_v0_3->requestedMainIndex, temp_v0_3->unk_0D04,
+            FaultDrawer_Printf("request_main_index :%d %d %d\n", temp_v0_3->requestedMainIndex, temp_v0_3->requestedMainIndexPriority,
                                temp_v0_3->requestedMainIndexChanged);
             FaultDrawer_Printf("pos :%d %d %d\n", (s32)temp_v0_3->actor.world.pos.x, (s32)temp_v0_3->actor.world.pos.y,
                                (s32)temp_v0_3->actor.world.pos.z);

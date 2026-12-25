@@ -369,14 +369,14 @@ f32 Player_actor_GetController_old_recognize_percentR() {
 s32 func_808B3308_jp(Game* game, s32 index) {
     Player* player = get_player_actor_withoutCheck((Game_Play*)game);
 
-    return index - player->unk_0D04;
+    return index - player->requestedMainIndexPriority;
 }
 
 void func_808B3334_jp(Game_Play* play, s32 mainIndex, s32 index) {
     Player* player = get_player_actor_withoutCheck(play);
 
     player->requestedMainIndex = mainIndex;
-    player->unk_0D04 = index;
+    player->requestedMainIndexPriority = index;
     player->requestedMainIndexChanged = 1;
 }
 
@@ -473,7 +473,7 @@ void Player_actor_SetupRequestMainIndexPriority(Player* player) {
     s32 index = Player_actor_Get_SetupRequestMainIndexPriority(player->nowMainIndex);
 
     if (index >= 0 && index < 46) {
-        player->unk_0D04 = index;
+        player->requestedMainIndexPriority = index;
     }
 }
 
@@ -1470,7 +1470,7 @@ s32 func_808B8874_jp(Game* game, s32 requestMainIndex, s32 priority) {
 s32 Player_actor_cancel_request_change_proc_index(Actor* actor) {
     Player* player = (Player*)actor;
     if (player->requestedMainIndexChanged && func_808B8778_jp(player->requestedMainIndex)) {
-        player->unk_0D04 = -1;
+        player->requestedMainIndexPriority = -1;
         player->requestedMainIndexChanged = FALSE;
         return TRUE;
     }
@@ -1494,7 +1494,7 @@ void Player_actor_cancel_request_change_proc_index_by_A_btn(Actor* actor) {
             valid = index < 105;
         }
         if (valid && D_808DE834_jp[index]) {
-            player->unk_0D04 = -1;
+            player->requestedMainIndexPriority = -1;
             player->requestedMainIndexChanged = FALSE;
         }
         player->unk_12BC = FALSE;
@@ -2405,7 +2405,7 @@ void Player_actor_move_other_func2(Actor* actor, Game* game) {
     Player_actor_set_ripple(actor, game);
 
     PLAYERREG(87) = player->nowMainIndex;
-    PLAYERREG(88) = player->unk_0D04;
+    PLAYERREG(88) = player->requestedMainIndexPriority;
     PLAYERREG(89) = actor->world.rot.y;
     PLAYERREG(90) = actor->shape.rot.y;
     PLAYERREG(91) = actor->world.pos.x;

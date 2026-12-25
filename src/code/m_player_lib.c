@@ -276,6 +276,16 @@ extern u32 func_800B1614_jp(s32);
 extern u8 D_B8B000[];
 extern u8 D_B36000[];
 
+typedef struct PlayerReleaseInsectRequest {
+    xyz_t position;
+    s32 insectType;
+} PlayerReleaseInsectRequest;
+
+typedef struct PlayerReleaseRequest {
+    s32 type;
+    PlayerReleaseInsectRequest insect;
+} PlayerReleaseRequest;
+
 /* Native 0x50-byte request record shared between the submenu and player. */
 typedef struct PlayerSubmenuRequest {
     s32 requestedIndex;
@@ -293,6 +303,7 @@ typedef struct PlayerSubmenuRequest {
             s16 angle;
             s16 item;
         } release;
+        PlayerReleaseRequest releaseInsect;
         u8 unknown[0x48];
     } data;
 } PlayerSubmenuRequest;
@@ -302,6 +313,8 @@ extern PlayerSubmenuRequest B_80143910_jp;
 typedef char PlayerSubmenuRequestSizeCheck[(sizeof(PlayerSubmenuRequest) == 0x50) ? 1 : -1];
 typedef char PlayerSubmenuRequestItemCheck[(offsetof(PlayerSubmenuRequest, data.item.item) == 0x14) ? 1 : -1];
 typedef char PlayerSubmenuRequestReleaseCheck[(offsetof(PlayerSubmenuRequest, data.release.angle) == 0xC) ? 1 : -1];
+typedef char PlayerSubmenuRequestInsectPositionCheck[(offsetof(PlayerSubmenuRequest, data.releaseInsect.insect.position) == 0xC) ? 1 : -1];
+typedef char PlayerSubmenuRequestInsectTypeCheck[(offsetof(PlayerSubmenuRequest, data.releaseInsect.insect.insectType) == 0x18) ? 1 : -1];
 
 u32 func_800B1160_jp(void) {
     u32 max = 0;
@@ -539,9 +552,23 @@ s32 mPlib_get_player_actor_request_main_index(Game_Play* play) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1D14_jp.s")
+u8* func_800B1D14_jp(void) {
+    extern u8 D_6003538[];
+    extern u8 D_6003098[];
+    s32 gender = common_data.privateInfo->gender;
+    if (gender == 0) {
+        return D_6003538;
+    }
+    return D_6003098;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1D40_jp.s")
+s32 func_800B1D40_jp(void) {
+    s32 gender = common_data.privateInfo->gender;
+    if (gender == 0) {
+        return 8;
+    }
+    return 0x33;
+}
 
 u8* func_800B1D68_jp(s32 index) {
     return D_B36000 + func_800B1264_jp(index);
@@ -605,7 +632,21 @@ void mPlib_request_main_release_creature_gyoei_from_submenu(s16 angle, s16 item)
     request->data.release.item = item;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B20A8_jp.s")
+#define mPlib_request_main_release_creature_insect_from_submenu func_800B20A8_jp
+void mPlib_request_main_release_creature_insect_from_submenu(s32 insectType) {
+    PlayerSubmenuRequest* request = mPlib_Get_change_data_from_submenu_p();
+    PlayerReleaseRequest* release = &request->data.releaseInsect;
+    PlayerReleaseInsectRequest* insect = &release->insect;
+    Actor* actor = (Actor*)get_player_actor_withoutCheck((Game_Play*)gamePT);
+
+    request->requestedIndex = 0x51;
+    request->pending = TRUE;
+    release->type = 0;
+    insect->position.x = actor->world.pos.x + 7.0f * sin_s(actor->shape.rot.y);
+    insect->position.y = actor->world.pos.y + 13.0f;
+    insect->position.z = actor->world.pos.z + 7.0f * cos_s(actor->shape.rot.y);
+    insect->insectType = insectType;
+}
 
 void mPlib_request_main_wait_from_submenu(void) {
     PlayerSubmenuRequest* request = mPlib_Get_change_data_from_submenu_p();
@@ -822,7 +863,18 @@ s32 mPlib_request_main_demo_standing_train_type1(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_check_request_main_demo_wade_priority.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3104_jp.s")
+#define mPlib_strength_request_main_index_priority func_800B3104_jp
+s32 mPlib_strength_request_main_index_priority(Game_Play* play, s32 priority) {
+    Player* player = get_player_actor_withoutCheck(play);
+
+    s32 current = player->requestedMainIndexPriority;
+    if (current < priority) {
+        player->requestedMainIndexPriority = priority;
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B314C_jp.s")
 
@@ -1039,7 +1091,10 @@ s32 mPlib_Check_RotateOctagon(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5620_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5678_jp.s")
+s32 func_800B5678_jp(void) {
+    s32 kind = CURRENT_PLAYER->itemKind;
+    return kind >= 0;
+}
 
 void mPlib_Set_able_hand_all_item_in_demo(s8 value) {
     CURRENT_PLAYER->ableHandAllItemInDemo = value;
