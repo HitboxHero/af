@@ -116,11 +116,15 @@ typedef struct BgItemShineEffect {
 
 typedef struct BgItemHoleEffect {
     xyz_t position;
-    u8 unk_0C[0x16-0xC];
+    f32 scale;
+    s_xyz angle;
     s16 mode;
     u16 holeItem;
     u16 item;
-    u8 unk_1C[8];
+    u16 counter;
+    u16 maxCounter;
+    u16 waitCounter;
+    u16 unk_22;
 } BgItemHoleEffect; // 0x24
 
 typedef struct BgItemDrawPosition {

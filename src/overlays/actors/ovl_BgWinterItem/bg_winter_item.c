@@ -652,7 +652,39 @@ void bIT_actor_hole_effect_destruct(BgItemHoleEffect* hole) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FA054_jp.s")
+#define bIT_actor_hole_effect_move func_808FA054_jp
+void bIT_actor_hole_effect_move(BgItemHoleEffect* hole) {
+    s32 i;
+    for (i = 0; i < 1; i++, hole++) {
+        if (hole->waitCounter > 0) {
+            hole->waitCounter--;
+        }
+        if (hole->waitCounter == 0) {
+            switch (hole->mode) {
+                case 1:
+                    hole->scale = (f32)hole->counter / (f32)hole->maxCounter;
+                    hole->counter++;
+                    if (hole->counter > hole->maxCounter) {
+                        mFI_SetFG_common(hole->holeItem, hole->position, TRUE);
+                        mFI_Wpos2DepositOFF(hole->position);
+                        hole->mode = 0;
+                    }
+                    break;
+                case 2:
+                    hole->scale = 1.0f - (f32)hole->counter / (f32)hole->maxCounter;
+                    hole->counter++;
+                    if (hole->counter > hole->maxCounter) {
+                        func_808F8C98_jp(hole->item, hole->holeItem, &hole->position, 0);
+                        if (hole->item == EMPTY_NO && hole->holeItem == 0x5D) {
+                            mFI_SetFG_common(EMPTY_NO, hole->position, TRUE);
+                        }
+                        hole->mode = 0;
+                    }
+                    break;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808FA260_jp.s")
 
@@ -1305,7 +1337,6 @@ void bg_item_common_draw_check(Game_Play* play, BgItemCommonData* common, Actor*
 }
 
 void bg_item_common_move(Game_Play* play, Actor* actor, BgItemCommonData* common) {
-    extern void func_808FA054_jp(BgItemHoleEffect*);
     extern void func_808FC598_jp(Game_Play*, BgItemGroundEffect*);
     extern s32 func_8008B300_jp(void);
     extern s32 func_8008B200_jp(void);
@@ -1313,7 +1344,7 @@ void bg_item_common_move(Game_Play* play, Actor* actor, BgItemCommonData* common
     s32 i;
     BgItemDrawTableView* table;
     bIT_actor_drop_move(common->drop);
-    func_808FA054_jp(common->hole);
+    bIT_actor_hole_effect_move(common->hole);
     bIT_actor_shin_effect_move(play, common->shine);
     func_808FC598_jp(play, common->pit);
     bIT_actor_ten_coin_move(play, common->tenCoin);
