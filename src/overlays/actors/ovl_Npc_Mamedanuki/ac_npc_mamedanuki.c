@@ -1,5 +1,9 @@
 #include "ac_npc_mamedanuki.h"
 #include "m_lib.h"
+#include "m_event.h"
+#include "sys_math_atan.h"
+#include "m_string.h"
+#include "m_shop_native.h"
 #include "m_choice_main.h"
 #include "libc64/qrand.h"
 #include "m_actor_dlftbls.h"
@@ -38,6 +42,15 @@ ActorProfile Npc_Mamedanuki_Profile = {
 #endif
 
 /* Established shared shopkeeper names; retain original Mamedanuki linker symbols. */
+#define aNMD_get_zone func_809B6B58_jp
+#define aNMD_get_next_zone func_809B6C34_jp
+#define aNSC_getP_free_ftr_order func_809B71AC_jp
+#define aNSC_set_ftr_order func_809B7238_jp
+#define aNSC_set_item_str func_809B7370_jp
+#define aNSC_money_check func_809B76E8_jp
+#define aNSC_set_talk_info_start_wait func_809B844C_jp
+#define aNSC_order_check func_809B8F3C_jp
+#define aNSC_chg_cloth_end_wait func_809B95FC_jp
 #define aNSC_request_show_camera func_809B6F04_jp
 #define aNSC_set_last_day_str func_809B7274_jp
 #define aNSC_check_buy_item_sub func_809B7904_jp
@@ -98,9 +111,34 @@ void aNMD_actor_init(Actor* actor, Game_Play* play) {
     common_data.clip.unk_040->unk_CC(actor, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6B58_jp.s")
+u8 aNMD_get_zone(Npc_Mamedanuki* self, xyz_t wpos) {
+    extern u8* D_809BA584_jp[];
+    u8* zone = D_809BA584_jp[self->saleType];
+    s32 ux;
+    s32 uz;
+    mFI_Wpos2UtNum(&ux, &uz, wpos);
+    ux -= 1;
+    uz -= 3;
+    if (ux < 0) {
+        ux = 0;
+    } else if (ux >= 10) {
+        ux = 9;
+    }
+    if (uz < 0) {
+        uz = 0;
+    } else if (uz >= 10) {
+        uz = 9;
+    }
+    return (&zone[uz * 16])[ux];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B6C34_jp.s")
+u8 aNMD_get_next_zone(Npc_Mamedanuki* self, u8 playerZone, u8 zone) {
+    extern u8* D_809BC69C_jp[];
+    extern s32 D_809BC6AC_jp[];
+    u8 type = self->saleType;
+    u8* table = D_809BC69C_jp[type];
+    return *(table + D_809BC6AC_jp[type] * zone + playerZone);
+}
 
 void func_809B6C80_jp(Npc_Mamedanuki* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Mamedanuki*, Game_Play*, s32);
@@ -207,9 +245,30 @@ void aNSC_set_run_spd(Npc_Mamedanuki* self) {
     self->movementTuning.z = 0.8f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B71AC_jp.s")
+/* Native PrivateInfo +0xA94: five four-byte entries, as in post and travel. */
+typedef struct MamedanukiCatalogOrder {
+    u16 item;
+    u8 shopLevel;
+    u8 unk_03;
+} MamedanukiCatalogOrder;
+typedef char MamedanukiCatalogStrideCheck[(sizeof(MamedanukiCatalogOrder) == 4) ? 1 : -1];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7238_jp.s")
+MamedanukiCatalogOrder* aNSC_getP_free_ftr_order(void) {
+    MamedanukiCatalogOrder* order = (MamedanukiCatalogOrder*)common_data.privateInfo->unk_A94;
+    s32 i;
+    for (i = 0; i < 5; i++, order++) {
+        if (order->item == 0) {
+            return order;
+        }
+    }
+    return NULL;
+}
+
+void aNSC_set_ftr_order(Npc_Mamedanuki* self) {
+    MamedanukiCatalogOrder* order = aNSC_getP_free_ftr_order();
+    order->item = self->orderItem;
+    order->shopLevel = SHOP_NATIVE.shopInfo.level;
+}
 
 void aNSC_set_last_day_str(void) {
     char daysText[2];
@@ -233,18 +292,29 @@ void aNSC_set_item_name_str(u16 item, s32 slot) {
     mMsg_Set_item_str(mMsg_Get_base_window_p(), slot, name, sizeof(name));
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7370_jp.s")
+/* GameCube aNSC_set_item_str. */
+void aNSC_set_item_str(Npc_Mamedanuki* self) {
+    extern s32 func_800C0194_jp(u16);
+    /* Native IDO frame has item at sp+0x22 and price at sp+0x1C. */
+    UNUSED u32 pad;
+    u16 item = self->offeredItem;
+    u32 value;
+    aNSC_set_item_name_str(item, 0);
+    value = func_800C0194_jp(item);
+    aNSC_set_value_str(value, 4);
+    self->itemPrice = value;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B73C0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7494_jp.s")
 
 void aNSC_set_zone_data(Npc_Mamedanuki* self, Actor* player) {
-    extern u8 func_809B6B58_jp(Npc_Mamedanuki*, xyz_t);
+    extern u8 aNMD_get_zone(Npc_Mamedanuki*, xyz_t);
 
-    self->zone = func_809B6B58_jp(self, self->actor.world.pos);
+    self->zone = aNMD_get_zone(self, self->actor.world.pos);
     if (player != NULL) {
-        self->playerZone = func_809B6B58_jp(self, player->world.pos);
+        self->playerZone = aNMD_get_zone(self, player->world.pos);
     }
 }
 
@@ -252,9 +322,47 @@ void aNSC_set_player_angl(Npc_Mamedanuki* self) {
     self->playerAngle = self->actor.yawTowardsPlayer;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B76E8_jp.s")
+s32 aNSC_money_check(u32 price) {
+    extern u16 D_809BD0B0_jp[];
+    extern u32 D_809BD0A0_jp[];
+    u32 wallet = common_data.privateInfo->inventory.wallet;
+    s32 result = FALSE;
+    s32 i;
+    if (wallet < price) {
+        for (i = 0; i < 4; i++) {
+            wallet += mPr_GetPossessionItemSumWithCond(common_data.privateInfo, D_809BD0B0_jp[i], 0) * D_809BD0A0_jp[i];
+            if (wallet >= price) {
+                result = TRUE;
+                break;
+            }
+        }
+    } else {
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B77B8_jp.s")
+/* Consume money bags in denomination order (100, 1000, 10000, 30000). */
+u32 func_809B77B8_jp(u32 wallet, u32 price) {
+    extern u16 D_809BD0B0_jp[];
+    extern u32 D_809BD0A0_jp[];
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        s32 count = mPr_GetPossessionItemSumWithCond(common_data.privateInfo, D_809BD0B0_jp[i], 0);
+        if (count != 0) {
+            do {
+                s32 slot = mPr_GetPossessionItemIdxWithCond(common_data.privateInfo, D_809BD0B0_jp[i], 0);
+                mPr_SetPossessionItem(common_data.privateInfo, slot, 0, 0);
+                wallet += D_809BD0A0_jp[i];
+                count--;
+                if (wallet >= price) {
+                    return wallet - price;
+                }
+            } while (count != 0);
+        }
+    }
+    return 0;
+}
 
 void aNSC_get_sell_price(u32 price) {
     extern u32 func_809B77B8_jp(u32, u32);
@@ -367,33 +475,33 @@ void aNSC_ChangeMsgData(MessageWindow* window, Npc_Mamedanuki* self, s32 choice)
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7C68_jp.s")
 
 void aNSC_set_talk_info_show_item(Npc_Mamedanuki* self) {
-    extern void func_809B7370_jp(Npc_Mamedanuki*);
+    extern void aNSC_set_item_str(Npc_Mamedanuki*);
     extern void func_809B7C68_jp(void);
 
-    func_809B7370_jp(self);
+    aNSC_set_item_str(self);
     func_809B7C68_jp();
     mDemo_Set_camera(1);
     mDemo_Set_msg_num(aNSC_get_msg_no(40));
 }
 
 void aNSC_set_talk_info_show_cloth(Npc_Mamedanuki* self) {
-    extern void func_809B7370_jp(Npc_Mamedanuki*);
+    extern void aNSC_set_item_str(Npc_Mamedanuki*);
     extern void func_809B7C68_jp(void);
 
-    func_809B7370_jp(self);
+    aNSC_set_item_str(self);
     func_809B7C68_jp();
     mDemo_Set_camera(12);
     mDemo_Set_msg_num(aNSC_get_msg_no(61));
 }
 
 void aNSC_set_talk_info_sell_item(Npc_Mamedanuki* self) {
-    extern void func_809B7370_jp(Npc_Mamedanuki*);
+    extern void aNSC_set_item_str(Npc_Mamedanuki*);
     extern void func_809B7C68_jp(void);
     UNUSED u32 pad;
     u16 item = self->offeredItem;
     u8 camera;
 
-    func_809B7370_jp(self);
+    aNSC_set_item_str(self);
     func_809B7C68_jp();
     if (((item & 0xF000) >> 12) == 1 || (item >= 0x2204 && item < 0x2224)) {
         camera = 12;
@@ -457,7 +565,18 @@ void func_809B7F6C_jp(Npc_Mamedanuki* self, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B837C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B844C_jp.s")
+/* GameCube aNSC_set_talk_info_start_wait. */
+void aNSC_set_talk_info_start_wait(Actor* actor) {
+    s32 msg;
+    if (func_8007D318_jp(0) == TRUE) {
+        msg = 0x1722;
+    } else if (common_data.shop_status == 3) {
+        msg = 0x10E1;
+    } else {
+        msg = 0x1713;
+    }
+    mDemo_Set_msg_num(msg);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B84A8_jp.s")
 
@@ -582,7 +701,39 @@ void aNSC_receive_check(Npc_Mamedanuki* self, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B8E60_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B8F3C_jp.s")
+void aNSC_order_check(Npc_Mamedanuki* self, Game_Play* play) {
+    extern s32 func_800C0194_jp(u16);
+    extern void func_800C1498_jp(u32);
+    extern void func_8009E9C0_jp(MessageWindow*);
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (func_8009DBB0_jp(window) == self->msgNo) {
+        if (func_8009E908_jp(window)) {
+            s32 result = -1;
+            u32 price;
+            switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+                case 0:
+                    price = func_800C0194_jp(self->orderItem);
+                    if (!aNSC_money_check(price)) {
+                        result = 0x30;
+                    } else {
+                        result = 0x2F;
+                        aNSC_set_ftr_order(self);
+                        aNSC_get_sell_price(price);
+                        func_800C1498_jp(price);
+                    }
+                    break;
+                case 1:
+                    result = 0x2E;
+                    break;
+            }
+            if (result != -1) {
+                func_8009E9C0_jp(window);
+                aNSC_Set_continue_msg_num(window, self, aNSC_get_msg_no(result));
+                aNSC_setupAction(self, play, 7);
+            }
+        }
+    }
+}
 
 void aNSC_sell_check_before(Npc_Mamedanuki* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Mamedanuki*, Game_Play*, s32);
@@ -632,7 +783,14 @@ void aNSC_sell_item_with_ticket(Npc_Mamedanuki* self, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B9594_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B95FC_jp.s")
+void aNSC_chg_cloth_end_wait(Npc_Mamedanuki* self, Game_Play* play) {
+    extern void func_8009E9F8_jp(MessageWindow*);
+    s32 changing = mPlib_get_player_actor_main_index(play) == 0x63;
+    if (changing == FALSE) {
+        func_8009E9F8_jp(mMsg_Get_base_window_p());
+        aNSC_setupAction(self, play, self->nextAction);
+    }
+}
 
 void func_809B9654_jp(Npc_Mamedanuki* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Mamedanuki*, Game_Play*, s32);
