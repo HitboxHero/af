@@ -124,6 +124,7 @@ typedef union Player_MainIndexData {
     Player_MainReflectAxe reflectAxe;
     xyz_t castRodGoal;
     xyz_t scoopTarget;
+    xyz_t shakeTarget;
     f32 putawayRodTimer;
     u8 forceAlignment[72];
 } Player_MainIndexData;

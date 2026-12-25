@@ -16,7 +16,13 @@ typedef struct Tunahiki_Npc1 {
     /* 0x7A4 */ void (*thinkProc)(struct Tunahiki_Npc1*,struct Game_Play*,s32);
     /* 0x7A8 */ u8 unk_7A8[0x1E];
     /* 0x7C6 */ u8 actionStep;
-    /* 0x7C7 */ u8 unk_7C7[0x45];
+    /* 0x7C7 */ u8 unk_7C7[0xD];
+    /* 0x7D4 */ u8 requestPriority;
+    /* 0x7D5 */ u8 requestAction;
+    /* 0x7D6 */ u8 requestType;
+    /* 0x7D7 */ u8 unk_7D7;
+    /* 0x7D8 */ u8 requestArgs[12];
+    /* 0x7E4 */ u8 unk_7E4[0x28];
     /* 0x80C */ s32 demoFlags;
     /* 0x810 */ u8 unk_810[0x128];
     /* 0x938 */ Tunahiki_Npc1ActionFunc actionProc;

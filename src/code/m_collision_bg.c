@@ -1868,7 +1868,18 @@ void mCoBG_MakeMoveBgVector(mCoBG_vec_info_c* vec_info, mCoBG_mBgMgr_c* mgr, Act
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006C5A8_jp.s")
+f32 func_8006C5A8_jp(s16 now, s16 start, s16 end, f32 start_val, f32 end_val) {
+    if (start == end) {
+        return start_val;
+    }
+    if (now <= start) {
+        return start_val;
+    }
+    if (now >= end) {
+        return end_val;
+    }
+    return (f32)(now - start) * ((end_val - start_val) / (f32)(end - start)) + start_val;
+}
 
 void mCoBG_CalcTimerDecalCircleOne(mCoBG_regist_circle_info_c* regist, mCoBG_column_c* col_circle) {
     if (regist->in_use == TRUE) {

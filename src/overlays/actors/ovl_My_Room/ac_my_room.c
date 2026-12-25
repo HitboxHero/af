@@ -12,6 +12,7 @@
 #include "m_room_type.h"
 #define aMR_RequestForceOpenDemo func_8093DB4C_jp
 #define aMR_SetOpenFtrDemoData func_80941230_jp
+#define aMR_RotateY func_8093C540_jp
 #define aMR_GokiburiPos_Rotate func_8093E5C8_jp
 #define aMR_GokiburiPos_Pull func_8093E608_jp
 #define aMR_GokiburiPos_Push func_8093E628_jp
@@ -1625,7 +1626,18 @@ s32 aMR_Norm2DirectName(f32* normal) {
     return aMR_DIRECT_UP;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C540_jp.s")
+void aMR_RotateY(f32* pos, f32 rad) {
+    f32 p[2];
+    f32 cos;
+    f32 sin;
+
+    cos = cosf_table(rad);
+    sin = sinf_table(rad);
+    p[0] = pos[0];
+    p[1] = pos[1];
+    pos[0] = p[0] * cos + p[1] * sin;
+    pos[1] = -p[0] * sin + p[1] * cos;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C5C0_jp.s")
 

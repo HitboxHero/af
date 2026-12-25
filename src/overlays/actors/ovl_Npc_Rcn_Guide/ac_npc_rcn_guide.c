@@ -1,4 +1,9 @@
+#include "libc/stddef.h"
 #include "ac_npc_rcn_guide.h"
+
+typedef char Npc_Rcn_GuideRequestOffsetCheck[(offsetof(Npc_Rcn_Guide, requestArgs) == 0x7D8) ? 1 : -1];
+typedef char Npc_Rcn_GuideRequestPriorityCheck[(offsetof(Npc_Rcn_Guide, requestPriority) == 0x7D4) ? 1 : -1];
+typedef char Npc_Rcn_GuideSizeCheck[(sizeof(Npc_Rcn_Guide) == 0x958) ? 1 : -1];
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -49,7 +54,22 @@ void aNRG_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C6D10_jp.s")
+s32 func_809C6D10_jp(Npc_Rcn_Guide* actor, u8 prio, u8 action, u8 type, u16 obj, s16 x, s16 z) {
+    s32 result = FALSE;
+    if (prio >= actor->requestPriority) {
+        u16 args[6];
+        bzero(args, sizeof(args));
+        args[0] = obj;
+        args[2] = x;
+        args[3] = z;
+        actor->requestPriority = prio;
+        actor->requestAction = action;
+        actor->requestType = type;
+        mem_copy(actor->requestArgs, (u8*)args, sizeof(args));
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C6DAC_jp.s")
 

@@ -72,29 +72,8 @@ ActorProfile Npc2_Profile = {
 #endif
 
 /* Animation-triggered effects in the native NPC2 draw path. */
-typedef struct NpcEffectTiming {
-    s16 effectIndex;
-    u8 endFrame;
-    u8 count;
-    u32* triggerFrames;
-} NpcEffectTiming;
+#include "m_npc_frame.h"
 
-typedef struct NpcFrameView {
-    Actor actor;
-    u8 unk_174[0x24];
-    FrameControl frame;
-    u8 unk_1B0[0x72C-0x1B0];
-    s16 effectFrame;
-    s16 effectId;
-    NpcEffectTiming* effectTiming;
-    u32 effectTimer;
-} NpcFrameView;
-
-typedef char NpcEffectTimingSizeCheck[(sizeof(NpcEffectTiming) == 8) ? 1 : -1];
-typedef char NpcEffectFrameOffsetCheck[(offsetof(NpcFrameView, frame) == 0x198) ? 1 : -1];
-typedef char NpcEffectIdOffsetCheck[(offsetof(NpcFrameView, effectId) == 0x72E) ? 1 : -1];
-typedef char NpcEffectTimingOffsetCheck[(offsetof(NpcFrameView, effectTiming) == 0x730) ? 1 : -1];
-typedef char NpcEffectTimerOffsetCheck[(offsetof(NpcFrameView, effectTimer) == 0x734) ? 1 : -1];
 
 void func_80999AEC_jp(Game_Play*, NpcFrameView*, s32, s16, s16);
 

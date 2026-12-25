@@ -17,7 +17,13 @@ typedef struct Npc_Rcn_Guide {
     /* 0x7A8 */ u8 unk_7A8[0x1D];
     /* 0x7C5 */ u8 unk_7C5;
     /* 0x7C6 */ u8 unk_7C6;
-    /* 0x7C7 */ u8 unk_7C7[0x36];
+    /* 0x7C7 */ u8 unk_7C7[0xD];
+    /* 0x7D4 */ u8 requestPriority;
+    /* 0x7D5 */ u8 requestAction;
+    /* 0x7D6 */ u8 requestType;
+    /* 0x7D7 */ u8 unk_7D7;
+    /* 0x7D8 */ u8 requestArgs[12];
+    /* 0x7E4 */ u8 unk_7E4[0x19];
     /* 0x7FD */ u8 unk_7FD;
     /* 0x7FE */ u8 unk_7FE[0x11E];
     /* 0x91C */ s32 (*listenProc)(void);

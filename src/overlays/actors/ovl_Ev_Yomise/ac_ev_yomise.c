@@ -1,3 +1,4 @@
+#include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "ac_ev_yomise.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -107,9 +108,40 @@ void func_80A72FA4_jp(u32 value,s32 idx) {
     mMsg_Set_free_str(mMsg_Get_base_window_p(),idx,text,5);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72FF8_jp.s")
+s32 func_80A72FF8_jp(s32 price) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+    s32 result = FALSE;
+    s32 i;
+    if (money < price) {
+        for (i = 0; i < 4; i++) {
+            money += mPr_GetPossessionItemSumWithCond(common_data.privateInfo, D_80A73AD8_jp[i], 0) * D_80A73AC8_jp[i];
+            if (money >= price) {
+                result = TRUE;
+                break;
+            }
+        }
+    } else {
+        result = TRUE;
+    }
+    return result;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A730C8_jp.s")
+s32 func_80A730C8_jp(s32 debt) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        s32 count = mPr_GetPossessionItemSumWithCond(common_data.privateInfo, D_80A73AD8_jp[i], 0);
+        while (count != 0) {
+            s32 idx = mPr_GetPossessionItemIdxWithCond(common_data.privateInfo, D_80A73AD8_jp[i], 0);
+            mPr_SetPossessionItem(common_data.privateInfo, idx, 0, 0);
+            debt += D_80A73AC8_jp[i];
+            count--;
+            if (debt >= 0) {
+                return debt;
+            }
+        }
+    }
+    return 0;
+}
 
 void func_80A731B0_jp(s32 cost) {
     s32 money = common_data.privateInfo->inventory.wallet;
@@ -120,7 +152,15 @@ void func_80A731B0_jp(s32 cost) {
     common_data.privateInfo->inventory.wallet = money;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A731F8_jp.s")
+void func_80A731F8_jp(Actor* thisx, Game_Play* game_play) {
+    Ev_Yomise* actor = (Ev_Yomise*)thisx;
+    if (actor->demo_actor == NULL) {
+        ToolActor* tool = common_data.clip.toolClip->aTOL_birth_proc(0x21, 3, (ToolActor*)thisx, game_play, -1, NULL);
+        if (tool != NULL) {
+            actor->demo_actor = tool;
+        }
+    }
+}
 
 void func_80A7325C_jp(Ev_Yomise* actor) {
     s32 count=func_80A72B0C_jp(actor->start_idx);

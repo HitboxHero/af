@@ -102,7 +102,24 @@ void aECPD_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_CarpetPeddler/ac_ev_carpetPeddler/func_809D9F10_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_CarpetPeddler/ac_ev_carpetPeddler/func_809D9FD8_jp.s")
+s32 func_809D9FD8_jp(s32 debt) {
+    extern u16 D_809DACC0_jp[4];
+    extern u32 D_809DACB0_jp[4];
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        s32 count = mPr_GetPossessionItemSumWithCond(common_data.privateInfo, D_809DACC0_jp[i], 0);
+        while (count != 0) {
+            s32 idx = mPr_GetPossessionItemIdxWithCond(common_data.privateInfo, D_809DACC0_jp[i], 0);
+            mPr_SetPossessionItem(common_data.privateInfo, idx, 0, 0);
+            debt += D_809DACB0_jp[i];
+            count--;
+            if (debt >= 0) {
+                return debt;
+            }
+        }
+    }
+    return 0;
+}
 
 void func_809DA0C0_jp(s32 cost) {
     s32 money = common_data.privateInfo->inventory.wallet;

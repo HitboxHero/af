@@ -1,3 +1,6 @@
+#include "m_police_box.h"
+#include "m_name_table.h"
+#include "m_snowman.h"
 #include "ac_buggy.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -74,7 +77,38 @@ void aBGY_actor_dt(Actor* thisx, Game_Play* play) {
     func_8007D58C_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_809FFDA8_jp.s")
+void func_809FFDA8_jp(Actor* thisx, s32 enable) {
+    u16* item;
+    s32 isBuriedItem;
+    xyz_t pos;
+
+    xyz_t_move(&pos, &thisx->world.pos);
+    pos.z += 80.0f;
+    if (enable == 0) {
+        mFI_SetFG_common(0, pos, 1);
+        return;
+    }
+    item = mFI_GetUnitFG(pos);
+    if (item != NULL) {
+        if (mSN_ClearSnowman(item) == 0) {
+            isBuriedItem = *item >= 0x2A;
+            if (!isBuriedItem || !(isBuriedItem = *item < 0x43)) {
+                isBuriedItem = *item == 0x5C;
+            }
+            if (isBuriedItem == 1) {
+                mPB_keep_item(bg_item_fg_sub_dig2take_conv(*item));
+                mFI_SetFG_common(0xFFFF, pos, 1);
+                mFI_Wpos2DepositOFF(pos);
+                return;
+            }
+            mFI_Wpos2DepositOFF(pos);
+            mPB_keep_item(*item);
+            mFI_SetFG_common(0xFFFF, pos, 1);
+            return;
+        }
+        mFI_SetFG_common(0xFFFF, pos, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_809FFF90_jp.s")
 

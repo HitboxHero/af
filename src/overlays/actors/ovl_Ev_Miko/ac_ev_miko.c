@@ -125,7 +125,23 @@ s32 func_809E597C_jp(void) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Miko/ac_ev_miko/func_809E59C4_jp.s")
+s32 func_809E59C4_jp(s32 price) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+    s32 result = FALSE;
+    s32 i;
+    if (money < price) {
+        for (i = 0; i < 4; i++) {
+            money += mPr_GetPossessionItemSumWithCond(common_data.privateInfo, D_809E62B0_jp[i], 0) * D_809E62A0_jp[i];
+            if (money >= price) {
+                result = TRUE;
+                break;
+            }
+        }
+    } else {
+        result = TRUE;
+    }
+    return result;
+}
 
 s32 func_809E5A94_jp(s32 money) {
     s32 i;

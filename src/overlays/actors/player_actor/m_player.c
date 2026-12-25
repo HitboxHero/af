@@ -5593,7 +5593,14 @@ void Player_actor_main_Pickup_exchange(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPickup_exchange(game, index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C963C_jp.s")
+s32 func_808C963C_jp(Game* game) {
+    Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+    s32 index = player->nowMainIndex;
+    if (index == 7 || index == 8 || index == 9 || index == 10) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C9688_jp.s")
 
@@ -9552,7 +9559,11 @@ void Player_actor_main_Pray(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8B68_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8C2C_jp.s")
+void Player_actor_Movement_Shake_tree(Actor* actor) {
+    Player* player = (Player*)actor;
+    func_808CA1A8_jp(actor, &player->mainIndexData.shakeTarget);
+    actor->world.rot.y = actor->shape.rot.y;
+}
 
 s32 Player_actor_CulcAnimation_Shake_tree(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);

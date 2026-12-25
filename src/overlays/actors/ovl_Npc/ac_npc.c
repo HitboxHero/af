@@ -1,3 +1,4 @@
+#include "libc/stddef.h"
 #include "audio.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 #include "overlays/actors/ovl_Tools/ac_tools.h"
@@ -1557,15 +1558,68 @@ void func_80977E18_jp(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
     Matrix_Position(&D_809831A0_jp, &npc->feet[joint == 9]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977E60_jp.s")
+#include "m_npc_frame.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977F04_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978000_jp.s")
+void func_80977E60_jp(Game_Play* play, NpcFrameView* npc, s32 effect, s16 arg3, s16 arg4) {
+    extern xyz_t D_809831A0_jp;
+    Actor* actor = &npc->actor;
+    xyz_t pos;
+    Matrix_Position(&D_809831A0_jp, &pos);
+    common_data.clip.unk_090->unk_00(effect, pos, 1, actor->shape.rot.y, &play->state, actor->fgName, arg3, arg4);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80978064_jp.s")
+void func_80977F04_jp(Game_Play* play, NpcFrameView* npc) {
+    typedef struct NpcEffectEntry {
+        s32 id;
+        s16 arg1;
+        s16 arg2;
+    } NpcEffectEntry;
+    typedef struct NpcEffectTable {
+        NpcEffectEntry entries[6];
+    } NpcEffectTable;
+    extern NpcEffectTable D_80983214_jp;
+    NpcEffectTable table = D_80983214_jp;
+    NpcEffectTiming* timing = npc->effectTiming;
+    u32 frame = npc->effectTimer;
+    NpcEffectEntry* effect = &table.entries[timing->effectIndex];
+    s32 count = timing->count;
+    u32* trigger = timing->triggerFrames;
+    frame++;
+    while (count != 0) {
+        if (frame == *trigger) {
+            func_80977E60_jp(play, npc, effect->id, effect->arg1, effect->arg2);
+        }
+        count--;
+        trigger++;
+    }
+    if (frame > timing->endFrame) {
+        frame = 0;
+    }
+    npc->effectTimer = frame;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809780A4_jp.s")
+void func_80978000_jp(Game_Play* play, NpcFrameView* npc) {
+    if (cKF_FrameControl_passCheck_now(&npc->frame, npc->effectFrame) == TRUE) {
+        func_80977E60_jp(play, npc, npc->effectId, 0, 0);
+    }
+}
+
+void func_80978064_jp(Game_Play* play, NpcFrameView* npc, s32 joint UNUSED) {
+    if (npc->effectTiming != NULL) {
+        func_80977F04_jp(play, npc);
+    } else {
+        func_80978000_jp(play, npc);
+    }
+}
+
+/* GameCube aNPC_actor_draw_after */
+s32 func_809780A4_jp(Game_Play* play, SkeletonInfoR* skel, s32 joint, Gfx** shape, u8* flags, void* npc,
+                          s_xyz* rotation, xyz_t* position) {
+    extern void (*D_80983244_jp[])(Game_Play*, void*, s32);
+    D_80983244_jp[joint](play, npc, joint);
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809780E4_jp.s")
 

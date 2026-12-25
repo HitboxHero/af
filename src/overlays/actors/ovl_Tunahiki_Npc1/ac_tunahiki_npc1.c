@@ -1,4 +1,9 @@
+#include "libc/stddef.h"
 #include "ac_tunahiki_npc1.h"
+
+typedef char Tunahiki_Npc1RequestOffsetCheck[(offsetof(Tunahiki_Npc1, requestArgs) == 0x7D8) ? 1 : -1];
+typedef char Tunahiki_Npc1RequestPriorityCheck[(offsetof(Tunahiki_Npc1, requestPriority) == 0x7D4) ? 1 : -1];
+typedef char Tunahiki_Npc1SizeCheck[(sizeof(Tunahiki_Npc1) == 0x94C) ? 1 : -1];
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -28,7 +33,8 @@ typedef struct TNN1Talk {
     u8 pad[2];
 } TNN1Talk;
 extern TNN1Talk D_80A93408_jp[];
-extern void func_80A92670_jp(Tunahiki_Npc1*,s32,s32,s32,s32,s32,s32),func_80A931A4_jp(Tunahiki_Npc1*,Game_Play*,s32),func_80A930A4_jp(Tunahiki_Npc1*,Game_Play*,s32),func_80A92F00_jp(Tunahiki_Npc1*,Game_Play*);
+extern s32 func_80A92670_jp(Tunahiki_Npc1*,u8,u8,u8,u16,s16,s16);
+extern void func_80A931A4_jp(Tunahiki_Npc1*,Game_Play*,s32),func_80A930A4_jp(Tunahiki_Npc1*,Game_Play*,s32),func_80A92F00_jp(Tunahiki_Npc1*,Game_Play*);
 void aTNN1_actor_dt(Actor* thisx, Game_Play* play);
 void aTNN1_actor_init(Actor* thisx, Game_Play* play);
 void func_80A9270C_jp(Actor* thisx, Game_Play* play);
@@ -74,7 +80,22 @@ void aTNN1_actor_init(Actor* thisx, Game_Play* play) {
     common_data.clip.unk_040->unk_CC(thisx,play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tunahiki_Npc1/ac_tunahiki_npc1/func_80A92670_jp.s")
+s32 func_80A92670_jp(Tunahiki_Npc1* actor, u8 prio, u8 action, u8 type, u16 obj, s16 x, s16 z) {
+    s32 result = FALSE;
+    if (prio >= actor->requestPriority) {
+        u16 args[6];
+        bzero(args, sizeof(args));
+        args[0] = obj;
+        args[2] = x;
+        args[3] = z;
+        actor->requestPriority = prio;
+        actor->requestAction = action;
+        actor->requestType = type;
+        mem_copy(actor->requestArgs, (u8*)args, sizeof(args));
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tunahiki_Npc1/ac_tunahiki_npc1/func_80A9270C_jp.s")
 
