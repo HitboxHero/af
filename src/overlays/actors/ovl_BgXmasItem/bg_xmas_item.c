@@ -1,3 +1,4 @@
+#define bIT_actor_drop_move_fly_destruct func_80903E7C_jp
 #define bIT_actor_drop_entry func_809057EC_jp
 #define bIT_actor_drop_entry_main func_80903FE0_jp
 #define bIT_actor_shin_effect_entry func_80903654_jp
@@ -481,7 +482,20 @@ s32 bIT_common_moneytree_check(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903C88_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903E7C_jp.s")
+void bIT_actor_drop_move_fly_destruct(BgItemActionEntry* drop) {
+    if (drop->update != NULL) {
+        if ((drop->flags & 4) == 0) {
+            u16* fg = mFI_GetUnitFG(drop->groundPosition);
+            if (fg != NULL && ((*fg >= 0x11 && *fg <= 0x29) || *fg == 0x5D)) {
+                func_80903C88_jp(drop->item, *fg, &drop->groundPosition, 1);
+            } else {
+                mFI_SetFG_common(drop->item, drop->groundPosition, 0);
+            }
+        }
+        drop->update = NULL;
+        drop->draw = NULL;
+    }
+}
 
 #define func_calc_spec_drop_time func_80903F5C_jp
 
