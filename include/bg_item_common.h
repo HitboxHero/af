@@ -67,6 +67,13 @@ struct BgItemActionEntry {
     /* 0x8E */ u8 unk_8E[2];
 }; // size = 0x90
 
+/* Native background-item clip allocation extends beyond the common header view. */
+typedef struct BgItemClipDropView {
+    u8 clipPrefix[0x48];
+    BgItemActionEntry* dropTable;
+} BgItemClipDropView;
+typedef char BgItemClipDropOffsetCheck[(offsetof(BgItemClipDropView, dropTable) == 0x48) ? 1 : -1];
+
 typedef struct BgItemSetEntry {
     /* 0x00 */ s32 active;
     /* 0x04 */ s32 unk_04;

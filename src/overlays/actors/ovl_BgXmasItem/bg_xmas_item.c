@@ -557,9 +557,73 @@ void bIT_actor_hole_effect_destruct(BgItemHoleEffect* hole) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80905250_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80905334_jp.s")
+extern s32 func_809057EC_jp(BgItemActionEntry*, u16, xyz_t*, xyz_t*, u16);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809054E0_jp.s")
+#define bIT_actor_player_drop_entry func_80905334_jp
+
+s32 bIT_actor_player_drop_entry(Game_Play* play, u16 item, s32 utX, s32 utZ) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 result;
+    xyz_t targetPos;
+    xyz_t pos;
+    u16* fg;
+
+    result = 0;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    mFI_UtNum2CenterWpos(&pos, utX, utZ);
+    pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, -1.0f);
+    fg = mFI_GetUnitFG(pos);
+
+    if (fg != NULL && (*fg == 0 || (*fg >= 0x11 && *fg < 0x2A) || *fg == 0x5D)) {
+        u16 dropType;
+        xyz_t_move(&targetPos, &player->world.pos);
+        targetPos.y += 50.0f;
+        if (((item & 0xF000) >> 12) == 0 && ((item & 0x800) >> 11) == 1) {
+            dropType = 3;
+        } else {
+            dropType = 1;
+        }
+        if (func_809057EC_jp(((BgItemClipDropView*)common_data.clip.unk_074)->dropTable, item, &targetPos, &pos, dropType)) {
+            if (!((*fg >= 0x11 && *fg < 0x2A) || *fg == 0x5D)) {
+                mFI_SetFG_common(0xFFFF, pos, FALSE);
+            }
+            result = 1;
+        }
+    } else {
+        result = -1;
+    }
+    return result;
+}
+
+extern s32 func_809057EC_jp(BgItemActionEntry*, u16, xyz_t*, xyz_t*, u16);
+
+#define bIT_drop_entry_v1 func_809054E0_jp
+
+s32 bIT_drop_entry_v1(u16 item, xyz_t* pos, xyz_t* targetPos) {
+    s32 result = 0;
+    u16* fg = mFI_GetUnitFG(*targetPos);
+
+    if (*fg == 0 || (*fg >= 0x11 && *fg < 0x2A) || *fg == 0x5D) {
+        u16 dropType;
+        if (((item & 0xF000) >> 12) == 0 && ((item & 0x800) >> 11) == 1) {
+            dropType = 3;
+        } else {
+            dropType = 1;
+        }
+
+        if (func_809057EC_jp(((BgItemClipDropView*)common_data.clip.unk_074)->dropTable, item, pos, targetPos, dropType)) {
+            if (!((*fg >= 0x11 && *fg < 0x2A) || *fg == 0x5D)) {
+                mFI_SetFG_common(0xFFFF, *targetPos, FALSE);
+            }
+            result = 1;
+        }
+    } else {
+        result = -1;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80905614_jp.s")
 
