@@ -11,6 +11,7 @@
 #include "m_msg_main.h"
 #include "m_room_type.h"
 #define aMR_RequestForceOpenDemo func_8093DB4C_jp
+#define aMR_SetOpenFtrDemoData func_80941230_jp
 #define aMR_GokiburiPos_Rotate func_8093E5C8_jp
 #define aMR_GokiburiPos_Pull func_8093E608_jp
 #define aMR_GokiburiPos_Push func_8093E628_jp
@@ -190,6 +191,7 @@ typedef char RoomHomeSizeCheck[(sizeof(mHm_hs_c) == 0xB48) ? 1 : -1];
 typedef char RoomHomeSwitchOffsetCheck[(offsetof(mHm_hs_c, furnitureSwitchBits) == 0x28) ? 1 : -1];
 typedef char RoomHomeStepOffsetCheck[(offsetof(mHm_hs_c, haniwaStepBits) == 0x438) ? 1 : -1];
 typedef char RoomHomeMailboxOffsetCheck[(offsetof(mHm_hs_c, mailbox) == 0x478) ? 1 : -1];
+typedef char RoomMsgTimerOffsetCheck[(offsetof(My_Room, msgTimer) == 0x3FC) ? 1 : -1];
 typedef char RoomActorSizeCheck[(sizeof(My_Room) == 0x4E0) ? 1 : -1];
 typedef char RoomReserveOffsetCheck[(offsetof(My_Room, reservedFurniture) == 0x388) ? 1 : -1];
 typedef char RoomRotationFlagCheck[(offsetof(My_Room, allowRotationFlag) == 0x1D0) ? 1 : -1];
@@ -1870,7 +1872,15 @@ s32 aMR_GetBedHeadDirect(RoomFurnitureEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809410FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80941230_jp.s")
+/* GameCube aMR_SetOpenFtrDemoData */
+void aMR_SetOpenFtrDemoData(My_Room* room, RoomFurnitureEntry* entry, RoomContactInfo* contact) {
+    entry->interaction = 1;
+    room->msgTimer = 0;
+    room->interactionState = 1;
+    room->furnitureInteraction = TRUE;
+    room->selectedFurniture = contact->furnitureId;
+    room->pullTimer = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80941258_jp.s")
 

@@ -43,7 +43,8 @@ typedef struct My_Room {
     /* 0x3F4 */ u8 unk_3F4[4];
     s16 pullTimer;
     s16 pushTimer;
-    u8 unk_3FC[0x424 - 0x3FC];
+    s16 msgTimer;
+    u8 unk_3FE[0x424 - 0x3FE];
     /* 0x424 */ s32 haniwaOnTable[14];
     /* 0x45C */ s32 recordIndex;
     /* 0x460 */ s32 previousRecordIndex;

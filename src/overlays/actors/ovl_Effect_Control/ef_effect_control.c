@@ -1,6 +1,7 @@
 #include "ef_effect_control.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_malloc.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 #include "m_common_data.h"
@@ -281,7 +282,14 @@ void func_80A18940_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/eEC_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A189F0_jp.s")
+/* Release every allocated native effect program buffer. */
+void func_80A189F0_jp(void) {
+    EffectWork* work = &B_80A1A8E8_jp;
+    s32 i;
+    for (i = 0; i < B_80A1A8E8_jp.program_count; i++) {
+        zelda_free(work->programs[i].buffer);
+    }
+}
 
 void eEC_actor_dt(Actor* thisx, Game_Play* play) {
     common_data.clip.unk_090 = NULL;
