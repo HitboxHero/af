@@ -226,7 +226,17 @@ s32 func_808719FC_jp(u16 item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871F74_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087207C_jp.s")
+void func_8087207C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    s32 index = func_8086F910_jp(&submenu->unk_2C->tag->tags[0]);
+    PrivateInfo* privateInfo = common_data.privateInfo;
+    if (mPr_GET_ITEM_COND(privateInfo->inventory.item_conditions, index) == mPr_ITEM_COND_QUEST) {
+        func_80871570_jp(submenu, menu, 8);
+    } else {
+        submenu->unk_E0 = privateInfo->inventory.pockets[index];
+        submenu->unk_DF = index;
+        func_80871760_jp(submenu, (struct_mSM_move_chg_base_arg0*)menu, TRUE);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872118_jp.s")
 
@@ -243,11 +253,37 @@ void func_80872684_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
     func_808717BC_jp(s, m, -1, 2, -1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808726B0_jp.s")
+/* GameCube mTG_cover_proc; native wall exchange. */
+void func_808726B0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    s32 index = func_8086F910_jp(&submenu->unk_2C->tag->tags[0]);
+    u16* item = &common_data.privateInfo->inventory.pockets[index];
+    if (common_data.clip.unk_09C != NULL) {
+        *item = common_data.clip.unk_09C->changeWall(*item);
+        func_8086F4AC_jp(submenu, 0, 0);
+        func_80871760_jp(submenu, (struct_mSM_move_chg_base_arg0*)menu, 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872748_jp.s")
+/* Native floor exchange. */
+void func_80872748_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    s32 index = func_8086F910_jp(&submenu->unk_2C->tag->tags[0]);
+    u16* item = &common_data.privateInfo->inventory.pockets[index];
+    if (common_data.clip.unk_09C != NULL) {
+        *item = common_data.clip.unk_09C->changeFloor(*item);
+        func_8086F4AC_jp(submenu, 0, 0);
+        func_80871760_jp(submenu, (struct_mSM_move_chg_base_arg0*)menu, 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808727E0_jp.s")
+void func_808727E0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    s32 index = func_8086F910_jp(&submenu->unk_2C->tag->tags[0]);
+    submenu->unk_E0 = common_data.privateInfo->inventory.pockets[index];
+    submenu->unk_DF = index;
+    if (menu->unk_38 != 11) {
+        mPr_SetPossessionItem(common_data.privateInfo, index, 0, 0);
+    }
+    func_80871760_jp(submenu, (struct_mSM_move_chg_base_arg0*)menu, TRUE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087287C_jp.s")
 
@@ -255,7 +291,20 @@ void func_80872684_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872B54_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872DEC_jp.s")
+void func_80870A1C_jp(Submenu*, struct_8085E9B0_unk_10088*, TagInfo*, s32);
+
+void func_80872DEC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    TagOverlay* overlay = submenu->unk_2C->tag;
+    TagInfo* tag = &overlay->tags[overlay->selectedTag];
+    s32 type;
+    if (tag->type == 42) {
+        type = 43;
+    } else {
+        type = 25;
+    }
+    func_80870A1C_jp(submenu, menu, tag, type);
+    sAdo_SysTrgStart(0x33);
+}
 
 void func_80872E60_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
     func_80871DB4_jp(s, m, 0, 0);
@@ -263,7 +312,16 @@ void func_80872E60_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872E84_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808731EC_jp.s")
+void func_808731EC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    s32 slot;
+    s32 index = func_8086F910_jp(&submenu->unk_2C->tag->tags[0]);
+    slot = mMl_chk_mail_free_space(common_data.privateInfo->mail, 10);
+    if (slot >= 0) {
+        func_808717BC_jp(submenu, menu, slot, 0, index);
+    } else {
+        func_80871570_jp(submenu, menu, 15);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873278_jp.s")
 
@@ -312,7 +370,17 @@ void func_80873700_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808738C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873968_jp.s")
+void func_800B20A8_jp(s32 index);
+
+void func_80873968_jp(u16 item) {
+    s32 index;
+    if (item >= 0x2D00 && item < 0x2D21) {
+        index = item - 0x2D00;
+    } else {
+        index = 0;
+    }
+    func_800B20A8_jp(index);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808739B0_jp.s")
 
@@ -409,11 +477,42 @@ s32 func_80874770_jp(u16 item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875180_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875214_jp.s")
+s32 func_80875214_jp(Submenu* submenu, TagInfo* tag, s32 flags) {
+    if ((flags & 2) && tag->table == 1) {
+        if (func_80871708_jp(submenu)) {
+            tag->table = 5;
+            tag->col = 1;
+            return TRUE;
+        }
+    } else if ((flags & 1) && tag->table == 5) {
+        tag->table = 1;
+        tag->col = 0;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087529C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808753A4_jp.s")
+s32 func_808748B0_jp(Submenu*, TagInfo*);
+s32 func_80874E08_jp(Submenu*, TagInfo*);
+s32 func_80874C8C_jp(Submenu*, TagInfo*);
+s32 func_80874B1C_jp(Submenu*, TagInfo*);
+
+s32 func_808753A4_jp(Submenu* submenu, TagInfo* tag, struct_8085E9B0_unk_10088* menu, s32 flags) {
+    if (menu->unk_38 == 0 || menu->unk_38 == 13) {
+        if (flags & 2) {
+            return func_808748B0_jp(submenu, tag);
+        } else if (flags & 4) {
+            return func_80874E08_jp(submenu, tag);
+        } else if (flags & 8) {
+            return func_80874C8C_jp(submenu, tag);
+        } else {
+            return func_80874B1C_jp(submenu, tag);
+        }
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875434_jp.s")
 
@@ -440,7 +539,18 @@ s32 func_80875AB8_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo*
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875AD0_jp.s")
+/* GameCube mTG_select_tag_decide_haniwa; native trade codes. */
+s32 func_80875AD0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo* tag) {
+    u16 item = common_data.save.homes[menu->unk_3C].haniwa.items[tag->col].item;
+    if (item != 0) {
+        if (menu->unk_38 == 0) {
+            return 37;
+        } else if (common_data.save.homes[menu->unk_3C].haniwa.items[tag->col].exchangeType != 1) {
+            return 40;
+        }
+    }
+    return 0;
+}
 
 /* GameCube mTG_select_tag_decide_collect. */
 s32 func_80875B60_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo* tag) {
@@ -456,7 +566,12 @@ s32 func_80875B60_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo*
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875CF0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875D38_jp.s")
+s32 func_80875D38_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo* tag) {
+    submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 4);
+    submenu->unk_2C->hand->nopHand(submenu);
+    sAdo_SysTrgStart(0x24);
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875DB0_jp.s")
 
