@@ -10088,6 +10088,7 @@ D_809A2F18_jp = 0x809A2F18; //
 D_809A2F38_jp = 0x809A2F38; // type:s16
 D_809A2F40_jp = 0x809A2F40; //
 D_809A2FD0_jp = 0x809A2FD0; //
+D_809A3060_jp = 0x809A3060; // type:s16
 D_FLT_809A313C_jp = 0x809A313C; // type:f32
 
 // .rodata

@@ -6,6 +6,14 @@
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "overlays/actors/ovl_House/ac_house.h"
 
+#define aNPC_actor_dt func_8097F94C_jp
+#define aNPC_actor_save_for_normal func_8097FA44_jp
+#define aNPC_actor_save_for_special func_8097FB5C_jp
+#define aNPC_actor_save func_8097FBAC_jp
+#define aNPC_actor_birth_check func_8097FC44_jp
+#define aNPC_reset_out_of_door_flg func_80981520_jp
+#define aNPC_reset_umb_open_flg func_80981594_jp
+
 #define aNPC_talk_end_check func_8097A43C_jp
 #define aNPC_act_talk_wait func_8097A528_jp
 #define aNPC_act_talk_init_proc func_8097A6A4_jp
@@ -1931,11 +1939,17 @@ typedef struct NpcShadowView {
     Actor actor;
     u8 unk_174[0x198 - 0x174];
     SkeletonInfoR skeleton;
-    u8 unk_208[0x740 - 0x208];
+    u8 unk_208[0x354 - 0x208];
+    SkeletonInfoR subSkeleton0;
+    u8 unk_3C4[0x510 - 0x3C4];
+    SkeletonInfoR subSkeleton1;
+    u8 unk_580[0x740 - 0x580];
     xyz_t shadowPosition;
 } NpcShadowView;
 
 typedef char NpcShadowSkeletonOffsetCheck[(offsetof(NpcShadowView, skeleton) == 0x198) ? 1 : -1];
+typedef char NpcSubSkeleton0OffsetCheck[(offsetof(NpcShadowView, subSkeleton0) == 0x354) ? 1 : -1];
+typedef char NpcSubSkeleton1OffsetCheck[(offsetof(NpcShadowView, subSkeleton1) == 0x510) ? 1 : -1];
 typedef char NpcShadowPositionOffsetCheck[(offsetof(NpcShadowView, shadowPosition) == 0x740) ? 1 : -1];
 
 void aNPC_set_shadow_pos(NpcShadowView* npc) {
@@ -2965,9 +2979,9 @@ void aNPC_act_leave_house_out_of_door(Npc* npc, Game_Play* play) {
 }
 
 void aNPC_act_leave_house_turn(Npc* npc, Game_Play* play) {
-    extern void func_80981520_jp(NpcControl*, Actor*);
+    extern void aNPC_reset_out_of_door_flg(NpcControl*, Actor*);
     if (!aNPC_act_turn(npc)) {
-        func_80981520_jp((NpcControl*)D_80981970_jp, &npc->actor);
+        aNPC_reset_out_of_door_flg((NpcControl*)D_80981970_jp, &npc->actor);
         if (ACTOR_FGNAME_GET_F000(npc->actor.fgName) == 0xE) {
             npc->palActorIgnoreTimer = 0;
         }
@@ -2991,13 +3005,13 @@ void aNPC_act_leave_house_proc(Npc* npc, Game_Play* play, s32 type) {
 }
 
 void aNPC_act_umb_open_main_proc(Npc* npc, Game_Play* play) {
-    extern void func_80981594_jp(NpcControl*, Actor*);
+    extern void aNPC_reset_umb_open_flg(NpcControl*, Actor*);
     extern s32 aNPC_act_anm_seq(Npc*);
     if (!aNPC_act_anm_seq(npc)) {
         if (npc->requestUmbFlag == TRUE) {
             npc->requestUmbFlag = FALSE;
         } else {
-            func_80981594_jp((NpcControl*)D_80981970_jp, &npc->actor);
+            aNPC_reset_umb_open_flg((NpcControl*)D_80981970_jp, &npc->actor);
         }
         npc->palActorIgnoreTimer = 0;
         npc->subAnimType = 1;
@@ -3853,10 +3867,6 @@ void aNPC_set_start_pos(Npc* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F520_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F94C_jp.s")
-
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FA44_jp.s")
-
 typedef struct NpcEventView {
     Actor actor;
     NpcActorInfo npcInfo;
@@ -3866,16 +3876,132 @@ typedef struct NpcEventView {
 
 typedef char NpcEventOffsetCheck[(offsetof(NpcEventView, event) == 0x180) ? 1 : -1];
 
-void func_8097FB5C_jp(NpcEventView* npc) {
+void aNPC_actor_dt(Actor* actor, Game_Play* play) {
+    NpcControl* ctrl = (NpcControl*)D_80981970_jp;
+    Npc* npc = (Npc*)actor;
+    Actor* palActor = npc->palActor;
+    extern void aNPC_reset_out_of_door_flg(NpcControl*, Actor*);
+    extern void aNPC_reset_umb_open_flg(NpcControl*, Actor*);
+
+    aNPC_reset_out_of_door_flg(ctrl, actor);
+    aNPC_reset_umb_open_flg(ctrl, actor);
+    if (common_data.clip.unk_090 != NULL) {
+        common_data.clip.unk_090->effect_kill_all_proc(actor->fgName);
+    }
+    if (npc->rightHandActor != NULL) {
+        Actor_delete(npc->rightHandActor);
+        npc->rightHandActor = NULL;
+    }
+    if (palActor != NULL && palActor->part == ACTOR_PART_NPC) {
+        ((Npc*)palActor)->palActor = NULL;
+    }
+    if (actor->ct == NULL) {
+        func_809742A0_jp((NpcAnimationBanksView*)ctrl, (NpcAnimationSlotsView*)actor);
+        cKF_SkeletonInfo_R_dt(&((NpcShadowView*)actor)->skeleton);
+        cKF_SkeletonInfo_R_dt(&((NpcShadowView*)actor)->subSkeleton0);
+        cKF_SkeletonInfo_R_dt(&((NpcShadowView*)actor)->subSkeleton1);
+        ClObjPipe_dt(play, &npc->collider);
+    }
+    if (((NpcEventView*)actor)->event != NULL) {
+        mNpc_UnRegistEventNpc(actor->fgName);
+    }
+}
+
+void aNPC_actor_save_for_normal(Actor* actor) {
+    Npc* npc = (Npc*)actor;
+    Animal_c* animal = npc->npcInfo.animal;
+
+    if (npc->actionIndex == 7) {
+        int home_ux = animal->homeInfo.blockX * 16 + animal->homeInfo.utX;
+        int home_uz = animal->homeInfo.blockZ * 16 + animal->homeInfo.utZ;
+        if (npc->utX == home_ux && npc->utZ == home_uz) {
+            aNPC_setup_stay_my_house(npc);
+        }
+    }
+    func_80973E6C_jp(actor);
+    animal->cloth = npc->requestedCloth;
+    if (npc->feelTimer == 0) {
+        animal->mood = 0;
+        animal->moodTime = 0;
+    } else {
+        int feel_time;
+        if (animal->mood == 4) {
+            goto reset_mood;
+        }
+        if (animal->mood == 5) {
+            mFI_SetFG_common(0, actor->world.pos, TRUE);
+        reset_mood:
+            animal->mood = 0;
+            feel_time = 0;
+        } else {
+            feel_time = npc->feelTimer / 1800;
+        }
+        animal->moodTime = feel_time;
+    }
+}
+
+
+
+void aNPC_actor_save_for_special(NpcEventView* npc) {
     NpcEvent* event = npc->event;
     if (event != NULL && ((event->npcId & 0xF000) >> 12) != 0xE && event->clothId != 0) {
         func_80973E6C_jp(&npc->actor);
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FBAC_jp.s")
+void aNPC_actor_save(Actor* actor, Game_Play* play) {
+    Npc* npc = (Npc*)actor;
+    if (mEv_CheckTitleDemo() <= 0) {
+        if (((actor->fgName & 0xF000) >> 12) == 0xE) {
+            aNPC_actor_save_for_normal(actor);
+        } else {
+            aNPC_actor_save_for_special((NpcEventView*)actor);
+        }
+        if (npc->moveTimer >= 9000 && npc->npcInfo.list != NULL) {
+            xyz_t_move(&actor->world.pos, &npc->npcInfo.list->position);
+        }
+        mNpc_RenewalSetNpc(actor);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097FC44_jp.s")
+int aNPC_actor_birth_check(Actor* actor, Game* game) {
+    Game_Play* play = (Game_Play*)game;
+    ActorInfo* info = &play->actorInfo;
+    ActorListEntry* list = &info->actorLists[actor->part];
+    Actor* current = list->head;
+    u16 name = actor->fgName;
+    int n;
+    int ret = TRUE;
+
+    for (n = list->unk_0; n != 0; n--) {
+        if (current != actor && current->fgName == name &&
+            (current->update != NULL || current->draw != NULL)) {
+            Actor_delete(actor);
+            actor->save = NULL;
+            actor->dt = NULL;
+            mNpc_RenewalSetNpc(actor);
+            ret = FALSE;
+            break;
+        }
+        current = current->next;
+    }
+    if (ret == TRUE) {
+        NpcEvent* event = common_data.npcEvent;
+        int i;
+        for (i = 0; i < 5; i++) {
+            if (event->use == TRUE && event->npcId == name) {
+                Actor_delete(actor);
+                actor->save = NULL;
+                actor->dt = NULL;
+                mNpc_RenewalSetNpc(actor);
+                ret = FALSE;
+                break;
+            }
+            event++;
+        }
+    }
+    return ret;
+}
 
 void func_8097FD50_jp(void) {
     func_809740AC_jp();
@@ -4111,7 +4237,7 @@ void func_809814CC_jp(NpcControl* ctrl) {
     ctrl->doorExitTimer = 30 + RANDOM(3) * 30;
 }
 
-void func_80981520_jp(NpcControl* ctrl, Actor* actor) {
+void aNPC_reset_out_of_door_flg(NpcControl* ctrl, Actor* actor) {
     if (ctrl->doorExitActor == actor) {
         func_809814CC_jp(ctrl);
     }
@@ -4122,7 +4248,7 @@ void func_8098154C_jp(NpcControl* ctrl) {
     ctrl->umbrellaOpenTimer = 15 + RANDOM(15);
 }
 
-void func_80981594_jp(NpcControl* ctrl, Actor* actor) {
+void aNPC_reset_umb_open_flg(NpcControl* ctrl, Actor* actor) {
     if (ctrl->umbrellaOpenActor == actor) {
         func_8098154C_jp(ctrl);
     }

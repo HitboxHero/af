@@ -250,7 +250,9 @@ typedef struct Clip_unk_090 {
     /* 0x30 */ Clip_unk_090_unk_30 unk_30;
     /* 0x34 */ s8 unk_34[0x8];
     /* 0x3C */ Clip_unk_090_unk_3C unk_3C;
-} Clip_unk_090; // size >= 0x34
+    /* 0x40 */ u8 unk_40[4];
+    /* 0x44 */ void (*effect_kill_all_proc)(u16 item_name);
+} Clip_unk_090; // size >= 0x48
 
 typedef void (*Clip_unk_09C_unk_C)(void);
 typedef struct Clip_unk_09C {

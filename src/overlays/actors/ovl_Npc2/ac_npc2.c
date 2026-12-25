@@ -5,6 +5,11 @@
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 
+#define aNPC_actor_dt func_8099FCFC_jp
+#define aNPC_setupActor_proc func_809A08B0_jp
+#define aNPC_actor_save_for_special func_8099FE88_jp
+#define aNPC_actor_save func_8099FED8_jp
+
 #define aNPC_actor_birth_check func_8099FF40_jp
 #define aNPC_set_start_pos func_8099F710_jp
 #define aNPC_dma_draw_data_proc func_809A0AB8_jp
@@ -1570,11 +1575,17 @@ typedef struct NpcShadowView {
     Actor actor;
     u8 unk_174[0x198 - 0x174];
     SkeletonInfoR skeleton;
-    u8 unk_208[0x740 - 0x208];
+    u8 unk_208[0x354 - 0x208];
+    SkeletonInfoR subSkeleton0;
+    u8 unk_3C4[0x510 - 0x3C4];
+    SkeletonInfoR subSkeleton1;
+    u8 unk_580[0x740 - 0x580];
     xyz_t shadowPosition;
 } NpcShadowView;
 
 typedef char NpcShadowSkeletonOffsetCheck[(offsetof(NpcShadowView, skeleton) == 0x198) ? 1 : -1];
+typedef char Npc2SubSkeleton0OffsetCheck[(offsetof(NpcShadowView, subSkeleton0) == 0x354) ? 1 : -1];
+typedef char Npc2SubSkeleton1OffsetCheck[(offsetof(NpcShadowView, subSkeleton1) == 0x510) ? 1 : -1];
 typedef char NpcShadowPositionOffsetCheck[(offsetof(NpcShadowView, shadowPosition) == 0x740) ? 1 : -1];
 
 void aNPC_set_shadow_pos(NpcShadowView* npc) {
@@ -3639,7 +3650,32 @@ void aNPC_set_start_pos(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F964_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099FCFC_jp.s")
+void aNPC_actor_dt(Actor* actor, Game_Play* play) {
+    NpcAnimationBanksView* ctrl = (NpcAnimationBanksView*)D_809A1350_jp;
+    NpcActionView* npc = (NpcActionView*)actor;
+    Actor* palActor = npc->palActor;
+
+    if (common_data.clip.unk_090 != NULL) {
+        common_data.clip.unk_090->effect_kill_all_proc(actor->fgName);
+    }
+    if (npc->rightHandActor != NULL) {
+        Actor_delete(&npc->rightHandActor->actor);
+        npc->rightHandActor = NULL;
+    }
+    if (palActor != NULL && palActor->part == ACTOR_PART_NPC) {
+        ((NpcActionView*)palActor)->palActor = NULL;
+    }
+    if (actor->ct == NULL) {
+        func_809968C8_jp(ctrl, (NpcAnimationSlotsView*)actor);
+        cKF_SkeletonInfo_R_dt(&((NpcShadowView*)actor)->skeleton);
+        cKF_SkeletonInfo_R_dt(&((NpcShadowView*)actor)->subSkeleton0);
+        cKF_SkeletonInfo_R_dt(&((NpcShadowView*)actor)->subSkeleton1);
+        ClObjPipe_dt(play, &npc->collider);
+    }
+    if (npc->event != NULL) {
+        mNpc_UnRegistEventNpc(actor->fgName);
+    }
+}
 
 void aNPC_actor_save_for_normal(Actor* actor) {
     NpcActionView* npc = (NpcActionView*)actor;
@@ -3663,21 +3699,21 @@ void aNPC_actor_save_for_normal(Actor* actor) {
     }
 }
 
-void func_8099FE88_jp(NpcActionView* npc) {
+void aNPC_actor_save_for_special(NpcActionView* npc) {
     NpcEvent* event = npc->event;
     if (event != NULL && ((event->npcId & 0xF000) >> 12) != 0xE && event->clothId != 0) {
         func_809964AC_jp(&npc->actor);
     }
 }
 
-void func_8099FED8_jp(Actor* actor, Game_Play* play) {
+void aNPC_actor_save(Actor* actor, Game_Play* play) {
     extern void aNPC_actor_save_for_normal(Actor*);
-    extern void func_8099FE88_jp(NpcActionView*);
+    extern void aNPC_actor_save_for_special(NpcActionView*);
     if (mEv_CheckTitleDemo() <= 0) {
         if (((actor->fgName & 0xF000) >> 12) == 0xE) {
             aNPC_actor_save_for_normal(actor);
         } else {
-            func_8099FE88_jp((NpcActionView*)actor);
+            aNPC_actor_save_for_special((NpcActionView*)actor);
         }
         mNpc_RenewalSetNpc(actor);
     }
@@ -3986,7 +4022,62 @@ s32 aNPC_setupActor_sub(Game_Play* play, s8 idx, u16 name, s16 profile, xyz_t* p
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A08B0_jp.s")
+s32 aNPC_setupActor_proc(Game_Play* play, u16 name, s8 idx, int mvlist_no, s16 arg, int bx, int bz,
+                         int ux, int uz) {
+    extern s16 D_809A3060_jp[];
+    extern f32 D_FLT_809A313C_jp[];
+    s16 profile;
+    xyz_t pos;
+
+    profile = 0x71;
+    switch ((name & 0xF000) >> 12) {
+        case 0xD:
+            switch (name) {
+                case 0xD003:
+                    if (common_data.unk10A6B == 1) {
+                        name = 0xD012;
+                    }
+                    break;
+                case 0xD008:
+                case 0xD009:
+                case 0xD00A:
+                case 0xD00B:
+                    if (mEv_CheckFirstJob() == TRUE) {
+                        name = name + 0x11;
+                    } else if (common_data.shop_status == 3) {
+                        switch (name) {
+                            case 0xD009:
+                                name = 0xD03A;
+                                break;
+                            case 0xD00A:
+                                name = 0xD03B;
+                                break;
+                            case 0xD00B:
+                                name = 0xD03C;
+                                break;
+                            default:
+                                name = 0xD01E;
+                                break;
+                        }
+                    }
+                    break;
+            }
+            profile = D_809A3060_jp[name - 0xD000];
+            break;
+        case 0xE:
+            break;
+    }
+
+    {
+        f32 x;
+        f32 z;
+        mFI_BkNum2WposXZ(&x, &z, bx, bz);
+        pos.x = x + D_FLT_809A313C_jp[ux];
+        pos.z = z + D_FLT_809A313C_jp[uz];
+        pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos(pos, 0.0f);
+    }
+    return aNPC_setupActor_sub(play, idx, name, profile, &pos, mvlist_no, arg);
+}
 
 void func_809A0A98_jp(void* ptr) {
     zelda_free(ptr);
