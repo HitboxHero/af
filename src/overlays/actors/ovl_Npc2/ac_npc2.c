@@ -5,6 +5,10 @@
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 
+#define aNPC_actor_birth_check func_8099FF40_jp
+#define aNPC_set_start_pos func_8099F710_jp
+#define aNPC_dma_draw_data_proc func_809A0AB8_jp
+
 #define aNPC_set_safe_ut func_809A0074_jp
 #define aNPC_make_unitInfo_sub func_809A0114_jp
 #define aNPC_make_unitInfo func_809A01B0_jp
@@ -3587,7 +3591,49 @@ void aNPC_setP_friendship(NpcActionView* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F5F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F710_jp.s")
+void aNPC_set_start_pos(Actor* actor) {
+    extern s32 func_8099F5F4_jp(Actor*, int);
+    extern int D_809A2EA0_jp[3][2];
+    extern f32* D_809A2F18_jp[8];
+    extern s16 D_809A2F38_jp[4];
+    f32 rnd;
+    int uz;
+    int j;
+    int idx;
+    int uz_tbl[3][2];
+    f32* check_p;
+    int i;
+    s16 angle;
+
+    i = 0;
+    mem_copy((u8*)uz_tbl, (u8*)D_809A2EA0_jp, sizeof(uz_tbl));
+    uz = 0;
+    idx = 0;
+    while (TRUE) {
+        check_p = D_809A2F18_jp[i];
+        rnd = fqrand();
+        for (j = 0; j < 3; j++) {
+            if (rnd >= check_p[j]) {
+                idx = (int)(fqrand() * 2.0f);
+                uz = uz_tbl[j][idx];
+                break;
+            }
+        }
+        if (func_8099F5F4_jp(actor, uz) != TRUE) {
+            if (uz_tbl[j][0] == uz_tbl[j][1]) {
+                i |= 1 << j;
+            } else {
+                uz_tbl[j][idx] = uz_tbl[j][idx ^ 1];
+            }
+        } else {
+            break;
+        }
+    }
+    angle = D_809A2F38_jp[(int)(fqrand() * 4.0f)];
+    actor->shape.rot.y = angle;
+    actor->world.rot.y = angle;
+    ((NpcActionView*)actor)->movementAngle = angle;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F8C0_jp.s")
 
@@ -3637,7 +3683,44 @@ void func_8099FED8_jp(Actor* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099FF40_jp.s")
+int aNPC_actor_birth_check(Actor* actor, Game* game) {
+    Game_Play* play = (Game_Play*)game;
+    ActorInfo* info = &play->actorInfo;
+    ActorListEntry* list = &info->actorLists[actor->part];
+    Actor* current = list->head;
+    u16 name = actor->fgName;
+    int n;
+    int ret = TRUE;
+
+    for (n = list->unk_0; n != 0; n--) {
+        if (current != actor && current->fgName == name &&
+            (current->update != NULL || current->draw != NULL)) {
+            Actor_delete(actor);
+            actor->save = NULL;
+            actor->dt = NULL;
+            mNpc_RenewalSetNpc(actor);
+            ret = FALSE;
+            break;
+        }
+        current = current->next;
+    }
+    if (ret == TRUE) {
+        NpcEvent* event = common_data.npcEvent;
+        int i;
+        for (i = 0; i < 5; i++) {
+            if (event->use == TRUE && event->npcId == name) {
+                Actor_delete(actor);
+                actor->save = NULL;
+                actor->dt = NULL;
+                mNpc_RenewalSetNpc(actor);
+                ret = FALSE;
+                break;
+            }
+            event++;
+        }
+    }
+    return ret;
+}
 
 void func_809A004C_jp(void) {
     extern void func_80996C78_jp(void);
@@ -3909,7 +3992,17 @@ void func_809A0A98_jp(void* ptr) {
     zelda_free(ptr);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0AB8_jp.s")
+void aNPC_dma_draw_data_proc(u8* dst, u16 name) {
+    extern s32 func_809A059C_jp(u16);
+    extern u8 D_E05000[];
+    s32 idx = func_809A059C_jp(name);
+    u8 data[0x64];
+    RomOffset offset = (RomOffset)D_E05000 + idx * 0x64 + 8;
+
+    DmaMgr_RequestSyncDebug(data, offset,
+                            sizeof(data), "../ac_npc_ctrl.c_inc", 1142);
+    mem_copy(dst, data, sizeof(data));
+}
 
 s32 func_809A0B34_jp(ObjectExchangeBank* bank, s32 count, s32 size) {
     s32 i;
