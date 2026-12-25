@@ -276,7 +276,7 @@ s32 func_80973CE8_jp(NpcClothLoadEntry* entry) {
 }
 
 void func_80973E6C_jp(Actor* actor) {
-    s32 index = *(s8*)((u8*)actor + 0x728) - 1;
+    s32 index = ((Npc*)actor)->clothBankIndex - 1;
     if (index >= 0) {
         Actor* control = D_80981970_jp;
         NpcClothLoadEntry* entry = (NpcClothLoadEntry*)(control + 1);
@@ -330,7 +330,23 @@ void func_809740AC_jp(void) {
     func_809738C4_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809740D4_jp.s")
+/* GameCube aNPC_change_cloth_data; shares the native request with NPC2. */
+#define aNPC_change_cloth_data func_809740D4_jp
+s32 aNPC_change_cloth_data(Npc* npc) {
+    Actor* control = D_80981970_jp;
+    u16 cloth = common_data.npcClothChangeItem;
+    s32 ret = FALSE;
+    func_80973EAC_jp(cloth);
+    func_809738C4_jp();
+    if (func_80973F50_jp(cloth) == TRUE) {
+        if (((cloth & 0xF000) >> 12) != 2 || ((cloth & 0xF00) >> 8) != 4) {
+            common_data.npcClothChangeItem = cloth = 0x2400;
+        }
+        npc->clothBankIndex = func_80973B8C_jp((NpcClothLoadEntry*)(control + 1), cloth);
+        ret = TRUE;
+    }
+    return ret;
+}
 
 s32 func_80974184_jp(Npc* npc) {
     s32 mood = 0;

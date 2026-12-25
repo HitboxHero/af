@@ -170,7 +170,8 @@ typedef struct CommonData {
     /* 0x104AD */ u8 unk_104AD;
     /* 0x104AE */ u8 sunlightFlag;
     /* 0x104AF */ UNK_TYPE1 unk_104AF[0x1];
-    /* 0x104B0 */ UNK_TYPE1 unk_104B0[0xBC];
+    /* 0x104B0 */ UNK_TYPE1 unk_104B0[0xBA];
+    /* 0x1056A */ u16 npcClothChangeItem;
     /* 0x1056C */ s16 weather;
     /* 0x1056E */ s16 weatherIntensity;
     /* 0x10570 */ lbRTC_time_c weatherTime;
