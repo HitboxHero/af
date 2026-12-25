@@ -5,6 +5,9 @@
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 
 /* Established GameCube names for matching native roles; retain N64 linker symbols. */
+#define aNPC_actor_init_for_normal func_8097F230_jp
+#define aNPC_set_start_pos func_8097F450_jp
+#define aNPC_think_wander_main_proc func_8097DB2C_jp
 #define aNPC_WalkSe func_809759B0_jp
 #define aNPC_TumbleSe func_80975A08_jp
 #define aNPC_takeout_right_item func_80975AEC_jp
@@ -1027,7 +1030,7 @@ void aNPC_think_in_block_setup_end(Npc* npc);
 void func_8097E1E4_jp(Npc* npc);
 void aNPC_think_sleep_init_proc(Npc* npc, Game_Play* play);
 void func_8097F418_jp(Npc* npc);
-void func_8097F450_jp(Npc* npc);
+void aNPC_set_start_pos(Npc* npc);
 void func_8097FD50_jp(void);
 void func_80980CDC_jp(NpcOverlaySlot* slot, s32 count);
 extern u8 func_809770B4_jp(xyz_t*);
@@ -1052,7 +1055,7 @@ extern void (*D_809834D8_jp[])(Npc*, Game_Play*, s32);
 extern void func_80978874_jp(Npc*, Game_Play*);
 extern void (*D_80983428_jp[])(Npc*, Game_Play*);
 extern void (*D_8098346C_jp[])(Npc*, Game_Play*);
-extern void func_8097D8C8_jp(Npc*, Game_Play*);
+extern void func_8097D8C8_jp(Npc*);
 extern s32 func_8097D110_jp(Npc*, Game_Play*);
 extern void func_8097DDBC_jp(Npc*, Game_Play*);
 extern s32 D_8098361C_jp[];
@@ -1064,7 +1067,7 @@ void aNPC_action_proc(Actor* actor, Game_Play* play);
 void aNPC_setup_talk_end(Npc* npc);
 void aNPC_act_trans_main_proc(Npc* npc, Game_Play* play);
 void aNPC_act_get_main_proc(Npc* npc, Game_Play* play);
-void aNPC_think_wander_next_act(Npc* npc, Game_Play* play);
+void aNPC_think_wander_next_act(Npc* npc);
 void aNPC_think_go_home_main_proc(Npc* npc, Game_Play* play);
 s32 aNPC_think_proc(Npc* npc, Game_Play* play, s32 idx, s32 type);
 void aNPC_field_schedule_think_init(Npc* npc, Game_Play* play, u8 step);
@@ -2632,13 +2635,17 @@ void aNPC_think_wait_proc(Npc* npc, Game_Play* play, s32 type) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D8C8_jp.s")
 
-void aNPC_think_wander_next_act(Npc* npc, Game_Play* play) {
+void aNPC_think_wander_next_act(Npc* npc) {
     if (npc->actionStep == 0xFF) {
-        func_8097D8C8_jp(npc, play);
+        func_8097D8C8_jp(npc);
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DB2C_jp.s")
+void aNPC_think_wander_main_proc(Npc* npc, Game_Play* play) {
+    if (!func_8097D110_jp(npc, play)) {
+        aNPC_think_wander_next_act(npc);
+    }
+}
 
 void aNPC_think_wander_init_proc(Npc* npc, Game_Play* play) {
     npc->demoFlags = 0;
@@ -2979,16 +2986,21 @@ void aNPC_first_set_schedule(Npc* npc) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F1C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F230_jp.s")
+void aNPC_actor_init_for_normal(Npc* npc, Game_Play* play) {
+    Actor* control = D_80981970_jp;
+    Animal_c* animal = npc->npcInfo.animal;
+    npc->clothBankIndex = func_80973B8C_jp((NpcClothLoadEntry*)(control + 1), animal->cloth);
+    func_8097F1C0_jp(npc, play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F27C_jp.s")
 
-extern void func_8097F230_jp(Npc*, Game_Play*);
+extern void aNPC_actor_init_for_normal(Npc*, Game_Play*);
 extern void func_8097F27C_jp(Npc*, Game_Play*);
 void func_8097F358_jp(Npc* npc, Game_Play* play) {
     switch ((npc->actor.fgName & 0xF000) >> 12) {
         case 0xE:
-            func_8097F230_jp(npc, play);
+            aNPC_actor_init_for_normal(npc, play);
             break;
         case 0xD:
             func_8097F27C_jp(npc, play);
@@ -3016,7 +3028,10 @@ void func_8097F418_jp(Npc* npc) {
     npc->requestUmbFlag = flag;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F450_jp.s")
+void aNPC_set_start_pos(Npc* npc) {
+    Animal_c* animal = npc->npcInfo.animal;
+    mNpcW_GetAppearStatusWay(&npc->appearFlag, &npc->appearRotation, animal);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097F47C_jp.s")
 
