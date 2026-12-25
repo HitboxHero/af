@@ -100,7 +100,21 @@ s32 func_8086FA30_jp(TagInfo* tag) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086FA88_jp.s")
+/* Maximum native eight-character option label width. */
+s32 func_8086FA88_jp(char** words, s32 lines) {
+    s32 max = 0;
+    s32 i;
+    s32 len;
+    if (words != NULL) {
+        for (i = 0; i < lines; i++) {
+            len = mMl_strlen(words[i], 8, ' ');
+            if (max < len) {
+                max = len;
+            }
+        }
+    }
+    return max;
+}
 
 /* Native option-window width and line count. */
 void func_8086FB04_jp(TagInfo* tag, TagSelectData* data, s32* width, s32* height) {
@@ -179,7 +193,19 @@ void func_80871570_jp(Submenu* s, struct_8085E9B0_unk_10088* m, s32 type) {
     sAdo_SysTrgStart(0x1003);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808715C8_jp.s")
+/* GameCube mTG_common_throw_put_field; native field placement. */
+s32 func_808715C8_jp(Game_Play* play, u16 item, xyz_t* pos) {
+    s32 ux;
+    s32 uz;
+
+    if (!mFI_Wpos2UtNum(&ux, &uz, *pos)) {
+        return FALSE;
+    }
+    if (common_data.clip.unk_074 != NULL && common_data.clip.unk_074->playerDropEntry != NULL) {
+        return common_data.clip.unk_074->playerDropEntry(play, item, ux, uz, 0);
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871664_jp.s")
 
@@ -340,7 +366,20 @@ void func_8087344C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873498_jp.s")
+Mail_c* func_8086FBE4_jp(Submenu*, HandOverlay*);
+
+void func_80873498_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    Mail_c* mail;
+
+    func_808717BC_jp(submenu, menu, -1, 1, -1);
+    mail = func_8086FBE4_jp(submenu, NULL);
+    if (mail->content.font == 3) {
+        mail->content.font = 4;
+    } else if (mail->content.font == 0) {
+        mail->content.font = 2;
+    }
+    mPr_SetItemCollectBit(mail->content.paperType + 0x2000);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873510_jp.s")
 
@@ -469,13 +508,54 @@ s32 func_80874770_jp(u16 item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874C8C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874E08_jp.s")
+s32 func_808747D0_jp(Submenu*, s32);
+/* GameCube mTG_move_cursol_between_table_inventory_lower. */
+s32 func_80874E08_jp(Submenu* submenu, TagInfo* tag) {
+    if (tag->table == 0) {
+        if (tag->col == 4 && func_808747D0_jp(submenu, 4)) {
+            tag->table = 4;
+            tag->col = 0;
+            tag->row = 0;
+            return TRUE;
+        }
+    } else if (tag->table == 2) {
+        tag->table = 0;
+        tag->col = 4;
+        return TRUE;
+    } else if (tag->table == 3) {
+        tag->table = 0;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874EA4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808750DC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875180_jp.s")
+/* GameCube mTG_move_cursol_between_table_haniwa. */
+s32 func_80875180_jp(TagInfo* tag, s32 flags) {
+    if ((flags & 4) && tag->table == 6) {
+        if (tag->col == 3) {
+            tag->col = 4;
+        } else {
+            tag->col += 2;
+        }
+        tag->table = 0;
+        return TRUE;
+    }
+    if ((flags & 8) && tag->table == 0) {
+        tag->table = 6;
+        if (tag->col < 2) {
+            tag->col = 0;
+        } else {
+            tag->col -= 2;
+        }
+        tag->row = 0;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 func_80875214_jp(Submenu* submenu, TagInfo* tag, s32 flags) {
     if ((flags & 2) && tag->table == 1) {

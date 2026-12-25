@@ -140,7 +140,8 @@ typedef struct Clip_unk_074 {
     /* 0x30 */ Clip_unk_074_unk_30 unk_30;
     /* 0x34 */ UNK_TYPE1 unk_34[0x4];
     /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u8 unk_3C[8];
+    /* 0x3C */ s32 (*playerDropEntry)(struct Game_Play*, u16, s32, s32, s32);
+    /* 0x40 */ u8 unk_40[4];
     /* 0x44 */ void* effectTable;
 } Clip_unk_074; // size >= 0x48
 
