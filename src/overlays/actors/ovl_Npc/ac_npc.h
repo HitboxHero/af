@@ -143,7 +143,7 @@ typedef struct Npc {
     /* 0x911 */ u8 collisionCheckKind;
     /* 0x912 */ UNK_TYPE1 unk_912[0xA];
     /* 0x91C */ ActorFunc talkRequestProc;
-    /* 0x920 */ UNK_TYPE1 unk_920[4];
+    /* 0x920 */ s32 (*talkInitProc)(Actor*, struct Game_Play*);
     /* 0x924 */ s32 (*talkEndCheckProc)(Actor*, struct Game_Play*);
     /* 0x928 */ UNK_TYPE1 unk_928[2];
     /* 0x92A */ u8 demoCode;
@@ -151,7 +151,8 @@ typedef struct Npc {
     /* 0x92C */ s16 talkDefaultAnimation;
     /* 0x92E */ UNK_TYPE1 unk_92E[6];
     /* 0x934 */ u8 talkFeel;
-    /* 0x935 */ UNK_TYPE1 unk_935[7];
+    /* 0x935 */ u8 talkMemory;
+    /* 0x936 */ UNK_TYPE1 unk_936[6];
 } Npc; // size = 0x93C
 
 #endif

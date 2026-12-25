@@ -4,6 +4,17 @@
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 
+#define aNPC_talk_end_check func_8099B064_jp
+#define aNPC_act_talk_wait func_8099B168_jp
+#define aNPC_act_trans_init_proc func_8099B7C8_jp
+#define aNPC_act_get_init_proc func_8099BE0C_jp
+#define aNPC_talk_demo_proc func_8099B030_jp
+#define aNPC_act_talk_turn func_8099B130_jp
+#define aNPC_act_talk func_8099B25C_jp
+#define aNPC_act_talk_main_proc func_8099B2B0_jp
+#define aNPC_act_talk_init_proc func_8099B2E4_jp
+#define aNPC_act_talk_proc func_8099B358_jp
+
 typedef struct NpcDrawJointView {
     Actor actor;
     u8 unk_174[0x848 - 0x174];
@@ -247,7 +258,7 @@ typedef struct NpcActionView {
     u8 unk_911[7];
     f32 collisionCorrectionLimit;
     ActorFunc talkRequestProc;
-    u8 unk_920[4];
+    s32 (*talkInitProc)(Actor*, Game_Play*);
     s32 (*talkEndCheck)(Actor*, Game_Play*);
     u8 unk_928;
     u8 talkDefaultAction;
@@ -256,7 +267,8 @@ typedef struct NpcActionView {
     u8 unk_92C[4];
     s32 melody;
     u8 talkFeel;
-    u8 unk_935[3];
+    u8 talkMemory;
+    u8 unk_936[2];
 } NpcActionView;
 
 typedef char Npc2CollisionRadiusOffsetCheck[(offsetof(NpcActionView, bgCheckRadius) == 0x90C) ? 1 : -1];
@@ -2169,7 +2181,7 @@ void func_8099B000_jp(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2C34_jp[index](npc, play);
 }
 
-void func_8099B030_jp(Actor* actor) {
+void aNPC_talk_demo_proc(Actor* actor) {
     extern void func_80998B28_jp(Actor*);
     extern void func_80998740_jp(Actor*);
     extern void func_809988F0_jp(Actor*);
@@ -2179,7 +2191,21 @@ void func_8099B030_jp(Actor* actor) {
     func_809988F0_jp(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B064_jp.s")
+s32 aNPC_talk_end_check(Actor* actor, Game_Play* play) {
+    s32 ret = FALSE;
+    NpcActionView* npc = (NpcActionView*)actor;
+    if (npc->forceCallFlag != 0) {
+        if (!mDemo_Check(DEMO_TYPE_SPEAK, actor)) {
+            ret = TRUE;
+        }
+    } else {
+        if (common_data.clip.unk_06C->unk_08 != NULL &&
+            ((s32 (*)(Actor*))common_data.clip.unk_06C->unk_08)(actor) == TRUE) {
+            ret = TRUE;
+        }
+    }
+    return ret;
+}
 
 void aNPC_act_talk_chg_step(NpcActionView* npc, u8 step) {
     extern u8 D_809A2C40_jp[2][3];
@@ -2188,28 +2214,45 @@ void aNPC_act_talk_chg_step(NpcActionView* npc, u8 step) {
     aNPC_setupAction(npc, D_809A2C40_jp[index][step]);
 }
 
-void func_8099B130_jp(NpcActionView* npc, Game_Play* play) {
+void aNPC_act_talk_turn(NpcActionView* npc, Game_Play* play) {
     if (!aNPC_act_turn(npc)) {
         aNPC_act_talk_chg_step(npc,1);
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B168_jp.s")
+void aNPC_act_talk_wait(NpcActionView* npc, Game_Play* play) {
+    extern void func_8009D1A8_jp(Actor*);
+    if (((npc->actor.fgName & 0xF000) >> 12) == 0xD) {
+        if (npc->talkInitProc(&npc->actor, play) == TRUE) {
+            func_8009D1A8_jp(&npc->actor);
+            aNPC_act_talk_chg_step(npc, 2);
+            if (npc->animal != NULL && npc->talkMemory == TRUE) {
+                mNpc_SetAnimalLastTalk(npc->animal);
+            }
+        }
+    } else if (npc->forceCallFlag != 0) {
+        func_8009D1A8_jp(&npc->actor);
+        mDemo_Set_ListenAble();
+        aNPC_act_talk_chg_step(npc, 2);
+    } else if (((s32 (*)(Actor*))common_data.clip.unk_06C->unk_04)(&npc->actor) == TRUE) {
+        aNPC_act_talk_chg_step(npc, 2);
+    }
+}
 
-void func_8099B25C_jp(NpcActionView* npc, Game_Play* play) {
+void aNPC_act_talk(NpcActionView* npc, Game_Play* play) {
     if (npc->talkEndCheck(&npc->actor, play) == TRUE) {
         aNPC_setup_talk_end(npc);
         npc->actionStep = 0xFF;
     } else {
-        func_8099B030_jp(&npc->actor);
+        aNPC_talk_demo_proc(&npc->actor);
     }
 }
 
-void func_8099B2B0_jp(NpcActionView* npc, Game_Play* play) {
+void aNPC_act_talk_main_proc(NpcActionView* npc, Game_Play* play) {
     D_809A2C48_jp[npc->actionStep](npc, play);
 }
 
-void func_8099B2E4_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+void aNPC_act_talk_init_proc(NpcActionView* npc, Game_Play* play UNUSED) {
     u8 step = 0;
     if (npc->actionIndex == 9) npc->demoFlags = 0x33F;
     else npc->demoFlags = 0;
@@ -2221,7 +2264,7 @@ void func_8099B2E4_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     aNPC_act_talk_chg_step(npc, step);
 }
 
-void func_8099B358_jp(NpcActionView* npc, Game_Play* play, s32 index) {
+void aNPC_act_talk_proc(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2C54_jp[index](npc, play);
 }
 
@@ -2317,7 +2360,19 @@ void func_8099B7B4_jp(NpcActionFlagView* actor, struct Game_Play* play) {
     actor->unk_7C9 = 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B7C8_jp.s")
+void aNPC_act_trans_init_proc(NpcActionView* npc, Game_Play* play) {
+    u8 step;
+    npc->greetingDemoFlagsSave = npc->demoFlags;
+    npc->demoFlags = 0x3EB;
+    npc->arrivalRadiusSquared = 2500.0f;
+    if (npc->requestArgs[0] == 0x2513) {
+        aNPC_act_trans_set_arg_data(npc);
+        step = 5;
+    } else {
+        step = 0;
+    }
+    func_8099B4AC_jp(npc, step);
+}
 
 void func_8099B82C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2C9C_jp[index](npc, play);
@@ -2393,7 +2448,21 @@ void func_8099BDF8_jp(NpcActionFlagView* actor, struct Game_Play* play) {
     actor->unk_7C9 = 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BE0C_jp.s")
+void aNPC_act_get_init_proc(NpcActionView* npc, Game_Play* play) {
+    u8 step = 0;
+    npc->greetingDemoFlagsSave = npc->demoFlags;
+    npc->demoFlags = 0x3EB;
+    if (npc->actionIndex == 11) {
+        if (npc->actor.xzDistToPlayer < 50.0f || npc->requestArgs[0] != 0) {
+            step = 1;
+        } else {
+            npc->arrivalRadiusSquared = 2500.0f;
+        }
+    } else {
+        step = 6;
+    }
+    func_8099B85C_jp(npc, step);
+}
 
 void func_8099BE94_jp(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2CEC_jp[index](npc, play);
