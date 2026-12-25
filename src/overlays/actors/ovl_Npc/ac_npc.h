@@ -114,7 +114,9 @@ typedef struct Npc {
     /* 0x8A4 */ ActorFunc drawProc;
     /* 0x8A8 */ Actor* palActor;
     /* 0x8AC */ s32 palActorIgnoreTimer;
-    /* 0x8B0 */ UNK_TYPE1 unk_8B0[0xC];
+    /* 0x8B0 */ f32 maxSpeed;
+    /* 0x8B4 */ f32 acceleration;
+    /* 0x8B8 */ f32 deceleration;
     /* 0x8BC */ f32 dstPosX;
     /* 0x8C0 */ f32 dstPosZ;
     /* 0x8C4 */ f32 avoidPosX;
@@ -142,7 +144,8 @@ typedef struct Npc {
     /* 0x91C */ ActorFunc talkRequestProc;
     /* 0x920 */ UNK_TYPE1 unk_920[4];
     /* 0x924 */ s32 (*talkEndCheckProc)(Actor*, struct Game_Play*);
-    /* 0x928 */ UNK_TYPE1 unk_928[3];
+    /* 0x928 */ UNK_TYPE1 unk_928[2];
+    /* 0x92A */ u8 demoCode;
     /* 0x92B */ u8 talkTurn;
     /* 0x92C */ s16 talkDefaultAnimation;
     /* 0x92E */ UNK_TYPE1 unk_92E[6];

@@ -81,6 +81,14 @@ void func_80999AEC_jp(Game_Play*, NpcFrameView*, s32, s16, s16);
 /* Shared GameCube roles, retaining the original native linker symbols. */
 #define aNPC_set_over_friendship func_80999244_jp
 #define aNPC_angle_calc func_8099941C_jp
+#define aNPC_set_shadow_pos func_80999798_jp
+#define aNPC_set_chn_base func_80999818_jp
+#define aNPC_set_left_hand_item func_80999A0C_jp
+#define aNPC_setupAction func_80999508_jp
+#define aNPC_BGcheck func_8099910C_jp
+#define aNPC_actor_draw_before func_8099991C_jp
+#define aNPC_set_right_hand_item func_80999968_jp
+#define aNPC_set_foot_eff func_80999AA4_jp
 #define aNPC_actor_move_hide func_809995AC_jp
 #define aNPC_actor_move_show_after func_80999634_jp
 #define aNPC_actor_move_show_before func_809995EC_jp
@@ -227,21 +235,27 @@ typedef struct NpcActionView {
     s16 bodyAngle;
     u8 overrideBodyAngle;
     u8 demoMoveTimer;
-    u8 unk_8EE[0x22];
+    u8 unk_8EE[2];
+    ClObjPipe collider;
+    f32 bgCheckRadius;
     u8 collisionFlags;
-    u8 unk_911[0xB];
+    u8 unk_911[7];
+    f32 collisionCorrectionLimit;
     ActorFunc talkRequestProc;
     u8 unk_920[4];
     s32 (*talkEndCheck)(Actor*, Game_Play*);
     u8 unk_928;
     u8 talkDefaultAction;
-    u8 unk_92A;
+    u8 demoCode;
     u8 talkTurn;
     u8 unk_92C[4];
     s32 melody;
     u8 talkFeel;
     u8 unk_935[3];
 } NpcActionView;
+
+typedef char Npc2CollisionRadiusOffsetCheck[(offsetof(NpcActionView, bgCheckRadius) == 0x90C) ? 1 : -1];
+typedef char Npc2CorrectionLimitOffsetCheck[(offsetof(NpcActionView, collisionCorrectionLimit) == 0x918) ? 1 : -1];
 
 typedef char Npc2UmbrellaTypeOffsetCheck[(offsetof(NpcActionView, umbrellaType) == 0x85F) ? 1 : -1];
 typedef char Npc2RightHandTypeOffsetCheck[(offsetof(NpcActionView, rightHandItemType) == 0x858) ? 1 : -1];
@@ -1243,7 +1257,32 @@ f32 aNPC_get_rev_val(f32 value, f32 max) {
     return value;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099910C_jp.s")
+extern void func_800713CC_jp(mCoBG_CheckResult*);
+
+void aNPC_BGcheck(NpcActionView* npc, Actor* actor) {
+    if (!(npc->demoFlags & 0x10)) {
+        if (npc->collider.base.prop.ocFlags1 & OC1_2) {
+            mCoBG_BgCheckControll(NULL, actor, npc->bgCheckRadius, 0.0f, TRUE, FALSE, 0);
+            npc->collisionCorrectionLimit = 0.0f;
+        } else {
+            xyz_t revised;
+            f32 limit;
+            mCoBG_BgCheckControll(&revised, actor, npc->bgCheckRadius, 0.0f, TRUE, TRUE, 0);
+            limit = npc->collisionCorrectionLimit;
+            limit += 1.0f;
+            if (limit > 4.0f) {
+                limit = 4.0f;
+            }
+            npc->collisionCorrectionLimit = limit;
+            actor->world.pos.x += aNPC_get_rev_val(revised.x, limit);
+            actor->world.pos.y += aNPC_get_rev_val(revised.y, limit);
+            actor->world.pos.z += aNPC_get_rev_val(revised.z, limit);
+        }
+    } else {
+        func_800713CC_jp(&actor->colCheck.colResult);
+        npc->collisionCorrectionLimit = 0.0f;
+    }
+}
 
 void aNPC_set_over_friendship(Actor* actor) {
     s32 overFriendship;
@@ -1359,7 +1398,38 @@ void aNPC_calc_fatigue(NpcActionView* npc) {
     npc->fatigue = fatigue;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999508_jp.s")
+typedef struct NpcSetupData {
+    s32 talkFlag;
+    s16 angleStep;
+    u8 speedType;
+} NpcSetupData;
+
+typedef struct NpcSpeedData {
+    f32 maxSpeed;
+    f32 acceleration;
+    f32 deceleration;
+} NpcSpeedData;
+
+extern void func_80996F14_jp(Actor*, s32, s32);
+
+void aNPC_setupAction(NpcActionView* npc, u8 action) {
+    extern NpcSetupData D_809A2964_jp[];
+    extern NpcSpeedData D_FLT_809A2358_jp[];
+    extern s32 D_809A1AAC_jp[];
+    NpcSetupData* data = &D_809A2964_jp[action];
+    NpcSpeedData* speed = &D_FLT_809A2358_jp[data->speedType];
+
+    npc->conditionAction = action;
+    npc->movementAngleAdd = data->angleStep;
+    npc->maxSpeed = speed->maxSpeed;
+    npc->acceleration = speed->acceleration;
+    npc->deceleration = speed->deceleration;
+    if (data->speedType == 0) {
+        npc->actor.speed = 0.0f;
+    }
+    npc->demoCode = 0;
+    func_80996F14_jp(&npc->actor, D_809A1AAC_jp[action], data->talkFlag);
+}
 
 void aNPC_actor_move_hide(Actor* actor, Game_Play* play) {
     extern void func_8099F308_jp(Actor*, Game_Play*);
@@ -1374,12 +1444,12 @@ void aNPC_actor_move_show_before(Actor* actor, Game_Play* play) {
     extern void func_809974FC_jp(Actor*, Game_Play*);
     extern void func_80997CF4_jp(Actor*);
     extern void aNPC_position_move(Actor*);
-    extern void func_8099910C_jp(Actor*, Actor*);
+    extern void aNPC_BGcheck(NpcActionView*, Actor*);
 
     func_809974FC_jp(actor, play);
     func_80997CF4_jp(actor);
     aNPC_position_move(actor);
-    func_8099910C_jp(actor, actor);
+    aNPC_BGcheck((NpcActionView*)actor, actor);
 }
 
 typedef struct NpcFrameCollisionView {
@@ -1438,9 +1508,36 @@ void aNPC_actor_move(Actor* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999798_jp.s")
+typedef struct NpcShadowView {
+    Actor actor;
+    u8 unk_174[0x198 - 0x174];
+    SkeletonInfoR skeleton;
+    u8 unk_208[0x740 - 0x208];
+    xyz_t shadowPosition;
+} NpcShadowView;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999818_jp.s")
+typedef char NpcShadowSkeletonOffsetCheck[(offsetof(NpcShadowView, skeleton) == 0x198) ? 1 : -1];
+typedef char NpcShadowPositionOffsetCheck[(offsetof(NpcShadowView, shadowPosition) == 0x740) ? 1 : -1];
+
+void aNPC_set_shadow_pos(NpcShadowView* npc) {
+    xyz_t scale;
+    scale.x = 0.01f;
+    scale.y = npc->actor.scale.y;
+    scale.z = 0.01f;
+    cKF_SkeletonInfo_R_AnimationMove_CulcTransToWorld(&npc->shadowPosition, &npc->actor.world.pos,
+        0.0f, 1000.0f, 0.0f, npc->actor.shape.rot.y, &scale, &npc->skeleton, 3);
+    npc->actor.shape.shadowPosition = &npc->shadowPosition;
+}
+
+void aNPC_set_chn_base(Game_Play* play, Actor* actor, xyz_t* trans) {
+    Matrix_softcv3_load(actor->world.pos.x,
+        actor->world.pos.y + actor->shape.unk_08 * actor->scale.y,
+        actor->world.pos.z, &actor->shape.rot);
+    Matrix_scale(0.01f, actor->scale.y, 0.01f, MTXMODE_APPLY);
+    Matrix_translate(trans->x, trans->y, trans->z, MTXMODE_APPLY);
+    Matrix_scale(actor->scale.x * 100.0f, 1.0f, actor->scale.z * 100.0f, MTXMODE_APPLY);
+    bzero(trans, sizeof(xyz_t));
+}
 
 typedef struct NpcMatrixRotationView {
     u8 unk_000[0x870];
@@ -1453,14 +1550,14 @@ void func_809998D8_jp(void* arg0, NpcMatrixRotationView* npc, void* arg2) {
     Matrix_RotateY(npc->y, 1);
 }
 
-s32 func_8099991C_jp(Game_Play* play, SkeletonInfoR* skeleton, s32 joint, Gfx** shape, u8* flags, void* arg, s_xyz* rotation, xyz_t* position) {
+s32 aNPC_actor_draw_before(Game_Play* play, SkeletonInfoR* skeleton, s32 joint, Gfx** shape, u8* flags, void* arg, s_xyz* rotation, xyz_t* position) {
     extern void (*D_809A2AC8_jp[])(Game_Play*, void*, xyz_t*);
 
     D_809A2AC8_jp[joint](play, arg, position);
     return TRUE;
 }
 
-void func_80999968_jp(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
+void aNPC_set_right_hand_item(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
     extern xyz_t D_809A2ABC_jp;
     ToolActor* tool;
 
@@ -1477,9 +1574,22 @@ void func_80999968_jp(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999A0C_jp.s")
+void aNPC_set_left_hand_item(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
+    extern xyz_t D_809A2ABC_jp;
+    ToolActor* tool;
+    Matrix_Position(&D_809A2ABC_jp, &npc->leftHandPosition);
+    tool = npc->leftTool;
+    if (tool != NULL) {
+        Matrix_push();
+        Matrix_translate(npc->leftHandPosition.x, npc->leftHandPosition.y, npc->leftHandPosition.z, MTXMODE_NEW);
+        Matrix_scale(0.01f, 0.01f, 0.01f, MTXMODE_APPLY);
+        Matrix_get(&tool->unk178);
+        tool->unk1B8 = TRUE;
+        Matrix_pull();
+    }
+}
 
-void func_80999AA4_jp(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
+void aNPC_set_foot_eff(Game_Play* play, NpcDrawJointView* npc, s32 joint) {
     extern xyz_t D_809A2ABC_jp;
 
     Matrix_Position(&D_809A2ABC_jp, &npc->feet[joint == 9]);
@@ -1552,7 +1662,7 @@ s32 aNPC_actor_draw_after(Game_Play* play, SkeletonInfoR* skel, s32 joint, Gfx**
 
 
 extern void func_80999D70_jp(NpcActionView*, Game_Play*);
-extern void func_80999798_jp(NpcActionView*);
+extern void aNPC_set_shadow_pos(NpcShadowView*);
 extern void aNPC_set_dst_pos(NpcActionView*, f32, f32);
 extern s32 aNPC_trace_route(NpcActionView*);
 extern s32 aNPC_check_arrive_destination(NpcActionView*);
@@ -1567,7 +1677,7 @@ extern void (*D_809A2C34_jp[])(NpcActionView*, Game_Play*);
 void func_8099A2F8_jp(NpcActionView* npc, Game_Play* play) {
     if (!npc->hidden) {
         func_80999D70_jp(npc, play);
-        func_80999798_jp(npc);
+        aNPC_set_shadow_pos((NpcShadowView*)npc);
     }
 }
 
@@ -1681,7 +1791,7 @@ s32 func_8099A5B4_jp(Actor* actor) {
     return active;
 }
 
-extern void func_80999508_jp(NpcActionView*, u8);
+extern void aNPC_setupAction(NpcActionView*, u8);
 extern void aNPC_act_talk_chg_step(NpcActionView*, u8);
 extern void func_8099B4AC_jp(NpcActionView*, u8);
 extern void func_8099B85C_jp(NpcActionView*, u8);
@@ -1889,7 +1999,7 @@ void aNPC_act_wait_main_proc(NpcActionView* npc, Game_Play* play) {
         u8 feel = func_809967C4_jp((NpcMoodView*)npc);
         if (npc->actionMood != feel) {
             npc->actionMood = feel;
-            func_80999508_jp(npc, D_809A2BC8_jp[feel]);
+            aNPC_setupAction(npc, D_809A2BC8_jp[feel]);
         }
     }
     if (!func_8099A5E4_jp((NpcTimerTestView*)npc)) {
@@ -1909,7 +2019,7 @@ void func_8099AB20_jp(NpcActionView* npc, Game_Play* play) {
 void func_8099AB6C_jp(NpcActionView* npc, Game_Play* play) {
     npc->actionStep = 0;
     npc->actionMood = func_809967C4_jp((NpcMoodView*)npc);
-    func_80999508_jp(npc, D_809A2BC8_jp[func_809967C4_jp((NpcMoodView*)npc)]);
+    aNPC_setupAction(npc, D_809A2BC8_jp[func_809967C4_jp((NpcMoodView*)npc)]);
 }
 
 void func_8099ABB4_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -1922,7 +2032,7 @@ void aNPC_act_walk_main_proc(NpcActionView* npc, Game_Play* play) {
         u8 feel = func_809967C4_jp((NpcMoodView*)npc);
         if (npc->actionMood != feel) {
             npc->actionMood = feel;
-            func_80999508_jp(npc, D_809A2BDC_jp[feel]);
+            aNPC_setupAction(npc, D_809A2BDC_jp[feel]);
         }
     }
     if (!D_809A2BE4_jp[npc->actionType](npc, play)) {
@@ -1949,7 +2059,7 @@ void func_8099ACD8_jp(NpcActionView* npc, Game_Play* play) {
     npc->actionStep = 0;
     npc->arrivalRadiusSquared = 72.0f;
     npc->actionMood = func_809967C4_jp((NpcMoodView*)npc);
-    func_80999508_jp(npc, D_809A2BDC_jp[func_809967C4_jp((NpcMoodView*)npc)]);
+    aNPC_setupAction(npc, D_809A2BDC_jp[func_809967C4_jp((NpcMoodView*)npc)]);
 }
 
 void func_8099AD2C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -1962,7 +2072,7 @@ void aNPC_act_run_main_proc(NpcActionView* npc, Game_Play* play) {
         u8 feel = func_809967C4_jp((NpcMoodView*)npc);
         if (npc->actionMood != feel) {
             npc->actionMood = feel;
-            func_80999508_jp(npc, D_809A2C00_jp[feel]);
+            aNPC_setupAction(npc, D_809A2C00_jp[feel]);
         }
     }
     if (!D_809A2C08_jp[npc->actionType](npc, play)) {
@@ -1988,7 +2098,7 @@ void func_8099AE50_jp(NpcActionView* npc, Game_Play* play) {
     npc->actionStep = 0;
     npc->arrivalRadiusSquared = 72.0f;
     npc->actionMood = func_809967C4_jp((NpcMoodView*)npc);
-    func_80999508_jp(npc, D_809A2C00_jp[func_809967C4_jp((NpcMoodView*)npc)]);
+    aNPC_setupAction(npc, D_809A2C00_jp[func_809967C4_jp((NpcMoodView*)npc)]);
 }
 
 void func_8099AEA4_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -2024,7 +2134,7 @@ void aNPC_act_turn_init_proc(NpcActionView* npc, Game_Play* play) {
     } else {
         anim = 14;
     }
-    func_80999508_jp(npc, anim);
+    aNPC_setupAction(npc, anim);
 }
 
 void func_8099B000_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -2047,7 +2157,7 @@ void aNPC_act_talk_chg_step(NpcActionView* npc, u8 step) {
     extern u8 D_809A2C40_jp[2][3];
     s32 index = npc->actionIndex != 5;
     npc->actionStep = step;
-    func_80999508_jp(npc, D_809A2C40_jp[index][step]);
+    aNPC_setupAction(npc, D_809A2C40_jp[index][step]);
 }
 
 void func_8099B130_jp(NpcActionView* npc, Game_Play* play) {
@@ -2089,7 +2199,7 @@ void func_8099B358_jp(NpcActionView* npc, Game_Play* play, s32 index) {
 
 void func_8099B388_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     npc->actionStep = 0;
-    func_80999508_jp(npc, 0x11);
+    aNPC_setupAction(npc, 0x11);
 }
 
 void func_8099B3B0_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -2109,7 +2219,7 @@ void func_8099B3E0_jp(NpcActionView* npc, Game_Play* play UNUSED) {
 void func_8099B450_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     npc->actionStep = 0;
     npc->unk_729 = 0;
-    func_80999508_jp(npc, 0x12);
+    aNPC_setupAction(npc, 0x12);
 }
 
 void func_8099B47C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
@@ -2263,7 +2373,7 @@ void func_8099BE94_jp(NpcActionView* npc, Game_Play* play, s32 index) {
 
 void func_8099BEC4_jp(NpcActionView* npc, u8 step) {
     npc->actionStep = step;
-    func_80999508_jp(npc, D_809A2CF8_jp[step]);
+    aNPC_setupAction(npc, D_809A2CF8_jp[step]);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BEF8_jp.s")
@@ -2328,7 +2438,7 @@ void func_8099C194_jp(NpcActionView* npc, Game_Play* play, s32 index) {
 
 void func_8099C1C4_jp(NpcActionView* npc, u8 step) {
     npc->actionStep = step;
-    func_80999508_jp(npc, D_809A2D14_jp[step]);
+    aNPC_setupAction(npc, D_809A2D14_jp[step]);
 }
 
 void func_8099C1F8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
@@ -2378,7 +2488,7 @@ void func_8099C390_jp(NpcActionView* npc, Game_Play* play) {
 void func_8099C3F4_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     npc->demoFlags = 0xFFFFFFFFU;
     npc->actionStep = 0;
-    func_80999508_jp(npc, 0x29);
+    aNPC_setupAction(npc, 0x29);
 }
 
 void func_8099C424_jp(NpcActionView* npc, Game_Play* play, s32 index) {
