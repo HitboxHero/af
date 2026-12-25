@@ -1436,7 +1436,21 @@ void bg_item_common_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemDra
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80909058_jp.s")
+#define bg_item_common_s_draw_loop_type1 func_80909058_jp
+void bg_item_common_s_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemDrawListView* list,
+                                     s32 vertexCount, Vtx* vertices, BgItemDrawPosition* pos, Gfx** display) {
+    u8 matrixIndex = list->matrixIndex;
+    Gfx* base = (display + pos->subIndex)[matrixIndex];
+    while (pos->nextAddCount != 256) {
+        if (pos->cullFlag == FALSE) {
+            Matrix_put(&pos->matrix);
+            gSPMatrix((*gfx)++, _Matrix_to_Mtx_new(graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPVertex((*gfx)++, vertices, vertexCount, 0);
+            gSPDisplayList((*gfx)++, base);
+        }
+        pos += pos->nextAddCount;
+    }
+}
 
 void bg_item_common_draw_item_body(struct GraphicsContext* graph, Gfx** gfx, BgItemDrawPartView* part, BgItemDrawPosition* pos) {
     BgItemDrawListView** list;
