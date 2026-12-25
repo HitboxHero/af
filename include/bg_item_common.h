@@ -38,7 +38,7 @@ struct BgItemActionEntry {
     /* 0x00 */ BgItemEntryProc update;
     /* 0x04 */ BgItemDrawProc draw;
     /* 0x08 */ BgItemEntryProc action;
-    /* 0x0C */ u8 unk_0C[2];
+    /* 0x0C */ s16 mode;
     /* 0x0E */ u16 item;
     /* 0x10 */ u16 displayItem;
     /* 0x12 */ u8 unk_12[2];
@@ -47,25 +47,38 @@ struct BgItemActionEntry {
     /* 0x2C */ xyz_t scale;
     /* 0x38 */ xyz_t displacement;
     /* 0x44 */ s_xyz angle;
-    /* 0x4A */ u8 unk_4A[0x12];
+    /* 0x4A */ u16 unk_4A;
+    /* 0x4C */ s16 dropTime;
+    /* 0x4E */ u8 unk_4E[2];
+    /* 0x50 */ f32 unk_50;
+    /* 0x54 */ s16 unk_54;
+    /* 0x56 */ s16 unk_56;
+    /* 0x58 */ s16 yaw;
+    /* 0x5A */ u8 unk_5A[2];
     /* 0x5C */ f32 unk_5C;
     /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 unk_64[4];
+    /* 0x64 */ f32 accelerationY;
     /* 0x68 */ u16 flags;
-    /* 0x6A */ u8 unk_6A[2];
+    /* 0x6A */ s16 unk_6A;
     /* 0x6C */ s16 fadeStep;
     /* 0x6E */ u8 opacity;
-    /* 0x6F */ u8 unk_6F[3];
+    /* 0x6F */ u8 unk_6F;
+    /* 0x70 */ u16 targetItem;
     /* 0x72 */ u16 fadeProgress;
-    /* 0x74 */ u8 unk_74[8];
+    /* 0x74 */ u8 unk_74[4];
+    /* 0x78 */ f32 unk_78;
     /* 0x7C */ s16 startDelay;
-    /* 0x7E */ u8 unk_7E[6];
+    /* 0x7E */ u8 unk_7E[2];
+    /* 0x80 */ f32 totalDistanceY;
     /* 0x84 */ u16 fadeDelay;
     /* 0x86 */ u8 unk_86[2];
     /* 0x88 */ Actor* linkedActor;
     /* 0x8C */ s16 transitionDelay;
     /* 0x8E */ u8 unk_8E[2];
 }; // size = 0x90
+
+typedef char BgItemActionEntrySizeCheck[(sizeof(BgItemActionEntry) == 0x90) ? 1 : -1];
+typedef char BgItemActionEntryVelocityOffsetCheck[(offsetof(BgItemActionEntry, accelerationY) == 0x64) ? 1 : -1];
 
 /* Native background-item clip allocation extends beyond the common header view. */
 typedef struct BgItemClipDropView {

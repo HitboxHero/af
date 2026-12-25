@@ -1,3 +1,5 @@
+#define bIT_actor_drop_entry func_80910BFC_jp
+#define bIT_actor_drop_entry_main func_8090F3F0_jp
 #define bIT_actor_shin_effect_entry func_8090EA64_jp
 #define bit_cmn_s_single_draw_loop_type1 func_80911690_jp
 #define bit_cmn_single_drawS func_809123AC_jp
@@ -17,6 +19,7 @@
 #include "m_malloc.h"
 #include "libc64/qrand.h"
 #include "bg_item_common.h"
+#include "libc/math.h"
 #include "sys_matrix.h"
 #include "m_skin_matrix.h"
 #include "683030.h"
@@ -454,12 +457,12 @@ s32 bIT_actor_shin_effect_move(Game_Play* play, BgItemShineEffect* shine) {
     return result;
 }
 
-void bIT_actor_drop_move_plant_destruct(BgItemSetEntry* entry) {
-    if (entry->active) {
+void bIT_actor_drop_move_plant_destruct(BgItemActionEntry* entry) {
+    if (entry->update != NULL) {
         mFI_SetFG_common(entry->item, entry->position, TRUE);
-        entry->active = FALSE;
-        entry->unk_04 = 0;
-        entry->unk_08 = 0;
+        entry->update = NULL;
+        entry->draw = NULL;
+        entry->action = NULL;
     }
 }
 
@@ -494,7 +497,88 @@ void func_calc_spec_drop_time(f32 distance_xz, f32 distance_y, s16 drop_time, f3
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090F3F0_jp.s")
+extern void func_80910E58_jp(BgItemActionEntry*);
+extern void func_8091115C_jp(BgItemActionEntry*);
+extern void func_8090F28C_jp(BgItemActionEntry*);
+
+s32 bIT_actor_drop_entry_main(BgItemActionEntry* drop,
+                     BgItemActionEntry* src) {
+    u16* fgItem;
+    s32 res = 0;
+    s32 i;
+
+    for (i = 0; i < 3; i++, drop++) {
+        if (drop->update == NULL) {
+            bcopy(src, drop, sizeof(BgItemActionEntry));
+            drop->displayItem = src->item;
+            drop->mode = 0;
+
+            if (src->flags & 1) {
+                xyz_t_move(&drop->scale, &ZeroVec);
+            } else {
+                drop->scale.x = 1.0f;
+                drop->scale.y = 1.0f;
+                drop->scale.z = 1.0f;
+            }
+
+            drop->angle.x = 0;
+            drop->angle.y = 0;
+            drop->angle.z = 0;
+            drop->unk_4A = 1;
+            xyz_t_move(&drop->displacement, &ZeroVec);
+            drop->targetItem = 0;
+            drop->draw = bIT_actor_drop_draw_nrm;
+
+            if (drop->flags & 2) {
+                xyz_t_move(&drop->position, &src->groundPosition);
+                drop->unk_54 = 0;
+                drop->unk_56 = 12000;
+                drop->unk_50 = 0.5f;
+                drop->opacity = 255;
+                drop->update = func_80910E58_jp;
+                drop->action = bIT_actor_drop_move_plant_destruct;
+                drop->unk_6A = 0;
+            } else {
+                if (drop->item != 0x62) {
+                    fgItem = mFI_GetUnitFG(src->groundPosition);
+
+                    if (fgItem != NULL) {
+                        drop->targetItem = *fgItem;
+
+                        if ((drop->flags & 4) == 0) {
+                            if ((drop->targetItem >= 0x11 &&
+                                 drop->targetItem <= 0x29) ||
+                                drop->targetItem == 0x5D) {
+                                drop->flags |= 8;
+
+                                if (drop->item >= 0x2901 &&
+                                    drop->item <= 0x2909) {
+                                    drop->displayItem = 0x68;
+                                } else if (drop->item == 0x2900) {
+                                    drop->displayItem = 0x800;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                drop->yaw = search_position_angleY(
+                    &drop->position, &drop->groundPosition);
+                drop->opacity = 255;
+                drop->update = func_8091115C_jp;
+                drop->action = func_8090F28C_jp;
+                drop->fadeProgress = 0;
+                drop->totalDistanceY = fabsf(
+                    drop->groundPosition.y - drop->position.y);
+            }
+
+            res = 1;
+            break;
+        }
+    }
+
+    return res;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090F630_jp.s")
 
@@ -557,7 +641,7 @@ void bIT_actor_hole_effect_destruct(BgItemHoleEffect* hole) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910660_jp.s")
 
-extern s32 func_80910BFC_jp(BgItemActionEntry*, u16, xyz_t*, xyz_t*, u16);
+extern s32 bIT_actor_drop_entry(BgItemActionEntry*, u16, xyz_t*, xyz_t*, u16);
 
 #define bIT_actor_player_drop_entry func_80910744_jp
 
@@ -585,7 +669,7 @@ s32 bIT_actor_player_drop_entry(Game_Play* play, u16 item, s32 utX, s32 utZ) {
         } else {
             dropType = 1;
         }
-        if (func_80910BFC_jp(((BgItemClipDropView*)common_data.clip.unk_074)->dropTable, item, &targetPos, &pos, dropType)) {
+        if (bIT_actor_drop_entry(((BgItemClipDropView*)common_data.clip.unk_074)->dropTable, item, &targetPos, &pos, dropType)) {
             if (!((*fg >= 0x11 && *fg < 0x2A) || *fg == 0x5D)) {
                 mFI_SetFG_common(0xFFFF, pos, FALSE);
             }
@@ -597,7 +681,7 @@ s32 bIT_actor_player_drop_entry(Game_Play* play, u16 item, s32 utX, s32 utZ) {
     return result;
 }
 
-extern s32 func_80910BFC_jp(BgItemActionEntry*, u16, xyz_t*, xyz_t*, u16);
+extern s32 bIT_actor_drop_entry(BgItemActionEntry*, u16, xyz_t*, xyz_t*, u16);
 
 #define bIT_drop_entry_v1 func_809108F0_jp
 
@@ -613,7 +697,7 @@ s32 bIT_drop_entry_v1(u16 item, xyz_t* pos, xyz_t* targetPos) {
             dropType = 1;
         }
 
-        if (func_80910BFC_jp(((BgItemClipDropView*)common_data.clip.unk_074)->dropTable, item, pos, targetPos, dropType)) {
+        if (bIT_actor_drop_entry(((BgItemClipDropView*)common_data.clip.unk_074)->dropTable, item, pos, targetPos, dropType)) {
             if (!((*fg >= 0x11 && *fg < 0x2A) || *fg == 0x5D)) {
                 mFI_SetFG_common(0xFFFF, *targetPos, FALSE);
             }
@@ -627,7 +711,57 @@ s32 bIT_drop_entry_v1(u16 item, xyz_t* pos, xyz_t* targetPos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910A24_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910BFC_jp.s")
+extern s32 bIT_actor_drop_entry_main(BgItemActionEntry*, BgItemActionEntry*);
+
+s32 bIT_actor_drop_entry(BgItemActionEntry* table, u16 item,
+                     xyz_t* start, xyz_t* target, u16 flags) {
+    BgItemActionEntry drop;
+    f32 distXZ;
+    s32 itemType;
+
+    drop.item = item;
+    xyz_t_move(&drop.position, start);
+    xyz_t_move(&drop.groundPosition, target);
+
+    drop.flags = flags;
+    drop.unk_78 = 0.25f;
+
+    if (flags & 0x80) {
+        drop.startDelay = 23;
+    } else {
+        drop.startDelay = 0;
+    }
+
+    if (flags & 0x200) {
+        drop.dropTime = 26;
+        drop.accelerationY = 0.15f;
+        drop.unk_6A = 0;
+    } else {
+        drop.dropTime = 14;
+        drop.accelerationY = -1.2f;
+        drop.unk_6A = 0;
+    }
+
+    drop.linkedActor = NULL;
+
+    itemType = drop.item;
+    if ((itemType >= 8 && itemType <= 10) ||
+        (itemType >= 0x2514 && itemType <= 0x251B)) {
+        xyz_t tpos;
+
+        bIT_actor_rand_pos_get_plus(drop.item, &tpos,
+                                    &drop.groundPosition);
+        xyz_t_move(&drop.groundPosition, &tpos);
+    }
+
+    distXZ = search_position_distanceXZ(&drop.groundPosition,
+                                        &drop.position);
+    func_calc_spec_drop_time(distXZ,
+                             drop.groundPosition.y - drop.position.y,
+                             drop.dropTime, drop.accelerationY,
+                             &drop.unk_5C, &drop.unk_60);
+    return bIT_actor_drop_entry_main(table, &drop);
+}
 
 void bIT_actor_drop_move(BgItemActionEntry* entry) {
     s32 i;
