@@ -8,7 +8,29 @@
 #include "m_police_box.h"
 #include "m_player_lib.h"
 
+/* Visible foreground blocks: native signed block coordinates and world position. */
+typedef struct mFIBlockTable {
+    s8 blockX;
+    s8 blockZ;
+    f32 posX;
+    f32 posZ;
+    u16* items;
+} mFIBlockTable;
+
+typedef struct mFIItemTable {
+    s32 count;
+    mFIBlockTable blocks[4];
+} mFIItemTable;
+
+
 /* Shared source names; preserve the original N64 linker symbols. */
+#define mFI_InitItemTable func_8008AC74_jp
+#define mFI_GetOldItemTableIdx func_8008ACBC_jp
+#define mFI_GetItemTable func_8008B1A0_jp
+#define mFI_GetItemTable_NoReset func_8008AE70_jp
+#define mFI_SetBlockTable func_8008ADCC_jp
+#define mFI_MakeOldItemTableIdxTable func_8008ACD8_jp
+#define mFI_SetOldItemTableIdx func_8008ACA0_jp
 #define mFI_UtNum2BaseHeight func_8008907C_jp
 #define mFI_BkNum2BaseHeight func_80089114_jp
 #define mFI_GetItemNumInBlock func_8008B774_jp
@@ -916,23 +938,141 @@ s32 mFI_SetFG2(u16 item, xyz_t wpos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008AB14_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008AC74_jp.s")
-
-void func_8008ACA0_jp(s32 slot, void* data) {
-    g_fdinfo->slotData[slot] = data;
+void mFI_InitItemTable(mFIItemTable* table) {
+    mFIBlockTable* block = table->blocks;
+    s32 i;
+    table->count = 0;
+    /* The original loop repeatedly initializes only the first block. */
+    for (i = 0; i < 4; i++) {
+        block->blockX = -1;
+        block->blockZ = -1;
+        block->posX = 0.0f;
+        block->posZ = 0.0f;
+        block->items = NULL;
+    }
 }
 
-void* func_8008ACBC_jp(s32 slot) {
-    return g_fdinfo->slotData[slot];
+void mFI_SetOldItemTableIdx(s32 slot, s32 index) {
+    g_fdinfo->oldItemTableIndex[slot] = index;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008ACD8_jp.s")
+s32 mFI_GetOldItemTableIdx(s32 slot) {
+    return g_fdinfo->oldItemTableIndex[slot];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008ADCC_jp.s")
+void mFI_MakeOldItemTableIdxTable(mFIBlockTable* blocks, s32 count, s32* blockX, s32* blockZ, s32 num) {
+    s32 i;
+    s32 missing = -1;
+    s32 j;
+    for (i = 0; i < count; i++) {
+        if ((s32)blocks->blockX != missing && (s32)blocks->blockZ != missing) {
+            s32* bx = blockX;
+            s32* bz = blockZ;
+            for (j = 0; j < num; j++) {
+                if (*bx == blocks->blockX && *bz == blocks->blockZ) {
+                    mFI_SetOldItemTableIdx(i, j);
+                    break;
+                }
+                bx++;
+                bz++;
+            }
+            if (j == num) {
+                mFI_SetOldItemTableIdx(i, missing);
+            }
+        }
+        blocks++;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008AE70_jp.s")
+void mFI_SetBlockTable(mFIBlockTable* block, s32 bx, s32 bz) {
+    f32 x = 0.0f;
+    f32 z = 0.0f;
+    s32 num = mFI_GetBlockNum(bx, bz);
+    block->items = g_fdinfo->blockInfo[num].fgInfo.itemsPtr;
+    block->blockX = bx;
+    block->blockZ = bz;
+    mFI_BkNum2WposXZ(&x, &z, bx, bz);
+    block->posX = x;
+    block->posZ = z;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B1A0_jp.s")
+s32 mFI_GetItemTable_NoReset(mFIItemTable* table, xyz_t wpos) {
+    extern s32 D_801068C0_jp[3];
+    extern s32 D_801068CC_jp[3];
+    FieldLoadedBlock* bg = func_80088CBC_jp();
+    s32 bx;
+    s32 bz;
+    s32 t_no;
+    u8 count = 0;
+    u8 used = 0;
+    u8 clear = 0;
+    s32 oldX[4];
+    s32 oldZ[4];
+    s32 i;
+    s32 j;
+
+    if (mFI_Wpos2BlockNum(&bx, &bz, wpos) == FALSE) {
+        return FALSE;
+    }
+
+    for (i = 0; i < 4; i++) {
+        oldX[i] = table->blocks[i].blockX;
+        oldZ[i] = table->blocks[i].blockZ;
+    }
+
+    for (i = 0; i < 4; i++) {
+        if (func_80088E34_jp(i) == TRUE && bg->blockZ == bz) {
+            for (j = 0; j < 3; j++) {
+                s32 nearX = bx + D_801068CC_jp[j];
+                t_no = D_801068C0_jp[j];
+                if (bg->blockX == nearX) {
+                    mFI_SetBlockTable(&table->blocks[t_no], nearX, bz);
+                    count++;
+                    used |= 1 << i;
+                    if ((((u8)common_data.unk_107B4 >> i) & 1) != 0) {
+                        clear |= 1 << t_no;
+                    }
+                    break;
+                }
+            }
+        }
+        if (count >= 2) {
+            break;
+        }
+        bg++;
+    }
+
+    bg = func_80088CBC_jp();
+    for (i = 0; i < 4; i++) {
+        if (((used >> i) & 1) == 0 && func_80088E34_jp(i) == TRUE &&
+            bg->blockX != 0xFF && bg->blockZ != 0xFF) {
+            mFI_SetBlockTable(&table->blocks[count], bg->blockX, bg->blockZ);
+            if ((((u8)common_data.unk_107B4 >> i) & 1) != 0) {
+                clear |= 1 << count;
+            }
+            count++;
+        }
+        if (count >= 4) {
+            break;
+        }
+        bg++;
+    }
+
+    common_data.unk_107B4 = clear;
+    for (i = count; i < 4; i++) {
+        table->blocks[i].blockX = -1;
+        table->blocks[i].blockZ = -1;
+    }
+    mFI_MakeOldItemTableIdxTable(table->blocks, count, oldX, oldZ, table->count);
+    table->count = count;
+    return TRUE;
+}
+
+s32 mFI_GetItemTable(mFIItemTable* table, xyz_t wpos) {
+    g_fdinfo->foregroundDirty = FALSE;
+    g_fdinfo->blockLoadDirty = FALSE;
+    return mFI_GetItemTable_NoReset(table, wpos);
+}
 
 s32 func_8008B200_jp(void) {
     if (mFI_CheckFieldData()) {
