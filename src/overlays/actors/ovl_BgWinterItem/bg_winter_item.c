@@ -144,7 +144,42 @@ void bIT_clip_dt(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F75F4_jp.s")
+extern f32 D_80900780_jp[18];
+extern s32 func_800721E4_jp(xyz_t);
+
+/* The first two native spatial lookups do not consume the Y coordinate. */
+
+#define mFI_search_unit_around_high func_808F75F4_jp
+
+s32 mFI_search_unit_around_high(xyz_t* pos, u16 item, xyz_t* curPos) {
+    xyz_t checkPos;
+    u16* fg;
+    f32* offsets = D_80900780_jp;
+    s32 i = 9;
+    s32 result = FALSE;
+
+    while (i != 0) {
+        i--;
+
+        checkPos.x = offsets[i * 2] + pos->x;
+        checkPos.z = offsets[i * 2 + 1] + pos->z;
+
+        fg = mFI_GetUnitFG(checkPos);
+        checkPos.y =
+            mCoBG_GetBgY_OnlyCenter_FromWpos2(checkPos, 0.0f);
+
+        if (fg != NULL && *fg == item &&
+            checkPos.y <= curPos->y + 40.0f &&
+            checkPos.y >= curPos->y - 40.0f &&
+            func_800721E4_jp(checkPos)) {
+            xyz_t_move(pos, &checkPos);
+            result = TRUE;
+            break;
+        }
+    }
+
+    return result;
+}
 
 s32 bIT_actor_fade_entry(u16 item, xyz_t* pos) {
     BgItemTimedEffect* fade = ((BgItemCommonData*)common_data.clip.unk_074->itemData)->fade;
