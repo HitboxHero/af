@@ -403,7 +403,19 @@ s32 bIT_common_moneytree_check(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903E7C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903F5C_jp.s")
+#define func_calc_spec_drop_time func_80903F5C_jp
+
+void func_calc_spec_drop_time(f32 distance_xz, f32 distance_y, s16 drop_time, f32 acceleration_y,
+                              f32* velocity_xz, f32* velocity_y) {
+    if (distance_xz != 0.0f) {
+        f32 time = (f32)drop_time;
+        *velocity_xz = distance_xz / time;
+        *velocity_y = (distance_y - (time * acceleration_y + acceleration_y) * (time * 0.5f)) / time;
+    } else {
+        *velocity_xz = 0.0f;
+        *velocity_y = 0.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903FE0_jp.s")
 
@@ -619,7 +631,18 @@ void bit_cmn_single_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemSin
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80906B48_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80906C30_jp.s")
+#define bit_cmn_single_draw func_80906C30_jp
+
+void bit_cmn_single_draw(Game_Play* play, u16 item, xyz_t* pos, f32 scaleValue, s32 before, s32 after, s32 color) {
+    void* info;
+    xyz_t scale;
+
+    scale.x = scaleValue;
+    scale.y = scaleValue;
+    scale.z = scaleValue;
+    info = &((BgItemCommonData*)common_data.clip.unk_074->itemData)->commonInfo;
+    func_80906F9C_jp(play, info, item, pos, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80906CB8_jp.s")
 
@@ -940,7 +963,13 @@ void bg_item_common_draw_item_body(struct GraphicsContext* graph, Gfx** gfx, BgI
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_809093BC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_8090955C_jp.s")
+void bIT_actor_pit_draw_nrm(Game_Play* play, void* info, BgItemGroundEffect* pit, s32 before, s32 after, s32 color) {
+    xyz_t scale;
+    scale.x = pit->scale * 0.01f;
+    scale.y = pit->scale * 0.01f;
+    scale.z = pit->scale * 0.01f;
+    func_80906F9C_jp(play, info, pit->item, &pit->position, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
+}
 
 void bIT_actor_pit_draw(Game_Play* play, void* info, BgItemGroundEffect* pit) {
     s32 i;

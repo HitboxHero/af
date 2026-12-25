@@ -403,7 +403,19 @@ s32 bIT_common_moneytree_check(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090F28C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090F36C_jp.s")
+#define func_calc_spec_drop_time func_8090F36C_jp
+
+void func_calc_spec_drop_time(f32 distance_xz, f32 distance_y, s16 drop_time, f32 acceleration_y,
+                              f32* velocity_xz, f32* velocity_y) {
+    if (distance_xz != 0.0f) {
+        f32 time = (f32)drop_time;
+        *velocity_xz = distance_xz / time;
+        *velocity_y = (distance_y - (time * acceleration_y + acceleration_y) * (time * 0.5f)) / time;
+    } else {
+        *velocity_xz = 0.0f;
+        *velocity_y = 0.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_8090F3F0_jp.s")
 
@@ -619,7 +631,18 @@ void bit_cmn_single_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemSin
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80911F58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80912040_jp.s")
+#define bit_cmn_single_draw func_80912040_jp
+
+void bit_cmn_single_draw(Game_Play* play, u16 item, xyz_t* pos, f32 scaleValue, s32 before, s32 after, s32 color) {
+    void* info;
+    xyz_t scale;
+
+    scale.x = scaleValue;
+    scale.y = scaleValue;
+    scale.z = scaleValue;
+    info = &((BgItemCommonData*)common_data.clip.unk_074->itemData)->commonInfo;
+    func_809123AC_jp(play, info, item, pos, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_809120C8_jp.s")
 

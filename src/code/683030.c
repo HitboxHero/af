@@ -616,7 +616,14 @@ void func_80062054_jp(Game_Play* play, f32* distance, s_xyz* dir) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062388_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062410_jp.s")
+#define Camera2_MoveDistancePosAndSpeedVParam func_80062410_jp
+
+s32 Camera2_MoveDistancePosAndSpeedVParam(Game_Play* play, f32 goal) {
+    f32 current = CAMERA(play)->focusDistance;
+    CAMERA(play)->focusDistance += (goal - current) * 0.2f;
+    CAMERA(play)->focusDistanceVelocity = CAMERA(play)->focusDistance - current;
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006244C_jp.s")
 
@@ -683,7 +690,17 @@ s32 func_800628F0_jp(Game_Play* play, const xyz_t* center, f32 goal_delta, f32 a
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006295C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062B24_jp.s")
+#define Camera2_SetPos_Demo func_80062B24_jp
+
+void Camera2_SetPos_Demo(Game_Play* play) {
+    extern void func_8006295C_jp(Game_Play*, xyz_t*, f32*, s_xyz*);
+    xyz_t center;
+    f32 distance;
+    s_xyz direction;
+    func_8006295C_jp(play, &center, &distance, &direction);
+    func_80060918_jp(play, &center, distance, &direction, FALSE);
+    func_8005F9B4_jp(play);
+}
 
 /* GameCube Camera2_main_Demo */
 void func_80062B74_jp(Game_Play* play) {
@@ -936,7 +953,11 @@ void func_80063D38_jp(Game_Play* play) {
     func_80064F84_jp(play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_listen_front_low_talk.s")
+s32 Camera2_request_main_listen_front_low_talk(Game_Play* play, Actor* speaker, Actor* listener, s32 priority) {
+    extern s32 func_80063E14_jp(Game_Play*, Actor*, Actor*, f32, s32, s16, s16, f32);
+    s16 angle = sin_s(listener->world.rot.y) < 0.0f ? 0x7838 : -0x7838;
+    return func_80063E14_jp(play, speaker, listener, 1.0f, priority, 1000, angle, 0.0f);
+}
 
 /* GameCube Camera2_request_main_cust_talk */
 s32 func_80063E14_jp(Game_Play* play, Actor* speaker, Actor* listener, f32 centerRatio,

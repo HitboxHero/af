@@ -2,6 +2,7 @@
 #define BG_ITEM_COMMON_H
 
 #include "m_actor.h"
+#include "libc/stddef.h"
 
 typedef struct BgItemTimedEffect {
     /* 0x00 */ xyz_t position;
@@ -118,11 +119,21 @@ typedef struct BgItemDrawTableView {
     s16 drawFlag;
 } BgItemDrawTableView;
 
+/* Original N64 common-info prefix. Table roles are corroborated by the
+ * seasonal actor initializers and the corresponding GameCube source. */
+typedef struct BgItemCommonInfo {
+    /* 0x00 */ void* drawPartTable;
+    /* 0x04 */ void* typeDataTable;
+    /* 0x08 */ f32* posTable;
+    /* 0x0C */ u8 unk_0C[0x20];
+} BgItemCommonInfo;
+typedef char BgItemCommonInfoSizeCheck[(sizeof(BgItemCommonInfo) == 0x2C) ? 1 : -1];
+
 typedef struct BgItemCommonData {
     BgItemDrawTableView drawTable[4];
     /* 0x12150 */ u8 blockInfo[0x404];
     /* 0x12554 */ u8 itemTable[0x44];
-    u8 commonInfo[0x2C];
+    BgItemCommonInfo commonInfo;
     BgItemGroundEffect pit[13];
     BgItemActionEntry drop[3];
     BgItemHoleEffect hole[1];
@@ -133,6 +144,10 @@ typedef struct BgItemCommonData {
     Actor* actor;
     u16 flags;
 } BgItemCommonData; // known native prefix through flags at 0x12B10
+
+typedef char BgItemCommonInfoOffsetCheck[(offsetof(BgItemCommonData, commonInfo) == 0x12598) ? 1 : -1];
+typedef char BgItemCommonTalkOffsetCheck[(offsetof(BgItemCommonData, talkDisplayLimitCheck) == 0x12B08) ? 1 : -1];
+typedef char BgItemCommonFlagsOffsetCheck[(offsetof(BgItemCommonData, flags) == 0x12B10) ? 1 : -1];
 
 typedef struct BgItemTreeCutInfo {
     u16 tree;

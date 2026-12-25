@@ -403,7 +403,19 @@ s32 bIT_common_moneytree_check(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EDF2C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EE00C_jp.s")
+#define func_calc_spec_drop_time func_808EE00C_jp
+
+void func_calc_spec_drop_time(f32 distance_xz, f32 distance_y, s16 drop_time, f32 acceleration_y,
+                              f32* velocity_xz, f32* velocity_y) {
+    if (distance_xz != 0.0f) {
+        f32 time = (f32)drop_time;
+        *velocity_xz = distance_xz / time;
+        *velocity_y = (distance_y - (time * acceleration_y + acceleration_y) * (time * 0.5f)) / time;
+    } else {
+        *velocity_xz = 0.0f;
+        *velocity_y = 0.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EE090_jp.s")
 
@@ -619,7 +631,18 @@ void bit_cmn_single_draw_loop_type1(GraphicsContext* graph, Gfx** gfx, BgItemSin
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F0BF8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F0CE0_jp.s")
+#define bit_cmn_single_draw func_808F0CE0_jp
+
+void bit_cmn_single_draw(Game_Play* play, u16 item, xyz_t* pos, f32 scaleValue, s32 before, s32 after, s32 color) {
+    void* info;
+    xyz_t scale;
+
+    scale.x = scaleValue;
+    scale.y = scaleValue;
+    scale.z = scaleValue;
+    info = &((BgItemCommonData*)common_data.clip.unk_074->itemData)->commonInfo;
+    func_808F104C_jp(play, info, item, pos, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F0D68_jp.s")
 
@@ -940,7 +963,13 @@ void bg_item_common_draw_item_body(struct GraphicsContext* graph, Gfx** gfx, BgI
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F346C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F360C_jp.s")
+void bIT_actor_pit_draw_nrm(Game_Play* play, void* info, BgItemGroundEffect* pit, s32 before, s32 after, s32 color) {
+    xyz_t scale;
+    scale.x = pit->scale * 0.01f;
+    scale.y = pit->scale * 0.01f;
+    scale.z = pit->scale * 0.01f;
+    func_808F104C_jp(play, info, pit->item, &pit->position, D_8010F4AC_jp, (f32*)&scale, 255, before, after, color);
+}
 
 void bIT_actor_pit_draw(Game_Play* play, void* info, BgItemGroundEffect* pit) {
     s32 i;
@@ -972,7 +1001,21 @@ s32 bg_item_talking_display_limit_check(s32 kind) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/bCI_actor_move.s")
+void bCI_actor_move(Actor* actor, Game_Play* play) {
+    extern u8 D_808F5A30_jp[];
+    extern f32 D_808F3CE4_jp[];
+    BgCherryItem* self = (BgCherryItem*)actor;
+    BgItemCommonData* common = (BgItemCommonData*)self->unk_00174;
+    BgItemCommonInfo* info = &common->commonInfo;
+    info->typeDataTable = D_808F5A30_jp;
+    info->posTable = D_808F3CE4_jp;
+    common->flags = 0;
+    if (Camera2_CheckCullingMode() != FALSE) {
+        common->flags |= 1;
+    }
+    common->talkDisplayLimitCheck = bg_item_talking_display_limit_check;
+    bg_item_common_move(play, actor, common);
+}
 
 void bCI_actor_draw(Actor* thisx, Game_Play* game_play) {
     extern void func_808F3724_jp(Game_Play* game_play, void* data, void* table);
