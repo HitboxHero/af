@@ -56,7 +56,7 @@ void Kamakura_Indoor_Actor_ct(Actor* thisx, Game_Play* game_play UNUSED) {
 
 void Kamakura_Indoor_Actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
     Kamakura_Indoor* this = (Kamakura_Indoor*)thisx;
-    mCoBG_CrossOffMoveBg(this->mochiCollisionId, thisx);
+    mCoBG_CrossOffMoveBg(this->mochiCollisionId);
 }
 // clang-format on
 

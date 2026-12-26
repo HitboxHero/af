@@ -44,7 +44,7 @@ void Mbg_Actor_ct(Actor* thisx, Game_Play* game_play UNUSED) {
 
 void Mbg_Actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
     Mbg* this = (Mbg*)thisx;
-    mCoBG_CrossOffMoveBg(this->unk_19C, thisx);
+    mCoBG_CrossOffMoveBg(this->unk_19C);
 }
 
 void Mbg_Actor_draw(Actor* thisx, Game_Play* game_play) {

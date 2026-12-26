@@ -9,6 +9,7 @@ void Shop_Umbrella_Actor_move(Actor* thisx, Game_Play* game_play);
 void Shop_Umbrella_Actor_draw(Actor* thisx, Game_Play* game_play);
 
 #include "m_common_data.h"
+#include "m_collision_bg.h"
 #include "m_field_info.h"
 #include "m_malloc.h"
 #include "m_std_dma.h"
@@ -125,7 +126,22 @@ void Shop_Umbrella_Actor_ct(Actor* thisx, Game_Play* play) {
     func_80A79BD0_jp(thisx, TRUE);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/Shop_Umbrella_Actor_dt.s")
+void Shop_Umbrella_Actor_dt(Actor* thisx, Game_Play* play) {
+    Shop_Umbrella* shop = (Shop_Umbrella*)thisx;
+    s32 count = shop->count;
+    UmbrellaEntry* entries = shop->entries;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        mCoBG_CrossOffMoveBg(entries[i].moveBg);
+    }
+
+    if (shop->entries != NULL) {
+        zelda_free(shop->entries);
+    }
+
+    func_80A79BD0_jp(thisx, FALSE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/Shop_Umbrella_Actor_draw.s")
 
@@ -134,7 +150,15 @@ void func_80A79F5C_jp(UmbrellaEntry* entry) {
     entry->scale = 0.01f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79F70_jp.s")
+/* GameCube aShopUmbrella_ProcDelete */
+void func_80A79F70_jp(UmbrellaEntry* entry) {
+    entry->scale -= 0.001f;
+
+    if (entry->scale <= 0.0f) {
+        entry->state = 2;
+        mCoBG_CrossOffMoveBg(entry->moveBg);
+    }
+}
 
 // Removed display state: hide the umbrella.
 void func_80A79FC8_jp(UmbrellaEntry* entry) {

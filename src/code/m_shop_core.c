@@ -19,6 +19,9 @@ typedef char ShopExchangeTime_offset[(offsetof(ShopNativeData, shopExchangeTime)
 typedef char ShopRenewalTime_offset[(offsetof(ShopNativeData, shopRenewalTime) == 0xED80) ? 1 : -1];
 typedef char ShopVisitorFlag_offset[(offsetof(ShopNativeData, shopVisitorFlag) == 0xED88) ? 1 : -1];
 
+s32 func_800C0CF0_jp(void);
+s32 func_800C0D48_jp(void);
+void func_800C0DA0_jp(void);
 void func_800C0BA0_jp(Game*);
 void func_800C0CB4_jp(Game*);
 void func_800C1C70_jp(void);
@@ -65,11 +68,57 @@ void func_800C0CB4_jp(Game* game) {
     mSP_SelectRandomItem_New(game, SHOP_NATIVE.lotteryItems, 3, NULL, 0, 0, 5);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0CF0_jp.s")
+/* GameCube mSP_CheckExchangeDay2 */
+s32 func_800C0CF0_jp(void) {
+    ShopNativeData* shop = &SHOP_NATIVE;
+    lbRTC_time_c snapshot;
+    s32 equal;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0D48_jp.s")
+    snapshot = common_data.time.rtcTime;
+    equal = lbRTC_IsEqualTime(
+        &snapshot,
+        &shop->shopExchangeTime,
+        lbRTC_CHECK_YEARS |
+        lbRTC_CHECK_MONTHS |
+        lbRTC_CHECK_DAYS
+    );
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0DA0_jp.s")
+    if (equal == 0) {
+        return TRUE;
+    } else {
+        return FALSE;
+    }
+}
+
+/* GameCube mSP_CheckExchangeMonth */
+s32 func_800C0D48_jp(void) {
+    ShopNativeData* shop = &SHOP_NATIVE;
+    lbRTC_time_c snapshot;
+    s32 equal;
+
+    snapshot = common_data.time.rtcTime;
+    equal = lbRTC_IsEqualTime(
+        &snapshot,
+        &shop->shopExchangeTime,
+        lbRTC_CHECK_YEARS |
+        lbRTC_CHECK_MONTHS
+    );
+
+    if (equal == 0) {
+        return TRUE;
+    } else {
+        return FALSE;
+    }
+}
+
+/* GameCube mSP_NewExchangeDay */
+void func_800C0DA0_jp(void) {
+    ShopNativeData* shop = &SHOP_NATIVE;
+    lbRTC_time_c snapshot;
+
+    snapshot = common_data.time.rtcTime;
+    shop->shopExchangeTime = snapshot;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0DEC_jp.s")
 

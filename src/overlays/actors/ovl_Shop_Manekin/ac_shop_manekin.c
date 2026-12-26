@@ -9,12 +9,14 @@ void Shop_Manekin_Actor_move(Actor* thisx, Game_Play* game_play);
 void Shop_Manekin_Actor_draw(Actor* thisx, Game_Play* game_play);
 
 #include "m_common_data.h"
+#include "m_collision_bg.h"
 #include "m_field_info.h"
 #include "m_malloc.h"
 #include "m_std_dma.h"
 #include "m_player_lib.h"
 #include "m_rcp.h"
 
+extern u8 D_6000000[], D_6000E00[], D_13EB000[];
 extern void func_809597B4_jp(Actor*);
 extern void func_80959434_jp(Actor*, Game_Play*);
 extern void func_80959A80_jp(Actor*);
@@ -84,7 +86,39 @@ void func_80959A04_jp(Actor* thisx) {
     shop->blockZ = z / 16;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_80959A80_jp.s")
+void func_80959A80_jp(Actor* thisx) {
+    Shop_Manekin* shop = (Shop_Manekin*)thisx;
+    ManekinEntry* entries = shop->entries;
+    void* bank = shop->bank;
+    s32 count = shop->count;
+    s32 i;
+
+    if (bank != NULL) {
+        DmaMgr_RequestSyncDebug(
+            bank,
+            (RomOffset)D_13EB000,
+            (RomOffset)D_6000E00 - (RomOffset)D_6000000,
+            "../ac_shop_manekin.c",
+            0x18B
+        );
+    }
+
+    if (entries != NULL) {
+        for (i = 0; i < count; i++) {
+            u16 item = entries[i].item;
+
+            mPlib_Load_PlayerTexAndPallet(
+                entries[i].tex,
+                entries[i].pal,
+                item - 0x2400
+            );
+        }
+    }
+
+    mPlib_Load_PlayerTexAndPallet(
+        shop->nakedTex, shop->nakedPal, 0xFF
+    );
+}
 
 // Register or release the mannequin display and clothing callbacks.
 void func_80959B64_jp(Actor* thisx, s32 clear) {
@@ -112,14 +146,67 @@ void Shop_Manekin_Actor_ct(Actor* thisx, Game_Play* play) {
     func_80959B64_jp(thisx, FALSE);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/Shop_Manekin_Actor_dt.s")
+void Shop_Manekin_Actor_dt(Actor* thisx, Game_Play* play) {
+    Shop_Manekin* shop = (Shop_Manekin*)thisx;
+    s32 count = shop->count;
+    ManekinEntry* entries = shop->entries;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        mCoBG_CrossOffMoveBg(entries[i].moveBg);
+    }
+
+    if (shop->entries != NULL) {
+        zelda_free(shop->entries);
+    }
+
+    func_80959B64_jp(thisx, TRUE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/Shop_Manekin_Actor_draw.s")
 
 void Shop_Manekin_Actor_move(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_80959F34_jp.s")
+void func_80959F34_jp(void) {
+    Clip_unk_060* clip = common_data.clip.unk_060;
+
+    if (clip != NULL) {
+        Shop_Manekin* shop = (Shop_Manekin*)clip->actor;
+
+        if (shop != NULL) {
+            s32 count = shop->count;
+            ManekinEntry* entries = shop->entries;
+            void* bank = shop->bank;
+            s32 i;
+
+            if (bank != NULL) {
+                DmaMgr_RequestSyncDebug(
+                    bank,
+                    (RomOffset)D_13EB000,
+                    (RomOffset)D_6000E00 -
+                        (RomOffset)D_6000000,
+                    "../ac_shop_manekin.c",
+                    0x295
+                );
+            }
+
+            for (i = 0; i < count; i++) {
+                u16 item = entries[i].item;
+
+                mPlib_Load_PlayerTexAndPallet(
+                    entries[i].tex,
+                    entries[i].pal,
+                    item - 0x2400
+                );
+            }
+
+            mPlib_Load_PlayerTexAndPallet(
+                shop->nakedTex, shop->nakedPal, 0xFF
+            );
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_8095A024_jp.s")
 
