@@ -9,6 +9,11 @@
 #include "overlays/submenu/hand_ovl/m_hand_ovl.h"
 #include "overlays/submenu/tag_ovl/m_tag_ovl.h"
 
+#include "m_rcp.h"
+#define mIV_pl_shadow_draw func_8087EE2C_jp
+extern Gfx D_4005540[];
+
+
 extern u16 tol_hata_e_pal[];
 extern Gfx D_6003420[];
 
@@ -108,7 +113,33 @@ s32 func_8087E480_jp(Game_Play* play, SkeletonInfoR* skeleton, s32 joint, Gfx** 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087ECB0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087EE2C_jp.s")
+void mIV_pl_shadow_draw(Game_Play* play, Actor* actor) {
+    if (actor != NULL) {
+        GraphicsContext* gfxCtx = play->state.gfxCtx;
+
+        Matrix_scale(actor->shape.shadowSizeX * 0.001f,
+                     1.0f,
+                     actor->shape.shadowSizeZ * 0.001f,
+                     0);
+
+        OPEN_DISPS(gfxCtx);
+        gSPSegment(POLY_OPA_DISP++, 4,
+                   play->objectExchangeBank.status[0].segment);
+
+        _texture_z_light_fog_prim(gfxCtx);
+
+        gSPMatrix(POLY_OPA_DISP++,
+                  _Matrix_to_Mtx_new(gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD |
+                  G_MTX_MODELVIEW);
+
+        gDPSetPrimColor(POLY_OPA_DISP++,
+                        0, 255, 10, 0, 40, 150);
+
+        gSPDisplayList(POLY_OPA_DISP++, D_4005540);
+        CLOSE_DISPS(gfxCtx);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087EF28_jp.s")
 

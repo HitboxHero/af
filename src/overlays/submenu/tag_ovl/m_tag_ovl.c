@@ -52,6 +52,22 @@ typedef struct TagSelectData {
 
 extern TagTableData D_80878A00_jp[];
 typedef struct_8085E9B0_unk_10088 Menu;
+
+#include "6B3DC0.h"
+#include "color.h"
+#include "libc/math.h"
+#define mTG_set_select func_80877EC4_jp
+#define mTG_set_character_item func_808782A4_jp
+#define mTG_set_character_q_item func_808783F0_jp
+#define mTG_set_dl func_80878508_jp
+extern Color_RGBA8 D_808793EC_jp[];
+extern Color_RGBA8 D_808793F8_jp[];
+extern Color_RGBA8 D_808794D8_jp;
+extern Color_RGBA8 D_808794DC_jp;
+extern void func_808772C8_jp(GraphicsContext*, Menu*, TagInfo*, f32, f32, s32, s32);
+extern void func_80877B0C_jp(Game_Play*, TagInfo*, f32, f32, f32, f32, f32);
+extern void func_80877FF4_jp(Submenu*, Menu*, Game_Play*, GraphicsContext*, TagInfo*, f32, f32);
+
 extern f32 D_FLT_80879250_jp[][2];
 s32 func_80875610_jp(Submenu*, u16, s32);
 void func_808718E0_jp(Submenu*, Mail_c*, u16*, s32, s32, s32);
@@ -1013,15 +1029,140 @@ s32 func_80877290_jp(struct_8085E9B0_unk_10088* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80877B0C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80877EC4_jp.s")
+void mTG_set_select(Game* game, Menu* menu,
+                      TagInfo* tag, char** words,
+                      s32 count, f32 x, f32 y,
+                      f32 scale, f32 lineHeight) {
+    s32 colorIndex = func_80877290_jp(menu);
+    s32 i;
+    Color_RGBA8* color;
+
+    for (i = 0; i < count; i++, words++) {
+        if (i == tag->row) {
+            color = &D_808793EC_jp[colorIndex];
+        } else {
+            color = &D_808793F8_jp[colorIndex];
+        }
+
+        func_80090E98_jp(
+            game,
+            (u8*)*words,
+            8,
+            x, y,
+            color->r, color->g, color->b,
+            255,
+            0, 0,
+            scale, scale,
+            0);
+
+        y += lineHeight;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80877FF4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808782A4_jp.s")
+void mTG_set_character_item(Submenu* submenu,
+                      Game_Play* play,
+                      GraphicsContext* gfxCtx,
+                      TagInfo* tag,
+                      f32 baseX, f32 baseY) {
+    f32 scale = tag->scale;
+    f32 x;
+    f32 y;
+    Color_RGBA8* color;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808783F0_jp.s")
+    if (fabsf(scale) < 0.008f) {
+        return;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80878508_jp.s")
+    if (tag->table == 15) {
+        color = &D_808794DC_jp;
+    } else {
+        color = &D_808794D8_jp;
+    }
+
+    x = 160.0f + (tag->basePos[0] + baseX + scale * (tag->bodyOffset[0] + tag->textOffset[0]));
+
+    y = 120.0f - (tag->basePos[1] + baseY + scale * (tag->bodyOffset[1] + tag->textOffset[1]));
+
+    submenu->unk_2C->setCharMatrix(gfxCtx);
+
+    func_80090E98_jp(
+        &play->state,
+        tag->str0, 10,
+        x, y,
+        color->r, color->g, color->b,
+        255, 0, 0,
+        scale, scale, 0);
+}
+
+void mTG_set_character_q_item(Submenu* submenu,
+                      Game_Play* play,
+                      GraphicsContext* gfxCtx,
+                      TagInfo* tag,
+                      f32 baseX, f32 baseY) {
+    f32 scale = tag->scale;
+    f32 x;
+    f32 y;
+
+    if (fabsf(scale) < 0.008f) {
+        return;
+    }
+
+    x = 160.0f + (tag->basePos[0] + baseX + scale * (tag->bodyOffset[0] + tag->textOffset[0]));
+
+    y = 120.0f - (tag->basePos[1] + baseY + scale * (tag->bodyOffset[1] + tag->textOffset[1]));
+
+    submenu->unk_2C->setCharMatrix(gfxCtx);
+
+    scale *= 0.75f;
+
+    func_80877B0C_jp(
+        play,
+        tag,
+        x, y,
+        scale,
+        12.0f * scale,
+        16.0f * scale);
+}
+
+void mTG_set_dl(Submenu* submenu,
+                      Menu* menu,
+                      GraphicsContext* gfxCtx,
+                      Game_Play* play,
+                      TagInfo* tag,
+                      f32 x, f32 y,
+                      s32 index) {
+    if (tag->type == 0) {
+        if (tag->arrowDir != 0) {
+            if (tag->str2Type != 0) {
+                func_808772C8_jp(
+                    gfxCtx, menu, tag,
+                    x, y, 1, 0);
+
+                func_808783F0_jp(
+                    submenu, play, gfxCtx,
+                    tag, x, y);
+            } else {
+                func_808772C8_jp(
+                    gfxCtx, menu, tag,
+                    x, y, 0, 0);
+
+                func_808782A4_jp(
+                    submenu, play, gfxCtx,
+                    tag, x, y);
+            }
+        }
+    } else {
+        func_808772C8_jp(
+            gfxCtx, menu, tag,
+            x, y, 2, index);
+
+        func_80877FF4_jp(
+            submenu, menu, play, gfxCtx,
+            tag, x, y);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80878648_jp.s")
 
