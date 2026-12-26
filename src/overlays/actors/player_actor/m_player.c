@@ -40,6 +40,37 @@ extern void func_808D37C0_jp(Actor*, Game*, s32, s32, s32*);
 extern void func_808D391C_jp(Actor*, Game*, s32);
 extern s32 func_808D2458_jp(Game*, const xyz_t*, u16, s32);
 extern s32 func_808D71F8_jp(Game*, s32, const void*, Actor*, s32);
+typedef struct Player_MainGiveWait {
+    Actor* talkActor;
+    s32 turnFlag;
+    s32 prevMainIndex;
+    s32 surfaceFlag;
+} Player_MainGiveWait;
+
+typedef struct Player_MainStungBee {
+    f32 timer;
+} Player_MainStungBee;
+
+typedef struct Player_MainShock {
+    f32 unk_00;
+    s16 targetAngle;
+} Player_MainShock;
+
+typedef void (*PlayerMainProc)(Actor*, Game*);
+
+typedef char Player_GiveWaitSurfaceCheck[(offsetof(Player_MainGiveWait, surfaceFlag) == 0xC) ? 1 : -1];
+
+typedef char Player_ShockAngleCheck[(offsetof(Player_MainShock, targetAngle) == 4) ? 1 : -1];
+
+extern s_xyz D_8010F4AC_jp;
+extern void func_808D14A8_jp(Actor*, Game*);
+extern s32 func_808D7ADC_jp(Actor*, Game*, f32*);
+extern PlayerMainProc D_808DFBF8_jp[];
+extern PlayerMainProc D_808DFF40_jp[];
+extern s8 D_808E00E4_jp[];
+extern PlayerMainProc D_808E0150_jp[];
+extern s32 func_808DDA18_jp(Actor*, Game*);
+
 typedef void (*PlayerSubmenuProc)(Actor*, Game*);
 extern PlayerSubmenuProc D_808DFA54_jp[];
 
@@ -3571,6 +3602,13 @@ typedef char PlayerSnowballCrash_offset[(offsetof(PlayerSnowballView, crashSnowb
 #define Player_actor_request_proc_index_fromWade_snowball func_808C43C4_jp
 #define Player_actor_main_Wade_snowball func_808C4458_jp
 #define Player_actor_setup_main_Push_snowball func_808DC648_jp
+#define Player_actor_settle_main_Standup_bed func_808C779C_jp
+#define Player_actor_Set_FeelEffect_common func_808D373C_jp
+#define Player_actor_settle_main_Give_wait func_808D4CAC_jp
+#define Player_actor_settle_main_Release_creature func_808D7460_jp
+#define Player_actor_add_calc_head_angle func_808D750C_jp
+#define Player_actor_main_Wash_car func_808D7CE8_jp
+#define Player_actor_settle_main func_808DD9B4_jp
 /* Original overlapping requested-action fields at 0xD58. */
 typedef struct PlayerRequestView {
     Actor actor;
@@ -6345,7 +6383,19 @@ void Player_actor_main_Sitdown_wait(Actor* actor, Game* game);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C75E0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C779C_jp.s")
+void Player_actor_settle_main_Standup_bed(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+
+    cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
+
+    actor->world.rot.y = actor->shape.rot.y;
+    actor->shape.rot.x = 0;
+    actor->world.rot.x = actor->shape.rot.x;
+    actor->shape.rot.z = 0;
+    actor->world.rot.z = actor->shape.rot.z;
+    actor->shape.shadowSizeRate = 1.0f;
+    actor->shape.shadowAlphaRate = 1.0f;
+}
 
 s32 Player_actor_Get_BasicPlayerAnimeIndex_Standup_bed(s32 direction, s16 angle) {
     enum {
@@ -7841,7 +7891,21 @@ s32 Player_actor_CulcAnimation_Notice_net(Actor* actor) {
     return func_808B488C_jp(actor, &frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CD714_jp.s")
+void Player_actor_set_eye_pattern_Notice_net(Actor* actor, s32 end) {
+    Player* player = (Player*)actor;
+
+    if (end) {
+        func_808B36F4_jp(actor);
+    } else {
+        s32 anim = player->unk_0DAC;
+
+        if (anim == 129) {
+            func_808B3828_jp(actor);
+        } else {
+            func_808B36F4_jp(actor);
+        }
+    }
+}
 
 void Player_actor_ObjCheck_Notice_net(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
@@ -8911,7 +8975,9 @@ s32 Player_actor_CulcAnimation_Reflect_scoop(Actor* actor, f32* frame) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D14A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D1A78_jp.s")
+void Player_actor_SetEffect_Reflect_scoop(Actor* actor, Game* game) {
+    func_808D14A8_jp(actor, game);
+}
 
 void Player_actor_SetAngleSpeedF_Reflect_scoop(Actor* actor) {
     Player* player = (Player*)actor;
@@ -9486,7 +9552,15 @@ s32 Player_actor_CulcAnimation_Talk(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D373C_jp.s")
+void Player_actor_Set_FeelEffect_common(Actor* actor, s32* feelType) {
+    Player* player = (Player*)actor;
+    s32 anim = player->unk_0DAC;
+
+    if (anim == 110 &&
+        func_808B5844_jp(&player->skeletonInfo0.frameControl, 5.0f)) {
+        ((PlayerDrawWashView*)player)->drawEffectIndex = 1;
+    }
+}
 
 void Player_actor_SearchAnimation_Talk(Actor* actor, f32 frame) {
     Player* player = (Player*)actor;
@@ -9868,7 +9942,15 @@ s32 func_808D4B00_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainInd
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4B98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4CAC_jp.s")
+void Player_actor_settle_main_Give_wait(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Player_MainGiveWait* state =
+        (Player_MainGiveWait*)&player->mainIndexData;
+
+    if (state->surfaceFlag == FALSE) {
+        Player_actor_Unset_item_matrix_set(player);
+    }
+}
 
 void Player_actor_Movement_Give_wait(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
@@ -9883,7 +9965,15 @@ void Player_actor_ObjCheck_Give_wait(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4D3C_jp.s")
+void Player_actor_Set_item_matrix_set_Give_wait(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainGiveWait* state =
+        (Player_MainGiveWait*)&player->mainIndexData;
+
+    if (state->surfaceFlag == FALSE) {
+        Player_actor_Set_item_matrix_set(player);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4D68_jp.s")
 
@@ -10930,7 +11020,11 @@ void Player_actor_request_main_release_creature_from_submenu(Actor* actor, Game*
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D72E0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7460_jp.s")
+void Player_actor_settle_main_Release_creature(Actor* actor, Game* game) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+
+    player->headAngle = D_8010F4AC_jp;
+}
 
 void Player_actor_Movement_Release_creature(Actor* actor) {
     func_808B3C10_jp(actor, 0.55f);
@@ -10949,7 +11043,15 @@ void Player_actor_BGcheck_Release_creature(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D750C_jp.s")
+void Player_actor_add_calc_head_angle(Actor* actor, const s_xyz* targetAngle) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    s_xyz* headAngle = &player->headAngle;
+
+    add_calc_short_angle2(&headAngle->x, targetAngle->x,
+                          0.5f, 1000, 0);
+    add_calc_short_angle2(&headAngle->y, targetAngle->y,
+                          0.5f, 1000, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7570_jp.s")
 
@@ -11063,7 +11165,13 @@ void Player_actor_request_proc_index_fromWash_car(Actor* actor, Game* game) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7CE8_jp.s")
+void Player_actor_main_Wash_car(Actor* actor, Game* game) {
+    f32 frame;
+
+    func_808D7ADC_jp(actor, game, &frame);
+    Player_actor_SearchAnimation_Wash_car(actor, frame);
+    Player_actor_request_proc_index_fromWash_car(actor, game);
+}
 
 s32 Player_actor_request_main_tired_all(Game* game, s32 priority) {
     if (func_808B8874_jp(game, 83, priority)) {
@@ -11557,7 +11665,13 @@ void Player_actor_Movement_Ready_pitfall(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D9C0C_jp.s")
+void Player_actor_SetEffect_Ready_pitfall(Actor* actor) {
+    Player* player = (Player*)actor;
+
+    if (func_808B5844_jp(&player->skeletonInfo0.frameControl, 5.0f)) {
+        ((PlayerDrawWashView*)player)->drawEffectIndex = 0x1F;
+    }
+}
 
 void Player_actor_SearchAnimation_Ready_pitfall(Actor* actor, f32 frame) {
     if (!func_808B5698_jp(actor, frame)) {
@@ -11809,7 +11923,19 @@ s32 Player_actor_request_main_stung_bee_all(Game* game, s32 priority) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DA91C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DA9E4_jp.s")
+void Player_actor_Movement_Stung_bee(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainStungBee* state =
+        (Player_MainStungBee*)&player->mainIndexData;
+
+    func_808B3C74_jp(actor);
+
+    if (state->timer > 47.0f) {
+        add_calc_short_angle2(&actor->shape.rot.y, -0x8000,
+                              0.5f, 5000, 100);
+        actor->world.rot.y = actor->shape.rot.y;
+    }
+}
 
 s32 Player_actor_CulcAnimation_Stung_bee(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
@@ -11870,7 +11996,15 @@ void Player_actor_Movement_Notice_bee(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DAF2C_jp.s")
+void Player_actor_set_eye_pattern_Notice_bee(Actor* actor, s32 end) {
+    if (end) {
+        if (common_data.playerDecoyFlag == FALSE) {
+            func_808B36F4_jp(actor);
+        }
+    } else {
+        func_808B3828_jp(actor);
+    }
+}
 
 void Player_actor_ObjCheck_Notice_bee(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
@@ -11975,13 +12109,30 @@ s32 Player_actor_request_main_shock_all(Game* game, f32 startTime, s16 targetAng
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB76C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB7AC_jp.s")
+void Player_actor_Movement_Shock(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainShock* state =
+        (Player_MainShock*)&player->mainIndexData;
+
+    func_808B3C74_jp(actor);
+    add_calc_short_angle2(&actor->shape.rot.y, state->targetAngle,
+                          0.5f, 5000, 100);
+    actor->world.rot.y = actor->shape.rot.y;
+}
 
 s32 Player_actor_CulcAnimation_Shock(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB818_jp.s")
+void Player_actor_Set_FeelEffect_Shock(Actor* actor) {
+    Player* player = (Player*)actor;
+    s32 anim = player->unk_0DAC;
+
+    if (anim == 110 &&
+        func_808B5844_jp(&player->skeletonInfo0.frameControl, 5.0f)) {
+        ((PlayerDrawWashView*)player)->drawEffectIndex = 1;
+    }
+}
 
 void Player_actor_SearchAnimation_Shock(Actor* actor, f32 frame) {
     if (!func_808B5698_jp(actor, frame)) {
@@ -12486,12 +12637,61 @@ void Player_actor_request_main_change_from_submenu(
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_request_change_item.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DD9B4_jp.s")
+void Player_actor_settle_main(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    s32 index = player->nowMainIndex;
+
+    if ((index >= 0 && index < 105) != FALSE) {
+        PlayerMainProc proc = D_808DFBF8_jp[index];
+
+        if (proc != NULL) {
+            (*proc)(actor, game);
+        }
+
+        Player_actor_settle_main_other_func2(actor, game);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DDA18_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_change_proc_index.s")
+void Player_actor_change_proc_index(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_move.s")
+    player->changedMainIndex = func_808DDA18_jp(actor, game);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_draw.s")
+void Player_actor_move(Actor* actor, Game_Play* play) {
+    Player* player = (Player*)actor;
+    s32 index;
+
+    Player_actor_move_other_func1(actor, &play->state);
+
+    index = player->nowMainIndex;
+
+    if ((index >= 0 && index < 105) != FALSE) {
+        PlayerMainProc proc = D_808DFF40_jp[index];
+
+        if (proc != NULL) {
+            (*proc)(actor, &play->state);
+            Player_actor_move_other_func2(actor, &play->state);
+        }
+    }
+}
+
+void Player_actor_draw(Actor* actor, Game_Play* play) {
+    Player* player = (Player*)actor;
+    s32 index = player->nowMainIndex;
+
+    if ((index >= 0 && index < 105) != FALSE) {
+        s32 drawIndex = D_808E00E4_jp[index];
+
+        if (drawIndex >= 0 && drawIndex < 2) {
+            PlayerMainProc proc = D_808E0150_jp[drawIndex];
+
+            if (proc != NULL) {
+                (*proc)(actor, &play->state);
+                Player_actor_draw_other_func2(actor, &play->state);
+            }
+        }
+    }
+}
