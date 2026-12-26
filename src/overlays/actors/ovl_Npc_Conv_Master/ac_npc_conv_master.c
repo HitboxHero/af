@@ -47,6 +47,8 @@ ActorProfile Npc_Conv_Master_Profile = {
 
 #define aNSC_check_buy_item func_809A6AFC_jp
 #define aNSC_msg_win_open_wait func_809A7E24_jp
+#define aNSC_check_roof_col_order func_809A78B8_jp
+#define aNSC_buy_check_init func_809A908C_jp
 /* Established GameCube source names; preserve original N64 linker identities. */
 #define aNSC_request_show_camera func_809A60B4_jp
 #define aNSC_check_buy_item_sub func_809A6A54_jp
@@ -685,7 +687,45 @@ void aNSC_say_hello_end_wait(Npc_Conv_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A78B8_jp.s")
+void aNSC_check_roof_col_order(Npc_Conv_Master* self,
+                               Game_Play* play) {
+    extern s32 func_8009E908_jp(MessageWindow*);
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    if (self->actor.world.pos.z > 260.0f) {
+        self->actor.world.pos.z = 260.0f;
+        aNSC_set_stop_spd(self);
+        common_data.clip.unk_040->animation_init_proc(
+            &self->actor, 5, 1);
+    }
+
+    if (order != 0 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        mHm_hs_c* home =
+            &common_data.save.homes[
+                mHS_get_arrange_idx(common_data.playerNumber)];
+        s32 action;
+        s32 choice =
+            mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+
+        switch (choice) {
+            case 0:
+            case 1:
+            case 2:
+                home->nextOutlookColor = choice;
+                action = 2;
+                aNSC_set_rehouse_order_date(home);
+                break;
+
+            default:
+                action = 5;
+                break;
+        }
+
+        mDemo_Set_OrderValue(4, 9, 0);
+        aNSC_setupAction(self, play, action);
+    }
+}
 
 void aNSC_check_roof_col_order2(Npc_Conv_Master* self, Game_Play* play) {
     if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
@@ -1040,7 +1080,28 @@ void func_809A905C_jp(Npc_Conv_Master* self, Game_Play* play) {
     mDemo_Set_OrderValue(4, 9, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A908C_jp.s")
+void aNSC_buy_check_init(Npc_Conv_Master* self,
+                         Game_Play* play) {
+    extern u16 func_80096B2C_jp(void);
+    extern u32 func_800C0194_jp(u16);
+    extern s32 D_809A9DCC_jp[13];
+    u16 item = play->submenu.unk_E0;
+    u32 value;
+
+    if (((item & 0xF000) >> 12) == 2 &&
+        ((item & 0x0F00) >> 8) == 15) {
+        value = func_80096B2C_jp() *
+                D_809A9DCC_jp[9 + item - 0x2F00] * self->counter;
+    } else {
+        value = (func_800C0194_jp(item) / 4) *
+                self->counter;
+    }
+
+    self->money = value;
+    aNSC_set_value_str(value, 2);
+    aNSC_Set_continue_msg_num(
+        mMsg_Get_base_window_p(), self, aNSC_get_msg_no(0x1B));
+}
 
 void func_809A9170_jp(Npc_Conv_Master* self, Game_Play* play) {
     mDemo_Set_OrderValue(4, 9, 0);
