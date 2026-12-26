@@ -16,11 +16,17 @@ s32 func_800721E4_jp(xyz_t);
 void func_8086F4AC_jp(Submenu*, s32, s32);
 void func_808717BC_jp(Submenu*, struct_8085E9B0_unk_10088*, s32, s32, s32);
 void func_80871DB4_jp(Submenu*, struct_8085E9B0_unk_10088*, s32, s32);
-void func_80871A60_jp(Submenu*, u16);
+s32 func_80871A60_jp(Submenu*, u16);
 
 s32 func_8086FA88_jp(char**, s32);
 
 
+#define mTG_present_open_proc func_80871ECC_jp
+#define mTG_get_unit_front_player func_80871C18_jp
+#define mTG_make_money_sack func_80871A60_jp
+#define mTG_move_cursol_between_table_catalog func_8087529C_jp
+#define mTG_select_tag_decide_item func_808757C4_jp
+#define mTG_present_proc func_80873348_jp
 #define mTG_return_tag_func func_8086F66C_jp
 
 #define mTG_get_mail_pointer func_8086FBE4_jp
@@ -46,6 +52,10 @@ typedef struct TagSelectData {
 
 extern TagTableData D_80878A00_jp[];
 typedef struct_8085E9B0_unk_10088 Menu;
+extern f32 D_FLT_80879250_jp[][2];
+s32 func_80875610_jp(Submenu*, u16, s32);
+void func_808718E0_jp(Submenu*, Mail_c*, u16*, s32, s32, s32);
+void func_80871570_jp(Submenu*, Menu*, s32);
 typedef struct TagListView {
     u8 unk_000[0x153];
     s8 entry[0x10];
@@ -361,17 +371,68 @@ s32 func_808719FC_jp(u16 item) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871A60_jp.s")
+s32 mTG_make_money_sack(Submenu* submenu, u16 item) {
+    u32* wallet = &common_data.privateInfo->inventory.wallet;
+    s32 amount = func_808719FC_jp(item);
+    if ((s32)*wallet >= amount) {
+        HandOverlay* hand = submenu->unk_2C->hand;
+        *wallet -= amount;
+        hand->nextAction = HAND_ACTION_CLOSE;
+        hand->item = item;
+        hand->itemCondition = 0;
+        hand->waitTimer = 21;
+        hand->holdTable = 2;
+        hand->holdIndex = 0;
+        hand->unk_2EB = 0;
+        func_8086F4AC_jp(submenu, 0, 0);
+        submenu->unk_2C->inventory->displayMoneyChangeStep = -(amount / 21);
+        sAdo_SysTrgStart(0x1052);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871B44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871C18_jp.s")
+void mTG_get_unit_front_player(xyz_t* dst, const xyz_t* src, s16 angle) {
+    s32 dir;
+    f32* offset;
+    if (angle > 0x7000 || angle <= -0x7000) {
+        dir = 4;
+    } else if (angle > 0x5000) {
+        dir = 3;
+    } else if (angle > 0x3000) {
+        dir = 2;
+    } else if (angle > 0x1000) {
+        dir = 1;
+    } else if (angle > -0x1000) {
+        dir = 0;
+    } else if (angle > -0x3000) {
+        dir = 7;
+    } else if (angle > -0x5000) {
+        dir = 6;
+    } else {
+        dir = 5;
+    }
+    offset = D_FLT_80879250_jp[dir];
+    dst->x = offset[0] + src->x;
+    dst->y = src->y;
+    dst->z = offset[1] + src->z;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871CF8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871DB4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871ECC_jp.s")
+void mTG_present_open_proc(Submenu* submenu, Menu* menu) {
+    TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+    s32 index = func_8086F910_jp(tag);
+    func_8086F4AC_jp(submenu, 0, 1);
+    sAdo_SysTrgStart(0x436);
+    mPr_SetItemCollectBit(common_data.privateInfo->inventory.pockets[index]);
+    submenu->unk_2C->inventory->itemScaleType[index] = 5;
+    submenu->unk_2C->inventory->removeTimer = 24;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871F74_jp.s")
 
@@ -474,7 +535,17 @@ void func_808731EC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873278_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873348_jp.s")
+void mTG_present_proc(Submenu* submenu, Menu* menu) {
+    TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+    s32 index = func_8086F910_jp(tag);
+    Mail_c* mail = &common_data.privateInfo->mail[index];
+    s32 self = mMl_check_set_present_myself(mail);
+    if (self == FALSE && mPr_GetPossessionItemIdx(common_data.privateInfo, 0) == -1) {
+        func_80871570_jp(submenu, menu, 1);
+    } else {
+        func_808718E0_jp(submenu, NULL, &mail->present, self ? 0 : 1, 1, index);
+    }
+}
 
 void func_80873428_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
     func_80871DB4_jp(s, m, 1, 0);
@@ -739,7 +810,36 @@ s32 func_80875214_jp(Submenu* submenu, TagInfo* tag, s32 flags) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087529C_jp.s")
+s32 mTG_move_cursol_between_table_catalog(Submenu* submenu, TagInfo* tag, u32 trigger) {
+    if (trigger & 2) {
+        CatalogOverlay* catalog = submenu->unk_2C->catalog;
+        CatalogPage* page = &catalog->pages[catalog->pageOrder[0]];
+        if (tag->table == 15) {
+            if (tag->row >= 4) {
+                tag->row--;
+            }
+            if (page->itemCount == 0) {
+                tag->row = 0;
+            } else if (tag->row >= page->itemCount) {
+                tag->row = page->itemCount - 1;
+            } else if (tag->row >= 6) {
+                tag->row = 6;
+            }
+            tag->table = 14;
+            catalog->changed = TRUE;
+            return TRUE;
+        }
+    } else if (trigger & 1) {
+        if (tag->table == 14) {
+            tag->table = 15;
+            if (tag->row >= 3) {
+                tag->row++;
+            }
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 s32 func_808748B0_jp(Submenu*, TagInfo*);
 s32 func_80874E08_jp(Submenu*, TagInfo*);
@@ -765,7 +865,27 @@ s32 func_808753A4_jp(Submenu* submenu, TagInfo* tag, struct_8085E9B0_unk_10088* 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875610_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808757C4_jp.s")
+s32 mTG_select_tag_decide_item(Submenu* submenu, Menu* menu, TagInfo* tag) {
+    s32 index = func_8086F910_jp(tag);
+    u16 item = common_data.privateInfo->inventory.pockets[index];
+    if (item != 0) {
+        if (menu->unk_00 == 1) {
+            switch (menu->unk_38) {
+                case 0: return func_80875610_jp(submenu, item, index);
+                case 5: return 0x1C;
+                case 6: return 0x1D;
+                case 8: return 0x1B;
+                case 11: return 0x24;
+                case 9:
+                case 10: return 0x23;
+                default: break;
+            }
+        } else {
+            return 8;
+        }
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875888_jp.s")
 
