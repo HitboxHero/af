@@ -306,6 +306,7 @@ extern s32 D_801041AC_jp;
 f32 func_8006C5A8_jp(s16, s16, s16, f32, f32);
 void mCoBG_CalcTimerDecalCircleOne(mCoBG_regist_circle_info_c*, mCoBG_column_c*);
 f32 func_800DAE2C_jp(f32, f32, f32, f32);
+extern mCoBG_bg_size_c* D_8010415C_jp[6];
 extern mCoBG_mBgMgr_c B_80126D60_jp;
 extern s32 B_80126E60_jp;
 extern mCoBG_vec_info_c B_801250E0_jp;
@@ -1635,7 +1636,45 @@ void mCoBG_InitMoveBgContact(mCoBG_bg_contact_c* contact) {
     bzero(&B_80126D60_jp, sizeof(B_80126D60_jp));
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_RegistMoveBg.s")
+s32 mCoBG_RegistMoveBg(s8* registration, xyz_t* wpos, xyz_t* old_wpos, s16* angleY, f32 height, f32* size, s32 scale_percent, s32 contact, s32 base_ofs, s32 type, s32 attribute, f32 check_dist) {
+    mCoBG_mBgMgr_c* mgr = &B_80126D60_jp;
+    mCoBG_bg_regist_c** slots = mgr->regist_p;
+    s32 i;
+
+    if (mgr->count < 64) {
+        for (i = 0; i < 64; i++) {
+            if (slots[i] == NULL) {
+                slots[i] = (mCoBG_bg_regist_c*)registration;
+
+                if (type == 6) {
+                    slots[i]->bg_size = (mCoBG_bg_size_c*)size;
+                } else {
+                    slots[i]->bg_size = D_8010415C_jp[type];
+                }
+
+                slots[i]->height = height;
+                slots[i]->base_ofs = (xyz_t*)base_ofs;
+                slots[i]->contact = (mCoBG_bg_contact_c*)contact;
+                slots[i]->wpos = wpos;
+                slots[i]->last_wpos = old_wpos;
+                slots[i]->angle_y = angleY;
+                slots[i]->attribute = attribute;
+                slots[i]->active_dist = check_dist;
+                slots[i]->scale_percent = (f32*)scale_percent;
+
+                if (slots[i]->contact != NULL) {
+                    bzero(slots[i]->contact,
+                          sizeof(mCoBG_bg_contact_c));
+                }
+
+                mgr->count++;
+                return i;
+            }
+        }
+    }
+
+    return -1;
+}
 
 mCoBG_bg_regist_c* mCoBG_Idx2RegistPointer(s32 index) {
     mCoBG_mBgMgr_c* mgr = &B_80126D60_jp;
@@ -1646,7 +1685,19 @@ mCoBG_bg_regist_c* mCoBG_Idx2RegistPointer(s32 index) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_CrossOffMoveBg.s")
+void mCoBG_CrossOffMoveBg(s32 move_bg_idx) {
+    mCoBG_mBgMgr_c* mgr = &B_80126D60_jp;
+    mCoBG_bg_regist_c** slots = mgr->regist_p;
+
+    if (move_bg_idx > -1 && move_bg_idx < 64 &&
+        mgr->count != 0 && move_bg_idx < 64) {
+        if (slots[move_bg_idx] != NULL) {
+            bzero(slots[move_bg_idx], sizeof(mCoBG_bg_regist_c));
+            slots[move_bg_idx] = NULL;
+            mgr->count--;
+        }
+    }
+}
 
 void mCoBG_InitMoveBgData(void) {
     mCoBG_mBgMgr_c* mgr = &B_80126D60_jp;
@@ -3037,7 +3088,31 @@ void mCoBG_GiveRevposToActor(xyz_t* actor_revpos, xyz_t revpos) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8007175C_jp.s")
+#define mCoBG_GetSlopeSlideVector func_8007175C_jp
+void mCoBG_GetSlopeSlideVector(xyz_t* vec, xyz_t pos) {
+    xyz_t normal;
+    xyz_t square;
+    f32 length;
+    f32 mult;
+
+    mCoBG_GetBgNorm_FromWpos(&normal, pos);
+    *vec = normal;
+    vec->y *= -1.0f;
+
+    if (vec->x != 0.0f || vec->y != 0.0f ||
+        vec->z != 0.0f) {
+        square.x = vec->x * vec->x;
+        square.y = vec->y * vec->y;
+        square.z = vec->z * vec->z;
+
+        length = sqrtf(square.x + square.y + square.z);
+        mult = 3.0f / length;
+
+        vec->x *= mult;
+        vec->y *= mult * 5.0f;
+        vec->z *= mult;
+    }
+}
 
 f32 mCoBG_GetBgY_AngleS_FromWpos(s_xyz* ground_angle, xyz_t pos, f32 ground_dist) {
     mCoBG_UnitInfo_c ut_info;

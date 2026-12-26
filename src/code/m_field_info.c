@@ -23,6 +23,9 @@
 #define mFI_GetItemNumInBlock func_8008B774_jp
 #define mFI_InitRegisterBgInfo func_80088D30_jp
 #define mFI_GetFreeRegisterBgInfo func_80088D9C_jp
+#define mFI_BGDispMake func_80089D6C_jp
+#define mFI_InitAreaInfo func_80089E84_jp
+#define mFI_WhereisInBlock func_80089EF8_jp
 #define mFI_BGDispMatch func_80089CA0_jp
 #define mFI_SetFG2 func_8008AA98_jp
 #define mFI_SetStructure11 func_8008CE38_jp
@@ -53,6 +56,13 @@ typedef struct FieldLoadedBlock {
     void* loadedData;
 } FieldLoadedBlock;
 
+typedef struct FieldBlockAreaInfo {
+    s32 initialized;
+    s32 unk_04;
+    f32 area[6];
+} FieldBlockAreaInfo;
+extern FieldBlockAreaInfo B_FLT_8013A250_jp;
+extern f32 D_FLT_801068A8_jp[6];
 extern FieldLoadRequest B_8013A270_jp[4];
 void func_80088CE4_jp(FieldLoadRequest* request);
 s32 func_80088D78_jp(FieldLoadRequest* request);
@@ -804,11 +814,61 @@ s32 func_80089D18_jp(s32* slot) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089D6C_jp.s")
+void mFI_BGDispMake(u8* display, s32 bx, s32 bz) {
+    s32 idx;
+    s32 num = mFI_GetBlockNum(bx, bz);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089E84_jp.s")
+    if (mFI_BGDispMatch(&idx, bx, bz) == FALSE) {
+        if (func_80089D18_jp(&idx)) {
+            func_80088E08_jp(
+                idx,
+                g_fdinfo->blockInfo[num].bgInfo.romStartAddr,
+                g_fdinfo->blockInfo[num].bgInfo.romSize);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089EF8_jp.s")
+            ((FieldLoadedBlock*)((u8*)g_fdinfo + 8))[idx].blockX = bx;
+            ((FieldLoadedBlock*)((u8*)g_fdinfo + 8))[idx].blockZ = bz;
+            *display |= 1 << idx;
+        }
+    } else {
+        *display |= 1 << idx;
+    }
+}
+
+void mFI_InitAreaInfo(void) {
+    s32 i;
+
+    B_FLT_8013A250_jp.initialized = TRUE;
+    B_FLT_8013A250_jp.unk_04 = 0;
+
+    for (i = 0; i < 6; i++) {
+        B_FLT_8013A250_jp.area[i] = D_FLT_801068A8_jp[i];
+    }
+}
+
+void mFI_WhereisInBlock(u8* position, xyz_t wpos) {
+    xyz_t local;
+    s32 i;
+
+    mFI_WpostoLposInBK(&local, wpos);
+
+    if (local.x >= 0.0f) {
+        for (i = 0; i < 3; i++) {
+            if (local.x < B_FLT_8013A250_jp.area[i]) {
+                *position |= 1 << i;
+                break;
+            }
+        }
+    }
+
+    if (local.z >= 0.0f) {
+        for (i = 3; i < 6; i++) {
+            if (local.z < B_FLT_8013A250_jp.area[i]) {
+                *position |= 1 << i;
+                break;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A000_jp.s")
 
