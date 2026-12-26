@@ -3285,7 +3285,131 @@ typedef struct {
 typedef struct {
     u8 unk_00[0x30];
     s32 previousMainIndex;
+    xyz_t pos;
+    s16 angle;
 } PlayerItemTransitionRequest;
+
+typedef struct {
+    s16 angle;
+    xyz_t pos;
+    s32 type;
+    void* label;
+} PlayerDoorRequest;
+
+typedef struct {
+    s32 furnitureIndex;
+    s16 angle;
+    xyz_t pos;
+} PlayerPushRequest;
+
+typedef struct {
+    s32 furnitureIndex;
+    s16 angle;
+    xyz_t startPos;
+    xyz_t endPos;
+    xyz_t offset;
+} PlayerPullRequest;
+
+typedef struct {
+    s32 furnitureIndex;
+    s16 angle;
+    xyz_t pos;
+    s32 type;
+} PlayerRotateFurnitureRequest;
+
+typedef struct {
+    s16 angle;
+    xyz_t pos;
+    s32 animationIndex;
+} PlayerOpenFurnitureRequest;
+
+typedef struct {
+    f32 morphSpeed;
+    xyz_t target;
+    u16 item;
+    s32 utX;
+    s32 utZ;
+} PlayerSwingAxeRequest;
+
+typedef struct {
+    f32 morphSpeed;
+    xyz_t target;
+    Actor* hitActor;
+    u16 item;
+} PlayerReflectAxeRequest;
+
+typedef struct {
+    f32 goalX;
+    f32 goalZ;
+    f32 speed;
+    s32 waitFlag;
+} PlayerDemoWalkRequest;
+
+typedef struct {
+    s32 type;
+    PlayerReleaseInsectRequest data;
+    Actor* actor;
+} PlayerCreatureRequest;
+
+typedef struct {
+    Actor* talkActor;
+    s32 turnFlag;
+    s32 returnIndex;
+    xyz_t pos;
+    s16 angle;
+} PlayerOctagonRequest;
+
+typedef struct {
+    xyz_t pos;
+    s16 angle;
+} PlayerPositionAngleRequest;
+
+typedef struct {
+    xyz_t target;
+    u16 item;
+    s32 utX;
+    s32 utZ;
+} PlayerShakeTreeRequest;
+
+typedef struct {
+    f32 startTime;
+    s16 targetAngle;
+    s8 flag;
+    s32 axeFlag;
+} PlayerShockRequest;
+
+typedef struct {
+    Actor* talkActor;
+    s32 turnFlag;
+    s32 previousMainIndex;
+    u16 item;
+    s32 clothIndex;
+} PlayerChangeClothRequest;
+
+typedef struct {
+    xyz_t pos;
+    f32 morphSpeed;
+    s32 flags;
+} PlayerWalkRequest;
+
+typedef struct {
+    s32 direction;
+    s16 angle;
+    xyz_t pos;
+    s32 flags;
+} PlayerLieBedRequest;
+
+typedef struct {
+    s16 angle;
+    xyz_t pos;
+    s32 furnitureIndex;
+} PlayerSitdownRequest;
+
+typedef struct {
+    void* label;
+    s32 wadeFlag;
+} PlayerPushSnowballRequest;
+
 
 /* Original overlapping requested-action fields at 0xD58. */
 typedef struct PlayerRequestView {
@@ -3327,6 +3451,30 @@ typedef struct PlayerRequestView {
         s32 rollBedDirection;
         PlayerTrainRequest train;
         PlayerItemTransitionRequest itemTransition;
+        PlayerDoorRequest door;
+        PlayerPushRequest push;
+        PlayerPullRequest pull;
+        PlayerRotateFurnitureRequest rotateFurniture;
+        PlayerOpenFurnitureRequest openFurniture;
+        PlayerSwingAxeRequest swingAxe;
+        f32 airAxeMorphSpeed;
+        PlayerReflectAxeRequest reflectAxe;
+        PlayerDemoWalkRequest demoWalk;
+        PlayerCreatureRequest creature;
+        PlayerOctagonRequest octagon;
+        PlayerPositionAngleRequest throwMoney;
+        PlayerPositionAngleRequest pray;
+        PlayerPositionAngleRequest mailJump;
+        PlayerShakeTreeRequest shakeTree;
+        xyz_t readyPitfall;
+        PlayerShockRequest shock;
+        PlayerChangeClothRequest changeCloth;
+
+        PlayerWalkRequest walk;
+        PlayerLieBedRequest lieBed;
+        PlayerSitdownRequest sitdown;
+        PlayerPushSnowballRequest pushSnowball;
+
         s16 turnDashAngle;
     } request;
 } PlayerRequestView;
@@ -3337,6 +3485,39 @@ typedef char PlayerPutawayScoopValue_offset[(offsetof(PlayerPutawayScoopRequest,
 typedef char PlayerPutawayRodFlag_offset[(offsetof(PlayerPutawayRodRequest, exchangeFlag) == 4) ? 1 : -1];
 typedef char PlayerTrainPos_offset[(offsetof(PlayerTrainRequest, pos) == 4) ? 1 : -1];
 typedef char PlayerItemTransitionIndex_offset[(offsetof(PlayerItemTransitionRequest, previousMainIndex) == 0x30) ? 1 : -1];
+typedef char PlayerDoorPos_offset[
+    (offsetof(PlayerDoorRequest, pos) == 0x04) ? 1 : -1];
+
+typedef char PlayerPullOffset_offset[
+    (offsetof(PlayerPullRequest, offset) == 0x20) ? 1 : -1];
+
+typedef char PlayerSwingAxeItem_offset[
+    (offsetof(PlayerSwingAxeRequest, item) == 0x10) ? 1 : -1];
+
+typedef char PlayerReflectAxeItem_offset[
+    (offsetof(PlayerReflectAxeRequest, item) == 0x14) ? 1 : -1];
+
+typedef char PlayerCreatureActor_offset[
+    (offsetof(PlayerCreatureRequest, actor) == 0x14) ? 1 : -1];
+
+typedef char PlayerOctagonAngle_offset[
+    (offsetof(PlayerOctagonRequest, angle) == 0x18) ? 1 : -1];
+
+typedef char PlayerPositionAngle_offset[
+    (offsetof(PlayerPositionAngleRequest, angle) == 0x0C) ? 1 : -1];
+
+typedef char PlayerShockFlag_offset[
+    (offsetof(PlayerShockRequest, flag) == 0x06) ? 1 : -1];
+
+typedef char PlayerKnockDoorAngle_offset[
+    (offsetof(PlayerItemTransitionRequest, angle) == 0x40) ? 1 : -1];
+
+typedef char PlayerChangeClothIndex_offset[
+    (offsetof(PlayerChangeClothRequest, clothIndex) == 0x10) ? 1 : -1];
+typedef char PlayerWalkFlags_offset[(offsetof(PlayerWalkRequest, flags) == 0x10) ? 1 : -1];
+typedef char PlayerLieBedFlags_offset[(offsetof(PlayerLieBedRequest, flags) == 0x14) ? 1 : -1];
+typedef char PlayerSitdownFurniture_offset[(offsetof(PlayerSitdownRequest, furnitureIndex) == 0x10) ? 1 : -1];
+
 
 
 #define Player_actor_request_main_dig_scoop_all func_808D01D0_jp
@@ -3353,6 +3534,28 @@ typedef char PlayerItemTransitionIndex_offset[(offsetof(PlayerItemTransitionRequ
 #define Player_actor_request_main_demo_getoff_train func_808D6820_jp
 #define Player_actor_request_main_takeout_item func_808D4E84_jp
 #define Player_actor_request_main_putin_item func_808D53D0_jp
+#define Player_actor_request_main_door func_808C44E8_jp
+#define Player_actor_request_main_push func_808C5260_jp
+#define Player_actor_request_main_pull func_808C5618_jp
+#define Player_actor_request_main_rotate_furniture func_808C5B54_jp
+#define Player_actor_request_main_open_furniture func_808C5F48_jp
+#define Player_actor_request_main_swing_axe_all func_808CA060_jp
+#define Player_actor_request_main_air_axe_all func_808CA9E4_jp
+#define Player_actor_request_main_reflect_axe_all func_808CAD58_jp
+#define Player_actor_request_main_demo_walk_all func_808D5C18_jp
+#define Player_actor_request_main_release_creature_all func_808D71F8_jp
+#define Player_actor_request_main_rotate_octagon_all func_808D7FE4_jp
+#define Player_actor_request_main_throw_money_all func_808D8374_jp
+#define Player_actor_request_main_shake_tree_all func_808D8AD0_jp
+#define Player_actor_request_main_mail_jump_all func_808D93F0_jp
+#define Player_actor_request_main_ready_pitfall_all func_808D99E4_jp
+#define Player_actor_request_main_shock_all func_808DB628_jp
+#define Player_actor_request_main_knock_door func_808DBB90_jp
+#define Player_actor_request_main_change_cloth_all func_808DBFA8_jp
+#define Player_actor_request_main_lie_bed func_808C6948_jp
+#define Player_actor_request_main_sitdown func_808C9688_jp
+#define Player_actor_request_main_stung_bee_all func_808DA88C_jp
+#define Player_actor_request_main_push_snowball_all func_808DC594_jp
 /* Original player startup and return-state routines; N64 state indices and timing retained. */
 #define Player_actor_request_main_demo_wait_all func_808D5848_jp
 #define Player_actor_request_main_notice_net func_808CD46C_jp
@@ -3971,7 +4174,19 @@ void Player_actor_main_Fall(Actor* actor, Game* game);
 s32 Player_actor_request_main_wade_all(Game* game, s32 dir, s32 priority);
 void Player_actor_CulcAnimation_Wade(Actor* actor);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C1064_jp.s")
+s32 Player_actor_request_main_wait_all(Game* game, f32 morphSpeed, s32 flags, s32 priority) {
+    if (func_808B8874_jp(game, 7, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerLocomotionRequest* request = &player->request.locomotion;
+
+        func_808B3334_jp((Game_Play*)game, 7, priority);
+        request->morphSpeed = morphSpeed;
+        request->flags = flags;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_request_main_wait_from_submenu(Actor* actor, Game* game) {
     Player_actor_request_main_wait_all(game, -5.0f, 0, 31);
@@ -4028,7 +4243,26 @@ void Player_actor_main_Wait(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromWait(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C13F0_jp.s")
+s32 Player_actor_request_main_walk_all(Game* game, xyz_t* pos, f32 morphSpeed, s32 flags, s32 priority) {
+    if (func_808B8874_jp(game, 8, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerWalkRequest* request = &player->request.walk;
+        if (flags & 2) {
+            if (pos != NULL) {
+                request->pos = *pos;
+            } else {
+                request->pos.x = 0.0f;
+                request->pos.y = 0.0f;
+                request->pos.z = 0.0f;
+            }
+        }
+        request->morphSpeed = morphSpeed;
+        request->flags = flags;
+        func_808B3334_jp((Game_Play*)game, 8, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C14B0_jp.s")
 
@@ -4737,7 +4971,22 @@ void Player_actor_BGcheck_Wade_snowball(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4458_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C44E8_jp.s")
+s32 Player_actor_request_main_door(Game* game, const xyz_t* pos, s16 angle,
+                     s32 type, void* label, s32 priority) {
+    if (func_808B8874_jp(game, 16, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.door.pos = *pos;
+        player->request.door.pos.y = player->actor.world.pos.y;
+        player->request.door.angle = angle;
+        player->request.door.type = type;
+        player->request.door.label = label;
+        func_808B3334_jp((Game_Play*)game, 16, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4588_jp.s")
 
@@ -4902,7 +5151,21 @@ void Player_actor_main_Hold(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromHold(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5260_jp.s")
+s32 Player_actor_request_main_push(Game* game, s32 furnitureIndex, s16 angle,
+                     xyz_t* pos, s32 priority) {
+    if (mPlib_get_player_actor_main_index((Game_Play*)game) == 19 &&
+        func_808B8874_jp(game, 20, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.push.furnitureIndex = furnitureIndex;
+        player->request.push.angle = angle;
+        player->request.push.pos = *pos;
+        func_808B3334_jp((Game_Play*)game, 20, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_settle_main_Push(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -4952,7 +5215,24 @@ void Player_actor_main_Push(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPush(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5618_jp.s")
+s32 Player_actor_request_main_pull(Game* game, s32 furnitureIndex, s16 angle,
+                     const xyz_t* startPos, const xyz_t* endPos,
+                     const xyz_t* offset, s32 priority) {
+    if (mPlib_get_player_actor_main_index((Game_Play*)game) == 19 &&
+        func_808B8874_jp(game, 21, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.pull.furnitureIndex = furnitureIndex;
+        player->request.pull.angle = angle;
+        player->request.pull.startPos = *startPos;
+        player->request.pull.endPos = *endPos;
+        player->request.pull.offset = *offset;
+        func_808B3334_jp((Game_Play*)game, 21, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C56F0_jp.s")
 
@@ -4994,7 +5274,22 @@ void Player_actor_main_Pull(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPull(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5B54_jp.s")
+s32 Player_actor_request_main_rotate_furniture(Game* game, s32 furnitureIndex, s16 angle,
+                     xyz_t* pos, s32 type, s32 priority) {
+    if (mPlib_get_player_actor_main_index((Game_Play*)game) == 19 &&
+        func_808B8874_jp(game, 22, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.rotateFurniture.furnitureIndex = furnitureIndex;
+        player->request.rotateFurniture.angle = angle;
+        player->request.rotateFurniture.pos = *pos;
+        player->request.rotateFurniture.type = type;
+        func_808B3334_jp((Game_Play*)game, 22, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5BFC_jp.s")
 
@@ -5031,7 +5326,21 @@ void Player_actor_main_Rotate_furniture(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRotate_furniture(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5F48_jp.s")
+s32 Player_actor_request_main_open_furniture(Game* game, s16 angle, xyz_t* pos,
+                     s32 animationIndex, s32 priority) {
+    if (mPlib_get_player_actor_main_index((Game_Play*)game) == 19 &&
+        func_808B8874_jp(game, 23, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.openFurniture.angle = angle;
+        player->request.openFurniture.pos = *pos;
+        player->request.openFurniture.animationIndex = animationIndex;
+        func_808B3334_jp((Game_Play*)game, 23, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_settle_main_Open_furniture(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -5172,7 +5481,21 @@ s32 func_808C68FC_jp(Game* game) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6948_jp.s")
+s32 Player_actor_request_main_lie_bed(Game* game, s32 direction, const xyz_t* pos, s32 dir, s32 flags, s32 priority) {
+    if (func_808B8874_jp(game, 26, priority) && func_808C68FC_jp(game)) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerRequestView* requestPlayer = (PlayerRequestView*)player;
+        PlayerLieBedRequest* request = &requestPlayer->request.lieBed;
+        request->direction = dir;
+        request->angle = func_808B5374_jp(direction);
+        request->pos = *pos;
+        request->pos.y = player->actor.world.pos.y;
+        request->flags = flags;
+        func_808B3334_jp((Game_Play*)game, 26, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #define Player_actor_Get_BasicPlayerAnimeIndex_Lie_bed func_808C6A10_jp
 
@@ -5901,7 +6224,20 @@ s32 func_808C963C_jp(Game* game) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C9688_jp.s")
+s32 Player_actor_request_main_sitdown(Game* game, s32 index, const xyz_t* pos, s32 furnitureIndex, s32 priority) {
+    if (func_808B8874_jp(game, 34, priority) && func_808C963C_jp(game)) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerRequestView* requestPlayer = (PlayerRequestView*)player;
+        PlayerSitdownRequest* request = &requestPlayer->request.sitdown;
+        request->angle = func_808B5348_jp(index);
+        request->pos = *pos;
+        request->pos.y = player->actor.world.pos.y;
+        request->furnitureIndex = furnitureIndex;
+        func_808B3334_jp((Game_Play*)game, 34, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_settle_main_Sitdown(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -6244,7 +6580,22 @@ void Player_actor_main_Stop_net(Actor* actor, Game* game);
 void Player_actor_set_eye_pattern_Notice_net(Actor* actor, s32 end);
 void Player_actor_main_Notice_net(Actor* actor, Game* game);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CA060_jp.s")
+s32 Player_actor_request_main_swing_axe_all(Game* game, xyz_t* pos, u16 item,
+                     s32 utX, s32 utZ, s32 priority) {
+    if (func_808B8874_jp(game, 37, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.swingAxe.target = *pos;
+        player->request.swingAxe.item = item;
+        player->request.swingAxe.utX = utX;
+        player->request.swingAxe.utZ = utZ;
+        player->request.swingAxe.morphSpeed = -5.0f;
+        func_808B3334_jp((Game_Play*)game, 37, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CA104_jp.s")
 
@@ -6344,7 +6695,18 @@ void Player_actor_main_Swing_axe(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromSwing_axe(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CA9E4_jp.s")
+s32 Player_actor_request_main_air_axe_all(Game* game, s32 priority) {
+    if (func_808B8874_jp(game, 38, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        f32* morphSpeed = &player->request.airAxeMorphSpeed;
+
+        func_808B3334_jp((Game_Play*)game, 38, priority);
+        *morphSpeed = -5.0f;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CAA58_jp.s")
 
@@ -6393,7 +6755,22 @@ void Player_actor_main_Air_axe(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromAir_axe(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CAD58_jp.s")
+s32 Player_actor_request_main_reflect_axe_all(Game* game, xyz_t* pos, Actor* hitActor,
+                     u16 item, s32 priority) {
+    if (func_808B8874_jp(game, 39, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerReflectAxeRequest* request = &player->request.reflectAxe;
+
+        request->target = *pos;
+        request->hitActor = hitActor;
+        request->item = item;
+        func_808B3334_jp((Game_Play*)game, 39, priority);
+        request->morphSpeed = -5.0f;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CAE00_jp.s")
 
@@ -9442,7 +9819,21 @@ void Player_actor_SearchAnimation_Shake_tree(Actor* actor, Game* game, f32 frame
 void Player_actor_main_Shake_tree(Actor* actor, Game* game);
 void Player_actor_request_proc_index_fromThrow_money(Actor* actor, Game* game, s32 end);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D5C18_jp.s")
+s32 Player_actor_request_main_demo_walk_all(Game* game, f32 goalX, f32 goalZ, f32 speed,
+                     s32 waitFlag, s32 priority) {
+    if (func_808B8874_jp(game, 74, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.demoWalk.goalX = goalX;
+        player->request.demoWalk.goalZ = goalZ;
+        player->request.demoWalk.speed = speed;
+        player->request.demoWalk.waitFlag = waitFlag;
+        func_808B3334_jp((Game_Play*)game, 74, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D5C9C_jp.s")
 
@@ -9734,7 +10125,21 @@ void Player_actor_main_Hide(Actor* actor, Game* game) {
     Player_actor_recover_lean_angle(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D71F8_jp.s")
+s32 Player_actor_request_main_release_creature_all(Game* game, s32 type, const void* data,
+                     Actor* actor, s32 priority) {
+    if (func_808B8874_jp(game, 81, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerCreatureRequest* request = &player->request.creature;
+
+        func_808B3334_jp((Game_Play*)game, 81, priority);
+        request->type = type;
+        request->data = *(const PlayerReleaseInsectRequest*)data;
+        request->actor = actor;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_request_main_release_creature_from_submenu(Actor* actor, Game* game) {
     PlayerSubmenuRequest* request = func_800B1F74_jp();
@@ -9915,7 +10320,24 @@ void Player_actor_main_Tired(Actor* actor, Game* game) {
     func_808BF410_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7FE4_jp.s")
+s32 Player_actor_request_main_rotate_octagon_all(Game* game, Actor* talkActor, s32 turnFlag,
+                     s32 returnIndex, const xyz_t* pos,
+                     s16 angle, s32 priority) {
+    if (func_808B8874_jp(game, 84, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerOctagonRequest* request = &player->request.octagon;
+
+        func_808B3334_jp((Game_Play*)game, 84, priority);
+        request->talkActor = talkActor;
+        request->turnFlag = turnFlag;
+        request->returnIndex = returnIndex;
+        request->pos = *pos;
+        request->angle = angle;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8090_jp.s")
 
@@ -9960,7 +10382,20 @@ void Player_actor_main_Rotate_octagon(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRotate_octagon(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8374_jp.s")
+s32 Player_actor_request_main_throw_money_all(Game* game, const xyz_t* pos,
+                     s16 angle, s32 priority) {
+    if (func_808B8874_jp(game, 85, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerPositionAngleRequest* request = &player->request.throwMoney;
+
+        func_808B3334_jp((Game_Play*)game, 85, priority);
+        request->pos = *pos;
+        request->angle = angle;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8408_jp.s")
 
@@ -10024,7 +10459,20 @@ void Player_actor_main_Throw_money(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromThrow_money(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8748_jp.s")
+s32 Player_actor_request_main_pray_all(Game* game, const xyz_t* pos,
+                     s16 angle, s32 priority) {
+    if (func_808B8874_jp(game, 86, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerPositionAngleRequest* request = &player->request.pray;
+
+        func_808B3334_jp((Game_Play*)game, 86, priority);
+        request->pos = *pos;
+        request->angle = angle;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D87DC_jp.s")
 
@@ -10070,7 +10518,21 @@ void Player_actor_main_Pray(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPray(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8AD0_jp.s")
+s32 Player_actor_request_main_shake_tree_all(Game* game, const xyz_t* target, u16 item,
+                     s32 utX, s32 utZ, s32 priority) {
+    if (func_808B8874_jp(game, 87, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.shakeTree.target = *target;
+        player->request.shakeTree.item = item;
+        player->request.shakeTree.utX = utX;
+        player->request.shakeTree.utZ = utZ;
+        func_808B3334_jp((Game_Play*)game, 87, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8B68_jp.s")
 
@@ -10123,7 +10585,20 @@ void Player_actor_main_Shake_tree(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromShake_tree(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D93F0_jp.s")
+s32 Player_actor_request_main_mail_jump_all(Game* game, const xyz_t* pos,
+                     s16 angle, s32 priority) {
+    if (func_808B8874_jp(game, 88, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerPositionAngleRequest* request = &player->request.mailJump;
+
+        func_808B3334_jp((Game_Play*)game, 88, priority);
+        request->pos = *pos;
+        request->angle = angle;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D9484_jp.s")
 
@@ -10210,7 +10685,17 @@ void Player_actor_main_Mail_land(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromMail_land(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D99E4_jp.s")
+s32 Player_actor_request_main_ready_pitfall_all(Game* game, const xyz_t* pos, s32 priority) {
+    if (func_808B8874_jp(game, 90, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.readyPitfall = *pos;
+        func_808B3334_jp((Game_Play*)game, 90, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D9A60_jp.s")
 
@@ -10443,7 +10928,21 @@ void Player_actor_main_Climbup_pitfall(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromClimbup_pitfall(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DA88C_jp.s")
+s32 Player_actor_request_main_stung_bee_all(Game* game, s32 priority) {
+    Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+    s32 mainIndex = player->nowMainIndex;
+    if (mainIndex == 51) {
+        s32* beeFlag = (s32*)&player->mainIndexData;
+        *beeFlag = TRUE;
+        return FALSE;
+    } else if (func_808B6424_jp(mainIndex)) {
+        return FALSE;
+    } else if (func_808B8874_jp(game, 94, priority)) {
+        func_808B3334_jp((Game_Play*)game, 94, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DA91C_jp.s")
 
@@ -10593,7 +11092,21 @@ void Player_actor_main_Remove_grass(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRemove_grass(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB628_jp.s")
+s32 Player_actor_request_main_shock_all(Game* game, f32 startTime, s16 targetAngle,
+                     s8 flag, s32 axeFlag, s32 priority) {
+    if (func_808B8874_jp(game, 97, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.shock.startTime = startTime;
+        player->request.shock.targetAngle = targetAngle;
+        player->request.shock.flag = flag;
+        player->request.shock.axeFlag = axeFlag;
+        func_808B3334_jp((Game_Play*)game, 97, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB6AC_jp.s")
 
@@ -10655,7 +11168,21 @@ void Player_actor_main_Shock(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromShock(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DBB90_jp.s")
+s32 Player_actor_request_main_knock_door(Game* game, const xyz_t* pos,
+                     s16 angle, s32 priority) {
+    if (func_808B8874_jp(game, 98, priority)) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerRequestView* requestPlayer = (PlayerRequestView*)player;
+
+        requestPlayer->request.itemTransition.previousMainIndex =
+            player->requestedMainIndex;
+        requestPlayer->request.itemTransition.pos = *pos;
+        requestPlayer->request.itemTransition.angle = angle;
+        func_808B3334_jp((Game_Play*)game, 98, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DBC20_jp.s")
 
@@ -10709,7 +11236,23 @@ void Player_actor_main_Knock_door(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromKnock_door(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DBFA8_jp.s")
+s32 Player_actor_request_main_change_cloth_all(Game* game, Actor* talkActor, s32 turnFlag,
+                     s32 previousMainIndex, u16 item,
+                     s32 clothIndex, s32 priority) {
+    if (func_808B8874_jp(game, 99, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+
+        player->request.changeCloth.talkActor = talkActor;
+        player->request.changeCloth.turnFlag = turnFlag;
+        player->request.changeCloth.previousMainIndex = previousMainIndex;
+        player->request.changeCloth.item = item;
+        player->request.changeCloth.clothIndex = clothIndex;
+        func_808B3334_jp((Game_Play*)game, 99, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #define Player_actor_request_main_change_cloth_forNPC func_808DC034_jp
 s32 Player_actor_request_main_change_cloth_forNPC(Game* game, u16 item, s32 clothIndex) {
@@ -10779,7 +11322,27 @@ void Player_actor_main_Change_cloth(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromChange_cloth(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC594_jp.s")
+s32 Player_actor_request_main_push_snowball_all(Game* game, void* label, s32 wadeFlag, s32 priority) {
+    Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+    PlayerPushSnowballRequest* request = &((PlayerRequestView*)player)->request.pushSnowball;
+    s32 mainIndex = player->nowMainIndex;
+    if (mainIndex == 100) {
+        return FALSE;
+    }
+    if (mainIndex == 102) {
+        Player_MainWadeSnowball* state = (Player_MainWadeSnowball*)&player->mainIndexData;
+        if (state->snowballLabel != (u32)label) {
+            return FALSE;
+        }
+    }
+    if (func_808B8874_jp(game, 100, priority)) {
+        request->label = label;
+        request->wadeFlag = wadeFlag;
+        func_808B3334_jp((Game_Play*)game, 100, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC648_jp.s")
 
