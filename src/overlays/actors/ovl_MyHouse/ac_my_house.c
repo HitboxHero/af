@@ -1,4 +1,8 @@
 #include "ac_my_house.h"
+
+/* GameCube role names, original native linker symbols. */
+#define aMHS_goto_next_pl_scene func_80A0612C_jp
+#define aMHS_set_demo_info func_80A0664C_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -27,8 +31,8 @@ extern s32 func_80A066B4_jp(Actor*, Game_Play*);
 void func_80A05F88_jp(Actor* thisx, Game_Play* play);
 void func_80A06068_jp(Actor* thisx, u16 se);
 void func_80A06098_jp(Actor* thisx);
-void func_80A0612C_jp(Game_Play* play, Actor* thisx);
-void func_80A0664C_jp(Actor* thisx);
+void aMHS_goto_next_pl_scene(Game_Play* play, Actor* thisx);
+void aMHS_set_demo_info(Actor* thisx);
 void func_80A0668C_jp(Actor* thisx);
 void func_80A06AF4_jp(Actor* thisx, Game_Play* play);
 void func_80A06B74_jp(Actor* thisx, Game_Play* play);
@@ -36,6 +40,13 @@ void func_80A06CD4_jp(Actor* thisx, s32 action);
 void func_80A06CF0_jp(Actor* thisx, Game_Play* play);
 void func_80A06DF0_jp(Actor* thisx, Game_Play* play);
 
+#include "m_time.h"
+#include "m_private.h"
+
+extern s32 D_80A07480_jp[3];
+extern s16 D_80A0748C_jp[];
+extern s16 D_80A07494_jp[];
+extern s32 D_80A07508_jp[2];
 #if 0
 ActorProfile MyHouse_Profile = {
     /* */ ACTOR_MY_HOUSE,
@@ -89,7 +100,22 @@ void func_80A06098_jp(Actor* thisx) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A0612C_jp.s")
+void aMHS_goto_next_pl_scene(Game_Play* play, Actor* thisx) {
+    DoorData door;
+    MyHouse* house = (MyHouse*)thisx;
+
+    door.nextSceneId = D_80A07480_jp[house->house_type];
+    door.exitOrientation = 4;
+    door.exitType = 0;
+    door.params = 0;
+    door.exitPos.x = D_80A0748C_jp[house->house_type];
+    door.exitPos.y = 0;
+    door.exitPos.z = D_80A07494_jp[house->house_type];
+    door.fgName = 0;
+    door.wipeType = 1;
+
+    goto_other_scene(play, &door, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A061BC_jp.s")
 
@@ -99,10 +125,16 @@ void func_80A06098_jp(Actor* thisx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A064E0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A0664C_jp.s")
+void aMHS_set_demo_info(Actor* thisx) {
+    MyHouse* house = (MyHouse*)thisx;
+    s32 index = house->player_idx & 1;
+
+    mDemo_Set_house_info(0.0f, D_80A07508_jp[index]);
+    mDemo_Set_camera(7);
+}
 
 void func_80A0668C_jp(Actor* thisx) {
-    func_80A0664C_jp(thisx);
+    aMHS_set_demo_info(thisx);
     mBGMPsComp_make_ps_wipe(0x28A);
 }
 
@@ -127,7 +159,22 @@ void aMHS_make_bgOffset(mCoBG_unkStruct2* arg0, s8 arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A068AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A06A58_jp.s")
+s32 func_80A06A58_jp(Actor* thisx) {
+    s32 time = common_data.time.nowSec;
+    MyHouse* house = (MyHouse*)thisx;
+
+    if (house->light_override == 0 &&
+        mPr_NullCheckPersonalID(
+            &common_data.save.homes[house->player_idx].ownerID)) {
+        return 0;
+    }
+
+    if (time >= 64800 || time < 18000) {
+        return 1;
+    }
+
+    return 0;
+}
 
 void func_80A06AF4_jp(Actor* thisx, Game_Play* play) {
     switch (func_80A066B4_jp(thisx, play)) {

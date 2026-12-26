@@ -1,4 +1,11 @@
 #include "ac_post_office.h"
+
+/* GameCube role names, original native linker symbols. */
+#define aPOFF_rewrite_out_data func_80A08574_jp
+#define aPOFF_check_open func_80A08734_jp
+#define aPOFF_ctrl_light func_80A08A08_jp
+#define aPOFF_actor_draw_before func_80A08CF8_jp
+#define aPOFF_actor_draw_after func_80A08D80_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -20,16 +27,16 @@ extern s32 D_80A090C4_jp[], D_80A090D4_jp[];
 extern u16 D_80A090E4_jp[];
 extern ActorFunc D_80A091C4_jp[];
 extern DoorData D_80A090B0_jp;
-extern void func_80A08574_jp(Actor*, Game_Play*);
+extern void aPOFF_rewrite_out_data(Actor*, Game_Play*);
 void aPOFF_actor_ct(Actor* thisx, Game_Play* play);
 void aPOFF_actor_dt(Actor* thisx, Game_Play* play);
 void func_80A084B8_jp(Actor* thisx, u16 se);
 void func_80A084E8_jp(Actor* thisx);
 s32 func_80A08670_jp(Actor* thisx, Game_Play* play);
-s32 func_80A08734_jp(Actor* thisx, Game_Play* play);
+s32 aPOFF_check_open(Actor* thisx, Game_Play* play);
 void func_80A0890C_jp(Actor* thisx, f32 speed);
 void func_80A089D4_jp(Actor* thisx);
-void func_80A08A08_jp(Actor* thisx);
+void aPOFF_ctrl_light(Actor* thisx);
 void func_80A08A40_jp(Actor* thisx, Game_Play* play);
 void func_80A08B0C_jp(Actor* thisx, Game_Play* play);
 void func_80A08B74_jp(Actor* thisx, Game_Play* play);
@@ -37,6 +44,18 @@ void func_80A08C08_jp(Actor* thisx, s32 action);
 void func_80A08C24_jp(Actor* thisx, Game_Play* play);
 void aPOFF_actor_init(Actor* thisx, Game_Play* play);
 
+#include "m_collision_bg.h"
+#include "m_bgm.h"
+#include "m_time.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
+
+extern BaseSkeletonR* D_80A090A8_jp[2];
+extern s32 D_80A090E8_jp[];
+extern Gfx* D_80A091D4_jp[];
+
+void func_80A0878C_jp(Actor* thisx, s32 index);
 #if 0
 ActorProfile Post_Office_Profile = {
     /* */ ACTOR_POST_OFFICE,
@@ -53,7 +72,32 @@ ActorProfile Post_Office_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/aPOFF_actor_ct.s")
+void aPOFF_actor_ct(Actor* thisx, Game_Play* play) {
+    Post_Office* office = (Post_Office*)thisx;
+    s32 winter = common_data.time.season == mTM_SEASON_WINTER;
+    SkeletonInfoR* skeleton = &office->keyframe;
+
+    SegmentBaseAddress[6] =
+        (u32)common_data.clip.structureClip->getObjectSegment(12)
+        + 0x80000000U;
+
+    cKF_SkeletonInfo_R_ct(skeleton, D_80A090A8_jp[winter],
+                          NULL, office->work, office->morph);
+
+    func_80A0878C_jp(thisx, 1);
+
+    thisx->world.pos.x += -20.0f;
+    thisx->world.pos.z += 20.0f;
+    thisx->uncullZoneScale = 500.0f;
+    thisx->unk_13C = 500.0f;
+    office->request_type = 0;
+
+    func_80A0890C_jp(thisx, 0.0f);
+    func_80A08C08_jp(thisx, 0);
+
+    office->keyframe_state = cKF_SkeletonInfo_R_play(skeleton);
+    office->saved_frame = 1;
+}
 
 void aPOFF_actor_dt(Actor* thisx, Game_Play* play) {
     Post_Office* office = (Post_Office*)thisx;
@@ -87,7 +131,29 @@ void func_80A084E8_jp(Actor* thisx) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/func_80A08574_jp.s")
+void aPOFF_rewrite_out_data(Actor* thisx, Game_Play* play) {
+    CommonData* data = &common_data;
+    xyz_t pos;
+
+    if (play->unk_1EE3 == 0) {
+        data->structureExitDoorData.nextSceneId = data->save.sceneNo;
+        data->structureExitDoorData.exitOrientation = 7;
+        data->structureExitDoorData.exitType = 0;
+        data->structureExitDoorData.params = 2;
+
+        pos.x = thisx->world.pos.x - 64.0f;
+        pos.z = thisx->world.pos.z + 64.0f;
+        pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, 0.0f);
+
+        data->structureExitDoorData.exitPos.x = (s16)pos.x;
+        data->structureExitDoorData.exitPos.y = (s16)pos.y;
+        data->structureExitDoorData.exitPos.z = (s16)pos.z;
+        data->structureExitDoorData.fgName = 0x5808;
+        data->structureExitDoorData.wipeType = 1;
+
+        mBGMPsComp_make_ps_wipe(0x28A);
+    }
+}
 
 s32 func_80A08670_jp(Actor* thisx, Game_Play* play) {
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
@@ -100,7 +166,28 @@ s32 func_80A08670_jp(Actor* thisx, Game_Play* play) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/func_80A08734_jp.s")
+s32 aPOFF_check_open(Actor* thisx, Game_Play* play) {
+    Post_Office* office = (Post_Office*)thisx;
+    s32 result;
+    s32 request = office->request_type;
+
+    switch (request) {
+        case 0:
+            result = func_80A08670_jp(thisx, play);
+            break;
+
+        case 5:
+            result = 0;
+            break;
+
+        default:
+            /* Original table is addressed with the request itself, not request - 1. */
+            result = D_80A090E8_jp[request];
+            break;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/func_80A0878C_jp.s")
 
@@ -111,7 +198,16 @@ void func_80A089D4_jp(Actor* thisx) {
     mDemo_Set_camera(7);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/func_80A08A08_jp.s")
+void aPOFF_ctrl_light(Actor* thisx) {
+    Post_Office* office = (Post_Office*)thisx;
+    s32 time = common_data.time.nowSec;
+
+    if (time >= 64800 || time <= 18000) {
+        office->light = 1;
+    } else {
+        office->light = 0;
+    }
+}
 
 void func_80A08A40_jp(Actor* thisx, Game_Play* play) {
     Post_Office* office = (Post_Office*)thisx;
@@ -121,7 +217,7 @@ void func_80A08A40_jp(Actor* thisx, Game_Play* play) {
         if (request == 4) func_80A0890C_jp(thisx, 1.0f);
         func_80A08C08_jp(thisx, 1);
     } else {
-        check = func_80A08734_jp(thisx, play);
+        check = aPOFF_check_open(thisx, play);
         if (check == 2) mDemo_Request(3, thisx, func_80A089D4_jp);
         else if (check == 3) {
             if (request == 4) func_80A0890C_jp(thisx, 1.0f);
@@ -143,7 +239,7 @@ void func_80A08B74_jp(Actor* thisx, Game_Play* play) {
     Post_Office* office = (Post_Office*)thisx;
     if (cKF_SkeletonInfo_R_play(&office->keyframe) == 1) {
         if (office->request_type == 3) {
-            func_80A08574_jp(thisx, play);
+            aPOFF_rewrite_out_data(thisx, play);
             goto_other_scene(play, &D_80A090B0_jp, FALSE);
             func_80A08C08_jp(thisx, 3);
             mDemo_End(thisx);
@@ -164,7 +260,7 @@ void func_80A08C24_jp(Actor* thisx, Game_Play* play) {
     SegmentBaseAddress[6] = (u32)common_data.clip.structureClip->getObjectSegment(12) + 0x80000000U;
     func_80A084E8_jp(thisx);
     office->action_proc(thisx, play);
-    func_80A08A08_jp(thisx);
+    aPOFF_ctrl_light(thisx);
 }
 
 void aPOFF_actor_init(Actor* thisx, Game_Play* play) {
@@ -173,8 +269,81 @@ void aPOFF_actor_init(Actor* thisx, Game_Play* play) {
     thisx->update = func_80A08C24_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/func_80A08CF8_jp.s")
+s32 aPOFF_actor_draw_before(Game_Play* play,
+                     SkeletonInfoR* skeleton,
+                     s32 jointIndex, Gfx** dlist,
+                     u8* displayFlag, void* thisx,
+                     s_xyz* rotation, xyz_t* translation) {
+    Post_Office* self = (Post_Office*)thisx;
+    GraphicsContext* gfxCtx = play->state.gfxCtx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/func_80A08D80_jp.s")
+    if (jointIndex == 1) {
+        OPEN_POLY_OPA_DISP(gfxCtx);
+        gDPPipeSync(__polyOpa++);
+
+        if (self->light != 0) {
+            gDPSetPrimColor(__polyOpa++, 0, 0x78,
+                            0xFF, 0xFF, 0x96, 0);
+        } else {
+            gDPSetPrimColor(__polyOpa++, 0, 0, 0, 0, 0, 0);
+        }
+
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    }
+
+    if (jointIndex == 7) {
+        *dlist = NULL;
+    }
+
+    return 1;
+}
+
+s32 aPOFF_actor_draw_after(Game_Play* play,
+                     SkeletonInfoR* skeleton,
+                     s32 jointIndex, Gfx** dlist,
+                     u8* displayFlag, void* thisx,
+                     s_xyz* rotation, xyz_t* translation) {
+    GraphicsContext* gfxCtx;
+    Post_Office* self = (Post_Office*)thisx;
+    s32 object;
+    u16* palette;
+    s32 winter;
+    Mtx* mtx;
+
+    gfxCtx = play->state.gfxCtx;
+
+    if (jointIndex == 7) {
+        mtx = _Matrix_to_Mtx_new(gfxCtx);
+
+        if (mtx != NULL) {
+            object = common_data.clip.structureClip
+                         ->getObjectSegment(12);
+            palette = common_data.clip.structureClip
+                          ->getPalSegment(41);
+            winter = common_data.time.season == mTM_SEASON_WINTER;
+
+            _texture_z_light_fog_prim_shadow(gfxCtx);
+
+            OPEN_SHADOW_DISP(gfxCtx);
+            gSPSegment(__shadow_gfx++, G_MWO_SEGMENT_8, palette);
+            gSPSegment(__shadow_gfx++, G_MWO_SEGMENT_6, object);
+            gDPPipeSync(__shadow_gfx++);
+
+            if (self->light != 0) {
+                gDPSetPrimColor(__shadow_gfx++, 0, 0x78,
+                                0xFF, 0xFF, 0x96, 0);
+            } else {
+                gDPSetPrimColor(__shadow_gfx++, 0, 0, 0, 0, 0, 0);
+            }
+
+            gSPMatrix(__shadow_gfx++, mtx,
+                      G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList(__shadow_gfx++, D_80A091D4_jp[winter]);
+            CLOSE_SHADOW_DISP(gfxCtx);
+        }
+    }
+
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/aPOFF_actor_draw.s")

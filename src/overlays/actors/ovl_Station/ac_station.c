@@ -1,4 +1,7 @@
 #include "ac_station.h"
+
+/* GameCube role names, original native linker symbols. */
+#define aSTM_chk_train_local func_80A0F20C_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -41,7 +44,7 @@ void aSTA_actor_init(Actor* thisx, Game_Play* play);
 s32 func_80A0EF58_jp(Game_Play* play, SkeletonInfoR* keyframe, s32 joint, Gfx** shape, u8* flags, void* arg, s_xyz* rot, xyz_t* pos);
 s32 func_80A0F13C_jp(void);
 void func_80A0F184_jp(Npc_Station_Master* master, u8 sound);
-s32 func_80A0F20C_jp(Npc_Station_Master* master, Game_Play* play);
+s32 aSTM_chk_train_local(Npc_Station_Master* master, Game_Play* play);
 void func_80A0F484_jp(Npc_Station_Master* master, Game_Play* play);
 void func_80A0F504_jp(Npc_Station_Master* master, Game_Play* play);
 void func_80A0F548_jp(Npc_Station_Master* master, Game_Play* play);
@@ -56,6 +59,8 @@ void func_80A0FC84_jp(Npc_Station_Master* master, Game_Play* play);
 void func_80A0FD98_jp(Npc_Station_Master* master, Game_Play* play);
 void func_80A0FE04_jp(Npc_Station_Master* master, Game_Play* play);
 s32 func_80A0FE60_jp(Npc_Station_Master* master, s32 action);
+
+#include "../ovl_Train1/ac_train1.h"
 
 #if 0
 ActorProfile Station_Profile = {
@@ -155,7 +160,27 @@ void func_80A0F184_jp(Npc_Station_Master* master, u8 sound) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F20C_jp.s")
+s32 aSTM_chk_train_local(Npc_Station_Master* master,
+                     Game_Play* play) {
+    Actor* train;
+    s32 result;
+
+    train = Actor_info_fgName_search(&play->actorInfo,
+                                     0x580B, ACTOR_PART_0);
+
+    if (train == NULL || ((Train1*)train)->action >= 6) {
+        master->train = NULL;
+        result = 0;
+        common_data.train_coming_flag = 4;
+    } else {
+        master->train = train;
+        result = 1;
+        common_data.train_coming_flag = 2;
+        func_80A0F184_jp(master, 0x47);
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F294_jp.s")
 
@@ -192,7 +217,7 @@ void func_80A0F548_jp(Npc_Station_Master* master, Game_Play* play) {
 void func_80A0F5B8_jp(Npc_Station_Master* master, Game_Play* play) {
     MessageWindow* window = mMsg_Get_base_window_p();
     if (func_8009E908_jp(window) == TRUE) {
-        s32 idx = func_80A0F20C_jp(master, play);
+        s32 idx = aSTM_chk_train_local(master, play);
         func_8009DBA4_jp(window, 0x943 + D_80A0FFD4_jp[idx]);
         func_80A0FE60_jp(master, D_80A0FFD0_jp[idx]);
     }

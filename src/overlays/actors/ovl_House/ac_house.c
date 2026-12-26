@@ -1,4 +1,11 @@
 #include "m_police_box.h"
+
+/* GameCube role names, original native linker symbols. */
+#define aHUS_check_open func_80A041D8_jp
+#define aHUS_wait func_80A04590_jp
+#define aHUS_open_door func_80A046C8_jp
+#define aHUS_actor_draw_before func_80A04880_jp
+#define aHUS_actor_draw_after func_80A04908_jp
 #include "m_name_table.h"
 #include "m_snowman.h"
 #include "ac_house.h"
@@ -31,15 +38,26 @@ s32 func_80A03C64_jp(Actor* thisx, Game_Play* play);
 void func_80A0401C_jp(Actor* thisx);
 s32 func_80A040B4_jp(Actor* thisx, Game_Play* play);
 void func_80A041A4_jp(Actor* thisx);
-s32 func_80A041D8_jp(Actor* thisx, Game_Play* play);
+s32 aHUS_check_open(Actor* thisx, Game_Play* play);
 void func_80A044A4_jp(Actor* thisx);
-void func_80A04590_jp(Actor* thisx, Game_Play* play);
+void aHUS_wait(Actor* thisx, Game_Play* play);
 void func_80A04654_jp(Actor* thisx, Game_Play* play);
-void func_80A046C8_jp(Actor* thisx, Game_Play* play);
+void aHUS_open_door(Actor* thisx, Game_Play* play);
 void func_80A0477C_jp(Actor* thisx, s32 action);
 void func_80A04798_jp(Actor* thisx, Game_Play* play);
 void aHUS_actor_init(Actor* thisx, Game_Play* play);
 
+#include "m_time.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
+
+extern ActorProfile House_Profile;
+extern DoorData D_80A04D3C_jp;
+extern Gfx* D_80A04E30_jp[5][2];
+
+extern s32 func_800B3534_jp(Game_Play*);
+void func_80A03EE4_jp(Actor*, Game_Play*);
 #if 0
 ActorProfile House_Profile = {
     /* */ ACTOR_HOUSE,
@@ -153,13 +171,71 @@ void func_80A041A4_jp(Actor* thisx) {
     mDemo_Set_camera(7);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A041D8_jp.s")
+s32 aHUS_check_open(Actor* thisx, Game_Play* play) {
+    s32 result = 0;
+    House* house = (House*)thisx;
+    s32 request;
+
+    if (mDemo_Check(3, thisx)) {
+        return 2;
+    } else {
+        request = house->request_type;
+
+        if (request == 0) {
+            if (func_80A040B4_jp(thisx, play) == 2) {
+                mDemo_Request(3, thisx, func_80A041A4_jp);
+            }
+
+            result = 0;
+        } else if (request == 1 || request == 2) {
+            result = 1;
+        } else if (request == 3) {
+            result = 2;
+        } else if (request == 4) {
+            result = 3;
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A042A4_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A044A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A04590_jp.s")
+void aHUS_wait(Actor* thisx, Game_Play* play) {
+    s32 nextAction = -1;
+    House* house = (House*)thisx;
+
+    switch (aHUS_check_open(thisx, play)) {
+        case 1:
+            nextAction = 2;
+            break;
+
+        case 3:
+            if (func_800B3534_jp(play)) {
+                nextAction = 2;
+            }
+            break;
+
+        case 2:
+            nextAction = 1;
+            break;
+    }
+
+    if (nextAction != -1) {
+        func_80A0477C_jp(thisx, nextAction);
+
+        switch (house->request_type) {
+            case 1:
+            case 2:
+            case 4:
+                func_80A03E08_jp(thisx, 1.0f);
+                break;
+
+        }
+    }
+}
 
 void func_80A04654_jp(Actor* thisx, Game_Play* play) {
     House* house = (House*)thisx;
@@ -171,7 +247,34 @@ void func_80A04654_jp(Actor* thisx, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A046C8_jp.s")
+void aHUS_open_door(Actor* thisx, Game_Play* play) {
+    s32 nextAction;
+    House* house = (House*)thisx;
+
+    if (cKF_SkeletonInfo_R_play(&house->keyframe) == 1) {
+        switch (house->request_type) {
+            case 3:
+                func_80A03EE4_jp(thisx, play);
+                goto_other_scene(play, &D_80A04D3C_jp, 0);
+                nextAction = 3;
+                mDemo_End(thisx);
+                break;
+
+            case 1:
+            case 2:
+                thisx->flags = House_Profile.flags;
+                nextAction = 0;
+                break;
+
+            default:
+                nextAction = 0;
+                break;
+        }
+
+        house->request_type = 0;
+        func_80A0477C_jp(thisx, nextAction);
+    }
+}
 
 void func_80A0477C_jp(Actor* thisx, s32 action) {
     House* house = (House*)thisx;
@@ -192,8 +295,84 @@ void aHUS_actor_init(Actor* thisx, Game_Play* play) {
     thisx->update = func_80A04798_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A04880_jp.s")
+s32 aHUS_actor_draw_before(Game_Play* play,
+                     SkeletonInfoR* skeleton,
+                     s32 jointIndex, Gfx** dlist,
+                     u8* displayFlag, void* thisx,
+                     s_xyz* rotation, xyz_t* translation) {
+    House* self = (House*)thisx;
+    GraphicsContext* gfxCtx = play->state.gfxCtx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A04908_jp.s")
+    if (jointIndex == 1) {
+        OPEN_POLY_OPA_DISP(gfxCtx);
+        gDPPipeSync(__polyOpa++);
+
+        if (self->light != 0) {
+            gDPSetPrimColor(__polyOpa++, 0, 0x78,
+                            0xFF, 0xFF, 0x96, 0);
+        } else {
+            gDPSetPrimColor(__polyOpa++, 0, 0, 0, 0, 0, 0);
+        }
+
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    }
+
+    if (jointIndex == 7) {
+        *dlist = NULL;
+    }
+
+    return 1;
+}
+
+s32 aHUS_actor_draw_after(Game_Play* play,
+                     SkeletonInfoR* skeleton,
+                     s32 jointIndex, Gfx** dlist,
+                     u8* displayFlag, void* thisx,
+                     s_xyz* rotation, xyz_t* translation) {
+    GraphicsContext* gfxCtx;
+    House* self = (House*)thisx;
+    s32 object;
+    u16* palette;
+    s32 winter;
+    s32 type;
+    Mtx* mtx;
+
+    gfxCtx = play->state.gfxCtx;
+
+    if (jointIndex == 7) {
+        mtx = _Matrix_to_Mtx_new(gfxCtx);
+
+        if (mtx != NULL) {
+            object = common_data.clip.structureClip
+                         ->getObjectSegment((s16)self->structure_type);
+            palette = common_data.clip.structureClip
+                          ->getPalSegment((s16)self->structure_pal);
+            type = self->structure_type;
+            winter = common_data.time.season == mTM_SEASON_WINTER;
+
+            _texture_z_light_fog_prim_shadow(gfxCtx);
+
+            OPEN_SHADOW_DISP(gfxCtx);
+            gSPSegment(__shadow_gfx++, G_MWO_SEGMENT_8, palette);
+            gSPSegment(__shadow_gfx++, G_MWO_SEGMENT_6, object);
+            gDPPipeSync(__shadow_gfx++);
+
+            if (self->light != 0) {
+                gDPSetPrimColor(__shadow_gfx++, 0, 0x78,
+                                0xFF, 0xFF, 0x96, 0);
+            } else {
+                gDPSetPrimColor(__shadow_gfx++, 0, 0, 0, 0, 0, 0);
+            }
+
+            gSPMatrix(__shadow_gfx++, mtx,
+                      G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList(__shadow_gfx++,
+                           D_80A04E30_jp[type][winter]);
+            CLOSE_SHADOW_DISP(gfxCtx);
+        }
+    }
+
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/aHUS_actor_draw.s")
