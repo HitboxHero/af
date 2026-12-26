@@ -1,6 +1,6 @@
 # Matching and maintainability
 
-This policy applies to the original Japanese N64 matching branch. It does not authorize changes to game behavior, the English edition, save format, or enhancements. The goal is human-quality C comparable to established community decompilations, while pursuing 55% standard matching progress by December 31, 2026.
+This policy applies to the original Japanese N64 matching branch. It does not authorize changes to game behavior, the English edition, save format, or enhancements. The goal is human-quality C comparable to established community decompilations, while pursuing 60% standard matching progress by December 31, 2026 (50% and 55% are intermediate milestones; matching integrity takes precedence over the date).
 
 ## Productive effort
 
