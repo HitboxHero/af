@@ -26,7 +26,16 @@ void func_8092A054_jp(SpawnTime* time, lbRTC_time_c* rtc) {
     time->hour = rtc->hour;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_insect/ac_set_ovl_insect/func_8092A06C_jp.s")
+s32 func_8092A06C_jp(u8* previous, lbRTC_time_c* now) {
+    s32 result = 0;
+
+    if (now->month != previous[0] ||
+        now->hour != previous[1]) {
+        result = 1;
+    }
+
+    return result;
+}
 
 void func_8092A0A0_jp(SpawnInfo* dst, u8* count, s32 monthIndex, s32 hour) {
     SpawnList* list = &D_8092BBE8_jp[monthIndex][hour];

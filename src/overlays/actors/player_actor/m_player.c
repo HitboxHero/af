@@ -573,6 +573,10 @@ void Player_actor_Set_force_shadow_position_fromWorldPosition(Actor* actor) {
     Player_actor_Set_force_shadow_position(actor, &actor->world.pos);
 }
 
+extern void func_808BDDB4_jp(Player*, s32, s32, f32, f32, f32, s32);
+typedef void (*PlayerJointAfterProc)(void*, Game*, SkeletonInfoR*, Gfx**, u8*, s_xyz*, xyz_t*);
+extern PlayerJointAfterProc D_808DF7CC_jp[6];
+extern PlayerJointAfterProc D_808DF7E4_jp[5];
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B34E8_jp.s")
 
 void Player_actor_SetupSpeedF(Player* player) {
@@ -2938,7 +2942,19 @@ s32 Player_actor_Item_main_net_stop(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE6DC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE71C_jp.s")
+s32 func_808BE71C_jp(
+    Game* game, SkeletonInfoR* skeleton, s32 joint,
+    Gfx** shape, u8* flags, void* arg,
+    s_xyz* rot, xyz_t* pos) {
+    if (joint >= 0 && joint < 6) {
+        if (D_808DF7CC_jp[joint] != NULL) {
+            D_808DF7CC_jp[joint](
+                arg, game, skeleton, shape, flags, rot, pos);
+        }
+    }
+
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE788_jp.s")
 
@@ -3144,7 +3160,19 @@ void Player_actor_Item_draw_net_After_main4_sao(void* arg, Game* game, SkeletonI
     Matrix_Position_VecX(1050.0f, &((Player*)arg)->rodTopPos);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF21C_jp.s")
+s32 func_808BF21C_jp(
+    Game* game, SkeletonInfoR* skeleton, s32 joint,
+    Gfx** shape, u8* flags, void* arg,
+    s_xyz* rot, xyz_t* pos) {
+    if (joint >= 0 && joint < 5) {
+        if (D_808DF7E4_jp[joint] != NULL) {
+            D_808DF7E4_jp[joint](
+                arg, game, skeleton, shape, flags, rot, pos);
+        }
+    }
+
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF288_jp.s")
 
@@ -4872,7 +4900,25 @@ s32 Player_actor_request_main_tumble(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2C8C_jp.s")
+void func_808C2C8C_jp(
+    Actor* actor, Game* game, s32 kind, f32 morph) {
+    Player* player = (Player*)actor;
+
+    if (kind != 1) {
+        func_808BDDB4_jp(
+            player, kind,
+            mPlib_Get_BasicItemAnimeIndex_fromItemKind(kind),
+            1.0f, morph, -1.0f, 1);
+        player->unk_0CFC =
+            Player_actor_Get_BasicItemMainIndex_fromItemKind(kind);
+        player->itemKind = kind;
+    } else {
+        func_808BDDB4_jp(
+            player, kind, 6, 1.0f, morph, -1.0f, 0);
+        player->unk_0CFC = 5;
+        player->itemKind = kind;
+    }
+}
 
 s32 Player_actor_Get_PlayerAnimeIndex_fromItemKind_Tumble(s32 kind) {
     if (Player_ITEM_IS_VALID(kind)) {
@@ -4948,7 +4994,25 @@ s32 Player_actor_request_main_tumble_getup(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C320C_jp.s")
+void func_808C320C_jp(
+    Actor* actor, Game* game, s32 kind, f32 morph) {
+    Player* player = (Player*)actor;
+
+    if (kind != 1) {
+        func_808BDDB4_jp(
+            player, kind,
+            mPlib_Get_BasicItemAnimeIndex_fromItemKind(kind),
+            1.0f, morph, -1.0f, 1);
+        player->unk_0CFC =
+            Player_actor_Get_BasicItemMainIndex_fromItemKind(kind);
+        player->itemKind = kind;
+    } else {
+        func_808BDDB4_jp(
+            player, kind, 5, 1.0f, morph, -1.0f, 0);
+        player->unk_0CFC = 6;
+        player->itemKind = kind;
+    }
+}
 
 s32 Player_actor_Get_PlayerAnimeIndex_fromItemKind_Tumble_getup(s32 kind) {
     if (Player_ITEM_IS_VALID(kind)) {

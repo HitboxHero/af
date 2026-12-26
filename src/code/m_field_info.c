@@ -132,6 +132,9 @@ u16 mFI_GetFieldId(void) {
     return g_fdinfo->fieldId;
 }
 
+extern f32 D_FLT_80106890_jp[], D_FLT_8010689C_jp[];
+#define mFI_GetBlockWidth func_80087ED0_jp
+#define mFI_GetBlockHeight func_80088018_jp
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80087C9C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80087D30_jp.s")
@@ -183,9 +186,107 @@ u8 mFI_GetBlockZMax() {
     return blockZMax;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80087ED0_jp.s")
+f32 mFI_GetBlockWidth(void) {
+    u16 field = mFI_GetFieldId();
+    u16 owner = common_data.houseOwnerName;
+    f32 result;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088018_jp.s")
+    switch (field & 0xF000) {
+        case 0x3000:
+            switch (field) {
+                case 0x3004:
+                    result = 400.0f;
+                    break;
+                case 0x3001:
+                    result = 320.0f;
+                    break;
+                case 0x3006:
+                    result = 440.0f;
+                    break;
+                case 0x3007:
+                    result = 440.0f;
+                    break;
+                case 0x3008:
+                    result = 480.0f;
+                    break;
+                case 0x3009:
+                    result = 480.0f;
+                    break;
+                default:
+                    result = 320.0f;
+                    break;
+            }
+            break;
+
+        case 0x4000:
+            result = 320.0f;
+            break;
+
+        case 0x6000:
+            {
+                u8 size = common_data.save.homes[owner].unk_022.unk_22_0;
+                result = D_FLT_80106890_jp[size];
+            }
+            break;
+
+        default:
+            result = 640.0f;
+            break;
+    }
+
+    return result;
+}
+
+f32 mFI_GetBlockHeight(void) {
+    u16 field = mFI_GetFieldId();
+    u16 owner = common_data.houseOwnerName;
+    f32 result;
+
+    switch (field & 0xF000) {
+        case 0x3000:
+            switch (field) {
+                case 0x3004:
+                    result = 400.0f;
+                    break;
+                case 0x3001:
+                    result = 320.0f;
+                    break;
+                case 0x3006:
+                    result = 320.0f;
+                    break;
+                case 0x3007:
+                    result = 480.0f;
+                    break;
+                case 0x3008:
+                    result = 560.0f;
+                    break;
+                case 0x3009:
+                    result = 560.0f;
+                    break;
+                default:
+                    result = 320.0f;
+                    break;
+            }
+            break;
+
+        case 0x4000:
+            result = 320.0f;
+            break;
+
+        case 0x6000:
+            {
+                u8 size = common_data.save.homes[owner].unk_022.unk_22_0;
+                result = D_FLT_8010689C_jp[size];
+            }
+            break;
+
+        default:
+            result = 640.0f;
+            break;
+    }
+
+    return result;
+}
 
 s32 mFI_GetBlockNum(s32 blockX, s32 blockZ) {
     s32 blockNum = blockX + blockZ * mFI_GetBlockXMax();

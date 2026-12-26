@@ -293,6 +293,8 @@ void func_80063CA0_jp(Game_Play*);
 void func_80063D10_jp(Game_Play*);
 
 
+extern s32 func_800615D4_jp(void*, xyz_t*);
+extern s32 func_800617F8_jp(void*, xyz_t*);
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F390_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F3DC_jp.s")
@@ -579,9 +581,43 @@ void func_8006136C_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800618E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800619FC_jp.s")
+s32 func_800619FC_jp(void* context, xyz_t* pos) {
+    s32 bx;
+    s32 bz;
+    s32 ux;
+    s32 uz;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061A80_jp.s")
+    if (func_8005F4E4_jp()) {
+        return 0;
+    }
+
+    mFI_Wpos2BkandUtNuminBlock(&bx, &bz, &ux, &uz, *pos);
+
+    if (func_800615D4_jp(context, pos)) {
+        return 1;
+    }
+
+    return 0;
+}
+
+s32 func_80061A80_jp(void* context, xyz_t* pos) {
+    s32 bx;
+    s32 bz;
+    s32 ux;
+    s32 uz;
+
+    if (func_8005F4E4_jp()) {
+        return 0;
+    }
+
+    mFI_Wpos2BkandUtNuminBlock(&bx, &bz, &ux, &uz, *pos);
+
+    if (func_800617F8_jp(context, pos)) {
+        return 1;
+    }
+
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061B04_jp.s")
 

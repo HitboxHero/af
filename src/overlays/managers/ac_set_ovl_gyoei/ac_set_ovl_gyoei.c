@@ -35,7 +35,16 @@ void func_8092DBE4_jp(SpawnTime* time, lbRTC_time_c* rtc) {
     time->hour = rtc->hour;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092DBFC_jp.s")
+s32 func_8092DBFC_jp(u8* previous, lbRTC_time_c* now) {
+    s32 result = 0;
+
+    if (now->month != previous[0] ||
+        now->hour != previous[1]) {
+        result = 1;
+    }
+
+    return result;
+}
 
 s32 func_8092DC30_jp(Set_Manager* manager) {
     u8 location = common_data.fish_location;

@@ -40,6 +40,9 @@ ActorProfile Animal_Logo_Profile = {
 };
 #endif
 
+#include "overlays/gamestates/ovl_select/m_select.h"
+extern void func_80A9FD6C_jp(void);
+extern void func_80A9FE38_jp(void);
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80A9FC70_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80A9FCD0_jp.s")
@@ -88,9 +91,17 @@ void func_80AA01A4_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA0234_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA0264_jp.s")
+void func_80AA0264_jp(Actor* actor, Game* game) {
+    func_80A9FD6C_jp();
+    STOP_GAMESTATE(game);
+    SET_NEXT_GAMESTATE(game, select_init, sizeof(Game_Select));
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA02A4_jp.s")
+void func_80AA02A4_jp(Actor* actor, Game* game) {
+    func_80A9FE38_jp();
+    STOP_GAMESTATE(game);
+    SET_NEXT_GAMESTATE(game, select_init, sizeof(Game_Select));
+}
 
 void func_80AA02E4_jp(Animal_Logo* logo, Game_Play* play) {
     play->unk_1EE0 = 8;
