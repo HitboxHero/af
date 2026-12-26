@@ -25,7 +25,12 @@ typedef struct My_Room {
     /* 0x174 */ s16 state;
     /* 0x176 */ u8 unk_176[0x1D0 - 0x176];
     u8 allowRotationFlag;
-    u8 unk_1D1[0x358 - 0x1D1];
+    u8 unk_1D1[3];
+    void* animationBuffer;
+    SkeletonInfoR keyframe;
+    u8 unk_248[0x2D8 - 0x248];
+    s16 moveAngle;
+    u8 unk_2DA[0x358 - 0x2DA];
     /* 0x358 */ s32 unk_358;
     /* 0x35C */ xyz_t unk_35C;
     /* 0x368 */ f32 unk_368;

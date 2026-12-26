@@ -10,6 +10,11 @@
 #include "m_demo.h"
 #include "m_msg_main.h"
 #include "m_room_type.h"
+#include "m_submenu.h"
+#include "m_lib.h"
+#include "m_field_info.h"
+#include "sys_math.h"
+#include "code_variables.h"
 #define aMR_RequestForceOpenDemo func_8093DB4C_jp
 #define aMR_SetOpenFtrDemoData func_80941230_jp
 #define aMR_RotateY func_8093C540_jp
@@ -37,6 +42,20 @@
 #define aMR_GetBedHeadDirect func_80940304_jp
 #define aMR_KeepItem2Fg func_8093B7EC_jp
 
+#define aMR_MakeOneFurniture func_80938A18_jp
+#define aMR_MsgControlOwnerNoItem func_8093920C_jp
+#define aMR_AllContactCheck func_8093D2FC_jp
+#define aMR_SetPullMoveAnime func_8093D400_jp
+#define aMR_SetPushMoveAnime func_8093D504_jp
+#define aMR_RotatePermission func_8093FAF0_jp
+#define aMR_MakeBaseFurnitureCollisionData func_809421FC_jp
+#define aMR_PlussPosition func_80942318_jp
+#define aMR_MakeFurnitureCollisionData func_809424D8_jp
+#define aMR_GetSaveAngle func_80943B4C_jp
+#define aMR_CheckControllerNeutral func_80943FF4_jp
+#define aMR_FtrPull func_80944080_jp
+#define aMR_FtrPush func_809441A0_jp
+#define aMR_ftrID2Wpos func_80945E30_jp
 /* GameCube source names, retaining the original N64 linker identities. */
 #define aMR_PointDist2 func_8093E204_jp
 #define aMR_ClearSwitchSaveData func_8093A6E4_jp
@@ -134,7 +153,8 @@ typedef struct RoomFurnitureEdge {
     f32 start[2];
     f32 end[2];
     f32 normal[2];
-    u8 unk_18[8];
+    f32 height;
+    f32 edgeContactRatio;
 } RoomFurnitureEdge;
 
 typedef struct RoomFurnitureEntry {
@@ -142,7 +162,9 @@ typedef struct RoomFurnitureEntry {
     u8 unk_002[2];
     s32 slot;
     xyz_t position;
-    u8 unk_014[0x1C];
+    u8 unk_014[0xC];
+    xyz_t targetPosition;
+    u8 unk_02C[4];
     f32 distance;
     f32 angleY;
     f32 targetAngleY;
@@ -178,7 +200,9 @@ typedef struct RoomContactInfo {
     s32 contact;
     s32 furnitureId;
     s32 direction;
-    u8 unk_00C[0x1C];
+    u8 unk_00C[8];
+    f32* normal;
+    u8 unk_018[0x10];
     s32 contactDirection;
 } RoomContactInfo;
 
@@ -186,6 +210,36 @@ typedef struct RoomRotateForbid {
     s_xyz left[2];
     s_xyz right[2];
 } RoomRotateForbid;
+
+typedef struct RoomFurnitureSize {
+    f32 x[2];
+    f32 z[2];
+    f32 edge[2];
+} RoomFurnitureSize;
+
+typedef char RoomFurnitureDimensionsCheck[(sizeof(RoomFurnitureSize) == 0x18) ? 1 : -1];
+typedef char RoomEdgeHeightCheck[(offsetof(RoomFurnitureEdge, height) == 0x18) ? 1 : -1];
+typedef char RoomEntryTargetCheck[(offsetof(RoomFurnitureEntry, targetPosition) == 0x20) ? 1 : -1];
+typedef char RoomContactNormalCheck[(offsetof(RoomContactInfo, normal) == 0x14) ? 1 : -1];
+typedef char RoomAnimationBufferCheck[(offsetof(My_Room, animationBuffer) == 0x1D4) ? 1 : -1];
+typedef char RoomAnimationKeyframeCheck[(offsetof(My_Room, keyframe) == 0x1D8) ? 1 : -1];
+typedef char RoomMoveAngleCheck[(offsetof(My_Room, moveAngle) == 0x2D8) ? 1 : -1];
+
+extern RoomFurnitureSize* D_80947620_jp[];
+s32 func_8093F8F4_jp(RoomFurnitureEntry*, s16, s32, s32);
+s32 func_8093F9D4_jp(RoomFurnitureEntry*, s16, s32);
+extern s16 D_8094CF1C_jp[];
+extern s16 D_8094CF24_jp[];
+extern xyz_t D_8094D0D0_jp;
+extern xyz_t D_8094D0DC_jp;
+extern BaseAnimationR D_6000190;
+extern BaseAnimationR D_6000098;
+extern BaseAnimationR D_6000158;
+void func_80938650_jp(RoomFurnitureEntry*, Game*, s32, s32, u16, s32, s16, s16, s16);
+void func_8093D1B4_jp(RoomContactInfo*, s16, u8, f32*, Actor*);
+void func_809421A8_jp(RoomFurnitureEdge*);
+void func_8009E9A4_jp(MessageWindow*);
+void func_8009E9F8_jp(MessageWindow*);
 
 /* Native IDO checks: the save layout, room actor and furniture ABI are unchanged. */
 typedef char RoomHomeSizeCheck[(sizeof(mHm_hs_c) == 0xB48) ? 1 : -1];
@@ -412,8 +466,8 @@ s32 aMR_GetWeight(u8 category) {
     return 1;
 }
 
-void aMR_PlussWeight(My_Room* room, FurnitureActorProfile* profile) {
-    room->furnitureCount += aMR_GetWeight(*(u8*)&profile->unk3E);
+void aMR_PlussWeight(My_Room* room, RoomFurnitureEntry* entry) {
+    room->furnitureCount += aMR_GetWeight(entry->shapeType);
 }
 
 void aMR_MinusWeight(My_Room* room, FurnitureActorProfile* profile) {
@@ -855,7 +909,30 @@ s32 aMR_GetFurnitureBank2(u16 id, Game* game, u16 item) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80938A18_jp.s")
+void aMR_MakeOneFurniture(My_Room* room, u16 item,
+                      Game* game, s32 x, s32 z,
+                      s16 layer) {
+    if (item >= 0x1000 && item < 0x1ECD &&
+        aMR_CountFurniture() < D_80947568_jp) {
+        s32 slot = aMR_SearchFreeFurnitureActorNumber();
+        u16 id = (item - 0x1000) >> 2;
+
+        if (slot != -1) {
+            RoomFurnitureEntry* entry =
+                &D_80947560_jp[slot];
+            u8* used = &D_80947564_jp[slot];
+
+            if (aMR_GetFurnitureBank2(id, game, item)) {
+                *used = TRUE;
+
+                func_80938650_jp(entry, game, x, z,
+                                  item, slot, 0, layer, 0);
+
+                aMR_PlussWeight(room, entry);
+            }
+        }
+    }
+}
 
 void aMR_MakeFurnitureActor(My_Room* room, Game_Play* play, s16 layer) {
     /* Equivalent role to GameCube aMR_MakeOneFurniture; native body pending. */
@@ -949,7 +1026,45 @@ void func_809391F0_jp(My_Room* room) {
 void func_809391FC_jp(My_Room* room, Game_Play* play) {
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093920C_jp.s")
+void aMR_MsgControlOwnerNoItem(My_Room* room, Game_Play* play) {
+    s32 choice = mChoice_Get_ChoseNum(
+        mChoice_Get_base_window_p());
+
+    if (choice != -1) {
+        switch (choice) {
+            case 0:
+                if (mSM_check_open_inventory_itemlist(9, 0)
+                    == FALSE) {
+                    room->interactionState = 10;
+
+                    func_8009DBA4_jp(
+                        mMsg_Get_base_window_p(), 0xA10);
+
+                    func_8009E9F8_jp(
+                        mMsg_Get_base_window_p());
+                } else {
+                    room->interactionState = 7;
+
+                    func_8009E9A4_jp(
+                        mMsg_Get_base_window_p());
+
+                    func_8009E9F8_jp(
+                        mMsg_Get_base_window_p());
+                }
+                break;
+
+            default:
+                room->interactionState = 10;
+
+                func_8009E9A4_jp(
+                    mMsg_Get_base_window_p());
+
+                func_8009E9F8_jp(
+                    mMsg_Get_base_window_p());
+                break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809392E8_jp.s")
 
@@ -1675,11 +1790,90 @@ u8 aMR_JudgeStickFull(s32 direct, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D1B4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D2FC_jp.s")
+void aMR_AllContactCheck(My_Room* room,
+                      RoomContactInfo* lower,
+                      RoomContactInfo* upper,
+                      Actor* player) {
+    f32 point[2];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D400_jp.s")
+    lower->furnitureId = 0;
+    lower->contact = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D504_jp.s")
+    point[0] = player->world.pos.x;
+    point[1] = player->world.pos.z;
+
+    upper->furnitureId = 0;
+    upper->contact = FALSE;
+
+    func_8093D1B4_jp(lower, 0, 0, point, player);
+    func_8093D1B4_jp(lower, 0, 7, point, player);
+    func_8093D1B4_jp(lower, 0, 24, point, player);
+
+    if (lower->contact == TRUE) {
+        func_8093D1B4_jp(upper, 1, 0, point, player);
+        func_8093D1B4_jp(upper, 1, 7, point, player);
+        func_8093D1B4_jp(upper, 1, 24, point, player);
+    }
+}
+
+void aMR_SetPullMoveAnime(RoomFurnitureEntry* entry,
+                      Game* game, My_Room* room,
+                      RoomContactInfo* contact) {
+    SkeletonInfoR* keyframe = &room->keyframe;
+    xyz_t* position = &entry->position;
+
+    room->moveAngle =
+        D_8094CF1C_jp[aMR_GetPlayerDirect(contact->normal)];
+
+    SegmentBaseAddress[6] =
+        (uintptr_t)room->animationBuffer - 0x80000000U;
+
+    cKF_SkeletonInfo_R_init_standard_stop(
+        keyframe, Lib_SegmentedToVirtual(&D_6000190), NULL);
+
+    cKF_SkeletonInfo_R_play(keyframe);
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyframe, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        position, position, 0, 0, 0.0f, keyframe, TRUE);
+
+    cKF_SkeletonInfo_R_init_standard_stop_morph(
+        keyframe, Lib_SegmentedToVirtual(&D_6000098),
+        NULL, -3.0f);
+
+    cKF_SkeletonInfo_R_play(keyframe);
+}
+
+void aMR_SetPushMoveAnime(RoomFurnitureEntry* entry,
+                      Game* game, My_Room* room,
+                      RoomContactInfo* contact) {
+    SkeletonInfoR* keyframe = &room->keyframe;
+    xyz_t* position = &entry->position;
+
+    room->moveAngle =
+        D_8094CF24_jp[aMR_GetPlayerDirect(contact->normal)];
+
+    SegmentBaseAddress[6] =
+        (uintptr_t)room->animationBuffer - 0x80000000U;
+
+    cKF_SkeletonInfo_R_init_standard_stop(
+        keyframe, Lib_SegmentedToVirtual(&D_6000190), NULL);
+
+    cKF_SkeletonInfo_R_play(keyframe);
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyframe, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        position, position, 0, 0, 0.0f, keyframe, TRUE);
+
+    cKF_SkeletonInfo_R_init_standard_stop(
+        keyframe, Lib_SegmentedToVirtual(&D_6000158), NULL);
+
+    cKF_SkeletonInfo_R_play(keyframe);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D604_jp.s")
 
@@ -1842,7 +2036,36 @@ s_xyz* aMR_GetRotateForbidData(s16 state, u8 shape) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093F9D4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093FAF0_jp.s")
+s32 aMR_RotatePermission(RoomFurnitureEntry* entry,
+                     Actor* player, s16 state) {
+    s32 playerX;
+    s32 playerZ;
+    s32 playerUnit;
+    s32 furnitureX;
+    s32 furnitureZ;
+    s32 furnitureUnit;
+
+    aMR_Wpos2PlaceNumber(&playerX, &playerZ,
+                         player->world.pos, 0);
+    playerUnit = playerZ * 16 + playerX;
+
+    aMR_Wpos2PlaceNumber(&furnitureX, &furnitureZ,
+                         entry->position,
+                         entry->shapeType);
+    furnitureUnit = furnitureZ * 16 + furnitureX;
+
+    if (func_8093F8F4_jp(entry, state,
+                          playerUnit, furnitureUnit)) {
+        if (func_8093F9D4_jp(entry, state,
+                             furnitureUnit)) {
+            return TRUE;
+        } else {
+            return FALSE;
+        }
+    } else {
+        return FALSE;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093FBE0_jp.s")
 
@@ -1923,9 +2146,69 @@ f32 func_80942174_jp(const xyz_t* p0, const xyz_t* p1) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809421A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809421FC_jp.s")
+void aMR_MakeBaseFurnitureCollisionData(RoomFurnitureEdge* edge,
+                      u16 name, xyz_t scale) {
+    FurnitureActorProfile* profile =
+        B_8094E1F0_jp[name];
+    u8 shape = profile->unk38;
+    RoomFurnitureSize* size = D_80947620_jp[shape];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80942318_jp.s")
+    f32 up;
+    f32 right;
+    f32 left;
+    f32 down;
+    f32 edgeX;
+    f32 edgeZ;
+    f32 height;
+
+    up = size->z[1];
+    right = size->x[1];
+    left = size->x[0];
+    down = size->z[0];
+    edgeX = size->edge[0];
+    edgeZ = size->edge[1];
+    height = profile->height;
+
+    edge[0].start[0] = -(right * scale.x);
+    edge[0].start[1] = -(left * scale.z);
+    edge[0].end[0] = up * scale.x;
+    edge[0].end[1] = -(left * scale.z);
+    edge[0].height = height * scale.y;
+    edge[0].edgeContactRatio = edgeX;
+
+    edge[1].end[0] = -(right * scale.x);
+    edge[1].end[1] = -(left * scale.z);
+    edge[1].start[0] = -(right * scale.x);
+    edge[1].start[1] = down * scale.z;
+    edge[1].height = height * scale.y;
+    edge[1].edgeContactRatio = edgeZ;
+
+    edge[2].end[0] = -(right * scale.x);
+    edge[2].end[1] = down * scale.z;
+    edge[2].start[0] = up * scale.x;
+    edge[2].start[1] = down * scale.z;
+    edge[2].height = height * scale.y;
+    edge[2].edgeContactRatio = edgeX;
+
+    edge[3].start[0] = up * scale.x;
+    edge[3].start[1] = -(left * scale.z);
+    edge[3].end[0] = up * scale.x;
+    edge[3].end[1] = down * scale.z;
+    edge[3].height = height * scale.y;
+    edge[3].edgeContactRatio = edgeZ;
+}
+
+void aMR_PlussPosition(RoomFurnitureEdge* edge,
+                      xyz_t* offset) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        edge[i].start[0] += offset->x;
+        edge[i].start[1] += offset->z;
+        edge[i].end[0] += offset->x;
+        edge[i].end[1] += offset->z;
+    }
+}
 
 void aMR_RotateFurnitureCollisionData(RoomFurnitureEdge* edge, f32 amount) {
     s32 i;
@@ -1936,7 +2219,31 @@ void aMR_RotateFurnitureCollisionData(RoomFurnitureEdge* edge, f32 amount) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809424D8_jp.s")
+void aMR_MakeFurnitureCollisionData(RoomFurnitureEdge* edge,
+                      RoomFurnitureEntry* entry) {
+    u16 name;
+    xyz_t scale;
+    xyz_t position;
+    xyz_t basePosition;
+    f32 angle;
+
+    name = entry->name;
+    scale = entry->scale;
+    position = entry->position;
+    basePosition = entry->basePosition;
+    angle = entry->angleY * 0.01745329238f;
+
+    func_809421A8_jp(edge);
+
+    scale.x = 1.0f;
+    scale.y = 1.0f;
+    scale.z = 1.0f;
+
+    func_809421FC_jp(edge, name, scale);
+    func_80942318_jp(edge, &basePosition);
+    aMR_RotateFurnitureCollisionData(edge, angle);
+    func_80942318_jp(edge, &position);
+}
 
 /* Rebuild collision edges for occupied furniture and cache planar player distance. */
 void func_809425D8_jp(Game_Play* play) {
@@ -1992,15 +2299,105 @@ void func_80943AF8_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80943B4C_jp.s")
+u16 aMR_GetSaveAngle(f32 angle, u16 item) {
+    f32 radians = 0.01745329238f * angle;
+    f32 sin = sinf_table(radians);
+    f32 cos = cosf_table(radians);
+
+    if (sin > 0.8f) {
+        item |= 1;
+    } else if (sin < -0.8f) {
+        item |= 3;
+    }
+
+    if (cos > 0.8f) {
+        item |= 0;
+    } else if (cos < -0.8f) {
+        item |= 2;
+    }
+
+    return item;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80943C10_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80943FF4_jp.s")
+void aMR_CheckControllerNeutral(My_Room* room) {
+    f32 x = gamePT->controller.moveX >= 0.0f ? gamePT->controller.moveX : -gamePT->controller.moveX;
+    f32 z = gamePT->controller.moveY >= 0.0f ? gamePT->controller.moveY : -gamePT->controller.moveY;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80944080_jp.s")
+    if (room->allowRotationFlag == FALSE &&
+        x <= 0.086f && z <= 0.086f) {
+        room->allowRotationFlag = TRUE;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809441A0_jp.s")
+void aMR_FtrPull(RoomFurnitureEntry* entry,
+                      Game_Play* play, My_Room* room) {
+    SkeletonInfoR* keyframe = &room->keyframe;
+    xyz_t* position;
+    xyz_t scale = D_8094D0D0_jp;
+    f32 speed = keyframe->frameControl.speed;
+    s32 state;
+
+    SegmentBaseAddress[6] =
+        (uintptr_t)room->animationBuffer - 0x80000000U;
+
+    state = cKF_SkeletonInfo_R_play(
+        Lib_SegmentedToVirtual(keyframe));
+
+    position = &entry->position;
+    cKF_SkeletonInfo_R_AnimationMove_base(
+        position, NULL, &scale,
+        room->moveAngle, keyframe);
+
+    if (state == 1) {
+        if (speed == 0.0f) {
+            room->state = 6;
+            entry->state = 0;
+            *position = entry->targetPosition;
+            keyframe->frameControl.speed = 1.0f;
+
+            cKF_SkeletonInfo_R_AnimationMove_dt(keyframe);
+        } else {
+            keyframe->frameControl.speed = 0.0f;
+        }
+    }
+}
+
+void aMR_FtrPush(RoomFurnitureEntry* entry,
+                      Game_Play* play, My_Room* room) {
+    SkeletonInfoR* keyframe = &room->keyframe;
+    xyz_t* position;
+    xyz_t scale = D_8094D0DC_jp;
+    f32 speed = keyframe->frameControl.speed;
+    s32 state;
+
+    SegmentBaseAddress[6] =
+        (uintptr_t)room->animationBuffer - 0x80000000U;
+
+    state = cKF_SkeletonInfo_R_play(
+        Lib_SegmentedToVirtual(keyframe));
+
+    position = &entry->position;
+    cKF_SkeletonInfo_R_AnimationMove_base(
+        position, NULL, &scale,
+        room->moveAngle, keyframe);
+
+    if (state == 1) {
+        if (speed == 0.0f) {
+            room->state = 6;
+            *position = entry->targetPosition;
+            entry->state = 0;
+            keyframe->frameControl.speed = 1.0f;
+
+            cKF_SkeletonInfo_R_AnimationMove_dt(keyframe);
+        } else {
+            keyframe->frameControl.speed = 0.0f;
+        }
+    }
+
+    aMR_CheckFtrAndGoki(&room->actor, entry, play);
+}
 
 void func_809442CC_jp(RoomFurnitureEntry* entry, My_Room* room, Game_Play* play) {
 }
@@ -2093,7 +2490,24 @@ void aMR_PlayerMoveFurniture(s32 id, xyz_t pos) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80945E30_jp.s")
+s32 aMR_ftrID2Wpos(xyz_t* position, s32 id) {
+    if (id >= 0 && id < D_80947568_jp &&
+        D_80947560_jp != NULL &&
+        D_80947564_jp != NULL) {
+        RoomFurnitureEntry* entry =
+            &D_80947560_jp[id];
+        u8* used = &D_80947564_jp[id];
+
+        if (*used) {
+            xyz_t pos = entry->position;
+
+            *position = pos;
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80945ED8_jp.s")
 
