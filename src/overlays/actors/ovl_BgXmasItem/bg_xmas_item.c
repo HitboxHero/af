@@ -1,3 +1,5 @@
+#define bIT_common_bury_after func_80903AC4_jp
+#define bIT_common_hole_throw func_80903C88_jp
 #define bIT_actor_drop_move_fly_destruct func_80903E7C_jp
 #define bIT_actor_drop_entry func_809057EC_jp
 #define bIT_actor_drop_entry_main func_80903FE0_jp
@@ -82,6 +84,9 @@
 #define bg_item_common_check_talk_tree func_809089D4_jp
 #define bIT_actor_pit_draw_nrm func_8090955C_jp
 #define bIT_actor_pit_draw func_809095E8_jp
+extern s32 bIT_common_bury_after(u16, u16, xyz_t*, u16*);
+extern void func_8008C650_jp(xyz_t);
+extern s32 bIT_actor_drop_entry(BgItemActionEntry*, u16, xyz_t*, xyz_t*, u16);
 extern u8 D_8010F4AC_jp[];
 extern u16* func_8008A410_jp(s32,s32);
 extern void func_80903C88_jp(u16,u16,xyz_t*,s32);
@@ -481,7 +486,61 @@ s32 bIT_common_moneytree_check(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903AC4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_80903C88_jp.s")
+void bIT_common_hole_throw(u16 item, u16 holeItem,
+                           xyz_t* pos, s32 mode) {
+    u16 buriedItem;
+    s32 action;
+
+    action = bIT_common_bury_after(item, holeItem,
+                                   pos, &buriedItem);
+
+    switch (mode) {
+        case 0:
+        default:
+            switch (action) {
+                case 0:
+                default:
+                    mFI_SetFG_common(buriedItem, *pos, 1);
+
+                    if (item != 0) {
+                        func_8008C650_jp(*pos);
+                    }
+                    break;
+
+                case 1:
+                    if (bIT_actor_drop_entry(
+                            ((BgItemClipDropView*)
+                                common_data.clip.unk_074)->dropTable,
+                            buriedItem, pos, pos, 0x83)) {
+                        return;
+                    }
+                    break;
+
+                case 2:
+                    mFI_SetFG_common(buriedItem, *pos, 1);
+                    break;
+            }
+            break;
+
+        case 1:
+            switch (action) {
+                case 0:
+                default:
+                    mFI_SetFG_common(item, *pos, 1);
+
+                    if (item != 0) {
+                        func_8008C650_jp(*pos);
+                    }
+                    break;
+
+                case 1:
+                case 2:
+                    mFI_SetFG_common(buriedItem, *pos, 1);
+                    break;
+            }
+            break;
+    }
+}
 
 void bIT_actor_drop_move_fly_destruct(BgItemActionEntry* drop) {
     if (drop->update != NULL) {
