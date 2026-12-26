@@ -1,3 +1,4 @@
+#define aNSC_show_item_check func_809B93C4_jp
 #include "ac_npc_mamedanuki.h"
 #define aNSC_sell_item_init func_809B9DE8_jp
 #define aNSC_sell_answer0_init func_809B9CD8_jp
@@ -856,7 +857,72 @@ void aNSC_sell_item_with_ticket(Npc_Mamedanuki* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B93C4_jp.s")
+void aNSC_show_item_check(Npc_Mamedanuki* self, Game_Play* play) {
+    extern s32 func_8009E908_jp(MessageWindow*);
+    extern void func_8009E9C0_jp(MessageWindow*);
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (func_8009E908_jp(window)) {
+        u16 item = self->offeredItem;
+        s32 action = 0x17;
+        s32 message = -1;
+
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                switch ((item & 0xF00) >> 8) {
+                    case 7:
+                        common_data.clip.unk_070->changeWall(item);
+                        message = 0x29;
+                        aNSC_request_show_camera(play, 0);
+                        break;
+
+                    case 6:
+                        common_data.clip.unk_070->changeCarpet(item);
+                        message = 0x29;
+                        aNSC_request_show_camera(play, 1);
+                        break;
+
+                    default:
+                        common_data.clip.unk_060->changeToNaked(
+                            self->offerTileX,
+                            self->offerTileZ);
+                        action = 0x20;
+                        message = 0x3E;
+                        self->nextAction = 0x17;
+                        self->playerCloth = common_data.privateInfo->cloth.item;
+                        self->changeCloth = self->offeredItem;
+                        break;
+                }
+                self->isSelling = TRUE;
+                break;
+
+            case 1:
+                switch ((item & 0xF00) >> 8) {
+                    case 6:
+                    case 7:
+                        message = 0x2A;
+                        break;
+
+                    default:
+                        message = 0x3F;
+                        break;
+                }
+                break;
+
+            case 2:
+                action = 0x1A;
+                message = 0x1F;
+                break;
+        }
+
+        if (message != -1) {
+            aNSC_Set_continue_msg_num(
+                window, self, aNSC_get_msg_no(message));
+            func_8009E9C0_jp(window);
+            aNSC_setupAction(self, play, action);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B9594_jp.s")
 
