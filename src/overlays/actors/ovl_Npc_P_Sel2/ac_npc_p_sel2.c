@@ -19,6 +19,35 @@ void aNPS2_actor_dt(Actor* thisx, Game_Play* game_play);
 void aNPS2_actor_init(Actor* thisx, Game_Play* game_play);
 void aNPS2_actor_save(Actor* thisx, Game_Play* game_play);
 
+#include "m_flashrom.h"
+#include "sFRm_flashrom.h"
+
+extern s32 func_8009E908_jp(MessageWindow*);
+extern void func_8009E9E8_jp(MessageWindow*);
+extern void func_8009E9F8_jp(MessageWindow*);
+
+extern void func_809BF070_jp(char*, char**, s32);
+extern void func_809BF12C_jp(char*, char**, s32);
+extern void func_809BF244_jp(Npc_P_Sel2*, s32);
+
+void func_809BF3E4_jp(Npc_P_Sel2*, s32);
+void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);
+
+extern s32 D_809C0CEC_jp[3];
+extern s32 D_809C0CF8_jp[3];
+extern s32 D_809C0D04_jp[5];
+extern s32 D_809C0D18_jp[5];
+// Native linker symbols, with established sibling function names.
+#define aNPS2_chk_clr_pl_data2 func_809BFFA4_jp
+#define aNPS2_clr_village_data_cartridge func_809BFDF4_jp
+#define aNPS2_clr_pl_data func_809C01A8_jp
+#define aNPS2_chk_option func_809BFAEC_jp
+#define aNPS2_chk_clr_pl_data func_809BFE9C_jp
+#define aNPS2_chk_clr_pl_data3 func_809C0050_jp
+#define aNPS2_chk_clr_village_data_cartridge func_809BFD44_jp
+#define aNPS2_set_choice_str2 func_809BF3E4_jp
+#define aNPS2_chk_option2 func_809BFBB4_jp
+
 #if 0
 ActorProfile Npc_P_Sel2_Profile = {
     /* */ ACTOR_NPC_P_SEL2,
@@ -262,7 +291,34 @@ void func_809BF1E8_jp(Actor* actor, char* strings) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF244_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF3E4_jp.s")
+void aNPS2_set_choice_str2(Npc_P_Sel2* self, s32 type) {
+    Choice* choice = mChoice_Get_base_window_p();
+    u8 strings[4 * Choice_CHOICE_STRING_LEN];
+    char* names[4];
+    s32 i;
+    char* str = (char*)strings;
+
+    mem_clear(strings, sizeof(strings), 0x20);
+
+    for (i = 0; i < 4; i++) {
+        names[i] = str + i * Choice_CHOICE_STRING_LEN;
+    }
+
+    if (type == 0) {
+        func_809BF070_jp(str, names, 2);
+    } else {
+        func_809BF12C_jp(str, names, 2);
+    }
+
+    func_809BF1E8_jp(&self->actor, str);
+
+    mChoice_Set_choice_data(
+        choice,
+        names[0], Choice_CHOICE_STRING_LEN,
+        names[1], Choice_CHOICE_STRING_LEN,
+        names[2], Choice_CHOICE_STRING_LEN,
+        names[3], Choice_CHOICE_STRING_LEN);
+}
 
 s32 func_809BF4C0_jp(void) {
     PrivateInfo* player = common_data.save.saveFilePrivateInfo;
@@ -330,21 +386,263 @@ void func_809BF8A4_jp(Npc_P_Sel2* self, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF92C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BFAEC_jp.s")
+void aNPS2_chk_option(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BFBB4_jp.s")
+    if (order == 3 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == 1) {
+        s32 next = -1;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BFD44_jp.s")
+        mDemo_Set_OrderValue(4, 9, 0);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BFDF4_jp.s")
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                next = 0;
+                break;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BFE9C_jp.s")
+            case 1:
+                next = 5;
+                break;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BFFA4_jp.s")
+            case 2:
+                next = 3;
+                break;
+        }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0050_jp.s")
+        if (next != -1) {
+            func_809C0A38_jp(self, play, next);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C01A8_jp.s")
+void aNPS2_chk_option2(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    s32 message;
+    s32 plNo;
+
+    if (order == 3 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == 1) {
+        s32 next = -1;
+
+        mDemo_Set_OrderValue(4, 9, 0);
+
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                switch (self->playerCount) {
+                    case 1:
+                        plNo = func_809BF528_jp();
+                        func_809BECB4_jp(plNo);
+                        message = self->message + 25;
+                        next = 3;
+                        break;
+
+                    case 4:
+                        func_809BF3E4_jp(self, 0);
+                        message = self->message + 7;
+                        next = 10;
+                        break;
+
+                    default:
+                        func_809BF244_jp(self, 0);
+                        message = self->message + 7;
+                        next = 8;
+                        break;
+                }
+
+                func_8009DBA4_jp(
+                    mMsg_Get_base_window_p(), message);
+                break;
+
+            case 1:
+                next = 6;
+                func_8009DBA4_jp(
+                    mMsg_Get_base_window_p(),
+                    self->message + 13);
+                break;
+
+            case 2:
+                next = 13;
+                break;
+
+            case 3:
+                next = 3;
+                break;
+        }
+
+        if (next != -1) {
+            func_809C0A38_jp(self, play, next);
+        }
+    }
+}
+
+void aNPS2_chk_clr_village_data_cartridge(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    if (order == 2 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == 1) {
+        s32 next = -1;
+
+        mDemo_Set_OrderValue(4, 9, 0);
+
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 1:
+                next = 7;
+                break;
+
+            case 0:
+                next = 3;
+                break;
+        }
+
+        if (next != -1) {
+            func_809C0A38_jp(self, play, next);
+        }
+    }
+}
+
+void aNPS2_clr_village_data_cartridge(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    switch (order) {
+        case 1:
+            mDemo_Set_OrderValue(4, 9, 2);
+            func_8009E9E8_jp(mMsg_Get_base_window_p());
+            break;
+
+        case 2:
+            sFRm_EraseAll();
+            func_8009E9F8_jp(mMsg_Get_base_window_p());
+            func_809C0A38_jp(self, play, 26);
+            mDemo_Set_OrderValue(4, 9, 0);
+            break;
+    }
+}
+
+void aNPS2_chk_clr_pl_data(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    if (order == 4 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == 1) {
+        s32 count;
+        s32 choice;
+        s32 index;
+
+        mDemo_Set_OrderValue(4, 9, 0);
+
+        count = self->playerCount;
+        choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+
+        if (count == 4) {
+            index = func_809BED64_jp(self, choice);
+        } else if (choice < count) {
+            index = func_809BED64_jp(self, choice);
+        } else {
+            index = 2;
+        }
+
+        func_8009DBA4_jp(
+            mMsg_Get_base_window_p(),
+            D_809C0CF8_jp[index] + self->message);
+
+        func_809C0A38_jp(
+            self, play, D_809C0CEC_jp[index]);
+    }
+}
+
+void aNPS2_chk_clr_pl_data2(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    s32 next = -1;
+
+    if (order == 5 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == 1) {
+        mDemo_Set_OrderValue(4, 9, 0);
+
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 1:
+                next = 12;
+                break;
+
+            case 0:
+                next = 3;
+                break;
+        }
+
+        if (next != -1) {
+            func_809C0A38_jp(self, play, next);
+        }
+    }
+}
+
+void aNPS2_chk_clr_pl_data3(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    if (order == 4 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == 1) {
+        s32 index;
+        s32 choice;
+
+        mDemo_Set_OrderValue(4, 9, 0);
+
+        index = 0;
+        choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+
+        switch (choice) {
+            case 0:
+            case 1:
+                if (self->talkIndex == 11) {
+                    choice += 2;
+                }
+
+                index = func_809BED64_jp(self, choice);
+                break;
+
+            case 2:
+                if (self->talkIndex == 10) {
+                    index = 4;
+                    func_809BF3E4_jp(self, 1);
+                } else {
+                    index = 3;
+                    func_809BF3E4_jp(self, 0);
+                }
+                break;
+
+            case 3:
+                index = 2;
+                break;
+        }
+
+        func_8009DBA4_jp(
+            mMsg_Get_base_window_p(),
+            D_809C0D18_jp[index] + self->message);
+
+        func_809C0A38_jp(
+            self, play, D_809C0D04_jp[index]);
+    }
+}
+
+void aNPS2_clr_pl_data(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    switch (order) {
+        case 0:
+            break;
+
+        case 1:
+            mDemo_Set_OrderValue(4, 9, 2);
+            func_8009E9E8_jp(mMsg_Get_base_window_p());
+            break;
+
+        case 2:
+            if (func_80090044_jp() == 1) {
+                self->playerCount--;
+                mDemo_Set_OrderValue(4, 9, 0);
+                func_8009E9F8_jp(mMsg_Get_base_window_p());
+                func_809C0A38_jp(self, play, 3);
+            }
+            break;
+    }
+}
 
 void func_809C0270_jp(Npc_P_Sel2* self, Game_Play* play) {
     extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);

@@ -72,6 +72,11 @@ extern void (*D_809CA370_jp[])(Npc_Rcn_Guide2*, Game_Play*, s32);
 void aNRG2_stepup_j4(u32 kind, Npc_Rcn_Guide2* guide);
 extern void func_800BC10C_jp(QuestErrand*, AnmPersonalID_c*);
 extern void func_800BC12C_jp(QuestErrand*, AnmPersonalID_c*);
+extern s32 func_800B25F4_jp(Game_Play*, u16, s32, s32, s32);
+
+// Native linker symbols, with established sibling function names.
+#define aNRG2_demo3_start_wait_talk_proc func_809C9114_jp
+
 #if 0
 ActorProfile Npc_Rcn_Guide2_Profile = {
     /* */ ACTOR_NPC_RCN_GUIDE2,
@@ -353,7 +358,33 @@ void func_809C8F78_jp(Npc_Rcn_Guide2* guide) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9090_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9114_jp.s")
+void aNRG2_demo3_start_wait_talk_proc(Npc_Rcn_Guide2* guide) {
+    u16 order = mDemo_Get_OrderValue(4, 9);
+    QuestErrand* errand;
+    s32 index;
+
+    if (order != 0) {
+        errand = mQst_GetFirstJobData();
+        index = mPr_GetPossessionItemIdxWithCond(
+            common_data.privateInfo, errand->item, 2);
+
+        if (index == -1) {
+            if (common_data.privateInfo->equipment == errand->item) {
+                common_data.privateInfo->equipment = 0;
+            }
+        } else {
+            mPr_SetPossessionItem(
+                common_data.privateInfo, index, 0, 0);
+        }
+
+        mDemo_Set_OrderValue(4, 9, 0);
+        func_8009E9E8_jp(mMsg_Get_base_window_p());
+        func_800B25F4_jp(
+            (Game_Play*)gamePT, errand->item, 7, 0, 0);
+        aNRG2_setup_job(7);
+        func_809C9224_jp(guide, 17);
+    }
+}
 
 void func_809C91FC_jp(Npc_Rcn_Guide2* guide) {
     extern void func_809C9224_jp(Npc_Rcn_Guide2*, s32);
