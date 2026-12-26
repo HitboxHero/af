@@ -10,6 +10,7 @@
 #define bIT_actor_pit_exit func_808F2F38_jp
 #define bIT_actor_pit_fall func_808F2D98_jp
 #include "bg_cherry_item.h"
+#define bg_item_common_draw_item_shadow func_808F32DC_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_common_data.h"
@@ -116,6 +117,8 @@ void bCI_actor_ct(Actor* thisx, Game_Play* game_play);
 void bCI_actor_dt(Actor* thisx, Game_Play* game_play);
 void bCI_actor_move(Actor* thisx, Game_Play* game_play);
 void bCI_actor_draw(Actor* thisx, Game_Play* game_play);
+
+#include "gfx.h"
 
 #if 0
 ActorProfile BgCherryItem_Profile = {
@@ -1524,7 +1527,39 @@ void bg_item_common_draw_item_body(struct GraphicsContext* graph, Gfx** gfx, BgI
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F32DC_jp.s")
+void bg_item_common_draw_item_shadow(GraphicsContext* graph, Gfx** gfx,
+                      BgItemShadowPartNative* part,
+                      BgItemDrawPosition* pos, f32 shadowPos,
+                      Color_RGBA8* color) {
+    BgItemShadowListNative* shadow = part->shadow;
+
+    if (shadow != NULL) {
+        Vtx* vertices = GRAPH_ALLOC_NO_ALIGN(graph, part->vertexCount * sizeof(Vtx));
+
+        if (vertices != NULL) {
+            Vtx* vertex;
+            u32 i;
+
+            bIT_copy_vtx(vertices, Lib_SegmentedToVirtual(part->vertices), part->vertexCount, part->fixTable,
+                         (s32)(part->shadowLength * shadowPos));
+
+            for (i = 0, vertex = vertices;
+                 i < part->vertexCount; i++, vertex++) {
+                vertex->v.ob[1] -= 100;
+            }
+        } else {
+            vertices = Lib_SegmentedToVirtual(part->vertices);
+        }
+
+        gSPDisplayList((*gfx)++, part->body.displayListTable[shadow->gfxIndex]);
+        gDPSetPrimColor((*gfx)++, 0, color->a,
+                        color->r, color->g, color->b, 255);
+
+        shadow->draw(graph, gfx, (BgItemDrawListView*)shadow,
+                     part->vertexCount, vertices, pos,
+                     part->body.displayListTable);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808F346C_jp.s")
 

@@ -210,4 +210,41 @@ typedef struct BgItemDrawPartView {
     BgItemDrawListView** drawListTable;
 } BgItemDrawPartView;
 
+/* Native multi-item shadow descriptor, shared by all four seasonal overlays. */
+typedef struct BgItemShadowListNative BgItemShadowListNative;
+
+typedef void (*BgItemShadowProcNative)(
+    struct GraphicsContext*,
+    Gfx**,
+    BgItemDrawListView*,
+    s32,
+    Vtx*,
+    BgItemDrawPosition*,
+    Gfx**
+);
+
+struct BgItemShadowListNative {
+    BgItemShadowProcNative draw;
+    u8 gfxIndex;
+    u8 matrixIndex;
+};
+
+typedef struct BgItemShadowPartNative {
+    BgItemDrawPartView body;
+    u32 vertexCount;
+    Vtx* vertices;
+    f32 shadowLength;
+    u8* fixTable;
+    BgItemShadowListNative* shadow;
+} BgItemShadowPartNative;
+
+typedef char BgItemShadowCountCheck[
+    (offsetof(BgItemShadowPartNative, vertexCount) == 0xC) ? 1 : -1];
+
+typedef char BgItemShadowDescriptorCheck[
+    (offsetof(BgItemShadowPartNative, shadow) == 0x1C) ? 1 : -1];
+
+typedef char BgItemShadowPartSizeCheck[
+    (sizeof(BgItemShadowPartNative) == 0x20) ? 1 : -1];
+
 #endif

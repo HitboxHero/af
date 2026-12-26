@@ -1,4 +1,8 @@
 #include "ac_npc_shop_master.h"
+#define aNSC_turn func_809CD718_jp
+#define aNSC_buy_sum_check func_809CC998_jp
+#define aNSC_set_talk_info_sell_item func_809CBA04_jp
+#define aNSC_sell_camera func_809CAC8C_jp
 #include "m_shop_design_clip.h"
 #include "m_lib.h"
 #include "m_event.h"
@@ -31,6 +35,9 @@ void aNSM_actor_ct(Actor* thisx, Game_Play* game_play);
 void aNSM_actor_dt(Actor* thisx, Game_Play* game_play);
 void aNSM_actor_init(Actor* thisx, Game_Play* game_play);
 void aNSM_actor_save(Actor* thisx, Game_Play* game_play);
+
+#include "macros.h"
+#include "sys_math_atan.h"
 
 #if 0
 ActorProfile Npc_Shop_Master_Profile = {
@@ -202,7 +209,26 @@ void func_809CA918_jp(Npc_Shop_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CA9B0_jp.s")
+void aNSM_search_player2(Npc_Shop_Master* self, Game_Play* play) {
+    extern f32 D_FLT_809CE180_jp[4];
+    extern f32 D_FLT_809CE190_jp[4];
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 nextZone;
+    f32 dx;
+    f32 dz;
+
+    if (player != NULL) {
+        nextZone = self->nextZone;
+        dx = D_FLT_809CE180_jp[nextZone] - self->actor.world.pos.x;
+        dz = D_FLT_809CE190_jp[nextZone] - self->actor.world.pos.z;
+        chase_angle(&self->actor.shape.rot.y, atans_table(dz, dx), 0x800);
+        self->actor.world.rot.y = self->actor.shape.rot.y;
+
+        if (dx * dx + dz * dz < 200.0f) {
+            self->nextZone = aNSM_get_next_zone(self->playerZone, self->zone);
+        }
+    }
+}
 
 s32 func_809CAA74_jp(Npc_Shop_Master* self, Actor* player) {
     s32 result = FALSE;
@@ -261,7 +287,34 @@ void aNSC_set_sell_camera(Npc_Shop_Master* self, Game_Play* play) {
     func_80061280_jp(play, player, &position, 5);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CAC8C_jp.s")
+void aNSC_sell_camera(Npc_Shop_Master* self, Game_Play* play) {
+    Npc_Shop_Master* actor = self;
+    s32 action = actor->action;
+    if (action >= 0x17 && action <= 0x21) {
+        u16 item = actor->offeredItem;
+        switch ((item & 0xF000) >> 12) {
+            case 1:
+                aNSC_set_sell_camera(actor, play);
+                break;
+
+            case 2:
+                switch ((item & 0xF00) >> 8) {
+                    case 2:
+                        if (item >= 0x2204 &&
+                            item < 0x2224) {
+                            break;
+                        }
+                        return;
+                    case 4:
+                        break;
+                    default:
+                        return;
+                }
+                aNSC_set_sell_camera(actor, play);
+                break;
+        }
+    }
+}
 
 void aNSC_talk_demo_proc(Actor* actor) {
     if (mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE || mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) {
@@ -612,7 +665,26 @@ void aNSC_set_talk_info_show_cloth(Npc_Shop_Master* self) {
     mDemo_Set_msg_num(aNSC_get_msg_no(18));
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CBA04_jp.s")
+void aNSC_set_talk_info_sell_item(Npc_Shop_Master* self) {
+    extern void aNSC_set_item_str(Npc_Shop_Master*);
+    extern void aNSC_set_player_angle(void);
+    s32 msgNo = 0x1E;
+    u16 item = self->offeredItem;
+    u8 camera;
+
+    aNSC_set_item_str(self);
+    aNSC_set_player_angle();
+
+    if (((item & 0xF000) >> 12) == 1 ||
+        (item >= 0x2204 && item < 0x2224)) {
+        camera = 12;
+    } else {
+        camera = 1;
+    }
+
+    mDemo_Set_camera(camera);
+    mDemo_Set_msg_num(aNSC_get_msg_no(msgNo));
+}
 
 void func_809CBA7C_jp(Npc_Shop_Master* unused) {
     extern s32 aNSC_get_msg_no(s32 message);
@@ -862,7 +934,31 @@ void aNSC_msg_win_open_wait(Npc_Shop_Master* self,
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CC998_jp.s")
+void aNSC_buy_sum_check(Npc_Shop_Master* self, Game_Play* play) {
+    if (mDemo_Get_OrderValue(4, 9)) {
+        Choice* window;
+        s32 result = -1;
+        s32 choice;
+        window = mChoice_Get_base_window_p();
+        choice = mChoice_Get_ChoseNum(window);
+
+        switch (choice) {
+            case 0:
+                result = 0;
+                break;
+
+            case 1:
+                self->counter = 1;
+                result = 1;
+                break;
+        }
+
+        if (result != -1) {
+            mDemo_Set_OrderValue(4, 9, 0);
+            aNSC_setupAction(self, play, 0xE);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CCA34_jp.s")
 
@@ -1036,7 +1132,21 @@ void aNSC_walk_pl_other_zone(Npc_Shop_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD718_jp.s")
+void aNSC_turn(Npc_Shop_Master* self, Game_Play* play) {
+    Actor* actor = &self->actor;
+
+    if (aNSC_message_ctrl(self, play) != TRUE) {
+        if (get_player_actor_withoutCheck(play) != NULL) {
+            s16 playerAngle = self->playerAngle;
+
+            chase_angle(&actor->shape.rot.y, playerAngle, 0x800);
+            actor->world.rot.y = actor->shape.rot.y;
+            if (ABS(playerAngle - actor->shape.rot.y) <= 0x4000) {
+                aNSC_setupAction(self, play, 0x22);
+            }
+        }
+    }
+}
 
 void aNSC_set_talk_info_goodbye_wait(Npc_Shop_Master* self) {
     mDemo_Set_msg_num(aNSC_get_msg_no(0x23));
@@ -1266,7 +1376,7 @@ void aNSC_setupAction(Npc_Shop_Master* self, Game_Play* play, s32 action) {
 }
 
 void aNSM_actor_move(Npc_Shop_Master* self, Game_Play* play) {
-    extern void func_809CAC8C_jp(Npc_Shop_Master*, Game_Play*);
+    extern void aNSC_sell_camera(Npc_Shop_Master*, Game_Play*);
     s32 unusedStack[2]; /* Retain the original IDO stack frame. */
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
 
@@ -1277,7 +1387,7 @@ void aNSM_actor_move(Npc_Shop_Master* self, Game_Play* play) {
     aNSC_talk_demo_proc(&self->actor);
     self->actionFunc(self, play);
     common_data.clip.unk_040->unk_D8(&self->actor, play);
-    func_809CAC8C_jp(self, play);
+    aNSC_sell_camera(self, play);
 }
 
 void aNSM_actor_draw(Actor* actor, Game_Play* play) {
