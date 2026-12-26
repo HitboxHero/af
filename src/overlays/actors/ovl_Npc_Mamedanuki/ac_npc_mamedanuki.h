@@ -28,7 +28,7 @@ typedef struct Npc_Mamedanuki {
     /* 0x94A */ s16 playerAngle;
     /* 0x94C */ u8 unk_94C[4];
     /* 0x950 */ s32 itemPrice;
-    /* 0x954 */ u8 unk_954[4];
+    /* 0x954 */ u32 counter;
     /* 0x958 */ u16 offeredItem;
     /* 0x95A */ u8 offerTileX;
     /* 0x95B */ u8 offerTileZ;

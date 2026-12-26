@@ -1,4 +1,5 @@
 #include "libc/stddef.h"
+#define Player_actor_able_request_proc_index_fromDemo_wade_common func_808D7000_jp
 #include "m_player.h"
 #include "sys_matrix.h"
 #include "code_variables.h"
@@ -5247,7 +5248,22 @@ void Player_actor_BGcheck_Wade(Actor* actor) {
     Player_actor_BGcheck_common_type2(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3E70_jp.s")
+s32 Player_actor_able_request_proc_index_fromWade_common(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainWade* state = &player->mainIndexData.wade;
+
+    f32* timer = &state->timer;
+
+    if (*timer > 18.0f) {
+        if (func_8008EE6C_jp() == 0) {
+            return TRUE;
+        }
+    } else {
+        *timer += 1.0f;
+    }
+
+    return FALSE;
+}
 
 void Player_actor_request_proc_index_fromWade(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -10961,7 +10977,22 @@ void Player_actor_BGcheck_Demo_wade(Actor* actor) {
     Player_actor_BGcheck_common_type2(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7000_jp.s")
+s32 Player_actor_able_request_proc_index_fromDemo_wade_common(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainWade* state = &player->mainIndexData.wade;
+
+    f32* timer = &state->timer;
+
+    if (*timer > 18.0f) {
+        if (func_8008EE6C_jp() == 0) {
+            return TRUE;
+        }
+    } else {
+        *timer += 1.0f;
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D706C_jp.s")
 
