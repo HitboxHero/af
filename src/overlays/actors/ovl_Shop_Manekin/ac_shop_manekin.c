@@ -1,3 +1,4 @@
+#define aSM_ManekinCt func_809597B4_jp
 #include "ac_shop_manekin.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -17,7 +18,7 @@ void Shop_Manekin_Actor_draw(Actor* thisx, Game_Play* game_play);
 #include "m_rcp.h"
 
 extern u8 D_6000000[], D_6000E00[], D_13EB000[];
-extern void func_809597B4_jp(Actor*);
+extern void aSM_ManekinCt(Actor*);
 extern void func_80959434_jp(Actor*, Game_Play*);
 extern void func_80959A80_jp(Actor*);
 extern void func_80959F34_jp(void);
@@ -65,7 +66,37 @@ s32 func_809592B0_jp(xyz_t pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_80959674_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_809597B4_jp.s")
+void aSM_ManekinCt(Actor* thisx) {
+    Shop_Manekin* shop = (Shop_Manekin*)thisx;
+    s32 bx = shop->blockX;
+    s32 bz = shop->blockZ;
+    extern s16 D_8095A2C4_jp;
+    extern f32 D_8095A2B4_jp[4];
+    extern void func_80959674_jp(s32*, s32*, u16*, s32, s32, s32);
+    if (shop->entries != NULL) {
+        ManekinEntry* entry = shop->entries;
+        s32 count = shop->count;
+        s32 i;
+        for (i = 0; i < count; i++) {
+            s32* ux = &entry->unitX;
+            s32* uz = &entry->unitZ;
+            entry->naked = FALSE;
+            entry->tex = NULL;
+            entry->pal = NULL;
+            func_80959674_jp(ux, uz, &entry->item, i, bx, bz);
+            if (entry->item == 0x1F35) {
+                entry->item = 0x2400;
+                entry->naked = TRUE;
+            }
+            entry->pos.x = bx * 640.0f + *ux * 40.0f + 20.0f;
+            entry->pos.y = 0.0f;
+            entry->pos.z = bz * 640.0f + *uz * 40.0f + 20.0f;
+            entry->pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(entry->pos, 0.0f);
+            entry->moveBg = mCoBG_RegistMoveBg((s8*)entry->collision, &entry->pos, NULL, &D_8095A2C4_jp, 40.0f, D_8095A2B4_jp, 0, 0, 0, 6, 7, 40.0f);
+            entry++;
+        }
+    }
+}
 
 // Allocate aligned per-mannequin entries and initialize them.
 void func_809599B0_jp(Actor* thisx) {

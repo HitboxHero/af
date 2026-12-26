@@ -1,3 +1,4 @@
+#include "m_std_dma.h"
 #include "ac_shop_indoor.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -17,6 +18,9 @@ typedef struct ShopIndoorRomData {
     RomOffset raffleStart, raffleEnd;
 } ShopIndoorRomData;
 extern ShopIndoorRomData D_8095B510_jp[];
+extern s32 D_8095B664_jp[5];
+extern void func_8095A3F8_jp(Actor*, Game_Play*);
+extern u8 D_17A1000[], D_182A000[];
 extern s16 D_8095B628_jp[], D_8095B634_jp[];
 extern void func_8095AD48_jp(Actor*, Game_Play*);
 extern void func_8095AF7C_jp(Actor*, Game_Play*);
@@ -87,7 +91,31 @@ void func_8095A86C_jp(Actor* thisx, s32 clear) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Indoor/ac_shop_indoor/Shop_Indoor_Actor_ct.s")
+void Shop_Indoor_Actor_ct(Actor* thisx, Game_Play* play) {
+    Shop_Indoor* shop = (Shop_Indoor*)thisx;
+    s32 i;
+    s32 scene = common_data.save.sceneNo;
+    for (i = 0; i < 5; i++) {
+        if (scene == D_8095B664_jp[i]) {
+            thisx->params = i;
+            shop->shop_idx = i;
+        }
+    }
+    if (common_data.shop_status == 3 && thisx->params != 4) {
+        shop->fukubiki_active = 1;
+    }
+    shop->floor_idx = D_8095B634_jp[shop->shop_idx];
+    shop->wall_idx = D_8095B628_jp[shop->shop_idx];
+    shop->floor_data_idx = 0;
+    shop->indoor_data = NULL;
+    shop->floor_data[0] = NULL;
+    shop->floor_data[1] = NULL;
+    shop->wall_data[0] = NULL;
+    shop->wall_data[1] = NULL;
+    func_8095A3F8_jp(thisx, play);
+    func_8095A808_jp(thisx, play);
+    func_8095A86C_jp(thisx, FALSE);
+}
 
 void Shop_Indoor_Actor_dt(Actor* thisx, Game_Play* play) {
     func_8095A86C_jp(thisx, TRUE);

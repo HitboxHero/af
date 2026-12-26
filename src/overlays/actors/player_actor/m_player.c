@@ -1,3 +1,5 @@
+#define Player_actor_main_Get_scoop func_808D3404_jp
+#define Player_actor_Set_Item_Get_scoop func_808D3318_jp
 #define Player_actor_putin_furniture func_808B5644_jp
 #include "libc/stddef.h"
 #define Player_actor_settle_main_Pray func_808D88F4_jp
@@ -136,8 +138,12 @@ typedef struct PlayerWadeDirectionView {
 
 typedef struct PlayerGetScoopState {
     xyz_t target;
-    u8 unk_0C[0x18 - 0xC];
+    u16 item;
+    f32 scale;
+    s32 successFlag;
     f32 timer;
+    s32 msgMode;
+    s32 submenuFlag;
 } PlayerGetScoopState;
 
 typedef struct PlayerBackupRequestState {
@@ -646,6 +652,13 @@ typedef char PlayerPutawayRodFlagStateOffset[(offsetof(PlayerPutawayRodState, ex
 #define Player_actor_setup_main_Give_wait func_808D4B98_jp
 #define Player_actor_setup_main_Change_cloth func_808DC0A4_jp
 #define Player_actor_setup_main_Pickup_jump func_808C82A8_jp
+
+extern void func_808D2FBC_jp(Actor*);
+extern s32 func_808D3134_jp(Actor*, s32);
+extern void Player_actor_Set_Item_Get_scoop(Actor*);
+extern void func_808D3384_jp(Actor*, Game*, s32);
+typedef char PlayerGetScoopScaleCheck[(offsetof(PlayerGetScoopState, scale) == 0x10) ? 1 : -1];
+typedef char PlayerGetScoopSubmenuCheck[(offsetof(PlayerGetScoopState, submenuFlag) == 0x20) ? 1 : -1];
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B34E8_jp.s")
 
@@ -10056,11 +10069,40 @@ void Player_actor_BGcheck_Get_scoop(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3134_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3318_jp.s")
+void Player_actor_Set_Item_Get_scoop(Actor* actor) {
+    Player* player = (Player*)actor;
+    PlayerGetScoopState* state = (PlayerGetScoopState*)&player->mainIndexData;
+    f32 frame = player->skeletonInfo0.frameControl.currentFrame;
+
+    if (frame <= 21.0f) {
+        state->scale = 0.0f;
+    } else if (frame < 27.0f) {
+        state->scale = (frame - 21.0f) * 0.001666666591f;
+    } else {
+        state->scale = 0.01f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3384_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3404_jp.s")
+void Player_actor_main_Get_scoop(Actor* actor, Game* game) {
+    f32 frame;
+    s32 control;
+    s32 end;
+
+    Player_actor_Movement_Get_scoop(actor);
+    Player_actor_Reinput_force_position_angle(actor, game);
+    end = Player_actor_CulcAnimation_Get_scoop(actor, &frame);
+    Player_actor_SearchAnimation_Get_scoop(actor, game, frame);
+    Player_actor_set_eye_pattern_Get_scoop(actor, end);
+    Player_actor_ObjCheck_Get_scoop(actor, game);
+    Player_actor_BGcheck_Get_scoop(actor);
+    func_808D2FBC_jp(actor);
+    Player_actor_Set_Item_Get_scoop(actor);
+    control = func_808D3134_jp(actor, end);
+    func_808BF410_jp(actor, game);
+    func_808D3384_jp(actor, game, control);
+}
 
 /* GameCube Player_actor_request_main_talk_all */
 s32 func_808D34C0_jp(Game* game, Actor* talkActor, s32 turnFlag, f32 morphSpeed, s32 umbrellaFlag, s32 priority) {
