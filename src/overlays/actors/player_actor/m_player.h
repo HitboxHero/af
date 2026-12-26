@@ -126,6 +126,8 @@ typedef union Player_MainIndexData {
     xyz_t scoopTarget;
     xyz_t shakeTarget;
     f32 putawayRodTimer;
+    f32 swingNetTimer;
+    s32 putawayNetExchangeFlag;
     f32 stungBeeTimer;
     u8 forceAlignment[72];
 } Player_MainIndexData;
@@ -183,7 +185,8 @@ typedef struct Player {
     /* 0x0E65 */ u8 ableHandAllItemInDemo;
     /* 0x0E66 */ u8 unk_0E66[2];
     /* 0x0E68 */ u32 netCatchLabel;
-    /* 0x0E6C */ u8 unk_0E6C[4];
+    /* 0x0E6C */ s8 netCatchType;
+    /* 0x0E6D */ u8 unk_0E6D[3];
     /* 0x0E70 */ Actor* netCatchLabelRequestTable[8];
     /* 0x0E90 */ s8 netCatchTypeRequestTable[8];
     /* 0x0E98 */ xyz_t netCatchPositionRequestTable[8];

@@ -609,6 +609,43 @@ typedef char PlayerShockStateEnd[(offsetof(Player_MainShock, stopFlag) == 0x18) 
 typedef char PlayerPitfallFlagOffset[(offsetof(Player, pitfallFlag) == 0x118C) ? 1 : -1];
 typedef char PlayerGrassStateTarget[(offsetof(PlayerGrassState, targetPos) == 0xC) ? 1 : -1];
 
+typedef struct PlayerPutawayRodState {
+    f32 timer;
+    s16 angle;
+    s32 exchangeFlag;
+} PlayerPutawayRodState;
+typedef struct PlayerPickupJumpNativeRequest {
+    s32 slot;
+    u16 item;
+    xyz_t itemPos;
+    s32 furnitureFlag;
+} PlayerPickupJumpNativeRequest;
+extern void func_808B5644_jp(Game*, s32, u16);
+typedef struct PlayerPutawayScoopView {
+    Actor actor;
+    u8 unk_0174[0xD10 - 0x174];
+    xyz_t targetPosition;
+    u16 item;
+    u8 unk_0D1E[2];
+    f32 scale;
+    s32 submenuFlag;
+} PlayerPutawayScoopView;
+typedef char PlayerPutawayScoopScaleOffset[(offsetof(PlayerPutawayScoopView, scale) == 0xD20) ? 1 : -1];
+typedef char PlayerPutawayRodFlagStateOffset[(offsetof(PlayerPutawayRodState, exchangeFlag) == 8) ? 1 : -1];
+
+#define Player_actor_setup_main_Putaway_net func_808CDB8C_jp
+#define Player_actor_setup_main_Swing_net func_808CC178_jp
+#define Player_actor_setup_main_Putaway_rod func_808CFEEC_jp
+#define Player_actor_setup_main_Putaway_scoop func_808D28CC_jp
+#define Player_actor_setup_main_Rotate_umbrella func_808DC8AC_jp
+#define Player_actor_setup_main_Collect_rod func_808CEE04_jp
+#define Player_actor_setup_main_Air_rod func_808CE758_jp
+#define Player_actor_setup_main_Cast_rod func_808CE44C_jp
+#define Player_actor_setup_main_Give func_808D4870_jp
+#define Player_actor_setup_main_Give_wait func_808D4B98_jp
+#define Player_actor_setup_main_Change_cloth func_808DC0A4_jp
+#define Player_actor_setup_main_Pickup_jump func_808C82A8_jp
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B34E8_jp.s")
 
 void Player_actor_SetupSpeedF(Player* player) {
@@ -3687,9 +3724,11 @@ typedef struct Player_MainPickup {
 
 typedef struct Player_MainPickupJump {
     xyz_t targetPos;
-    u8 unk_0C[0x1C];
+    xyz_t itemPos;
+    u8 unk_18[0xC];
+    f32 scale;
     u16 item;
-    s32 unk_2C;
+    s32 furnitureFlag;
     s32 exchangeFlag;
 } Player_MainPickupJump;
 
@@ -6860,7 +6899,52 @@ void Player_actor_main_Pickup(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C8218_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C82A8_jp.s")
+void Player_actor_setup_main_Pickup_jump(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerPickupJumpNativeRequest* request =
+        (PlayerPickupJumpNativeRequest*)player->unk_0D58;
+    Player_MainPickupJump* state =
+        (Player_MainPickupJump*)&player->mainIndexData;
+    s32 slot;
+    u16 item;
+    xyz_t* itemPos;
+    s32 furnitureFlag;
+    s32 anim0Index;
+    s32 anim1Index;
+    s32 partTableIndex;
+
+    slot = request->slot;
+    item = request->item;
+    itemPos = &request->itemPos;
+    furnitureFlag = request->furnitureFlag;
+
+    anim0Index = furnitureFlag ? 0x51 : 0x4D;
+
+    state->furnitureFlag = furnitureFlag;
+    state->targetPos = state->itemPos = *itemPos;
+    state->scale = 0.01f;
+    state->item = item;
+
+    func_808B846C_jp(actor, anim0Index, -5.0f,
+                     &anim1Index, &partTableIndex);
+
+    if (furnitureFlag == FALSE) {
+        func_808B55E8_jp(slot, item, itemPos);
+    } else {
+        func_808B5644_jp(game, slot, item);
+    }
+
+    if (slot >= 0) {
+        state->exchangeFlag = FALSE;
+    } else {
+        state->exchangeFlag = TRUE;
+    }
+
+    func_808B4A44_jp(actor, game, anim0Index, anim1Index,
+                     1.0f, 1.0f, 1.0, 0.0f, 0, 2);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_dai_ue_kakunou(actor);
+}
 
 void Player_actor_settle_main_Pickup_jump(Actor* actor, Game* game) {
     MyRoomClip* room = common_data.clip.myRoomClip;
@@ -7982,7 +8066,22 @@ s32 Player_actor_request_main_swing_net(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CC178_jp.s")
+void Player_actor_setup_main_Swing_net(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+
+    player->mainIndexData.swingNetTimer = 0.0f;
+
+    func_808B84DC_jp(actor, 1, 3, 3, -5.0f, -1.0f, 1);
+    func_808B4A44_jp(actor, game, 0x1E, 0x1E,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_Reset_Item_net_catch_request_table(player);
+
+    player->netCatchLabel = 0;
+    player->netCatchType = 0;
+
+    Player_actor_sound_AMI_FURI(actor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CC240_jp.s")
 
@@ -8281,7 +8380,19 @@ s32 Player_actor_request_main_putaway_net(Game* game, s32 exchangeFlag, s32 prio
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CDB8C_jp.s")
+void Player_actor_setup_main_Putaway_net(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerRequestView* request = (PlayerRequestView*)actor;
+
+    player->mainIndexData.putawayNetExchangeFlag =
+        request->request.putawayNetExchangeFlag;
+
+    func_808B84DC_jp(actor, 1, 4, 8, -5.0f, -1.0f, 0);
+    func_808B4A44_jp(actor, game, 0x26, 0x26,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_GASAGOSO(actor);
+}
 
 void Player_actor_Movement_Putaway_net(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
@@ -8624,7 +8735,23 @@ s32 Player_actor_request_main_cast_rod(Game* game, const xyz_t* pos,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CE44C_jp.s")
+void Player_actor_setup_main_Cast_rod(Actor* actor, Game* game) {
+    Player* player =
+        get_player_actor_withoutCheck((Game_Play*)game);
+    PlayerRequestView* request = (PlayerRequestView*)player;
+    f32 frame = *(f32*)((u8*)player + 0xA28);
+
+    player->mainIndexData.castRodGoal =
+        request->request.castRodTarget;
+
+    func_808B84DC_jp(actor, 0x22, 0xD, 0xD,
+                     0.0f, frame, 0);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+
+    common_data.clip.unk_090->unk_00(
+        0x4E, actor->world.pos, 2, actor->shape.rot.y,
+        game, 0xFFFF, actor->colCheck.colResult.unk5, 0);
+}
 
 void Player_actor_Movement_Cast_rod(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
@@ -8685,7 +8812,22 @@ s32 Player_actor_request_main_air_rod(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CE758_jp.s")
+void Player_actor_setup_main_Air_rod(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    f32 playerFrame =
+        player->skeletonInfo0.frameControl.currentFrame;
+    f32 frame = *(f32*)((u8*)player + 0xA28);
+
+    func_808B84DC_jp(actor, 0x22, 0xF, 0xE,
+                     0.0f, frame, 0);
+    func_808B4A44_jp(actor, game, 0x4B, 0x4B,
+                     playerFrame, playerFrame, 1.0, 0.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+
+    common_data.clip.unk_090->unk_00(
+        0x4E, actor->world.pos, 2, actor->shape.rot.y,
+        game, 0xFFFF, actor->colCheck.colResult.unk5, 0);
+}
 
 void Player_actor_Movement_Air_rod(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
@@ -8801,7 +8943,18 @@ s32 Player_actor_request_main_collect_rod(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CEE04_jp.s")
+void Player_actor_setup_main_Collect_rod(Actor* actor, Game* game) {
+    func_808B84DC_jp(actor, 0x22, 0xA, 0x10,
+                     -5.0f, -1.0f, 0);
+    func_808B4A44_jp(actor, game, 0x47, 0x47,
+                     1.0f, 1.0f, 1.0, 0.0f, 0, 0);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+    Player_actor_sound_ROD_BACK(actor);
+
+    common_data.clip.unk_090->unk_00(
+        0x4E, actor->world.pos, 2, actor->shape.rot.y,
+        game, 0xFFFF, actor->colCheck.colResult.unk5, 0);
+}
 
 void Player_actor_settle_main_Collect_rod(Actor* actor, Game* game) {
     Player_actor_settle_main_Collect_rod_other_func2(actor, game);
@@ -9055,7 +9208,24 @@ s32 Player_actor_request_main_putaway_rod(Game* game, s16 angle,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CFEEC_jp.s")
+void Player_actor_setup_main_Putaway_rod(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerPutawayRodState* state =
+        (PlayerPutawayRodState*)&player->mainIndexData;
+    PlayerPutawayRodRequest* request =
+        &((PlayerRequestView*)actor)->request.putawayRod;
+
+    state->timer = 0.0f;
+    state->angle = request->angle;
+    state->exchangeFlag = request->exchangeFlag;
+
+    func_808B84DC_jp(actor, 0x22, 0xA, 0x13,
+                     -5.0f, -1.0f, 0);
+    func_808B4A44_jp(actor, game, 0x42, 0x42,
+                     1.0f, 1.0f, 1.0, -3.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_GASAGOSO(actor);
+}
 
 void Player_actor_Movement_Putaway_rod(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
@@ -9724,7 +9894,22 @@ s32 Player_actor_request_main_putaway_scoop_all(Game* game, const xyz_t* pos,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D28CC_jp.s")
+void Player_actor_setup_main_Putaway_scoop(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerPutawayScoopView* state = (PlayerPutawayScoopView*)player;
+    PlayerPutawayScoopRequest* request =
+        &((PlayerRequestView*)actor)->request.putawayScoop;
+
+    state->targetPosition = request->pos;
+    state->item = request->item;
+    state->scale = 0.01f;
+    state->submenuFlag = request->value;
+
+    func_808B4A44_jp(actor, game, 0x57, 0x57,
+                     1.0f, 1.0f, 1.0, -3.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_GASAGOSO(actor);
+}
 
 void Player_actor_Movement_Putaway_scoop(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
@@ -9749,15 +9934,7 @@ void Player_actor_SearchAnimation_Putaway_scoop(Actor* actor, Game* game, f32 fr
 }
 
 #define Player_actor_Set_Item_Putaway_scoop func_808D2A3C_jp
-typedef struct PlayerPutawayScoopView {
-    Actor actor;
-    u8 unk_0174[0xD10 - 0x174];
-    xyz_t targetPosition;
-    u16 item;
-    u8 unk_0D1E[2];
-    f32 scale;
-    s32 submenuFlag;
-} PlayerPutawayScoopView;
+
 void Player_actor_Set_Item_Putaway_scoop(Actor* actor) {
     PlayerPutawayScoopView* player = (PlayerPutawayScoopView*)actor;
     /* N64 item shrink rate; later GameCube uses a different factor. */
@@ -10252,7 +10429,47 @@ s32 func_808D4744_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainInd
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D47EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4870_jp.s")
+void Player_actor_setup_main_Give(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerGiveRequest* request =
+        &((PlayerRequestView*)actor)->request.give;
+    PlayerReceiveRequest* state =
+        &((PlayerReceiveView*)actor)->receive;
+    u16 item;
+    s32 mode;
+    s32 presentFlag;
+    s32 anim0Index;
+    s32 anim1Index;
+    s32 partTableIndex;
+
+    item = request->item;
+    mode = request->mode;
+    presentFlag = request->presentFlag;
+
+    state->talkActor = request->talkActor;
+    state->turnFlag = request->turnFlag;
+    state->prevMainIndex = request->prevMainIndex;
+    state->item = request->item;
+    state->surfaceFlag = request->surfaceFlag;
+
+    if (func_808B9248_jp(item)) {
+        anim0Index = 95;
+    } else if (state->surfaceFlag) {
+        anim0Index = 90;
+    } else {
+        anim0Index = 16;
+    }
+
+    func_808B846C_jp(actor, anim0Index, -5.0f,
+                     &anim1Index, &partTableIndex);
+    func_808B4A44_jp(actor, game, anim0Index, anim1Index,
+                     1.0f, 1.0f, 1.0, -5.0f,
+                     0, partTableIndex);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_Birth_TradingItem(actor, item, mode, presentFlag);
+    Player_actor_Set_item_matrix_set(player);
+    Player_actor_sound_GASAGOSO(actor);
+}
 
 void Player_actor_Movement_Give(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
@@ -10300,7 +10517,42 @@ s32 func_808D4B00_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainInd
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4B98_jp.s")
+void Player_actor_setup_main_Give_wait(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerReceiveRequest* request =
+        &((PlayerRequestView*)actor)->request.receive;
+    Player_MainGiveWait* state =
+        (Player_MainGiveWait*)&player->mainIndexData;
+    u16 item = request->item;
+    s32 anim0Index;
+    s32 anim1Index;
+    s32 partTableIndex;
+
+    state->talkActor = request->talkActor;
+    state->turnFlag = request->turnFlag;
+    state->prevMainIndex = request->prevMainIndex;
+    state->surfaceFlag = request->surfaceFlag;
+
+    if (func_808B9248_jp(item)) {
+        anim0Index = 94;
+    } else if (state->surfaceFlag) {
+        anim0Index = 0;
+    } else {
+        anim0Index = 15;
+    }
+
+    func_808B846C_jp(actor, anim0Index, -5.0f,
+                     &anim1Index, &partTableIndex);
+    func_808B4924_jp(actor, game, anim0Index, anim1Index,
+                     1.0f, 1.0f, 1.0, -5.0f,
+                     partTableIndex);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_CHange_TradingItemMode(actor, 2);
+
+    if (state->surfaceFlag == FALSE) {
+        Player_actor_Set_item_matrix_set(player);
+    }
+}
 
 void Player_actor_settle_main_Give_wait(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -12918,7 +13170,39 @@ s32 Player_actor_request_main_change_cloth_forNPC(Game* game, u16 item, s32 clot
     return func_808DBFA8_jp(game, talkActor, turnFlag, returnIndex, item, clothIndex, 19);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC0A4_jp.s")
+void Player_actor_setup_main_Change_cloth(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerChangeClothRequest* request =
+        &((PlayerRequestView*)actor)->request.changeCloth;
+    PlayerChangeClothRequest* state =
+        (PlayerChangeClothRequest*)&player->mainIndexData;
+    s32 clothIndex;
+    s32 anim0Index;
+    s32 anim1Index;
+    s32 partTableIndex;
+
+    clothIndex = request->clothIndex;
+
+    anim0Index = clothIndex ? 0x49 : 0x7D;
+
+    state->talkActor = request->talkActor;
+    state->turnFlag = request->turnFlag;
+    state->previousMainIndex = request->previousMainIndex;
+    state->item = request->item;
+
+    func_808B846C_jp(actor, anim0Index, -5.0f,
+                     &anim1Index, &partTableIndex);
+    func_808B4A44_jp(actor, game, anim0Index, anim1Index,
+                     1.0f, 1.0f, 1.0, -5.0f,
+                     0, partTableIndex);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+
+    if (clothIndex == 0) {
+        common_data.clip.unk_090->unk_00(
+            0x68, ((PlayerDrawWashView*)actor)->feelPosition,
+            2, actor->shape.rot.y, game, 0xFFFF, 0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC1E8_jp.s")
 
@@ -13079,7 +13363,17 @@ s32 Player_actor_request_main_rotate_umbrella_all(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC8AC_jp.s")
+void Player_actor_setup_main_Rotate_umbrella(Actor* actor, Game* game) {
+    func_808B4A44_jp(actor, game, 0x7E, 0x7E,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+
+    common_data.clip.unk_090->unk_00(
+        0x6B, actor->world.pos, 2, actor->shape.rot.y,
+        game, 0xFFFF, 0, 0);
+
+    Player_actor_sound_umbrella_rotate(actor);
+}
 
 void Player_actor_Movement_Rotate_umbrella(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
