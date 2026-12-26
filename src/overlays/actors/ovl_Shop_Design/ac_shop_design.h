@@ -13,7 +13,9 @@ typedef void (*Shop_DesignActionFunc)(struct Shop_Design*, struct Game_Play*);
 
 typedef struct Shop_Design {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0xC];
+    /* 0x174 */ u16* goods_list;
+    /* 0x178 */ s32 goods_list_count;
+    /* 0x17C */ s32 goods_list_max;
     /* 0x180 */ ShopDesignClip clip;
 } Shop_Design; // size = 0x18C
 
