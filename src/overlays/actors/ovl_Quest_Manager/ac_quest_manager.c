@@ -80,6 +80,19 @@ void aQMgr_actor_save(Actor* thisx, Game_Play* game_play);
 
 extern void (*D_80957A88_jp[])(Quest_Manager*);
 extern void (*D_80957AA0_jp[])(QuestRegistration*);
+extern void (*D_8095794C_jp[])(
+    Quest_Manager*, QuestRegistration*);
+
+extern void (*D_809579C4_jp[7])(
+    Quest_Manager*, QuestRegistration*);
+
+extern s32 (*D_809579E0_jp[7])(
+    QuestBase*, Animal_c*);
+
+extern s32 D_809579FC_jp[3];
+// Established GameCube names retain native linker symbols.
+#define aQMgr_actor_regist_quest func_80955468_jp
+
 extern void func_80955468_jp(Quest_Manager*, s32*, QuestBase*, s32);
 extern s32 func_8009D274_jp(MessageWindow*);
 extern void func_8009E9E8_jp(MessageWindow*);
@@ -290,7 +303,89 @@ s32 func_80955408_jp(Quest_Manager* manager, s32 start) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/func_80955468_jp.s")
+void aQMgr_actor_regist_quest(
+    Quest_Manager* manager,
+    s32* idx,
+    QuestBase* quest,
+    s32 animalIdx) {
+    s32 kind;
+    u32 type = quest->questType;
+
+    if (type < 3) {
+        *idx = func_80955408_jp(manager, *idx);
+
+        if (*idx != -1) {
+            s32 maxKind;
+            kind = quest->questKind;
+            maxKind = D_809579FC_jp[type];
+
+            if (kind >= 0 && kind < maxKind) {
+                Animal_c* animal;
+                QuestRegistration* registration =
+                    &manager->registrations[*idx];
+                AnmPersonalID_c* from;
+                AnmPersonalID_c* to;
+
+                if (type == 2) {
+                    QuestContest* contest =
+                        (QuestContest*)quest;
+
+                    animal = &common_data.save.animals[animalIdx];
+
+                    registration->player = &contest->playerId;
+                    registration->checkLimit =
+                        D_809579C4_jp[kind];
+                    registration->checkFinish =
+                        D_809579E0_jp[kind];
+
+                    from = &animal->id;
+                    to = &animal->id;
+                } else {
+                    mQst_delivery_c* delivery =
+                        (mQst_delivery_c*)quest;
+
+                    if (type == 1) {
+                        registration->checkLimit =
+                            D_8095794C_jp[kind];
+                    }
+
+                    from = &delivery->sender;
+                    to = &delivery->recipient;
+                    registration->player =
+                        &common_data.privateInfo->playerId;
+                }
+
+                mNpc_CopyAnimalPersonalID(
+                    &registration->fromId, from);
+                mNpc_CopyAnimalPersonalID(
+                    &registration->toId, to);
+
+                registration->questInfo = quest;
+
+                switch (type) {
+                    case 0:
+                        registration->item =
+                            common_data.privateInfo->
+                                inventory.pockets[animalIdx];
+                        break;
+
+                    case 1:
+                        registration->item =
+                            ((QuestErrand*)quest)->item;
+                        break;
+
+                    case 2:
+                        registration->item =
+                            ((QuestContest*)quest)->requestedItem;
+                        break;
+                }
+
+                registration->animalIdx = animalIdx;
+                manager->registCount++;
+            }
+        }
+    }
+}
 
 void func_80955658_jp(u16* data) {
     data[0] = 0;

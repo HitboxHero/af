@@ -63,6 +63,23 @@ typedef struct EventManagerControl {
     s32 forwardX;
 } EventManagerControl;
 
+#include "m_player_lib.h"
+extern EventManagerPlace* func_80080C68_jp(s32, u8);
+extern s32 func_8008BE38_jp(u16, s32, s32, s32, s32, s16);
+extern s32 func_8095C6C8_jp(Event_Manager*, EventManagerControl*, EventManagerPlace*, EventManagerUnit*, s32);
+extern s32 func_8095C994_jp(Event_Manager*, EventManagerControl*, EventManagerPlace*, EventManagerUnit*, s32);
+extern s32 func_8095CD98_jp(Event_Manager*, EventManagerUnit*, EventManagerUnit*, s32);
+extern s32 func_8095CF90_jp(Event_Manager*, EventManagerUnit*, EventManagerUnit*, s32);
+extern s32 B_809623D4_jp;
+extern void* memcpy(void*, const void*, size_t);
+
+// Established GameCube names retain native linker symbols.
+#define make_actor_in_seaside_block func_8095D524_jp
+#define make_actor_in_free_block func_8095D608_jp
+#define make_move_actor_in_free_block func_8095D6F4_jp
+#define walk_FG_somewhere_lot4sale func_8095E2A4_jp
+#define designer_behind func_8095F280_jp
+
 /* Native event status bits; the same flags are named in the GameCube reference. */
 enum {
     EVENT_ACTIVE = 1,
@@ -90,8 +107,8 @@ void aEvMgr_save(Actor* thisx, Game_Play* game_play);
 extern s32 D_80961C04_jp[];
 extern EventManagerPlace D_80961F30_jp;
 extern EventManagerUnit D_80961F38_jp;
-extern s32 func_8095D608_jp(Event_Manager*, EventManagerControl*, u16, u8);
-extern s32 func_8095D524_jp(Event_Manager*, EventManagerControl*, u16, u8);
+extern EventManagerPlace* func_8095D608_jp(Event_Manager*, EventManagerControl*, u16, u8);
+extern EventManagerPlace* func_8095D524_jp(Event_Manager*, EventManagerControl*, u16, u8);
 extern s32 func_8095EC24_jp(Event_Manager*, s32, s32, s32);
 extern void func_8095B9CC_jp(s32, u8, u8);
 extern void func_8095BB80_jp(lbRTC_time_c* time);
@@ -274,11 +291,137 @@ void func_8095D280_jp(Event_Manager* manager, u32 blockKind) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095D324_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095D524_jp.s")
+EventManagerPlace* make_actor_in_seaside_block(
+    Event_Manager* manager,
+    EventManagerControl* control,
+    u16 actorName,
+    u8 id) {
+    EventManagerPlace data;
+    EventManagerPlace* place;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095D608_jp.s")
+    if ((mFI_GetFieldId() & 0xF000) != 0) {
+        return NULL;
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095D6F4_jp.s")
+    place = func_80080D68_jp(control->type, id);
+
+    if (place == NULL) {
+        data.actorName = actorName;
+        data.flags = 1;
+
+        if (func_8095CD98_jp(manager,
+                             &data.block,
+                             &data.unit,
+                             control->type + actorName + id)
+            == FALSE) {
+            mEv_set_status(control->type, EVENT_ERROR);
+            return NULL;
+        }
+
+        place = func_80080C68_jp(control->type, id);
+
+        if (place == NULL) {
+            mEv_set_status(control->type, EVENT_ERROR);
+            return NULL;
+        }
+
+        memcpy(place, &data, sizeof(data));
+    }
+
+    return place;
+}
+
+EventManagerPlace* make_actor_in_free_block(
+    Event_Manager* manager,
+    EventManagerControl* control,
+    u16 actorName,
+    u8 id) {
+    EventManagerPlace data;
+    EventManagerPlace* place;
+
+    if ((mFI_GetFieldId() & 0xF000) != 0) {
+        return NULL;
+    }
+
+    place = func_80080D68_jp(control->type, id);
+
+    if (place == NULL) {
+        data.actorName = actorName;
+        data.flags = 1;
+
+        if (func_8095C6C8_jp(manager,
+                             control,
+                             &data,
+                             &data.unit,
+                             control->type + actorName + id)
+            == FALSE) {
+            mEv_set_status(control->type, EVENT_ERROR);
+            return NULL;
+        }
+
+        place = func_80080C68_jp(control->type, id);
+
+        if (place == NULL) {
+            mEv_set_status(control->type, EVENT_ERROR);
+            return NULL;
+        }
+
+        memcpy(place, &data, sizeof(data));
+    }
+
+    return place;
+}
+
+EventManagerPlace* make_move_actor_in_free_block(
+    Event_Manager* manager,
+    EventManagerControl* control,
+    u16 actorName,
+    u8 id) {
+    EventManagerPlace data;
+    EventManagerPlace* place;
+
+    if ((mFI_GetFieldId() & 0xF000) != 0) {
+        return NULL;
+    }
+
+    place = func_80080D68_jp(control->type, id);
+
+    if (place == NULL) {
+        data.actorName = actorName;
+        data.flags = 1;
+
+        if (func_8095C994_jp(manager,
+                             control,
+                             &data,
+                             &data.unit,
+                             control->type + actorName + id)
+            == FALSE) {
+            mEv_set_status(control->type, EVENT_ERROR);
+            return NULL;
+        }
+
+        place = func_80080C68_jp(control->type, id);
+
+        if (place == NULL) {
+            mEv_set_status(control->type, EVENT_ERROR);
+            return NULL;
+        }
+
+        memcpy(place, &data, sizeof(data));
+    }
+
+    if (func_8008BE38_jp(place->actorName,
+                         place->block.coord1,
+                         place->block.coord0,
+                         place->unit.coord1,
+                         place->unit.coord0,
+                         0) == FALSE) {
+        mEv_set_status(control->type, EVENT_ERROR);
+        return NULL;
+    }
+
+    return place;
+}
 
 EventManagerPlace* func_8095D818_jp(Event_Manager* manager UNUSED, EventManagerControl* control, EventManagerPlace* origin, EventManagerUnit* unit, u16 actorName, u8 id) {
     extern EventManagerPlace* func_80080C68_jp(s32, u8);
@@ -529,10 +672,71 @@ s32 func_8095DFF0_jp(Event_Manager* manager, EventManagerControl* control, u8 id
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095E130_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095E2A4_jp.s")
+EventManagerPlace* walk_FG_somewhere_lot4sale(
+    Event_Manager* manager,
+    EventManagerControl* control,
+    u8 id) {
+    EventManagerPlace data;
+    EventManagerPlace* place;
+    u8* save;
+
+    if ((mFI_GetFieldId() & 0xF000) == 0) {
+        place = func_80080D68_jp(control->type, id);
+
+        if (place != NULL) {
+            memcpy(&data, place, sizeof(data));
+
+            func_8095D1E0_jp(control, id);
+
+            if (func_8095CF90_jp(
+                    manager,
+                    &data.block,
+                    &data.unit,
+                    control->type + B_809623D4_jp +
+                    data.actorName + id) == FALSE) {
+                mEv_set_status(control->type, EVENT_ERROR);
+                return NULL;
+            }
+
+            if (func_8008D3A4_jp(
+                    data.actorName,
+                    data.block.coord1,
+                    data.block.coord0,
+                    data.unit.coord1,
+                    data.unit.coord0,
+                    0) == FALSE) {
+                mEv_set_status(control->type, EVENT_ERROR);
+                return NULL;
+            }
+
+            place = func_80080C68_jp(control->type, id);
+
+            if (place == NULL) {
+                mEv_set_status(control->type, EVENT_ERROR);
+                return NULL;
+            }
+
+            memcpy(place, &data, sizeof(data));
+
+            save = mEv_get_save_area(control->type, 0x77);
+
+            if (save == NULL) {
+                save = func_80080080_jp(control->type, 0x77);
+            }
+
+            if (save != NULL) {
+                memcpy(save, &data, sizeof(data));
+            }
+
+            return place;
+        }
+    }
+
+    return NULL;
+}
 
 void func_8095E404_jp(s32 effect) {
-    Actor* player = get_player_actor_withoutCheck(gamePT);
+    Actor* player = (Actor*)get_player_actor_withoutCheck((Game_Play*)gamePT);
 
     if (!(mFI_GetFieldId() & 0xF000)) {
         common_data.clip.unk_090->unk_00(effect, player->world.pos, 3, 0, gamePT, 0xFFFF, 0, 0);
@@ -592,7 +796,7 @@ s32 func_8095EDE4_jp(Event_Manager* manager UNUSED, EventManagerControl* control
 }
 
 s32 func_8095EE1C_jp(Event_Manager* manager, EventManagerControl* control) {
-    extern s32 func_8095D608_jp(Event_Manager*, EventManagerControl*, u16, u8);
+    extern EventManagerPlace* func_8095D608_jp(Event_Manager*, EventManagerControl*, u16, u8);
     s32 result = 2;
 
     if (!func_80080040_jp(control->type)) {
@@ -747,7 +951,30 @@ s32 func_8095F240_jp(Event_Manager* manager, EventManagerControl* control) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095F280_jp.s")
+s32 designer_behind(
+    Event_Manager* manager,
+    EventManagerControl* control) {
+    EventManagerPlace* place;
+    EventManagerUnit unit;
+
+    if (mEv_check_status(control->type, 0x40)) {
+        place = func_8095E2A4_jp(manager, control, 0x51);
+
+        if (place != NULL) {
+            unit.coord1 = place->unit.coord1;
+            unit.coord0 = place->unit.coord0 + 2;
+
+            func_80080F0C_jp(control->type, 1);
+            func_8095D818_jp(manager, control,
+                             place, &unit, 0xD002, 1);
+
+            mEv_clear_status(control->type, 0x40);
+            return TRUE;
+        }
+    }
+
+    return TRUE;
+}
 
 s32 func_8095F330_jp(Event_Manager* manager, EventManagerControl* control) {
     s32 result = 2;

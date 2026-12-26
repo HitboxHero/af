@@ -53,6 +53,11 @@ extern void func_8096B0DC_jp(Haniwa*, Game_Play*);
 extern void aHNW_common_process(Haniwa*, Game_Play*);
 extern void aHNW_actor_move(Actor*, Game_Play*);
 extern void aHNW_actor_draw(Actor*, Game_Play*);
+
+// Established GameCube names retain native linker symbols.
+#define aHNW_menu_open_wait func_8096B6A4_jp
+#define aHNW_talk_with_guest func_8096B7AC_jp
+
 #if 0
 ActorProfile Haniwa_Profile = {
     /* */ ACTOR_HANIWA,
@@ -159,7 +164,32 @@ void func_8096B664_jp(Haniwa* haniwa, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B6A4_jp.s")
+void aHNW_menu_open_wait(Haniwa* haniwa, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (func_8009D274_jp(window) == TRUE) {
+        s32 type = haniwa->submenu_type;
+        Submenu* submenu = &play->submenu;
+        s32 houseIdx = haniwa->house_idx;
+
+        switch (type) {
+            case 2:
+                mSM_open_submenu(submenu, SUBMENU_PROGRAM_2,
+                                 0, houseIdx);
+                break;
+
+            case 1:
+                mSM_open_submenu(submenu, SUBMENU_PROGRAM_1,
+                                 2, houseIdx);
+                break;
+        }
+
+        haniwa->submenu_type = 0;
+        func_8009E658_jp(window, 0x927);
+        func_8009E9C0_jp(window);
+        aHNW_setupAction(haniwa, play, 6);
+    }
+}
 
 void func_8096B754_jp(Haniwa* haniwa, Game_Play* play) {
     if (play->submenu.unk_DC == 0 && mMsg_Check_not_series_main_wait(mMsg_Get_base_window_p()) == 1) {
@@ -167,7 +197,38 @@ void func_8096B754_jp(Haniwa* haniwa, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B7AC_jp.s")
+void aHNW_talk_with_guest(Haniwa* haniwa, Game_Play* play) {
+    if (mDemo_Get_OrderValue(4, 0)) {
+        s32 choice;
+        MessageWindow* window = mMsg_Get_base_window_p();
+
+        if (func_8009E908_jp(window) == TRUE) {
+            s32 action = -1;
+
+            choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+            switch (choice) {
+                case 0:
+                    if (func_8096AE18_jp(haniwa) == FALSE) {
+                        func_8009DBA4_jp(window, 0x92C);
+                        action = 4;
+                    } else {
+                        action = 8;
+                    }
+                    break;
+
+                case 1:
+                    func_8009DBA4_jp(window, 0x92A);
+                    action = 4;
+                    break;
+            }
+
+            if (action != -1) {
+                mDemo_Set_OrderValue(4, 0, 0);
+                aHNW_setupAction(haniwa, play, action);
+            }
+        }
+    }
+}
 
 void func_8096B88C_jp(Haniwa* haniwa, Game_Play* play) {
     MessageWindow* msg = mMsg_Get_base_window_p();
