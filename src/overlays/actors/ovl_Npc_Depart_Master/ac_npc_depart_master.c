@@ -1,4 +1,5 @@
 #include "ac_npc_depart_master.h"
+#include "m_shop_design_clip.h"
 #include "m_lib.h"
 #include "m_event.h"
 #include "m_house.h"
@@ -49,6 +50,7 @@ ActorProfile Npc_Depart_Master_Profile = {
 #define aNSC_msg_win_open_wait func_809AC744_jp
 #define aNSC_check_roof_col_order func_809AC1D8_jp
 #define aNSC_buy_check_init func_809AD9AC_jp
+#define aNSC_request_Q_answer_wait func_809AC4C8_jp
 /* Established GameCube source names; preserve original N64 linker identities. */
 #define aNDM_get_zone_sub func_809AA65C_jp
 #define aNDM_get_next_zone func_809AA734_jp
@@ -794,7 +796,58 @@ void aNSC_set_talk_info_request_Q_start_wait(Npc_Depart_Master* self) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AC450_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AC4C8_jp.s")
+void aNSC_request_Q_answer_wait(
+    Npc_Depart_Master* self, Game_Play* play) {
+    extern s32 func_8009E908_jp(MessageWindow*);
+    extern u16 func_80096B2C_jp(void);
+    extern s32 D_809AE604_jp[6];
+    extern s32 D_809AE61C_jp[6];
+
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (order != 0) {
+        if (func_8009E908_jp(window) == TRUE) {
+            s32 next;
+
+            switch (mChoice_Get_ChoseNum(
+                        mChoice_Get_base_window_p())) {
+                case 0:
+                    if (common_data.time.rtcTime.weekday == 0) {
+                        next = 0;
+                    } else {
+                        aNSC_set_value_str(
+                            func_80096B2C_jp(), 1);
+                        next = 1;
+                    }
+                    break;
+
+                case 1:
+                    next = 2;
+                    break;
+
+                case 2:
+                    if (aNSC_getP_free_ftr_order() == NULL) {
+                        next = 3;
+                    } else {
+                        next = 4;
+                    }
+                    break;
+
+                default:
+                    next = 5;
+                    break;
+            }
+
+            mDemo_Set_OrderValue(4, 9, 0);
+            aNSC_Set_continue_msg_num(
+                window, self,
+                aNSC_get_msg_no(D_809AE604_jp[next]));
+            aNSC_setupAction(
+                self, play, D_809AE61C_jp[next]);
+        }
+    }
+}
 
 void aNSC_request_Q_end_wait(Npc_Depart_Master* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Depart_Master*, Game_Play*, s32);
@@ -1160,14 +1213,53 @@ void aNSC_sell_check_before_init(Npc_Depart_Master* self, Game_Play* play) {
     aNSC_set_stop_spd(self);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809ADB70_jp.s")
+void aNSC_sell_answer0_init(
+    Npc_Depart_Master* self, Game_Play* play) {
+    extern s32 func_800641CC_jp(Game_Play*);
+
+    mDemo_Set_OrderValue(4, 9, 0);
+
+    if (self->isSelling == TRUE) {
+        switch ((self->offeredItem & 0x0F00) >> 8) {
+            case 6:
+            case 7:
+                if (common_data.clip.unk_070 != NULL) {
+                    common_data.clip.unk_070->restoreDefaults();
+                    func_800641CC_jp(play);
+                    self->isSelling = FALSE;
+                }
+                break;
+
+            case 4:
+                if (!aNSC_money_check(self->itemPrice) ||
+                    !mPr_GetPossessionItemSum(
+                        common_data.privateInfo, 0) ||
+                    self->action == 0x1A) {
+                    common_data.clip.unk_060->changeToCloth(
+                        self->destinationTileX,
+                        self->destinationTileZ);
+                }
+
+                self->isSelling = FALSE;
+                break;
+        }
+    }
+}
 
 void aNSC_sell_answer1_init(Npc_Depart_Master* self, Game_Play* play) {
     aNSC_sell_answer0_init(self, play);
     self->offeredItem = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809ADC80_jp.s")
+void aNSC_sell_item_init(Npc_Depart_Master* self, Game_Play* play) {
+    aNSC_get_sell_price(self->itemPrice);
+
+    if (SHOP_DESIGN_CLIP != NULL) {
+        SHOP_DESIGN_CLIP->reportGoodsSale(self->destinationTileX, self->destinationTileZ);
+    }
+
+    self->offeredItem = 0;
+}
 
 void aNSC_sell_item_with_ticket_init(Npc_Depart_Master* self, Game_Play* play) {
     mDemo_Set_OrderValue(4, 9, 0);
