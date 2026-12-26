@@ -14,6 +14,31 @@ void aTKN1_actor_save(Actor* thisx, Game_Play* game_play);
 
 extern void func_80A75CDC_jp(Tokyoso_Npc1* actor, Game_Play* play, u8 index);
 
+#include "m_common_data.h"
+#include "m_demo.h"
+#include "m_npc.h"
+#include "unknown_structs.h"
+#include "libc64/qrand.h"
+
+extern struct_809AEFA4 D_80A75F64_jp;
+extern s32 D_80A75F80_jp[];
+
+void func_80A75EC4_jp(Tokyoso_Npc1*, Game_Play*, s32);
+void func_80A74EEC_jp(Tokyoso_Npc1*, Game_Play*, s16);
+s32 func_80A74F84_jp(Tokyoso_Npc1*, Game_Play*);
+
+typedef struct TokyosoNpcEvent {
+    u16 state;
+    u16 flags;
+} TokyosoNpcEvent;
+// Established sibling names retain native linker symbols.
+#define aTKN1_kokeru func_80A75494_jp
+#define aTKN1_think_main_proc func_80A75AF0_jp
+#define aTKN1_actor_move func_80A74C78_jp
+#define aTKN1_run func_80A75300_jp
+#define aTKN1_move func_80A758C4_jp
+#define aTKN1_move_wm func_80A7594C_jp
+
 #if 0
 ActorProfile Tokyoso_Npc1_Profile = {
     /* */ ACTOR_TOKYOSO_NPC1,
@@ -30,7 +55,25 @@ ActorProfile Tokyoso_Npc1_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/aTKN1_actor_ct.s")
+void aTKN1_actor_ct(Actor* thisx, Game_Play* play) {
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
+
+    if (common_data.clip.unk_040->unk_BC(thisx, play) == TRUE) {
+        actor->scheduleProc = func_80A75EC4_jp;
+        common_data.clip.unk_040->unk_C0(
+            thisx, play, &D_80A75F64_jp
+        );
+
+        actor->ignoreTimer = -1;
+        {
+            s32 looks = mNpc_GetNpcLooks(thisx);
+            actor->baseMsg = D_80A75F80_jp[looks];
+        }
+        actor->changeFlag = FALSE;
+        actor->raceFlags = 0;
+        actor->headLock = TRUE;
+    }
+}
 
 void aTKN1_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
     mNpc_RenewalSetNpc(thisx);
@@ -61,7 +104,22 @@ s32 func_80A74BDC_jp(Tokyoso_Npc1* actor, u8 prio, u8 action, u8 type, u16 obj, 
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A74C78_jp.s")
+void aTKN1_actor_move(Actor* thisx, Game_Play* play) {
+    TokyosoNpcEvent* event =
+        (TokyosoNpcEvent*)mEv_get_save_area(0xA, 8);
+
+    common_data.clip.unk_040->unk_D0(thisx, play);
+
+    if (event != NULL && event->state == 3) {
+        u16 flags = event->flags;
+        u32 flag = 1U << (thisx->fgName - 0xD02D);
+
+        if (!(flags & flag)) {
+            event->flags = flags | flag;
+            Actor_delete(thisx);
+        }
+    }
+}
 
 void func_80A74D0C_jp(Actor* thisx) {
     Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
@@ -158,9 +216,56 @@ void func_80A75234_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75300_jp.s")
+void aTKN1_run(Tokyoso_Npc1* actor, Game_Play* play) {
+    s16 goal;
+    Actor* thisx = &actor->actor;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75494_jp.s")
+    if ((actor->actionIndex == 2 &&
+         actor->actionStep == 0xFF) ||
+        common_data.clip.tokyosoClip->runCheck(thisx)) {
+
+        goal = common_data.clip.tokyosoClip->goalCheck(thisx);
+
+        if (goal == 0) {
+            common_data.clip.tokyosoClip->nextRun(thisx);
+
+            if (common_data.clip.tokyosoClip->topCheck(thisx) &&
+                fqrand() < 0.1f) {
+                func_80A75CDC_jp(actor, play, 12);
+            } else {
+                func_80A75CDC_jp(actor, play, 11);
+            }
+        } else {
+            func_80A74EEC_jp(actor, play, goal);
+        }
+    } else if (actor->targetX != (s16)actor->moveTargetX ||
+               actor->targetZ != (s16)actor->moveTargetZ) {
+        common_data.clip.tokyosoClip->nextRun(thisx);
+        func_80A75CDC_jp(actor, play, 11);
+    }
+}
+
+void aTKN1_kokeru(Tokyoso_Npc1* actor, Game_Play* play) {
+    Actor* thisx = &actor->actor;
+
+    if (cKF_FrameControl_passCheck_now(&actor->frame, 8.0f)) {
+        common_data.clip.unk_090->unk_00(
+            0x35,
+            thisx->world.pos,
+            1,
+            thisx->world.rot.y,
+            (Game*)play,
+            thisx->fgName,
+            thisx->colCheck.colResult.unk5,
+            1
+        );
+    }
+
+    if (cKF_FrameControl_stop_proc(&actor->frame) == TRUE &&
+        thisx->speed == 0.0f) {
+        func_80A75CDC_jp(actor, play, 13);
+    }
+}
 
 void func_80A75580_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     if (cKF_FrameControl_stop_proc(&actor->frame) == TRUE) {
@@ -224,9 +329,25 @@ void func_80A75840_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A758C4_jp.s")
+void aTKN1_move(Tokyoso_Npc1* actor, Game_Play* play) {
+    if (actor->actionIndex == 1) {
+        func_80A75CDC_jp(actor, play, actor->nextAction);
+    } else if (actor->targetX != (s16)actor->moveTargetX ||
+               actor->targetZ != (s16)actor->moveTargetZ) {
+        func_80A75CDC_jp(actor, play, 1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A7594C_jp.s")
+void aTKN1_move_wm(Tokyoso_Npc1* actor, Game_Play* play) {
+    if (!func_80A74F84_jp(actor, play)) {
+        if (actor->actionIndex == 1) {
+            func_80A75CDC_jp(actor, play, actor->nextAction);
+        } else if (actor->targetX != (s16)actor->moveTargetX ||
+                   actor->targetZ != (s16)actor->moveTargetZ) {
+            func_80A75CDC_jp(actor, play, actor->nextAction);
+        }
+    }
+}
 
 void func_80A759EC_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     u16* event = (u16*)mEv_get_save_area(0xA, 8);
@@ -245,7 +366,47 @@ void func_80A759EC_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A75AF0_jp.s")
+void aTKN1_think_main_proc(Tokyoso_Npc1* actor, Game_Play* play) {
+    Actor* thisx = &actor->actor;
+
+    if (mDemo_Check(7, thisx) == TRUE) {
+        return;
+    }
+
+    if (actor->actionStep == 0xFF) {
+        actor->demoFlags |= 3;
+    }
+
+    if (actor->thinkIndex == 11) {
+        actor->maxSpeed = actor->runSpeed;
+        actor->actionProc(actor, play);
+    } else if (actor->actionStep == 0xFF) {
+        actor->actionProc(actor, play);
+    } else if (actor->thinkIndex == 12 ||
+               actor->thinkIndex == 13) {
+        actor->actionProc(actor, play);
+    }
+
+    if (actor->thinkIndex == 11) {
+        if (fqrand() < 0.1f) {
+            common_data.clip.unk_090->unk_00(
+                0x1F,
+                thisx->world.pos,
+                1,
+                thisx->shape.rot.y,
+                (Game*)play,
+                thisx->fgName,
+                thisx->colCheck.colResult.unk5,
+                0
+            );
+        }
+    }
+
+    if ((actor->raceFlags & 1) &&
+        common_data.clip.tokyosoClip != NULL) {
+        common_data.clip.tokyosoClip->runProc(thisx);
+    }
+}
 
 void func_80A75C94_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     actor->actor.colStatus.mass = 0xFE;

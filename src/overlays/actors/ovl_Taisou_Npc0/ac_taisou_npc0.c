@@ -67,6 +67,11 @@ void func_809E44A8_jp(Actor* thisx, Game_Play* game_play);
 s32 func_809E44DC_jp(Actor* thisx, Game_Play* game_play);
 s32 func_809E451C_jp(Actor* thisx, Game_Play* game_play);
 
+
+// Established sibling names retain native linker symbols.
+#define aTS0_set_talk_info func_809E4378_jp
+#define aTS0_actor_move func_809E3848_jp
+
 #if 0
 ActorProfile Taisou_Npc0_Profile = {
     /* */ ACTOR_TAISOU_NPC0,
@@ -96,7 +101,21 @@ void aTS0_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Taisou_Npc0/ac_taisou_npc0/aTS0_actor_dt.s")
+void aTS0_actor_dt(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_C4(thisx, play);
+
+    if (thisx->fgName == D_809E4598_jp) {
+        s32 idx = !mEv_check_status(0x10, 1);
+
+        thisx->world.pos.x -= 20.0f;
+        thisx->world.pos.z -= 20.0f;
+
+        func_800814B8_jp(D_809E4748_jp[idx], thisx);
+
+        D_809E4594_jp = NULL;
+        D_809E4598_jp = 0xD053;
+    }
+}
 
 void aTS0_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
@@ -114,7 +133,23 @@ void func_809E3814_jp(Taisou_Npc0* actor, s32 action) {
     actor->action = action;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Taisou_Npc0/ac_taisou_npc0/func_809E3848_jp.s")
+void aTS0_actor_move(Actor* thisx, Game_Play* play) {
+    if (D_809E4590_jp == TRUE) {
+        Actor_delete(thisx);
+    } else {
+        common_data.clip.unk_040->unk_D0(thisx, play);
+
+        if (thisx->fgName == D_809E4598_jp &&
+            ((thisx->flags & 0x40) == 0x40) == FALSE) {
+
+            if (thisx->blockX != play->unk_00E4 ||
+                thisx->blockZ != play->unk_00E5) {
+                D_809E4590_jp = TRUE;
+                Actor_delete(thisx);
+            }
+        }
+    }
+}
 
 void func_809E3904_jp(Taisou_Npc0* actor) {
     actor->act_priority = 4;
@@ -286,7 +321,32 @@ void func_809E4348_jp(Actor* thisx, Game_Play* game_play, s32 idx) {
     D_809E47AC_jp[idx](thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Taisou_Npc0/ac_taisou_npc0/func_809E4378_jp.s")
+void aTS0_set_talk_info(Actor* thisx) {
+    Taisou_Npc0* actor = (Taisou_Npc0*)thisx;
+    s32 looks = mNpc_GetNpcLooks(thisx);
+    s32 eventType;
+    s32 type;
+    s32 msgNo;
+
+    eventType = !mEv_check_status(0x10, 1);
+
+    type = thisx->fgName - 0xD04E;
+
+    if (type == 0) {
+        msgNo =
+            D_809E47E4_jp[eventType] + (s32)(fqrand() * 3.0f);
+    } else if (actor->action == 10) {
+        msgNo =
+            D_809E47B4_jp[eventType][looks] +
+            2 + type * 3;
+    } else {
+        msgNo =
+            D_809E47B4_jp[eventType][looks] + (s32)(fqrand() * 2.0f) +
+            type * 3;
+    }
+
+    mDemo_Set_msg_num(msgNo);
+}
 
 void func_809E44A8_jp(Actor* thisx, Game_Play* game_play) {
     mDemo_Request(7, thisx, func_809E4378_jp);

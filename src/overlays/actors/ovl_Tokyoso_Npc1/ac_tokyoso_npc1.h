@@ -71,7 +71,8 @@ typedef struct Tokyoso_Npc1 {
     /* 0x951 */ u8 talkIndex;
     /* 0x952 */ u8 changeFlag;
     /* 0x953 */ u8 raceFlags;
-    /* 0x954 */ u8 unk_954[0x4];
+    /* 0x954 */ u8 runTimer;
+    /* 0x955 */ u8 unk_955[3];
 } Tokyoso_Npc1; // size = 0x958
 
 #endif

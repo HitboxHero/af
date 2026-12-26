@@ -38,6 +38,12 @@ typedef struct {
 
 extern s16 D_80A78B8C_jp[], D_80A78B94_jp[];
 
+
+// Established sibling names retain native linker symbols.
+#define aTKC_clip_get_angle func_80A78630_jp
+#define aTKC_clip_run_check func_80A78730_jp
+#define aTKC_clip_top_check func_80A78804_jp
+
 #if 0
 ActorProfile Tokyoso_Control_Profile = {
     /* */ ACTOR_TOKYOSO_CONTROL,
@@ -325,13 +331,67 @@ void func_80A78374_jp(Actor* thisx, Game_Play* play, u8 type) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A783AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78630_jp.s")
+s16 aTKC_clip_get_angle(Actor* thisx) {
+    f32 dx;
+    f32 dz;
+    s16 angle;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+
+    dx = (event->center[0] + 20) - thisx->world.pos.x;
+    dz = event->center[1] - thisx->world.pos.z;
+    angle = atans_table(dz, dx);
+
+    return 0x4000 + angle;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78698_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78730_jp.s")
+s16 aTKC_clip_run_check(Actor* thisx) {
+    s32 idx = (thisx->fgName - 0xD02D) & 1;
+    s16 angle;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78804_jp.s")
+    if (actor->runTimer > 0) {
+        actor->runTimer--;
+        if (actor->runTimer == 0) {
+            return TRUE;
+        }
+    }
+
+    if (event->lap[idx] == 8 && event->nextAngle[idx] > 0) {
+        return FALSE;
+    }
+
+    angle = event->angle[idx] - event->nextAngle[idx];
+
+    if (angle > -1000 && angle < 0x1000) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+s16 aTKC_clip_top_check(Actor* thisx) {
+    s32 idx = (thisx->fgName - 0xD02D) & 1;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    s32 other;
+    s16 angle;
+
+    if (!(event->flags & 0x400)) {
+        return FALSE;
+    }
+
+    other = (idx + 1) & 1;
+    angle = event->angle[idx] - event->angle[other];
+
+    if (event->lap[idx] > event->lap[other] ||
+        (event->lap[idx] == event->lap[other] && angle > 0)) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 s16 func_80A788B4_jp(Actor* thisx) {
     s32 index = (thisx->fgName - 0xD02D) & 1;
