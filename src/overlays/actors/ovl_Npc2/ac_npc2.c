@@ -1,3 +1,5 @@
+#define aNPC_act_get_chg_cloth func_8099BC04_jp
+#define aNPC_act_get_pull_wait func_8099BAC8_jp
 #define aNPC_check_cond_to_greeting func_809A0F98_jp
 
 #define aNPC_keep_cloth_data_area func_809965EC_jp
@@ -209,7 +211,8 @@ typedef struct NpcActionView {
     f32 subMorphCounter;
     u8 unk_378[0x1B8];
     f32 blendMorphCounter;
-    u8 unk_534[0x1F2];
+    u8 unk_534[0x1F1];
+    u8 clothChangeStep;
     u16 cloth;
     s8 clothBankIndex;
     u8 unk_729;
@@ -2450,6 +2453,7 @@ void func_8099B47C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2C6C_jp[index](npc, play);
 }
 
+extern void func_80998740_jp(Actor*);
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B4AC_jp.s")
 
 void aNPC_act_trans_set_arg_data(NpcActionView* npc) {
@@ -2561,7 +2565,53 @@ void func_8099BA60_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BAC8_jp.s")
+void aNPC_act_get_pull_wait(NpcActionView* npc, Game_Play* play) {
+
+    func_80998740_jp(&npc->actor);
+
+    if (npc->animationState == 1 ||
+        npc->animationState == 2) {
+        s32 command = mDemo_Get_OrderValue(DEMO_ORDER_NPC0, 1);
+
+        if (command != 0) {
+            u8 step = npc->actionStep;
+            s32 mode;
+
+            switch (command) {
+                case 10:
+                    mode = 9;
+                    step = 7;
+                    break;
+                case 11:
+                    mode = 11;
+                    step = 9;
+                    break;
+                case 12:
+                    mode = 5;
+                    step = 5;
+                    break;
+                case 14:
+                    mode = 7;
+                    step = 4;
+                    break;
+                case 1:
+                    mode = 6;
+                    step = 6;
+                    break;
+                default:
+                    mode = 7;
+                    break;
+            }
+
+            if (step != npc->actionStep) {
+                common_data.clip.handoverClip->change_mode(
+                    &npc->actor, mode);
+                mDemo_Set_OrderValue(DEMO_ORDER_NPC0, 1, 0);
+                func_8099B85C_jp(npc, step);
+            }
+        }
+    }
+}
 
 void func_8099BBC8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     if (npc->animationState == 1) {
@@ -2570,7 +2620,28 @@ void func_8099BBC8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099BC04_jp.s")
+void aNPC_act_get_chg_cloth(NpcActionView* npc, Game_Play* play) {
+    if (npc->clothChangeStep == 3) {
+        func_8099BBC8_jp(npc, play);
+    }
+    if (cKF_FrameControl_passCheck_now(&((NpcPoseFrameView*)npc)->mainFrameControl, 26.0f) == TRUE) {
+        npc->clothChangeStep = 1;
+    }
+    switch (npc->clothChangeStep) {
+        case 1:
+            func_809964AC_jp(&npc->actor);
+            npc->clothChangeStep = 2;
+            /* fall through */
+        case 2:
+            if (aNPC_change_cloth_data(npc) == TRUE) {
+                u16 cloth = common_data.npcClothChangeItem;
+                npc->cloth = cloth;
+                npc->animal->cloth = cloth;
+                npc->clothChangeStep = 3;
+            }
+            break;
+    }
+}
 
 void func_8099BCB8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
     if (npc->animationState == 1) {

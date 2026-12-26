@@ -1,3 +1,4 @@
+#define aNSC_msg_win_open_wait2 func_809A83A0_jp
 #define aNSC_show_item_check func_809A8904_jp
 #include "ac_npc_conv_master.h"
 #define aNSC_turn func_809A8C6C_jp
@@ -161,6 +162,8 @@ s32 aNCM_get_zone(xyz_t pos);
 u8 aNCM_get_next_zone(u8 target, u8 zone);
 s32 aNCM_check_safe_zone(Npc_Conv_Master* self, Actor* player);
 
+extern s32 D_809A9D90_jp[3];
+extern s32 D_809A9D9C_jp[3];
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/aNCM_actor_ct.s")
 
 void aNCM_actor_save(Actor* thisx, Game_Play* game_play) {
@@ -1040,7 +1043,28 @@ void aNSC_receive_check(Npc_Conv_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A83A0_jp.s")
+void aNSC_msg_win_open_wait2(Npc_Conv_Master* self, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (mMsg_Check_not_series_main_wait(window) == TRUE) {
+        Submenu* submenu = &play->submenu;
+        u16 item = submenu->unk_E0;
+        s32 action;
+
+        if (item == 0) {
+            action = 0;
+        } else {
+            action = submenu->unk_DF != 0 ? 2 : 1;
+            aNSC_set_item_name_str(item, 1);
+            self->orderItem = item;
+        }
+
+        aNSC_ChangeMsgData(window, self,
+                           aNSC_get_msg_no(D_809A9D90_jp[action]));
+        func_8009E9C0_jp(window);
+        aNSC_setupAction(self, play, D_809A9D9C_jp[action]);
+    }
+}
 
 #define aNSC_order_check func_809A847C_jp
 
