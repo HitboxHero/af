@@ -37,7 +37,10 @@ typedef struct Event_Manager {
     /* 0x174 */ EventManagerPlayerBlock playerBlock;
     /* 0x184 */ u8 unk_184[0x1E8 - 0x184];
     /* 0x1E8 */ EventManagerFieldInfo fieldInfo;
-    /* 0x1F8 */ u8 unk_1F8[0x20C - 0x1F8];
+    /* 0x1F8 */ u8 unk_1F8[8];
+    /* 0x200 */ s32 unk_200;
+    /* 0x204 */ s32 unk_204;
+    /* 0x208 */ s32 unk_208;
     /* 0x20C */ s32 nextBlockZ;
     /* 0x210 */ s32 nextBlockX;
     /* 0x214 */ EventManagerReservedBlock reserved8000;

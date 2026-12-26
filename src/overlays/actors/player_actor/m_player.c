@@ -61,8 +61,13 @@ typedef struct Player_MainStungBee {
 } Player_MainStungBee;
 
 typedef struct Player_MainShock {
-    f32 unk_00;
+    f32 startTime;
     s16 targetAngle;
+    f32 timer;
+    f32 endTime;
+    s8 flag;
+    s32 axeFlag;
+    s32 stopFlag;
 } Player_MainShock;
 
 typedef void (*PlayerMainProc)(Actor*, Game*);
@@ -578,6 +583,32 @@ extern void func_808BDDB4_jp(Player*, s32, s32, f32, f32, f32, s32);
 typedef void (*PlayerJointAfterProc)(void*, Game*, SkeletonInfoR*, Gfx**, u8*, s_xyz*, xyz_t*);
 extern PlayerJointAfterProc D_808DF7CC_jp[6];
 extern PlayerJointAfterProc D_808DF7E4_jp[5];
+typedef struct PlayerNoticeBeeState {
+    f32 timer;
+    s32 mode;
+} PlayerNoticeBeeState;
+typedef struct PlayerGrassState {
+    xyz_t grassPos;
+    xyz_t targetPos;
+} PlayerGrassState;
+typedef struct PlayerFurnitureAnimRequest {
+    s32 animationIndex;
+} PlayerFurnitureAnimRequest;
+#define Player_actor_setup_main_Wait_open_furniture func_808C638C_jp
+#define Player_actor_setup_main_Close_furniture func_808C6624_jp
+#define Player_actor_setup_main_Demo_geton_train func_808D6448_jp
+#define Player_actor_setup_main_Demo_getoff_train func_808D68A8_jp
+#define Player_actor_setup_main_Rotate_octagon func_808D8090_jp
+#define Player_actor_setup_main_Mail_jump func_808D9484_jp
+#define Player_actor_setup_main_Ready_pitfall func_808D9A60_jp
+#define Player_actor_setup_main_Notice_bee func_808DAD7C_jp
+#define Player_actor_setup_main_Shock func_808DB6AC_jp
+#define Player_actor_setup_main_Remove_grass func_808DB280_jp
+
+typedef char PlayerShockStateEnd[(offsetof(Player_MainShock, stopFlag) == 0x18) ? 1 : -1];
+typedef char PlayerPitfallFlagOffset[(offsetof(Player, pitfallFlag) == 0x118C) ? 1 : -1];
+typedef char PlayerGrassStateTarget[(offsetof(PlayerGrassState, targetPos) == 0xC) ? 1 : -1];
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B34E8_jp.s")
 
 void Player_actor_SetupSpeedF(Player* player) {
@@ -6106,7 +6137,28 @@ void Player_actor_main_Open_furniture(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C62F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C638C_jp.s")
+void Player_actor_setup_main_Wait_open_furniture(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf;
+    PlayerFurnitureAnimRequest* request =
+        (PlayerFurnitureAnimRequest*)&player->unk_0D58;
+    s32 animIndex;
+
+    keyf = &player->skeletonInfo0;
+    animIndex = request->animationIndex;
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 200.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &actor->world.pos,
+        actor->shape.rot.y, 0, 5.0f, keyf, 1);
+
+    func_808B4924_jp(actor, game, animIndex, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f, 0);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Wait_open_furniture(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -6143,7 +6195,28 @@ void Player_actor_settle_main_Close_furniture(Actor* actor, Game* game) {
     cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C6624_jp.s")
+void Player_actor_setup_main_Close_furniture(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf;
+    PlayerFurnitureAnimRequest* request =
+        (PlayerFurnitureAnimRequest*)&player->unk_0D58;
+    s32 animIndex;
+
+    keyf = &player->skeletonInfo0;
+    animIndex = request->animationIndex;
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 200.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &actor->world.pos,
+        actor->shape.rot.y, 0, 5.0f, keyf, 1);
+
+    func_808B4A44_jp(actor, game, animIndex, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 s32 Player_actor_CulcAnimation_Close_furniture(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
@@ -11043,7 +11116,27 @@ s32 Player_actor_request_main_demo_geton_train(Game* game, const xyz_t* pos, s16
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D6448_jp.s")
+void Player_actor_setup_main_Demo_geton_train(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf = &player->skeletonInfo0;
+    PlayerTrainRequest* request =
+        &((PlayerRequestView*)actor)->request.train;
+
+    actor->world.rot.y = request->angle;
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &request->pos,
+        actor->shape.rot.y, request->angle,
+        5.0f, keyf, 7);
+
+    func_808B4A44_jp(actor, game, 0x2A, 0x2A,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Demo_geton_train(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -11130,7 +11223,27 @@ s32 Player_actor_request_main_demo_getoff_train(Game* game, const xyz_t* pos, s1
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D68A8_jp.s")
+void Player_actor_setup_main_Demo_getoff_train(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf = &player->skeletonInfo0;
+    PlayerTrainRequest* request =
+        &((PlayerRequestView*)actor)->request.train;
+
+    actor->world.rot.y = request->angle;
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &request->pos,
+        actor->shape.rot.y, request->angle,
+        5.0f, keyf, 7);
+
+    func_808B4A44_jp(actor, game, 0x32, 0x32,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Demo_getoff_train(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -11585,7 +11698,31 @@ s32 Player_actor_request_main_rotate_octagon_all(Game* game, Actor* talkActor, s
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8090_jp.s")
+void Player_actor_setup_main_Rotate_octagon(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf = &player->skeletonInfo0;
+    PlayerOctagonRequest* request =
+        &((PlayerRequestView*)actor)->request.octagon;
+    Player_MainReturnTalk* state =
+        (Player_MainReturnTalk*)&player->mainIndexData;
+
+    state->talkActor = request->talkActor;
+    state->turnFlag = request->turnFlag;
+    state->retMainIndex = request->returnIndex;
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &request->pos,
+        actor->shape.rot.y, request->angle,
+        5.0f, keyf, 5);
+
+    func_808B4A44_jp(actor, game, 0x67, 0x67,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Rotate_octagon(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -11906,7 +12043,35 @@ s32 Player_actor_request_main_mail_jump_all(Game* game, const xyz_t* pos,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D9484_jp.s")
+void Player_actor_setup_main_Mail_jump(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf = &player->skeletonInfo0;
+    PlayerPositionAngleRequest* request =
+        &((PlayerRequestView*)actor)->request.mailJump;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0x54, -8.0f,
+                     &animIndex, &partTableIndex);
+
+    if (partTableIndex != 0) {
+        partTableIndex = 3;
+    }
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &request->pos,
+        actor->shape.rot.y, request->angle,
+        8.0f, keyf, 5);
+
+    func_808B4A44_jp(actor, game, 0x54, animIndex,
+                     1.0f, 1.0f, 1.0, -8.0f,
+                     0, partTableIndex);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Mail_jump(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -12003,7 +12168,33 @@ s32 Player_actor_request_main_ready_pitfall_all(Game* game, const xyz_t* pos, s3
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D9A60_jp.s")
+void Player_actor_setup_main_Ready_pitfall(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf = &player->skeletonInfo0;
+    xyz_t* pos =
+        &((PlayerRequestView*)actor)->request.readyPitfall;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    player->pitfallFlag = FALSE;
+
+    func_808B846C_jp(actor, 0x71, -5.0f,
+                     &animIndex, &partTableIndex);
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, pos,
+        actor->shape.rot.y, actor->shape.rot.y,
+        5.0f, keyf, 3);
+
+    func_808B4A44_jp(actor, game, 0x71, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f,
+                     0, partTableIndex);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D9B58_jp.s")
 
@@ -12334,7 +12525,34 @@ s32 Player_actor_request_main_notice_bee_all(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DAD7C_jp.s")
+void Player_actor_setup_main_Notice_bee(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerNoticeBeeState* state =
+        (PlayerNoticeBeeState*)&player->mainIndexData;
+    SkeletonInfoR* keyf = &player->skeletonInfo0;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    state->timer = 0.0f;
+    state->mode = 0;
+
+    func_808B846C_jp(actor, 0x79, -5.0f,
+                     &animIndex, &partTableIndex);
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &actor->world.pos,
+        actor->shape.rot.y, actor->shape.rot.y,
+        5.0f, keyf, 4);
+
+    func_808B4A44_jp(actor, game, 0x79, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f,
+                     0, partTableIndex);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DAE7C_jp.s")
 
@@ -12394,7 +12612,26 @@ void Player_actor_main_Notice_bee(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB1F0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB280_jp.s")
+void Player_actor_setup_main_Remove_grass(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerGrassState* request =
+        (PlayerGrassState*)&player->unk_0D58;
+    PlayerGrassState* state =
+        (PlayerGrassState*)&player->mainIndexData;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    state->targetPos = request->targetPos;
+    state->grassPos = request->grassPos;
+
+    func_808B846C_jp(actor, 0x74, -6.0f,
+                     &animIndex, &partTableIndex);
+
+    func_808B4A44_jp(actor, game, 0x74, animIndex,
+                     1.0f, 1.0f, 1.0, -6.0f, 0, 2);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Remove_grass(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
@@ -12458,7 +12695,32 @@ s32 Player_actor_request_main_shock_all(Game* game, f32 startTime, s16 targetAng
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB6AC_jp.s")
+void Player_actor_setup_main_Shock(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerShockRequest* request =
+        &((PlayerRequestView*)actor)->request.shock;
+    Player_MainShock* state =
+        (Player_MainShock*)&player->mainIndexData;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    state->startTime = request->startTime;
+    state->targetAngle = request->targetAngle;
+    state->timer = 0.0f;
+    state->endTime = request->startTime + 22.0f;
+    state->flag = request->flag;
+    state->axeFlag = request->axeFlag;
+    state->stopFlag = FALSE;
+
+    func_808B846C_jp(actor, 0, -5.0f,
+                     &animIndex, &partTableIndex);
+
+    func_808B4924_jp(actor, game, 0, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f,
+                     partTableIndex);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB76C_jp.s")
 

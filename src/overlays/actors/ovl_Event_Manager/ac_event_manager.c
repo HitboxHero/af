@@ -13,6 +13,7 @@
 #include "m_npc.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 #define delete_effect func_8095E49C_jp
+#define schedule_init func_80961768_jp
 
 /* GameCube source names retained where native event dispatch and data agree. */
 #define anglingtournament_start func_8095FD80_jp
@@ -111,6 +112,11 @@ ActorProfile Event_Manager_Profile = {
 };
 #endif
 
+typedef struct EventManagerFactors {
+    u32 factor[8];
+} EventManagerFactors;
+extern EventManagerFactors D_809622CC_jp;
+extern s32 B_809623D4_jp;
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095B8B0_jp.s")
 
 void func_8095B96C_jp(Game_Play* game_play UNUSED, Event_Manager* manager) {
@@ -1699,6 +1705,53 @@ s32 event_at_wade(Event_Manager* manager, EventManagerControl* control) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80961654_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80961768_jp.s")
+void schedule_init(Actor* actor) {
+    Event_Manager* manager = (Event_Manager*)actor;
+    u32 sec;
+    EventManagerFactors factors = D_809622CC_jp;
+
+    manager->unk_200 = 0;
+    manager->unk_208 = 0;
+    manager->unk_204 = 0;
+
+    manager->nextBlockX = -1;
+    manager->nextBlockZ = -1;
+    manager->skipEventAtWade = 0;
+
+    sec = common_data.time.rtcTime.sec;
+
+    B_809623D4_jp =
+        factors.factor[sec & 7] * sec +
+        (common_data.time.rtcTime.min << 4);
+
+    manager->reserved8000.exists = TRUE;
+    manager->reserved20.exists = TRUE;
+    manager->reserved4.exists = TRUE;
+    manager->reserved1.exists = TRUE;
+
+    if (!mFI_BlockKind2BkNum(
+            &manager->reserved8000.x,
+            &manager->reserved8000.z, 0x8000)) {
+        manager->reserved8000.exists = FALSE;
+    }
+
+    if (!mFI_BlockKind2BkNum(
+            &manager->reserved20.x,
+            &manager->reserved20.z, 0x20)) {
+        manager->reserved20.exists = FALSE;
+    }
+
+    if (!mFI_BlockKind2BkNum(
+            &manager->reserved4.x,
+            &manager->reserved4.z, 4)) {
+        manager->reserved4.exists = FALSE;
+    }
+
+    if (!mFI_BlockKind2BkNum(
+            &manager->reserved1.x,
+            &manager->reserved1.z, 1)) {
+        manager->reserved1.exists = FALSE;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809618A4_jp.s")

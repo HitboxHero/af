@@ -212,7 +212,9 @@ typedef struct Player {
     /* 0x113C */ xyz_t forcePosition;
     /* 0x1148 */ s_xyz forceAngle;
     /* 0x114E */ u8 forcePositionAngleFlag;
-    /* 0x114F */ u8 unk_114F[0x119C - 0x114F];
+    /* 0x114F */ u8 unk_114F[0x118C - 0x114F];
+    /* 0x118C */ s32 pitfallFlag;
+    /* 0x1190 */ u8 unk_1190[0xC];
     /* 0x119C */ xyz_t demoTargetPosition;
     /* 0x11A8 */ Actor* demoTargetActor;
     /* 0x11AC */ u16 unk_11AC;
