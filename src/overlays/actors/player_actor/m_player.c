@@ -3411,6 +3411,55 @@ typedef struct {
 } PlayerPushSnowballRequest;
 
 
+typedef struct {
+    xyz_t target;
+    Actor* hitActor;
+    u16 item;
+} Player_MainReflectAxeNative;
+
+typedef struct {
+    xyz_t target;
+    u16 item;
+    Actor* hitActor;
+} Player_MainReflectScoop;
+
+typedef struct {
+    xyz_t target;
+    u16 item;
+    s32 msgMode;
+    s32 submenuFlag;
+} Player_MainPickupExchange;
+
+typedef struct {
+    s32 isDemo;
+} Player_MainOutdoor;
+
+typedef char PlayerReflectAxe_actor_offset[
+    (offsetof(Player_MainReflectAxeNative, hitActor) == 0xC) ? 1 : -1];
+
+typedef char PlayerReflectAxe_item_offset[
+    (offsetof(Player_MainReflectAxeNative, item) == 0x10) ? 1 : -1];
+
+typedef char PlayerReflectScoop_actor_offset[
+    (offsetof(Player_MainReflectScoop, hitActor) == 0x10) ? 1 : -1];
+
+typedef char PlayerPickupExchange_mode_offset[
+    (offsetof(Player_MainPickupExchange, msgMode) == 0x10) ? 1 : -1];
+
+typedef char PlayerPickupExchange_submenu_offset[(offsetof(Player_MainPickupExchange, submenuFlag) == 0x14) ? 1 : -1];
+typedef char PlayerReflectScoop_item_offset[(offsetof(Player_MainReflectScoop, item) == 0xC) ? 1 : -1];
+
+#define Player_actor_setup_main_Sitdown_wait func_808C9AC8_jp
+#define Player_actor_setup_main_Air_axe func_808CAA58_jp
+#define Player_actor_setup_main_Fill_scoop func_808D0B60_jp
+#define Player_actor_setup_main_Reflect_axe func_808CAE00_jp
+#define Player_actor_setup_main_Reflect_scoop func_808D1380_jp
+#define Player_actor_setup_main_Swing_axe func_808CA104_jp
+#define Player_actor_setup_main_Shake_tree func_808D8B68_jp
+#define Player_actor_setup_main_Demo_wait func_808D58BC_jp
+#define Player_actor_setup_main_Fall func_808C3908_jp
+#define Player_actor_setup_main_Pickup_exchange func_808C91C8_jp
+#define Player_actor_setup_main_Outdoor func_808C4810_jp
 /* Original overlapping requested-action fields at 0xD58. */
 typedef struct PlayerRequestView {
     Actor actor;
@@ -3618,6 +3667,7 @@ extern void func_808B36F4_jp(Actor*);
 extern void func_808B3648_jp(Actor*);
 extern s32 func_808BF410_jp(Actor*, Game*);
 extern void func_808B846C_jp(Actor*, s32, f32, s32*, s32*);
+extern void func_808B4A44_jp(Actor*, Game*, s32, s32, f32, f32, f32, f32, s32, s32);
 extern void func_808B4924_jp(Actor*, Game*, s32, s32, f32, f32, f32, f32, s32);
 extern s32 func_808C1064_jp(Game*, f32, s32, s32);
 extern s32 Player_actor_request_main_demo_wait_all(Game*, s32, s32, s32);
@@ -4635,7 +4685,25 @@ s32 Player_actor_request_main_fall_all(Game* game, f32 morphSpeed, s32 flags, s3
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3908_jp.s")
+void Player_actor_setup_main_Fall(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerLocomotionRequest* req = &((PlayerRequestView*)player)->request.locomotion;
+    f32 speed = req->morphSpeed;
+    s32 flags = req->flags;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0, -5.0f,
+                     &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0, animIndex,
+                     1.0f, 1.0f, 1.0, speed, partTableIndex);
+
+    if (flags & 1) {
+        actor->velocity.y = 0.0f;
+    }
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_CulcAnimation_Fall(Actor* actor) {
     f32 frame;
@@ -5030,7 +5098,34 @@ s32 Player_actor_request_main_outdoor(Game* game, s32 type, s32 startDemo, s32 p
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4810_jp.s")
+void Player_actor_setup_main_Outdoor(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerRequestView* request = (PlayerRequestView*)actor;
+    Player_MainOutdoor* state =
+        (Player_MainOutdoor*)&player->mainIndexData;
+    s32 animIndex;
+    f32 frame;
+    s32 type = request->request.outdoor.type;
+    s32 demo = request->request.outdoor.startDemo;
+
+    state->isDemo = FALSE;
+
+    if (!demo) {
+        animIndex = 0x39;
+        if (type != 0) {
+            frame = 1.0f;
+        } else {
+            frame = 25.0f;
+        }
+    } else {
+        animIndex = 0x3A;
+        frame = 1.0f;
+    }
+
+    func_808B4A44_jp(actor, game, animIndex, animIndex,
+                     frame, frame, 1.0f, 0.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Outdoor(Actor* actor, Game* game) {
     mDemo_End(actor);
@@ -6170,7 +6265,31 @@ s32 Player_actor_request_main_pickup_exchange(Game* game, const xyz_t* pos,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C91C8_jp.s")
+void Player_actor_setup_main_Pickup_exchange(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerItemPositionRequest* req =
+        &((PlayerRequestView*)actor)->request.pickupExchange;
+    Player_MainPickupExchange* state =
+        (Player_MainPickupExchange*)&player->mainIndexData;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    state->target = req->pos;
+    state->item = req->item;
+    state->msgMode = 0;
+    state->submenuFlag = FALSE;
+
+    func_808B846C_jp(actor, 0x7F, -5.0f,
+                     &animIndex, &partTableIndex);
+
+    if (animIndex != 0x7F) {
+        partTableIndex = 3;
+    }
+
+    func_808B4924_jp(actor, game, 0x7F, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f, partTableIndex);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C9288_jp.s")
 
@@ -6308,7 +6427,17 @@ s32 Player_actor_request_main_sitdown_wait(Game* game, s32 furnitureIndex, s32 p
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C9AC8_jp.s")
+void Player_actor_setup_main_Sitdown_wait(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerRequestView* request = (PlayerRequestView*)actor;
+
+    player->mainIndexData.sitdown.ftrIdx =
+        request->request.sitdownFurnitureIndex;
+
+    func_808B4924_jp(actor, game, 0x24, 0x24,
+                     1.0f, 1.0f, 1.0, -5.0f, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Sitdown_wait(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
@@ -6597,7 +6726,28 @@ s32 Player_actor_request_main_swing_axe_all(Game* game, xyz_t* pos, u16 item,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CA104_jp.s")
+void Player_actor_setup_main_Swing_axe(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerSwingAxeRequest* req =
+        &((PlayerRequestView*)actor)->request.swingAxe;
+    Player_MainSwingAxe* state = &player->mainIndexData.swingAxe;
+
+    f32 speed;
+
+    state->axeCommon.target = req->target;
+    state->axeCommon.item = req->item;
+    state->treeUtX = req->utX;
+    state->treeUtZ = req->utZ;
+    state->beeFlag = FALSE;
+    state->beeAngle = 0;
+    state->beeCounter = 0;
+
+    speed = req->morphSpeed;
+
+    func_808B4A44_jp(actor, game, 0x1F, 0x1F,
+                     1.0f, 1.0f, 1.0, speed, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void func_808CA1A8_jp(Actor* actor, const xyz_t* axePos) {
     f32 z;
@@ -6708,7 +6858,15 @@ s32 Player_actor_request_main_air_axe_all(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CAA58_jp.s")
+void Player_actor_setup_main_Air_axe(Actor* actor, Game* game) {
+    PlayerRequestView* player = (PlayerRequestView*)actor;
+    f32 speed = player->request.airAxeMorphSpeed;
+
+    func_808B4A44_jp(actor, game, 0x3D, 0x3D,
+                     1.0f, 1.0f, 1.0, speed, 0, 0);
+    func_808B7E6C_jp(actor, game);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Air_axe(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
@@ -6772,7 +6930,25 @@ s32 Player_actor_request_main_reflect_axe_all(Game* game, xyz_t* pos, Actor* hit
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CAE00_jp.s")
+void Player_actor_setup_main_Reflect_axe(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerReflectAxeRequest* req =
+        &((PlayerRequestView*)actor)->request.reflectAxe;
+    Player_MainReflectAxeNative* state =
+        (Player_MainReflectAxeNative*)&player->mainIndexData;
+
+    f32 speed;
+
+    state->target = req->target;
+    state->hitActor = req->hitActor;
+    state->item = req->item;
+
+    speed = req->morphSpeed;
+
+    func_808B4A44_jp(actor, game, 0x3C, 0x3C,
+                     1.0f, 1.0f, 1.0, speed, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Reflect_axe(Actor* actor, Game* game) {
     actor->speed = 0.0f;
@@ -8143,7 +8319,16 @@ s32 Player_actor_request_main_fill_scoop_all(Game* game, const xyz_t* pos,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D0B60_jp.s")
+void Player_actor_setup_main_Fill_scoop(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerRequestView* request = (PlayerRequestView*)actor;
+
+    player->mainIndexData.scoopTarget = request->request.fillScoop;
+
+    func_808B4A44_jp(actor, game, 0x4F, 0x4F,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Fill_scoop(Actor* actor) {
     Player* player = (Player*)actor;
@@ -8219,7 +8404,21 @@ s32 Player_actor_request_main_reflect_scoop_all(Game* game, const xyz_t* pos,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D1380_jp.s")
+void Player_actor_setup_main_Reflect_scoop(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerReflectScoopRequest* req =
+        &((PlayerRequestView*)actor)->request.reflectScoop;
+    Player_MainReflectScoop* state =
+        (Player_MainReflectScoop*)&player->mainIndexData;
+
+    state->target = req->pos;
+    state->item = req->item;
+    state->hitActor = req->hitActor;
+
+    func_808B4A44_jp(actor, game, 0x50, 0x50,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Reflect_scoop(Actor* actor, Game* game) {
     actor->speed = 0.0f;
@@ -9319,7 +9518,27 @@ s32 Player_actor_request_main_demo_wait_all(Game* game, s32 umbrellaFlag, s32 la
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D58BC_jp.s")
+void Player_actor_setup_main_Demo_wait(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerRequestView* request = (PlayerRequestView*)actor;
+    Player_MainDemoWait* state =
+        (Player_MainDemoWait*)&player->mainIndexData;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    if (request->request.demoWait.umbrellaFlag) {
+        player->unk_0E64 = TRUE;
+    }
+
+    state->effectId = 0;
+    state->label = request->request.demoWait.label;
+
+    func_808B846C_jp(actor, 0, -5.0f,
+                     &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f, partTableIndex);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Demo_wait(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -10208,7 +10427,6 @@ s32 Player_actor_request_main_wash_car_all(Game* game, const xyz_t* carPosition,
 }
 
 #define Player_actor_setup_main_Wash_car func_808D79BC_jp
-extern void func_808B4A44_jp(Actor*, Game*, s32, s32, f32, f32, f32, f32, s32, s32);
 void Player_actor_setup_main_Wash_car(Actor* actor, Game* game) {
     PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
     Player_RequestWashCar* request = &player->requestWashCar;
@@ -10534,7 +10752,30 @@ s32 Player_actor_request_main_shake_tree_all(Game* game, const xyz_t* target, u1
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D8B68_jp.s")
+void Player_actor_setup_main_Shake_tree(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerShakeTreeRequest* req =
+        &((PlayerRequestView*)actor)->request.shakeTree;
+    Player_MainSwingAxe* state =
+        (Player_MainSwingAxe*)&player->mainIndexData;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    state->axeCommon.target = req->target;
+    state->axeCommon.item = req->item;
+    state->treeUtX = req->utX;
+    state->treeUtZ = req->utZ;
+    state->beeFlag = FALSE;
+    state->beeAngle = 0;
+    state->beeCounter = 0;
+
+    func_808B846C_jp(actor, 0x60, -5.0f,
+                     &animIndex, &partTableIndex);
+    func_808B4A44_jp(actor, game, 0x60, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f,
+                     0, partTableIndex);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Shake_tree(Actor* actor) {
     Player* player = (Player*)actor;
