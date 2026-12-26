@@ -7,6 +7,11 @@
 #include "m_lib.h"
 #include "libc/math.h"
 
+
+void func_800911E8_jp(GraphicsContext*, Gfx**, s32, xy_t*, xy_t*, s32, s32);
+
+#define mFontSentence_ContProc_set_line_offset func_80091900_jp
+#define mFontChar_gppDrawPoly func_800917C8_jp
 typedef char FontChar_size_check[(sizeof(FontChar) == 0x40) ? 1 : -1];
 typedef char FontChar_color_offset[(offsetof(FontChar, color) == 0x34) ? 1 : -1];
 typedef char FontSentence_size_check[(sizeof(FontSentence) == 0x88) ? 1 : -1];
@@ -354,7 +359,34 @@ void func_800915D8_jp(FontChar* ch, u8* str, s32 size, u8 flags, xy_t* pos, xy_t
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009167C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800917C8_jp.s")
+void mFontChar_gppDrawPoly(FontChar* ch,
+                      GraphicsContext* gfxCtx, Gfx** gfx) {
+    xy_t topLeft;
+    xy_t bottomRight;
+    f32 offset;
+    s32 width;
+    f32 scaledWidth;
+    s32 code = *ch->str;
+
+    offset = -ch->lineOffset;
+    topLeft.y = ch->totalScale.y * offset
+                - offset + ch->pos.y;
+
+    offset = 16.0f - ch->lineOffset;
+    bottomRight.y = ch->totalScale.y * offset
+                    - offset + ch->pos.y + 16.0f;
+
+    topLeft.x = ch->pos.x;
+
+    width = func_8009028C_jp(code, ch->flags & 1);
+    scaledWidth = (f32)width * ch->totalScale.x;
+
+    bottomRight.x = ch->pos.x + scaledWidth;
+    ch->width = scaledWidth;
+
+    func_800911E8_jp(gfxCtx, gfx, code,
+                     &topLeft, &bottomRight, width, 16);
+}
 
 /* GameCube mFontChar_gppDraw */
 void func_800918A8_jp(FontChar* ch, GraphicsContext* gfxCtx, Gfx** gfx) {
@@ -370,7 +402,14 @@ f32 func_800918E8_jp(s32 index) {
     return D_FLT_80106D24_jp[index];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091900_jp.s")
+void mFontSentence_ContProc_set_line_offset(FontSentence* sentence, Gfx** gfx) {
+    s32 displacement =
+        sentence->str[sentence->idx + 2] - 0x80;
+    f32 offset = displacement;
+
+    sentence->yOffset = offset;
+    sentence->character.pos.y = sentence->pos.y + offset;
+}
 
 /* GameCube mFontSentence_ContProc_set_line_type */
 void func_8009193C_jp(FontSentence* sentence, Gfx** gfx) {

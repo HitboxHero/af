@@ -1,4 +1,5 @@
 #include "m_msg_main.h"
+#include "libc/stddef.h"
 #include "m_common_data.h"
 #include "m_controller.h"
 #include "m_land.h"
@@ -15,6 +16,23 @@
 #include "m_bgm.h"
 #include "libu64/gfxprint.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+
+extern Gfx D_8010AD28_jp[], D_8010AD98_jp[], D_8010A7C0_jp[];
+void mMsg_DrawWindowClientName(MessageWindow*, Game*, s32);
+void mMsg_DrawWindowTurnButton(MessageWindow*, Game*, s32);
+void func_800A2AD0_jp(MessageWindow*, struct Game_Play*, s32);
+
+#define mMsg_request_main_index_fromAppear_wait func_800A272C_jp
+#define mMsg_SetMatrix func_800A29B0_jp
+#define mMsg_DrawNameWindow func_800A2AD0_jp
+#define mMsg_DrawWindowBody func_800A2CE4_jp
+#ifndef CC_CHECK
+typedef char MessageWindow_size_check[(sizeof(MessageWindow) == 0x2F0) ? 1 : -1];
+typedef char MessageWindow_center_offset[(offsetof(MessageWindow, centerX) == 0x10) ? 1 : -1];
+typedef char MessageWindow_name_color_offset[(offsetof(MessageWindow, nameWindowColor) == 0x17A) ? 1 : -1];
+typedef char MessageWindow_body_color_offset[(offsetof(MessageWindow, windowColor) == 0x17E) ? 1 : -1];
+#endif
 
 /* Native saved mushroom timestamp, corresponding to the GameCube mMsr_time_c. */
 typedef struct NativeMushroomTime {
@@ -1980,7 +1998,20 @@ void mMsg_MainSetup_Disappear(MessageWindow* window, struct Game_Play* play) {
     window->requestedPriority = 4;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A272C_jp.s")
+void mMsg_request_main_index_fromAppear_wait(MessageWindow* window,
+                      struct Game_Play* play, s32 done) {
+    if (done) {
+        s32 lastIndex = window->lastMainIndex;
+
+        if (lastIndex == 3) {
+            if (func_8009D688_jp(window, TRUE, 5)) {
+                return;
+            }
+        } else {
+            func_8009D640_jp(window, TRUE, 5);
+        }
+    }
+}
 
 void func_8009FCB8_jp(MessageWindow*);
 s32 func_8009FE90_jp(MessageWindow*, struct Game_Play*);
@@ -2049,13 +2080,56 @@ void mMsg_MainSetup_Disappear_wait(MessageWindow* window, Game_Play* play UNUSED
     window->requestedPriority = 4;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A29B0_jp.s")
+void mMsg_SetMatrix(MessageWindow* window,
+                      struct Game_Play* play, s32 mode) {
+    GraphicsContext* graph = play->state.gfxCtx;
+    f32 scale = window->windowScale;
+    f32 x = (window->centerX - 160.0f) * 16.0f;
+    f32 y = (120.0f - window->centerY) * 16.0f;
+
+    Matrix_push();
+    Matrix_translate(x, y, 0.0f, 1);
+    Matrix_scale(scale, scale, scale, 1);
+
+    OPEN_DISPS(graph);
+
+    if (mode == 1) {
+        gSPMatrix(FONT_DISP++, _Matrix_to_Mtx_new(graph),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    } else {
+        gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(graph),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    }
+
+    CLOSE_DISPS(graph);
+}
 
 void func_800A2AB0_jp(void) {
     Matrix_pull();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2AD0_jp.s")
+void mMsg_DrawNameWindow(MessageWindow* window,
+                      struct Game_Play* play, s32 mode) {
+    GraphicsContext* graph = play->state.gfxCtx;
+
+    OPEN_DISPS(graph);
+
+    if (mode == 1) {
+        gDPSetPrimColor(FONT_DISP++, 0, 255,
+                        window->nameWindowColor.r,
+                        window->nameWindowColor.g,
+                        window->nameWindowColor.b, 255);
+        gSPDisplayList(FONT_DISP++, D_8010AD28_jp);
+    } else {
+        gDPSetPrimColor(POLY_OPA_DISP++, 0, 255,
+                        window->nameWindowColor.r,
+                        window->nameWindowColor.g,
+                        window->nameWindowColor.b, 255);
+        gSPDisplayList(POLY_OPA_DISP++, D_8010AD28_jp);
+    }
+
+    CLOSE_DISPS(graph);
+}
 
 void mMsg_DrawWindowClientName(MessageWindow* window, Game* game, s32 mode) {
     char name[ANIMAL_NAME_LEN];
@@ -2073,7 +2147,47 @@ void mMsg_DrawWindowTurnButton(MessageWindow* window, Game* game, s32 mode) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2CE4_jp.s")
+void mMsg_DrawWindowBody(MessageWindow* window,
+                      struct Game_Play* play, s32 mode) {
+    GraphicsContext* graph = play->state.gfxCtx;
+    Color_RGBA8* color;
+
+    OPEN_DISPS(graph);
+
+    if (mode == 1) {
+        gSPDisplayList(FONT_DISP++, D_8010AD98_jp);
+
+        color = &window->windowColor;
+        gDPSetPrimColor(FONT_DISP++, 0, 255,
+                        color->r, color->g, color->b, color->a);
+
+        gSPDisplayList(FONT_DISP++, D_8010A7C0_jp);
+
+        if (window->showSpeakerName) {
+            func_800A2AD0_jp(window, play, mode);
+            mMsg_DrawWindowClientName(window, &play->state, mode);
+        }
+
+        mMsg_DrawWindowTurnButton(window, &play->state, mode);
+    } else {
+        gSPDisplayList(POLY_OPA_DISP++, D_8010AD98_jp);
+
+        color = &window->windowColor;
+        gDPSetPrimColor(POLY_OPA_DISP++, 0, 255,
+                        color->r, color->g, color->b, color->a);
+
+        gSPDisplayList(POLY_OPA_DISP++, D_8010A7C0_jp);
+
+        if (window->showSpeakerName) {
+            func_800A2AD0_jp(window, play, mode);
+            mMsg_DrawWindowClientName(window, &play->state, mode);
+        }
+
+        mMsg_DrawWindowTurnButton(window, &play->state, mode);
+    }
+
+    CLOSE_DISPS(graph);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A2EAC_jp.s")
 

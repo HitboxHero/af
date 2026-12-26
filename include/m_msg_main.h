@@ -20,7 +20,9 @@ typedef struct MessageWindow {
     /* 0x000 */ u32 unk_000;
     /* 0x004 */ UNK_TYPE1 unk_004[8];
     /* 0x00C */ MessageDataHeader* messageData;
-    /* 0x010 */ UNK_TYPE1 unk_010[0x10];
+    /* 0x010 */ f32 centerX;
+    /* 0x014 */ f32 centerY;
+    /* 0x018 */ UNK_TYPE1 unk_018[8];
     /* 0x020 */ struct Actor* speaker;
     /* 0x024 */ s32 showSpeakerName;
     /* 0x028 */ s32 speakerNameLength;
@@ -31,7 +33,8 @@ typedef struct MessageWindow {
     /* 0x100 */ char itemString[5][10];
     /* 0x132 */ char mailString[0x44];
     /* 0x176 */ Color_RGBA8 speakerNameColor;
-    /* 0x17A */ UNK_TYPE1 unk_17A[8];
+    /* 0x17A */ Color_RGBA8 nameWindowColor;
+    /* 0x17E */ Color_RGBA8 windowColor;
     /* 0x182 */ Color_RGBA8 fontColor[4];
     /* 0x192 */ Color_RGBA8 continueButtonColor;
     /* 0x196 */ UNK_TYPE1 unk_196[0x16];
