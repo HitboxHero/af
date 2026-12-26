@@ -161,7 +161,10 @@ typedef struct struct_8085E9B0 {
     /* 0x106E8 */ void* addressOverlay;
     /* 0x106EC */ UNK_TYPE1 unk_106EC[0x1C];
     /* 0x10708 */ struct MapOverlay* map;
-    /* 0x1070C */ UNK_TYPE1 unk_1070C[0x14];
+    /* 0x1070C */ UNK_TYPE1 unk_1070C[8];
+    /* 0x10714 */ struct TagCPMailView* cpMail;
+    /* 0x10718 */ UNK_TYPE1 unk_10718[4];
+    /* 0x1071C */ struct TagListView* tagList;
     /* 0x10720 */ struct CatalogOverlay* catalog;
     /* 0x10724 */ UNK_TYPE1 unk_10724;
     /* 0x10725 */ u8 leditExists;

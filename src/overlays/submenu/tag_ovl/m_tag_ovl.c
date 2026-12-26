@@ -6,6 +6,9 @@
 
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
 #include "m_tag_ovl.h"
+#include "overlays/submenu/catalog_ovl/m_catalog_ovl.h"
+#include "m_room_type.h"
+#include "m_home.h"
 #include "overlays/submenu/inventory_ovl/m_inventory_ovl.h"
 
 s32 func_80072340_jp(xyz_t);
@@ -17,6 +20,18 @@ void func_80871A60_jp(Submenu*, u16);
 
 s32 func_8086FA88_jp(char**, s32);
 
+
+#define mTG_return_tag_func func_8086F66C_jp
+
+#define mTG_get_mail_pointer func_8086FBE4_jp
+
+#define mTG_init_tag_data_select_win_after_select func_8087072C_jp
+
+#define mTG_order_proc func_808737F4_jp
+
+#define mTG_select_tag_decide_cpmail_title func_80875C60_jp
+
+#define mTG_select_tag_decide_catalog func_80875DB0_jp
 
 typedef struct TagTableData {
     s16 colCount;
@@ -30,7 +45,30 @@ typedef struct TagSelectData {
 } TagSelectData;
 
 extern TagTableData D_80878A00_jp[];
+typedef struct_8085E9B0_unk_10088 Menu;
+typedef struct TagListView {
+    u8 unk_000[0x153];
+    s8 entry[0x10];
+    u8 count;
+    u8 unk_164;
+    u8 top;
+} TagListView;
+typedef struct TagCPMailView {
+    u8 unk_000[0x6D68];
+    u8 page;
+} TagCPMailView;
+
+void func_8086FD3C_jp(Submenu*);
+s32 func_8086F9D8_jp(TagInfo*, f32*);
+void func_8086F764_jp(TagInfo*, s32, s32, s32);
 extern s32 func_800BB4B0_jp(u8*, u8*);
+
+typedef char TagListCountCheck[(offsetof(TagListView, count) == 0x163) ? 1 : -1];
+typedef char TagListTopCheck[(offsetof(TagListView, top) == 0x165) ? 1 : -1];
+typedef char TagCPMailPageCheck[(offsetof(TagCPMailView, page) == 0x6D68) ? 1 : -1];
+typedef char TagCPMailPointerCheck[(offsetof(struct_8085E9B0, cpMail) == 0x10714) ? 1 : -1];
+typedef char TagListPointerCheck[(offsetof(struct_8085E9B0, tagList) == 0x1071C) ? 1 : -1];
+typedef char TagMainOverlaySizeCheck[(sizeof(struct_8085E9B0) == 0x10730) ? 1 : -1];
 
 typedef char TagInfo_size_check[(sizeof(TagInfo) == 0x54) ? 1 : -1];
 typedef char TagInfo_str_offset[(offsetof(TagInfo, str0) == 0x44) ? 1 : -1];
@@ -73,7 +111,41 @@ s16 func_8086F644_jp(TagInfo* tag) {
     return 10;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F66C_jp.s")
+void mTG_return_tag_func(Submenu* submenu,
+                      TagOverlay* overlay, TagInfo* tag) {
+    s32 count = 0;
+    TagInfo* current = tag;
+    s32 total = overlay->selectedTag - overlay->returnTag;
+    s32 i;
+
+    for (i = total; i != 0; i--) {
+        current->scale -= 0.25f;
+
+        if (current->scale <= 0.0f) {
+            if (current->type == 0) {
+                overlay->itemNameWaitTime =
+                    func_8086F644_jp(current);
+            }
+
+            current->scale = 0.0f;
+            count++;
+        }
+
+        current--;
+    }
+
+    if (count == total) {
+        if (overlay->returnTag == -1) {
+            overlay->returnTag = 0;
+        }
+
+        overlay->selectedTag = overlay->returnTag;
+
+        if (overlay->selectedTag == 0) {
+            func_8086FD3C_jp(submenu);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F764_jp.s")
 
@@ -131,7 +203,37 @@ void func_8086FB04_jp(TagInfo* tag, TagSelectData* data, s32* width, s32* height
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086FB9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086FBE4_jp.s")
+Mail_c* mTG_get_mail_pointer(Submenu* submenu,
+                         HandOverlay* hand) {
+    TagCPMailView* cp = submenu->unk_2C->cpMail;
+    s32 table;
+    s32 index;
+    s32 folder;
+
+    if (hand != NULL) {
+        table = hand->holdTable;
+        index = hand->holdIndex;
+        folder = hand->unk_2EB;
+    } else {
+        TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+
+        table = tag->table;
+        index = func_8086F910_jp(tag);
+        folder = cp != NULL ? cp->page : 0;
+    }
+
+    if (table == 9) {
+        return (Mail_c*)((u8*)cp + 0x52 +
+                         folder * 0xCD0 +
+                         index * sizeof(Mail_c));
+    }
+
+    if (table == 5) {
+        return &common_data.nowHome->mailbox[index];
+    }
+
+    return &common_data.privateInfo->mail[index];
+}
 
 /* Native tag detail window row selection. */
 s32 func_8086FCF4_jp(TagInfo* tag) {
@@ -147,7 +249,28 @@ s32 func_8086FCF4_jp(TagInfo* tag) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087047C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087072C_jp.s")
+void mTG_init_tag_data_select_win_after_select(TagInfo* tag, TagSelectData* data) {
+    s32 width;
+    s32 height;
+    f32 excess;
+
+    func_8086FB04_jp(tag, data, &width, &height);
+    func_8086F764_jp(tag, 2, width, height);
+
+    tag->basePos[1] += 8.0f + 7.0f * tag->unk_04[1];
+    tag->arrowDir = 0;
+
+    tag->bodyOffset[0] = tag->bodyScale[0] * 68.0f;
+    tag->bodyOffset[1] = tag->bodyScale[1] * -64.0f;
+
+    if (!func_8086F9D8_jp(tag, &excess)) {
+        tag->bodyOffset[0] -= excess;
+    }
+
+    if (!func_8086FA30_jp(tag)) {
+        tag->bodyOffset[1] *= -1.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087080C_jp.s")
 
@@ -366,13 +489,13 @@ void func_8087344C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
     }
 }
 
-Mail_c* func_8086FBE4_jp(Submenu*, HandOverlay*);
+Mail_c* mTG_get_mail_pointer(Submenu*, HandOverlay*);
 
 void func_80873498_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
     Mail_c* mail;
 
     func_808717BC_jp(submenu, menu, -1, 1, -1);
-    mail = func_8086FBE4_jp(submenu, NULL);
+    mail = mTG_get_mail_pointer(submenu, NULL);
     if (mail->content.font == 3) {
         mail->content.font = 4;
     } else if (mail->content.font == 0) {
@@ -405,7 +528,23 @@ void func_80873700_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873724_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808737F4_jp.s")
+void mTG_order_proc(Submenu* submenu, Menu* menu) {
+    CatalogOverlay* catalog = submenu->unk_2C->catalog;
+    CatalogPage* page =
+        &catalog->pages[catalog->pageOrder[0]];
+
+    submenu->unk_E0 = mRmTp_FtrItemNo2Item1ItemNo(
+        page->itemList[page->topIndex + page->selectedRow]);
+
+    if (catalog->itemData[catalog->itemDataIndex].price == 0) {
+        submenu->unk_DF = 0;
+    } else {
+        submenu->unk_DF = 1;
+    }
+
+    func_80871760_jp(
+        submenu, (struct_mSM_move_chg_base_arg0*)menu, 1);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808738C8_jp.s")
 
@@ -531,7 +670,35 @@ s32 func_80874E08_jp(Submenu* submenu, TagInfo* tag) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874EA4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808750DC_jp.s")
+s32 func_808750DC_jp(Submenu* submenu,
+                     TagInfo* tag, u32 trigger) {
+    TagListView* list = submenu->unk_2C->tagList;
+
+    if (trigger & 4) {
+        if (tag->table == 12) {
+            tag->table = 13;
+            tag->row = 0;
+            return 1;
+        }
+    } else if ((trigger & 8) && tag->table == 13) {
+        s32 count;
+
+        tag->table = 12;
+        count = list->count;
+
+        if (count == 0) {
+            tag->row = 0;
+        } else if (count < 3) {
+            tag->row = count - 1;
+        } else {
+            tag->row = 2;
+        }
+
+        return 1;
+    }
+
+    return 0;
+}
 
 /* GameCube mTG_move_cursol_between_table_haniwa. */
 s32 func_80875180_jp(TagInfo* tag, s32 flags) {
@@ -642,9 +809,31 @@ s32 func_80875B60_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo*
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875BF4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875C60_jp.s")
+s32 mTG_select_tag_decide_cpmail_title(Submenu* submenu,
+                     Menu* menu, TagInfo* tag) {
+    TagCPMailView* cp = submenu->unk_2C->cpMail;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875CF0_jp.s")
+    mSM_open_submenu_new(
+        submenu, 10, 4, 10,
+        (s32)((u8*)cp + 2 + cp->page * 10));
+
+    menu->procStatus = 2;
+    submenu->unk_2C->hand->nopHand(submenu);
+
+    return 0;
+}
+
+s32 func_80875CF0_jp(Submenu* submenu,
+                     Menu* menu, TagInfo* tag) {
+    TagListView* list = submenu->unk_2C->tagList;
+    s32 result = 0;
+
+    if (list->entry[tag->row + list->top] != -1) {
+        return 42;
+    }
+
+    return result;
+}
 
 s32 func_80875D38_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo* tag) {
     submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 4);
@@ -653,7 +842,20 @@ s32 func_80875D38_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo*
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875DB0_jp.s")
+s32 mTG_select_tag_decide_catalog(Submenu* submenu,
+                     Menu* menu, TagInfo* tag) {
+    CatalogOverlay* catalog = submenu->unk_2C->catalog;
+    CatalogPage* page =
+        &catalog->pages[catalog->pageOrder[0]];
+    s32 index = tag->row + page->topIndex;
+    s32 result = 0;
+
+    if (page->itemList[index] != 0) {
+        return 41;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875E20_jp.s")
 
