@@ -8,6 +8,23 @@
 #include "m_lib.h"
 #include "libc64/qrand.h"
 
+#include "6E3240.h"
+#include "m_field_info.h"
+#include "m_handbill.h"
+#include "m_house.h"
+#include "m_mail.h"
+#include "overlays/actors/ovl_Npc/ac_npc.h"
+
+// Established GameCube names retain native linker symbols.
+#define mQst_GetPresent func_800BB740_jp
+#define mQst_GetGoods_common func_800BC454_jp
+#define mQst_GetRemailData func_800BB86C_jp
+#define mQst_SendRemail func_800BB990_jp
+#define mQst_NextSnowman func_800BC724_jp
+
+struct NpcDemoRequestView;
+typedef s32 (*NpcForceCallRequest)(struct NpcDemoRequestView*, s32);
+
 typedef enum QuestType {
     mQst_QUEST_TYPE_DELIVERY,
     mQst_QUEST_TYPE_ERRAND,
@@ -257,11 +274,146 @@ void func_800BB6F0_jp(u16 item, s32 stringNo) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BB740_jp.s")
+u16 mQst_GetPresent(s32 rank) {
+    s32 category = -1;
+    s32 list = -1;
+    u16 item = 0;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BB86C_jp.s")
+    switch (rank) {
+        case 3:
+        case 7:
+            category = 2;
+            list = 8;
+            break;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BB990_jp.s")
+        case 4:
+            category = 0;
+            list = 8;
+            break;
+
+        case 5:
+            list = 8;
+            if ((mQst_GetRandom(4) & 1) == 0) {
+                category = 3;
+            } else {
+                category = 4;
+            }
+            break;
+
+        case 6:
+            item = common_data.save.fruit;
+            break;
+
+        case 8:
+            category = 2;
+            list = 2;
+            break;
+
+        case 9:
+            item = mFI_GetOtherFruit();
+            break;
+
+        case 10:
+            category = 0;
+            list = 2;
+            break;
+
+        case 11:
+            list = 2;
+            if ((mQst_GetRandom(4) & 1) == 0) {
+                category = 3;
+            } else {
+                category = 4;
+            }
+            break;
+    }
+
+    if (category != -1 && list != -1) {
+        mSP_SelectRandomItem_New(NULL, &item, 1, NULL, 0,
+                                 category, list);
+    }
+
+    return item;
+}
+
+void mQst_GetRemailData(Mail_c* letter, PersonalID_c* recipient,
+                      AnmPersonalID_c* sender, s32 rank, u16 present) {
+    char name[10];
+    u8 header[20];
+    u8 footer[26];
+    s32 handbill;
+    s32 back;
+    s32 looks = sender->looks;
+
+    mMl_clear_mail(letter);
+
+    handbill = 0x75 + (rank * 6 + looks);
+
+    mNpc_GetNpcWorldNameAnm(name, sender);
+    mHandbill_Set_free_str(6, name, 6);
+
+    if (present != 0) {
+        mIN_copy_name_str(name, present);
+        mHandbill_Set_free_str(0, name, 10);
+    }
+
+    mHandbill_Load_HandbillFromRom2(
+        header, 20, &back, footer, 26,
+        letter->content.body, handbill);
+
+    mem_copy(letter->content.header, header, 10);
+    mem_copy(letter->content.footer, footer, 16);
+
+    letter->content.headerBackStart = back;
+    letter->content.font = 0;
+    letter->content.mailType = 0;
+
+    mPr_CopyPersonalID(&letter->header.recipient.personalID,
+                       recipient);
+    letter->header.recipient.type = MAIL_NAME_TYPE_PLAYER;
+
+    mMl_set_mail_name_npcinfo(&letter->header.sender, sender);
+
+    letter->content.paperType = 0x16;
+    letter->present = present;
+}
+
+s32 mQst_SendRemail(QuestContest* contest,
+                     AnmPersonalID_c* sender) {
+    Mail_c letter;
+    PersonalID_c* recipient = &contest->playerId;
+    s32 player;
+    mHm_hs_c* house;
+    s32 slot;
+    s32 result = FALSE;
+
+    if (mPr_NullCheckPersonalID(recipient) == FALSE) {
+        player = mPr_GetPrivateIdx(recipient);
+
+        if (player != -1) {
+            house = &common_data.save.homes[
+                mHS_get_arrange_idx(player)];
+
+            if (mPr_CheckCmpPersonalID(
+                    recipient, &house->ownerID) == TRUE) {
+                slot = mMl_chk_mail_free_space(
+                    house->mailbox, HOME_MAILBOX_SIZE);
+
+                if (slot != -1) {
+                    func_800BB86C_jp(
+                        &letter, recipient, sender,
+                        contest->requiredCount,
+                        contest->letterPresent);
+
+                    mMl_copy_mail(&house->mailbox[slot], &letter);
+                    result = TRUE;
+                }
+            }
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BBAB0_jp.s")
 
@@ -496,15 +648,110 @@ s32 mQst_GetRandom(s32 max) {
     return fqrand() * max;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BC454_jp.s")
+void mQst_GetGoods_common(u16* item, AnmPersonalID_c* pid,
+                      s32 category, u16* existing, s32 count) {
+    s32 randomItem = 1;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/mQst_CheckSoccerTarget.s")
+    if (category == 0) {
+        randomItem = (s32)(fqrand() * 10.0f);
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/mQst_NextSoccer.s")
+    if (randomItem != 0) {
+        mSP_SelectRandomItem_New(
+            NULL, item, 1, existing, count, category, 8);
+    } else {
+        *item = mNpc_GetNpcFurniture(pid);
+
+        if (*item == 0) {
+            mSP_SelectRandomItem_New(
+                NULL, item, 1, existing, count, category, 8);
+        }
+    }
+}
+
+s32 mQst_CheckSoccerTarget(Actor* actor) {
+    Npc* npc = (Npc*)actor;
+    s32 idx;
+    Animal_c* animal;
+    s32 result = FALSE;
+
+    if (actor != NULL && actor->part == ACTOR_PART_NPC) {
+        idx = mQst_GetOccuredContestIdx(1);
+
+        if (idx != -1) {
+            animal = &common_data.save.animals[idx];
+
+            if (animal->contestQuest.base.progress == 2) {
+                result = mNpc_CheckCmpAnimalPersonalID(
+                    &animal->id,
+                    &npc->npcInfo.animal->id);
+            }
+        }
+    }
+
+    return result;
+}
+
+void mQst_NextSoccer(Actor* actor) {
+    QuestContest* contest;
+    Npc* npc = (Npc*)actor;
+    s32 idx;
+    s32 looks = 0;
+    idx = mQst_GetOccuredContestIdx(1);
+
+    if (idx != -1 && npc != NULL) {
+        contest = &common_data.save.animals[idx].contestQuest;
+
+        if (contest->base.progress == 2) {
+            contest->base.progress = 1;
+
+            mPr_CopyPersonalID(
+                &contest->playerId,
+                &common_data.privateInfo->playerId);
+
+            if (common_data.clip.unk_040 != NULL) {
+                Animal_c* animal = npc->npcInfo.animal;
+
+                if (animal != NULL) {
+                    looks = animal->id.looks;
+                }
+
+                /* The native producer installs this callback at clip +0x114.
+                 * Keep a local typed view until the shared clip alignment is recovered.
+                 */
+                (*(NpcForceCallRequest*)common_data.clip.unk_040->unk_114)(
+                    (struct NpcDemoRequestView*)npc,
+                    0xD8B + looks);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BC6B0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BC724_jp.s")
+void mQst_NextSnowman(xyz_t position) {
+    QuestContest* contest;
+    Animal_c* animal;
+    s32 bx;
+    s32 bz;
+    s32 idx = mQst_GetOccuredContestIdx(2);
+
+    if (idx != -1) {
+        animal = &common_data.save.animals[idx];
+
+        contest = &animal->contestQuest;
+
+        if (contest->base.progress == 1) {
+            if (mFI_Wpos2BlockNum(&bx, &bz, position) == TRUE &&
+                animal->homeInfo.blockX == bx &&
+                animal->homeInfo.blockZ == bz) {
+                mPr_CopyPersonalID(
+                    &contest->playerId,
+                    &common_data.privateInfo->playerId);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BC830_jp.s")
 

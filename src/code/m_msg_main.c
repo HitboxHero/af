@@ -52,6 +52,17 @@ enum { NATIVE_MUSHROOM_SEASON = 15, NATIVE_EVENT_ACTIVE = 1 };
 #define mMsr_Rtc2MushTime func_800A4448_jp
 #define mMsr_CheckMushroomDay func_800A44D4_jp
 #define mMsr_GetBlockClearAbleMushroomNum func_800A4614_jp
+extern lbRTC_time_c D_8010AEC0_jp;
+extern u32 func_800A456C_jp(lbRTC_time_c*, lbRTC_time_c*);
+extern void func_800A4B00_jp(s32, s32, s32);
+extern s32 func_80072828_jp(s32, s32, s32, s32);
+
+// Established GameCube names retain native linker symbols.
+#define mMsr_SetShareNum func_800A46F0_jp
+#define mMsr_FirstClearMushroom func_800A4D10_jp
+#define mMsm_DepositItemBlock_cancel func_800A3CF0_jp
+#define mMsm_DepositItemBlock func_800A3E34_jp
+
 extern void func_800A3CF0_jp(u16*, u16, u32*, u16*, u16*, u8);
 extern s32 func_800A4E74_jp(u16*, u8, u8);
 extern void func_800A4FD0_jp(u16*);
@@ -2383,9 +2394,61 @@ u8 func_800A3C18_jp(u16* items, u32* collision, u16* mask) {
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3CF0_jp.s")
+void mMsm_DepositItemBlock_cancel(u16* items, u16 item, u32* collision,
+                      u16* deposit, u16* cancel, u8 count) {
+    s32 selected = (s32)(fqrand() * count);
+    s32 z;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A3E34_jp.s")
+    for (z = 0; z < 16; z++, deposit++, cancel++) {
+        s32 x;
+
+        for (x = 0; x < 16; x++, items++, collision++) {
+            if (((*cancel >> x) & 1) != TRUE &&
+                *items == 0 &&
+                func_80072880_jp(*collision & 0x3F)) {
+                if (selected == 0) {
+                    *items = item;
+                    z = 16;
+                    *deposit |= 1 << x;
+                    break;
+                } else {
+                    selected--;
+                }
+            }
+
+        }
+
+    }
+}
+
+void mMsm_DepositItemBlock(u16* items, u16 item, s32 bx, s32 bz,
+                      u16* deposit, u8 count) {
+    u32* collision = (u32*)mFI_GetBkNum2ColTop(bx, bz);
+    s32 selected = (s32)(fqrand() * count);
+    s32 i;
+
+    for (i = 0; i < 0x100; i++, items++, collision++) {
+        if (*items == 0 &&
+            func_80072880_jp(*collision & 0x3F)) {
+            if (selected == 0) {
+                if (item != 0x2512) {
+                    *items = item;
+                    deposit[i >> 4] |= 1 << (i & 15);
+                } else {
+                    s32 hole = func_80072828_jp(bx, bz, i & 15, i >> 4);
+
+                    if (hole != -1) {
+                        *items = 0x2A + hole;
+                    }
+                }
+                break;
+            } else {
+                selected--;
+            }
+        }
+
+    }
+}
 
 void func_800A3F70_jp(u16* items, u32* collision, u16* selected, u16* mask, u8 count) {
     func_800A3CF0_jp(items, 0x2511, collision, selected, mask, count);
@@ -2460,7 +2523,68 @@ u8 mMsr_GetBlockClearAbleMushroomNum(u16* items, u16* deposit, u16* candidates) 
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A46F0_jp.s")
+void mMsr_SetShareNum(u8* share, u8* candidates,
+                      s32 blocks, s32 total, s32 clear) {
+    u8* shareStart = share;
+    u8* candidateStart = candidates;
+    s32 assigned;
+    s32 i;
+
+    while (total != 0 && blocks != 0 && clear > blocks) {
+        share = shareStart;
+        candidates = candidateStart;
+        assigned = 0;
+
+        for (i = 0; i < 30; i++) {
+            if (*candidates - *share > 0) {
+                assigned++;
+                (*share)++;
+
+                if (*candidates <= *share) {
+                    blocks--;
+                }
+            }
+
+            share++;
+            candidates++;
+        }
+
+        if (assigned == 0) {
+            break;
+        }
+
+        clear -= assigned;
+        total -= assigned;
+    }
+
+    while (clear != 0 && blocks != 0 && total != 0) {
+        s32 selected;
+
+        share = shareStart;
+        candidates = candidateStart;
+        selected = (s32)(fqrand() * blocks);
+
+        for (i = 0; i < 30; i++) {
+            if (*candidates - *share > 0) {
+                if (selected == 0) {
+                    clear--;
+                    (*share)++;
+                    total--;
+
+                    if (*candidates <= *share) {
+                        blocks--;
+                    }
+                    break;
+                }
+
+                selected--;
+            }
+
+            share++;
+            candidates++;
+        }
+    }
+}
 
 void func_800A49E8_jp(u16* dst, u16* mask) {
     s32 row, col;
@@ -2484,7 +2608,31 @@ void func_800A4A84_jp(u16* dst, u16* mask, u8* enabled) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4B00_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4D10_jp.s")
+void mMsr_FirstClearMushroom(void) {
+    s32 clear;
+    lbRTC_time_c savedTime;
+    NativeMushroomTime* saved =
+        (NativeMushroomTime*)common_data.save.unk_0F83C;
+    lbRTC_time_c* now = &common_data.time.rtcTime;
+
+    mMsr_Mushtime2Rtc(&savedTime, saved);
+
+    if (lbRTC_IsEqualTime(&savedTime, &D_8010AEC0_jp, 0x7F) == TRUE) {
+        lbRTC_TimeCopy(&savedTime, now);
+    }
+
+    clear = func_800A456C_jp(now, &savedTime);
+
+    if (clear > 0) {
+        func_800A4B00_jp(clear, 0, 0);
+    }
+
+    if (lbRTC_IsEqualTime(&savedTime, now, 0x70) == FALSE) {
+        saved->active = TRUE;
+    }
+
+    mMsr_Rtc2MushTime(saved, now);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4DC8_jp.s")
 
