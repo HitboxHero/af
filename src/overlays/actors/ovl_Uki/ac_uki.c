@@ -1,3 +1,4 @@
+#include "libc/stddef.h"
 #include "ac_uki.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -32,6 +33,13 @@ extern CollisionCheck_Status_Init aUKI_StatusData;
 ClObjPipe_Init aUKI_CoInfoData = { { OC1_1 | OC1_4 | OC1_TYPE_8 | OC1_TYPE_10 | OC1_TYPE_20, OC2_TYPE_20, COLSHAPE_JNTSPH }, { ELEM_FLAG_1 }, { { 8, 8, 0, { 0, 0, 0 } } }, };
 CollisionCheck_Status_Init aUKI_StatusData = { 0, 8, 8, 0, 50, };
 #endif
+
+#define aUKI_parabola_init func_80A65464_jp
+typedef char UkiVecOffset[(offsetof(Uki, parabolaVec) == 0x1DC) ? 1 : -1];
+typedef char UkiAccOffset[(offsetof(Uki, parabolaAcc) == 0x1F4) ? 1 : -1];
+typedef char UkiAngleOffset[(offsetof(Uki, angleX) == 0x280) ? 1 : -1];
+typedef char UkiPhaseOffset[(offsetof(Uki, oscillationPhase) == 0x286) ? 1 : -1];
+typedef char UkiSizeCheck[(sizeof(Uki) == 0x2B8) ? 1 : -1];
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/aUKI_actor_ct.s")
 
@@ -74,15 +82,89 @@ s16 func_80A64EB4_jp(Actor* thisx) {
     return atans_table(water.flow.z, water.flow.x);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64EF0_jp.s")
+void func_80A64EF0_jp(Uki* uki, Game_Play* play, s16 arg) {
+    xyz_t pos = uki->actor.world.pos;
+    s16 angle;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64FD0_jp.s")
+    pos.y = mCoBG_GetWaterHeight_File(
+        uki->actor.world.pos, "../ac_uki_move.c", 306);
+
+    angle = func_80A64EB4_jp(&uki->actor);
+
+    common_data.clip.unk_090->unk_00(
+        0x46, pos, 1, angle, &play->state, 0, arg, 0);
+}
+
+void func_80A64FD0_jp(Uki* uki, Game_Play* play, s16 arg) {
+    xyz_t pos = uki->actor.world.pos;
+    s16 angle;
+
+    pos.y = mCoBG_GetWaterHeight_File(
+        uki->actor.world.pos, "../ac_uki_move.c", 334);
+
+    angle = func_80A64EB4_jp(&uki->actor);
+
+    common_data.clip.unk_090->unk_00(
+        0x45, pos, 1, angle, &play->state, 0, arg, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A650B0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65234_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65464_jp.s")
+void aUKI_parabola_init(Uki* uki, xyz_t* start,
+                      xyz_t* end, s16 timer, u8 type) {
+    f32 yParam;
+    f32 f = (f32)(s32)timer;
+    f32 step = f * 0.5f;
+    f32 dx = end->x - start->x;
+    f32 dy = end->y - start->y;
+    f32 dz = end->z - start->z;
+
+    if (dy > 100.0f) {
+        yParam = 24.0f;
+    } else {
+        yParam = 9.0f;
+    }
+
+    switch (type) {
+        case 0:
+            uki->parabolaVec[0].x = dx / f;
+            uki->parabolaVec[0].y = dy / f;
+            uki->parabolaVec[0].z = dz / f;
+            break;
+
+        case 1:
+            uki->parabolaVec[1].y =
+                (2.0f * (yParam * f - dy)) / (f * f);
+
+            uki->parabolaVec[0].x = dx / step;
+            uki->parabolaVec[0].y =
+                yParam - uki->parabolaVec[1].y;
+            uki->parabolaVec[0].z = dz / step;
+
+            uki->parabolaVec[1].x =
+                uki->parabolaVec[0].x / f;
+            uki->parabolaVec[1].z =
+                uki->parabolaVec[0].z / f;
+            break;
+
+        case 2:
+            uki->parabolaAcc[1].y =
+                (2.0f * (yParam * f - dy)) / (f * f);
+
+            uki->parabolaAcc[0].x = dx / step;
+            uki->parabolaAcc[0].y =
+                yParam - uki->parabolaAcc[1].y;
+            uki->parabolaAcc[0].z = dz / step;
+
+            uki->parabolaAcc[1].x =
+                uki->parabolaAcc[0].x / f;
+            uki->parabolaAcc[1].z =
+                uki->parabolaAcc[0].z / f;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A655F8_jp.s")
 
@@ -109,7 +191,7 @@ void func_80A65714_jp(Actor* thisx, f32 height, f32 velocity, f32 gravity) {
 
 void func_80A65FC4_jp(Uki* uki, Game_Play* game_play) {
     extern void func_80A655F8_jp(Uki*, s32);
-    extern void func_80A64EF0_jp(Uki*, Game_Play*, s32);
+    extern void func_80A64EF0_jp(Uki*, Game_Play*, s16);
 
     func_80A655F8_jp(uki, 1);
     if (uki->actor.colCheck.colResult.inWater) {
@@ -125,7 +207,28 @@ void func_80A65FC4_jp(Uki* uki, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A66048_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A661D8_jp.s")
+void func_80A661D8_jp(Uki* uki, Game_Play* play UNUSED) {
+    extern void func_80A655F8_jp(Uki*, s32);
+
+    if ((uki->frameTimer == 0 ? 0 : --uki->frameTimer) == 0) {
+        if (uki->fishStatus == 5) {
+            uki->frameTimer = 10;
+            uki->fishStatus = 6;
+            uki->status = 7;
+            uki->action = 8;
+        } else {
+            uki->frameTimer = 2;
+            uki->fishCommand = 0;
+            uki->fishStatus = 0;
+            uki->status = 1;
+            uki->action = 0;
+            uki->actor.velocity.y = 0.0f;
+        }
+    } else {
+        func_80A655F8_jp(uki, 1);
+        func_80A655F8_jp(uki, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A66288_jp.s")
 
@@ -166,6 +269,19 @@ void func_80A666AC_jp(Uki* uki, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/aUKI_actor_move.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A668AC_jp.s")
+void func_80A668AC_jp(Uki* uki) {
+    f32 x = uki->handSpeed.x * 30.0f / 6.0f;
+    f32 z = uki->handSpeed.z * 30.0f / 6.0f;
+
+    uki->angleX =
+        (sin_s(uki->oscillationPhase) * x + 180.0f)
+        * 182.0444489f;
+
+    uki->angleZ =
+        (sin_s(uki->oscillationPhase) * z + 180.0f)
+        * 182.0444489f;
+
+    uki->oscillationPhase += 0x400;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A66978_jp.s")

@@ -41,8 +41,10 @@ typedef struct ShopNativeData {
     /* 0xED78 */ lbRTC_time_c shopExchangeTime;
     /* 0xED80 */ lbRTC_time_c shopRenewalTime;
     /* 0xED88 */ s32 shopVisitorFlag;
-    /* 0xED8C */ u8 unk_ED8C[0x2C];
+    /* 0xED8C */ u8 unk_ED8C[0x24];
+    /* 0xEDB0 */ lbRTC_time_c shopEventStartTime;
     /* 0xEDB8 */ lbRTC_time_c shopEventEndTime;
+    /* 0xEDC0 */ u16 shopEventItems[5];
 } ShopNativeData;
 
 typedef union ShopCommonView {

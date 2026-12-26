@@ -17,7 +17,10 @@ typedef struct Uki {
     /* 0x178 */ ClObjPipe collider;
     /* 0x194 */ u8 unk_194[0x44];
     /* 0x1D8 */ s16 action;
-    /* 0x1DA */ u8 unk_1DA[0x3E];
+    /* 0x1DA */ u8 unk_1DA[2];
+    /* 0x1DC */ xyz_t parabolaVec[2];
+    /* 0x1F4 */ xyz_t parabolaAcc[2];
+    /* 0x20C */ u8 unk_20C[0xC];
     /* 0x218 */ xyz_t rightHandPos;
     /* 0x224 */ xyz_t handSpeed;
     /* 0x230 */ s32 handYawSpeed;
@@ -31,7 +34,11 @@ typedef struct Uki {
     /* 0x262 */ s16 frameTimer;
     /* 0x264 */ u8 unk_264[4];
     /* 0x268 */ xyz_t floatPos;
-    /* 0x274 */ u8 unk_274[0x14];
+    /* 0x274 */ u8 unk_274[0xC];
+    /* 0x280 */ s16 angleX;
+    /* 0x282 */ s16 angleY;
+    /* 0x284 */ s16 angleZ;
+    /* 0x286 */ s16 oscillationPhase;
     /* 0x288 */ s32 fishCommand;
     /* 0x28C */ s32 fishStatus;
     /* 0x290 */ s32 fishType;
