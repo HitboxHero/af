@@ -1,4 +1,7 @@
 #include "ac_gyo_release.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aGYR_empty_area func_80A7A708_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -22,6 +25,7 @@ void func_80A7AB0C_jp(Actor* thisx);
 void func_80A7AB50_jp(Actor* thisx, Game_Play* play);
 void func_80A7AB90_jp(Actor* thisx);
 void func_80A7ACAC_jp(Actor* thisx);
+
 
 #if 0
 ActorProfile Gyo_Release_Profile = {
@@ -61,7 +65,19 @@ s32 func_80A7A680_jp(Gyo_Release* fish) {
     return nextFrame;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Release/ac_gyo_release/func_80A7A708_jp.s")
+s32 aGYR_empty_area(Actor* actor) {
+    Gyoei* gyoei = (Gyoei*)actor;
+    s32 i;
+    s32 result = 0;
+
+    for (i = 2; i < 4; i++) {
+        if (gyoei->segment_type[i] == -1) {
+            result = i;
+            break;
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Release/ac_gyo_release/func_80A7A748_jp.s")
 

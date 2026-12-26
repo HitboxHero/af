@@ -17,7 +17,8 @@ typedef struct GyoeiCtrl {
     /* 0x1CC */ s32 exist;
     /* 0x1D0 */ s32 draw_type;
     /* 0x1D4 */ s32 fish_type;
-    /* 0x1D8 */ u8 unk_1D8[0x10];
+    /* 0x1D8 */ u8 unk_1D8[0xC];
+    /* 0x1E4 */ s32 animeFrame;
     /* 0x1E8 */ f32 acceleration;
     /* 0x1EC */ f32 target_speed;
     /* 0x1F0 */ f32 radius;
@@ -25,7 +26,8 @@ typedef struct GyoeiCtrl {
     /* 0x1F8 */ ClObjPipe collider;
     /* 0x214 */ u8 unk_214[0x16];
     /* 0x22A */ s16 timer;
-    /* 0x22C */ u8 unk_22C[0x10];
+    /* 0x22C */ s16 swork2;
+    /* 0x22E */ u8 unk_22E[0xE];
     /* 0x23C */ u16 fish_flags;
     /* 0x23E */ u8 unk_23E;
     /* 0x23F */ u8 escape_flag;

@@ -1,4 +1,8 @@
 #include "ac_insect.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aINS_make_actor func_80A102B8_jp
+#define aINS_position_move func_80A10A20_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_common_data.h"
@@ -8,6 +12,9 @@ void aINS_actor_ct(Actor* thisx, Game_Play* game_play);
 void aINS_actor_dt(Actor* thisx, Game_Play* game_play);
 void aINS_actor_move(Actor* thisx, Game_Play* game_play);
 void aINS_actor_draw(Actor* thisx, Game_Play* game_play);
+
+#include "../ovl_Bee/ac_bee.h"
+#include "m_lib.h"
 
 #if 0
 ActorProfile Insect_Profile = {
@@ -41,7 +48,16 @@ void aINS_actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
     func_80A10A10_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A102B8_jp.s")
+s32 aINS_make_actor(Game_Play* play, s32 type, xyz_t* pos) {
+    Clip_unk_07C_unk_0_arg0 init;
+
+    init.unk_00 = type;
+    xyz_t_move(&init.unk_04, pos);
+    init.unk_10 = 1;
+    init.unk_14 = play;
+
+    return common_data.clip.unk_07C->unk_0(&init, 1);
+}
 
 void func_80A10314_jp(Insect* manager, Game_Play* game_play) {
     struct { s32 bank; s32 unused; } data;
@@ -110,7 +126,27 @@ void func_80A10A10_jp(void) {
     common_data.clip.unk_07C = NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10A20_jp.s")
+void aINS_position_move(Actor* actor) {
+    InsectSlot* slot = (InsectSlot*)actor;
+    s16 angleY = actor->world.rot.y;
+
+    xyz_t_move(&actor->prevPos, &actor->world.pos);
+    chase_f(&actor->speed, slot->targetSpeed, slot->speedStep);
+
+    actor->velocity.x = sin_s(angleY) * actor->speed;
+    actor->velocity.z = cos_s(angleY) * actor->speed;
+
+    if (slot->type != 27) {
+        if ((slot->type != 0 && slot->type != 1 &&
+             slot->type != 2 && slot->type != 3) ||
+            actor->params == 0) {
+            chase_f(&actor->velocity.y,
+                    actor->terminalVelocity, actor->gravity);
+        }
+    }
+
+    Actor_position_move(actor);
+}
 
 void func_80A10ADC_jp(InsectSlot* slot) {
     switch (slot->collisionMode) {

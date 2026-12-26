@@ -1,4 +1,12 @@
 #include "ac_gyoei.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aGYO_searchCastFishNum func_80A5B364_jp
+#define aGYO_searchRegistSpace func_80A5B474_jp
+#define bite_check func_80A5BC80_jp
+#define aGYO_ballcheck func_80A5B844_jp
+#define aGYO_cull_check func_80A5BBAC_jp
+#define aGYO_anime_frame func_80A5BE14_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -16,21 +24,27 @@ extern Gyoei* D_80A5C540_jp;
 extern u8 B_80A5CAF0_jp[], D_80A642F0_jp[];
 extern u8 D_60061B0[];
 extern void func_80A5B4B4_jp(void*,s32);
-extern void func_80A5B3A8_jp(ObjectExchangeBank*),func_80A5BBAC_jp(GyoeiCtrl*,Game_Play*);
+extern void func_80A5B3A8_jp(ObjectExchangeBank*),aGYO_cull_check(GyoeiCtrl*,Game_Play*);
 void aGYO_actor_dt(Actor* thisx,Game_Play* play);
 u8* func_80A5B15C_jp(u8* dst);
-s32 func_80A5B364_jp(void);
+s32 aGYO_searchCastFishNum(void);
 void func_80A5B440_jp(GyoeiCtrl* ctrl,Game_Play* play);
-s32 func_80A5B474_jp(void);
+s32 aGYO_searchRegistSpace(void);
 s32 func_80A5B7C8_jp(void* init);
 f32 func_80A5B808_jp(f32 radius,s16 type);
-void func_80A5B844_jp(xyz_t* pos,f32 radius,s16 type);
+void aGYO_ballcheck(xyz_t* pos,f32 radius,s16 type);
 void func_80A5B920_jp(xyz_t* pos,s16 type);
 void func_80A5BADC_jp(void);
 void func_80A5BB08_jp(GyoeiCtrl* ctrl);
 void func_80A5BB70_jp(GyoeiCtrl* ctrl);
-s32 func_80A5BC80_jp(void);
+s32 bite_check(void);
 void aGYO_actor_move(Actor* thisx,Game_Play* play);
+
+#include "m_skin_matrix.h"
+#include "m_player_lib.h"
+extern s32 D_80A5C954_jp[4], D_80A5C964_jp[8], D_80A5C984_jp[36];
+void func_80A5B180_jp(u8*, s32, s32);
+u8* func_80A5B0DC_jp(u8*);
 
 #if 0
 ActorProfile Gyoei_Profile = {
@@ -69,9 +83,55 @@ void aGYO_actor_dt(Actor* thisx,Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B180_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B238_jp.s")
+void func_80A5B238_jp(ObjectExchangeBank* bank) {
+    Gyoei* manager = D_80A5C540_jp;
+    GyoeiCtrl* ctrl = manager->ctrl;
+    u8* segment = bank->status[manager->keep_bank].segment;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B364_jp.s")
+    for (i = 0; i < 4; i++) {
+        manager->keep_segment[i] = segment;
+        segment += 0xA00;
+        manager->exist[i] = TRUE;
+
+    }
+
+    manager->segment[0] =
+        func_80A5B0DC_jp(manager->keep_segment[0]);
+
+    for (i = 0; i < 2; i++, ctrl++) {
+        if (ctrl->exist == TRUE) {
+            if (ctrl->draw_type == 0) {
+                ctrl->segment = manager->segment[0];
+            } else if (ctrl->draw_type == 1) {
+                func_80A5B180_jp(manager->keep_segment[1],
+                                 1, ctrl->fish_type);
+                ctrl->segment = manager->segment[1];
+                ctrl->draw_type = 1;
+            }
+        }
+    }
+
+    for (i = 2; i < 4; i++) {
+        if (manager->segment_type[i] != -1) {
+            func_80A5B180_jp(manager->keep_segment[i],
+                             i, manager->segment_type[i]);
+        }
+    }
+}
+
+s32 aGYO_searchCastFishNum(void) {
+    Gyoei* gyoei = D_80A5C540_jp;
+    GyoeiCtrl* ctrl = gyoei->ctrl;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (ctrl[i].fish_flags & 4) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B3A8_jp.s")
 
@@ -81,12 +141,23 @@ void func_80A5B440_jp(GyoeiCtrl* ctrl,Game_Play* play) {
     ClObjPipe_dt(play, &ctrl->collider);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B474_jp.s")
+s32 aGYO_searchRegistSpace(void) {
+    Gyoei* gyoei = D_80A5C540_jp;
+    GyoeiCtrl* ctrl = gyoei->ctrl;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (!ctrl[i].exist) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B4B4_jp.s")
 
 s32 func_80A5B7C8_jp(void* init) {
-    s32 idx = func_80A5B474_jp();
+    s32 idx = aGYO_searchRegistSpace();
     if (idx >= 0) {
         func_80A5B4B4_jp(init, idx);
         return 1;
@@ -104,7 +175,26 @@ f32 func_80A5B808_jp(f32 radius,s16 type) {
     return distance;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B844_jp.s")
+void aGYO_ballcheck(xyz_t* pos, f32 radius, s16 type) {
+    Gyoei* gyoei = D_80A5C540_jp;
+    GyoeiCtrl* ctrl = gyoei->ctrl;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (ctrl->exist == TRUE) {
+            f32 dist;
+            f32 escapeDist;
+
+            ctrl->escape_flag = FALSE;
+            dist = search_position_distance(&ctrl->actor.world.pos, pos);
+            escapeDist = func_80A5B808_jp(radius, type);
+            if (dist < escapeDist) {
+                ctrl->escape_flag = TRUE;
+            }
+        }
+        ctrl++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B920_jp.s")
 
@@ -130,9 +220,44 @@ void func_80A5BB70_jp(GyoeiCtrl* ctrl) {
     mCoBG_BgCheckControll(NULL,&ctrl->actor,ctrl->radius,0.0f,0,0,1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5BBAC_jp.s")
+void aGYO_cull_check(GyoeiCtrl* ctrl, Game_Play* play) {
+    Actor* actor = &ctrl->actor;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5BC80_jp.s")
+    Skin_Matrix_PrjMulVector(&play->viewProjectionMtxF,
+                             &actor->world.pos,
+                             &actor->projectedPos,
+                             &actor->projectedW);
+
+    if (!Actor_draw_actor_no_culling_check(actor)) {
+        f32 dist;
+        Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+
+        actor->flags &= ~0x40;
+        dist = search_position_distance(&actor->world.pos,
+                                        &player->world.pos);
+        if (dist > 600.0f &&
+            (actor->blockX != play->unk_00E4 ||
+             actor->blockZ != play->unk_00E5)) {
+            func_80A5B440_jp(ctrl, play);
+        }
+    } else {
+        actor->flags |= 0x40;
+    }
+}
+
+s32 bite_check(void) {
+    Gyoei* gyoei = D_80A5C540_jp;
+    GyoeiCtrl* ctrl = gyoei->ctrl;
+    s16 i;
+
+    for (i = 0; i < 2; i++) {
+        if (ctrl->fish_flags & 2) {
+            return TRUE;
+        }
+        ctrl++;
+    }
+    return FALSE;
+}
 
 void aGYO_actor_move(Actor* thisx,Game_Play* play) {
     GyoeiCtrl* ctrl = ((Gyoei*)thisx)->ctrl;
@@ -143,7 +268,7 @@ void aGYO_actor_move(Actor* thisx,Game_Play* play) {
             if(ctrl->actor.flags&0x50){
                 func_80A5BB08_jp(ctrl);
                 func_80A5BB70_jp(ctrl);
-                if(func_80A5BC80_jp())ctrl->fish_flags|=1;
+                if(bite_check())ctrl->fish_flags|=1;
                 else ctrl->fish_flags&=~1;
                 if (ctrl->fish_flags & 8) {
                     ctrl->fish_flags &= ~8;
@@ -152,7 +277,7 @@ void aGYO_actor_move(Actor* thisx,Game_Play* play) {
                 }
                 ctrl->actor.update(&ctrl->actor,play);
             }
-            func_80A5BBAC_jp(ctrl,play);
+            aGYO_cull_check(ctrl,play);
             if (ctrl->fish_flags & 0x20) {
                 ctrl->fish_flags &= ~0x20;
                 func_80A5B440_jp(ctrl, play);
@@ -161,7 +286,36 @@ void aGYO_actor_move(Actor* thisx,Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5BE14_jp.s")
+s32 aGYO_anime_frame(GyoeiCtrl* ctrl) {
+    s32 frame = ctrl->animeFrame;
+    s32 result;
+    s32 type = D_80A5C984_jp[ctrl->fish_type];
+
+    frame++;
+    if (type == 1) {
+        if (frame >= 4) {
+            frame = 0;
+            if (ctrl->fish_flags & 0x200) {
+                ctrl->swork2--;
+            }
+        }
+        result = D_80A5C954_jp[frame];
+    } else if (type == 2) {
+        if (frame >= 8) {
+            frame = 0;
+            if (ctrl->fish_flags & 0x200) {
+                ctrl->swork2--;
+            }
+        }
+        result = D_80A5C964_jp[frame];
+    } else {
+        frame = 0;
+        result = 0;
+    }
+
+    ctrl->animeFrame = frame;
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5BED4_jp.s")
 

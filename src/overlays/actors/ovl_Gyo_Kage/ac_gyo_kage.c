@@ -17,6 +17,8 @@ void func_80A81F90_jp(Actor* thisx);
 void func_80A81B0C_jp(Actor* thisx, Game_Play* play, s16 arg);
 void func_80A8200C_jp(Actor* thisx);
 
+void func_80A819E0_jp(u8*, Gyo_Kage*);
+
 #if 0
 ActorProfile Gyo_Kage_Profile = {
     /* */ ACTOR_GYO_KAGE,
@@ -33,11 +35,39 @@ ActorProfile Gyo_Kage_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A81950_jp.s")
+s32 func_80A81950_jp(Actor* actor, Game_Play* play) {
+    Gyo_Kage* fish = (Gyo_Kage*)actor;
+    Gyoei* manager = fish->gyoei;
+
+    if (manager != NULL && manager->keep_bank != -1) {
+        fish->bankIndex = manager->keep_bank;
+        fish->segment = manager->segment[0];
+        return 0;
+    }
+
+    if (fish->bankIndex == -1) {
+        s32 bank = play->objectExchangeBank.num;
+
+        if (mSc_secure_exchange_keep_bank(
+                &play->objectExchangeBank, 0, 0xA00)) {
+            fish->bankIndex = bank;
+        }
+    }
+
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A819E0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A81A6C_jp.s")
+void func_80A81A6C_jp(Actor* actor, Game_Play* play) {
+    Gyo_Kage* fish = (Gyo_Kage*)actor;
+
+    if (!func_80A81950_jp(actor, play)) {
+        func_80A819E0_jp(
+            play->objectExchangeBank.status[fish->bankIndex].segment,
+            fish);
+    }
+}
 
 s16 func_80A81AD0_jp(Actor* actor) {
     xyz_t flow;
