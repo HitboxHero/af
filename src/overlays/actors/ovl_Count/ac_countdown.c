@@ -1,4 +1,7 @@
 #include "ac_countdown.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aCOU_set_bgOffset func_80A84D9C_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_common_data.h"
@@ -19,7 +22,6 @@
 #define aCOU_anime_play func_80A84D2C_jp
 #define aCOU_init_clip_area func_80A84D44_jp
 #define aCOU_free_clip_area func_80A84D7C_jp
-#define aCOU_set_bgOffset func_80A84D9C_jp
 #define aCOU_wait func_80A84F9C_jp
 #define aCOU_move func_80A8502C_jp
 #define aCOU_happy_new_year func_80A85060_jp
@@ -50,6 +52,10 @@ void func_805ac0ac(Actor* thisx, Game_Play* game_play);
 void func_805ac120(Actor* thisx, Game_Play* game_play);
 void func_805ac5ec(Actor* thisx, Game_Play* game_play);
 void func_805ac7b0(Actor* thisx, Game_Play* game_play);
+
+#include "m_collision_bg.h"
+extern mCoBG_unkStruct2* D_80A85698_jp[2];
+extern f32 D_FLT_80A856A0_jp[3], D_FLT_80A856AC_jp[2];
 
 #if 0
 ActorProfile Count_Profile = {
@@ -111,7 +117,31 @@ void aCOU_free_clip_area(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Count/ac_countdown/func_80A84D9C_jp.s")
+void aCOU_set_bgOffset(Actor* thisx, s32 index) {
+    s32 i;
+    xyz_t pos;
+    mCoBG_unkStruct2* offset = D_80A85698_jp[index];
+
+    /* The native collision helper converts only X/Z to unit coordinates. */
+    for (i = 0; i < 2; i++) {
+        pos.z = D_FLT_80A856AC_jp[i] + thisx->home.pos.z;
+
+        pos.x = D_FLT_80A856A0_jp[0] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_countdown_move.c_inc", 86);
+        offset++;
+
+        pos.x = D_FLT_80A856A0_jp[1] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_countdown_move.c_inc", 90);
+        offset++;
+
+        pos.x = D_FLT_80A856A0_jp[2] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_countdown_move.c_inc", 94);
+        offset++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Count/ac_countdown/func_80A84F9C_jp.s")
 

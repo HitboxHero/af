@@ -66,6 +66,9 @@ s32 aCNV_actor_draw_before(Game_Play*, SkeletonInfoR*, s32, Gfx**,
                      u8*, void*, s_xyz*, xyz_t*);
 s32 aCNV_actor_draw_after(Game_Play*, SkeletonInfoR*, s32, Gfx**,
                      u8*, void*, s_xyz*, xyz_t*);
+extern BaseSkeletonR* D_80A01D74_jp[2];
+void aCNV_set_bgOffset(Actor*, s32);
+
 #if 0
 ActorProfile Conveni_Profile = {
     /* */ ACTOR_CONVENI,
@@ -82,7 +85,43 @@ ActorProfile Conveni_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Conveni/ac_conveni/aCNV_actor_ct.s")
+void aCNV_actor_ct(Actor* thisx, Game_Play* play) {
+    Conveni* shop = (Conveni*)thisx;
+    Game_Play* game_play = play;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(game_play);
+    s32 winter = common_data.time.season == mTM_SEASON_WINTER;
+    s32 action = 0;
+    s32 x;
+    s32 z;
+    SkeletonInfoR* skeleton = &shop->keyframe;
+
+    SegmentBaseAddress[6] =
+        (u32)common_data.clip.structureClip->getObjectSegment(9)
+        + 0x80000000U;
+
+    cKF_SkeletonInfo_R_ct(
+        skeleton, D_80A01D74_jp[winter],
+        NULL, shop->work, shop->morph);
+
+    aCNV_set_bgOffset(thisx, 1);
+
+    thisx->world.pos.x += -40.0f;
+    thisx->uncullZoneScale = 550.0f;
+    thisx->unk_140 = 550.0f;
+    thisx->unk_144 = 100.0f;
+
+    x = (s32)(thisx->world.pos.x - 42.0f);
+    z = (s32)(thisx->world.pos.z + 98.57f);
+
+    if (x == (s32)player->world.pos.x &&
+        z == (s32)player->world.pos.z) {
+        action = 1;
+    }
+
+    aCNV_setup_action(thisx, action);
+    shop->keyframe_state = cKF_SkeletonInfo_R_play(skeleton);
+    shop->saved_frame = 1;
+}
 
 void aCNV_actor_dt(Actor* thisx, Game_Play* play) {
     Conveni* shop = (Conveni*)thisx;

@@ -1,4 +1,7 @@
 #include "ac_hanabi_npc0.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aHN0_revise_moveRange func_809DCEC0_jp
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -48,7 +51,7 @@ s32 func_809DD5FC_jp(Actor* thisx, Game_Play* game_play);
 s32 func_809DCDE4_jp(Actor* thisx, xyz_t* pos);
 s32 func_809DCE34_jp(Actor* thisx, xyz_t* pos, s32* bx, s32* bz);
 void func_809DCFFC_jp(Hanabi_Npc0* actor);
-extern void func_809DCEC0_jp(Hanabi_Npc0* actor);
+extern void aHN0_revise_moveRange(Hanabi_Npc0* actor);
 void func_809DD048_jp(Hanabi_Npc0* actor);
 void func_809DD0F4_jp(Hanabi_Npc0* actor, s32 action);
 extern void (*D_809DD6D0_jp[])(Hanabi_Npc0*);
@@ -57,6 +60,8 @@ void func_809DD1DC_jp(Hanabi_Npc0* actor, Game_Play* game_play);
 void func_809DD40C_jp(Hanabi_Npc0* actor, Game_Play* game_play);
 
 extern f32 D_FLT_809DD6E8_jp[];
+
+extern f32 D_FLT_809DD6C8_jp[2];
 
 #if 0
 ActorProfile Hanabi_Npc0_Profile = {
@@ -135,7 +140,45 @@ s32 func_809DCE34_jp(Actor* thisx, xyz_t* pos, s32* bx, s32* bz) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Hanabi_Npc0/ac_hanabi_npc0/func_809DCEC0_jp.s")
+void aHN0_revise_moveRange(Hanabi_Npc0* actor) {
+    s32 flags = 0;
+
+    if (func_809DCDE4_jp(&actor->actor, &actor->actor.world.pos) == TRUE) {
+        s16 angle = search_position_angleY(
+            &actor->actor.home.pos, &actor->actor.world.pos);
+
+        actor->actor.world.pos.x =
+            sin_s(angle) * 100.0f + actor->actor.home.pos.x;
+        actor->actor.world.pos.z =
+            cos_s(angle) * 100.0f + actor->actor.home.pos.z;
+        flags = 3;
+    } else {
+        s32 bx;
+        s32 bz;
+
+        if (func_809DCE34_jp(&actor->actor, &actor->actor.world.pos,
+                             &bx, &bz) == TRUE) {
+            f32 x;
+            f32 z;
+
+            mFI_BkNum2WposXZ(&x, &z, actor->actor.blockX, actor->actor.blockZ);
+
+            if (bx != actor->actor.blockX) {
+                s32 idx = actor->actor.blockX < bx;
+                actor->actor.world.pos.x = D_FLT_809DD6C8_jp[idx] + x;
+            }
+
+            if (bz != actor->actor.blockZ) {
+                s32 idx = actor->actor.blockZ < bz;
+                actor->actor.world.pos.z = D_FLT_809DD6C8_jp[idx] + z;
+            }
+
+            flags = 3;
+        }
+    }
+
+    actor->move_flag |= flags;
+}
 
 void func_809DCFFC_jp(Hanabi_Npc0* actor) {
     if (chase_angle(&actor->actor.shape.rot.y, actor->move_angle, 0x800) == 1) {
@@ -146,7 +189,7 @@ void func_809DCFFC_jp(Hanabi_Npc0* actor) {
 }
 
 void func_809DD048_jp(Hanabi_Npc0* actor) {
-    func_809DCEC0_jp(actor);
+    aHN0_revise_moveRange(actor);
     if (actor->move_flag != 0) {
         actor->step = 255;
     } else if (actor->move_timer >= 31) {

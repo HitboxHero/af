@@ -1,4 +1,8 @@
 #include "ac_countdown_npc1.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aCD1_check_moveRange func_809E1960_jp
+#define aCD1_revise_moveRange func_809E1A3C_jp
 #include "m_field_info.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -48,6 +52,8 @@ extern s32 D_809E29EC_jp[];
 extern s32 func_809E1FC8_jp(void);
 extern void func_809E273C_jp(void);
 extern void func_809E18FC_jp(Actor*, Game_Play*);
+
+extern f32 D_FLT_809E297C_jp[2];
 
 #if 0
 ActorProfile Countdown_Npc1_Profile = {
@@ -101,7 +107,17 @@ void func_809E18E0_jp(Countdown_Npc1* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E18FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1960_jp.s")
+s32 aCD1_check_moveRange(Actor* thisx, xyz_t* pos) {
+    f32 dx = thisx->home.pos.x - pos->x;
+    f32 dz = thisx->home.pos.z - pos->z;
+    s32 ret = 0;
+
+    if (dx * dx + dz * dz > 3600.0f) {
+        ret = 1;
+    }
+
+    return ret;
+}
 
 s32 func_809E19B0_jp(Actor* thisx, xyz_t* pos, s32* bx, s32* bz) {
     s32 ret = 0;
@@ -112,7 +128,45 @@ s32 func_809E19B0_jp(Actor* thisx, xyz_t* pos, s32* bx, s32* bz) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1A3C_jp.s")
+void aCD1_revise_moveRange(Countdown_Npc1* actor) {
+    s32 flags = 0;
+
+    if (aCD1_check_moveRange(&actor->actor, &actor->actor.world.pos) == TRUE) {
+        s16 angle = search_position_angleY(
+            &actor->actor.home.pos, &actor->actor.world.pos);
+
+        actor->actor.world.pos.x =
+            sin_s(angle) * 60.0f + actor->actor.home.pos.x;
+        actor->actor.world.pos.z =
+            cos_s(angle) * 60.0f + actor->actor.home.pos.z;
+        flags = 3;
+    } else {
+        s32 bx;
+        s32 bz;
+
+        if (func_809E19B0_jp(&actor->actor, &actor->actor.world.pos,
+                             &bx, &bz) == TRUE) {
+            f32 x;
+            f32 z;
+
+            mFI_BkNum2WposXZ(&x, &z, actor->actor.blockX, actor->actor.blockZ);
+
+            if (bx != actor->actor.blockX) {
+                s32 idx = actor->actor.blockX < bx;
+                actor->actor.world.pos.x = D_FLT_809E297C_jp[idx] + x;
+            }
+
+            if (bz != actor->actor.blockZ) {
+                s32 idx = actor->actor.blockZ < bz;
+                actor->actor.world.pos.z = D_FLT_809E297C_jp[idx] + z;
+            }
+
+            flags = 3;
+        }
+    }
+
+    actor->move_flag |= flags;
+}
 
 void func_809E1B78_jp(Countdown_Npc1* actor) {
     if (actor->animation_state == 2) {
@@ -124,9 +178,9 @@ void func_809E1B78_jp(Countdown_Npc1* actor) {
     }
 }
 
-extern void func_809E1A3C_jp(Countdown_Npc1*);
+extern void aCD1_revise_moveRange(Countdown_Npc1*);
 void func_809E1BAC_jp(Countdown_Npc1* actor) {
-    func_809E1A3C_jp(actor);
+    aCD1_revise_moveRange(actor);
     if (actor->move_flag != 0) {
         actor->step = 255;
     } else if (actor->move_timer >= 31) {

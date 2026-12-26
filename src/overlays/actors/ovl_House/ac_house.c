@@ -1,5 +1,8 @@
 #include "m_police_box.h"
 
+/* Established GameCube role names, original native linker symbols. */
+#define aHUS_set_bgOffset func_80A042A4_jp
+
 /* GameCube role names, original native linker symbols. */
 #define aHUS_check_open func_80A041D8_jp
 #define aHUS_wait func_80A04590_jp
@@ -58,6 +61,10 @@ extern Gfx* D_80A04E30_jp[5][2];
 
 extern s32 func_800B3534_jp(Game_Play*);
 void func_80A03EE4_jp(Actor*, Game_Play*);
+#include "m_collision_bg.h"
+extern mCoBG_unkStruct2* D_80A04E00_jp[2];
+extern f32 D_FLT_80A04E08_jp[3], D_FLT_80A04E14_jp[3];
+
 #if 0
 ActorProfile House_Profile = {
     /* */ ACTOR_HOUSE,
@@ -199,7 +206,31 @@ s32 aHUS_check_open(Actor* thisx, Game_Play* play) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A042A4_jp.s")
+void aHUS_set_bgOffset(Actor* thisx, s32 index) {
+    s32 i;
+    xyz_t pos;
+    mCoBG_unkStruct2* offset = D_80A04E00_jp[index];
+
+    /* The native collision helper converts only X/Z to unit coordinates. */
+    for (i = 0; i < 3; i++) {
+        pos.z = D_FLT_80A04E14_jp[i] + thisx->home.pos.z;
+
+        pos.x = D_FLT_80A04E08_jp[0] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_house_move.c_inc", 582);
+        offset++;
+
+        pos.x = D_FLT_80A04E08_jp[1] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_house_move.c_inc", 586);
+        offset++;
+
+        pos.x = D_FLT_80A04E08_jp[2] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_house_move.c_inc", 590);
+        offset++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A044A4_jp.s")
 

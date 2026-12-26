@@ -66,6 +66,9 @@ s32 aSPR_actor_draw_before(Game_Play*, SkeletonInfoR*, s32, Gfx**,
                      u8*, void*, s_xyz*, xyz_t*);
 s32 aSPR_actor_draw_after(Game_Play*, SkeletonInfoR*, s32, Gfx**,
                      u8*, void*, s_xyz*, xyz_t*);
+extern BaseSkeletonR* D_80A0C2B0_jp[2];
+void aSPR_set_bgOffset(Actor*, s32);
+
 #if 0
 ActorProfile Super_Profile = {
     /* */ ACTOR_SUPER,
@@ -82,7 +85,44 @@ ActorProfile Super_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/aSPR_actor_ct.s")
+void aSPR_actor_ct(Actor* thisx, Game_Play* play) {
+    Super* shop = (Super*)thisx;
+    Game_Play* game_play = play;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(game_play);
+    s32 winter = common_data.time.season == mTM_SEASON_WINTER;
+    s32 action = 0;
+    s32 x;
+    s32 z;
+    SkeletonInfoR* skeleton = &shop->keyframe;
+
+    SegmentBaseAddress[6] =
+        (u32)common_data.clip.structureClip->getObjectSegment(10)
+        + 0x80000000U;
+
+    cKF_SkeletonInfo_R_ct(
+        skeleton, D_80A0C2B0_jp[winter],
+        NULL, shop->work, shop->morph);
+
+    aSPR_set_bgOffset(thisx, 1);
+
+    thisx->world.pos.x += -20.0f;
+    thisx->world.pos.z += -20.0f;
+    thisx->uncullZoneScale = 600.0f;
+    thisx->unk_140 = 600.0f;
+    thisx->unk_144 = 120.0f;
+
+    x = (s32)(thisx->world.pos.x - 62.0f);
+    z = (s32)(thisx->world.pos.z + 118.57f);
+
+    if (x == (s32)player->world.pos.x &&
+        z == (s32)player->world.pos.z) {
+        action = 1;
+    }
+
+    aSPR_setup_action(thisx, action);
+    shop->keyframe_state = cKF_SkeletonInfo_R_play(skeleton);
+    shop->saved_frame = 1;
+}
 
 void aSPR_actor_dt(Actor* thisx, Game_Play* play) {
     Super* shop = (Super*)thisx;

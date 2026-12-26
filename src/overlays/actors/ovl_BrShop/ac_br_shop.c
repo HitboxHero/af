@@ -1,4 +1,7 @@
 #include "m_police_box.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aBRS_set_bgOffset func_809FECD4_jp
 #include "m_name_table.h"
 #include "m_snowman.h"
 #include "ac_br_shop.h"
@@ -35,6 +38,10 @@ void func_809FF120_jp(Actor* thisx, Game_Play* play);
 void func_809FF1C8_jp(Actor* thisx, Game_Play* play);
 void func_809FF2C8_jp(Actor* thisx, Game_Play* play);
 void func_809FF2FC_jp(Actor* thisx, Game_Play* play);
+
+#include "m_collision_bg.h"
+extern mCoBG_unkStruct2* D_809FF9CC_jp[2];
+extern f32 D_FLT_809FF9D4_jp[3], D_FLT_809FF9E0_jp[3];
 
 #if 0
 ActorProfile BrShop_Profile = {
@@ -100,7 +107,31 @@ void func_809FEAEC_jp(Actor* thisx, s32 enable) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FECD4_jp.s")
+void aBRS_set_bgOffset(Actor* thisx, s32 index) {
+    s32 i;
+    xyz_t pos;
+    mCoBG_unkStruct2* offset = D_809FF9CC_jp[index];
+
+    /* The native collision helper converts only X/Z to unit coordinates. */
+    for (i = 0; i < 3; i++) {
+        pos.z = D_FLT_809FF9E0_jp[i] + thisx->home.pos.z;
+
+        pos.x = D_FLT_809FF9D4_jp[0] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_br_shop_move.c_inc", 202);
+        offset++;
+
+        pos.x = D_FLT_809FF9D4_jp[1] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_br_shop_move.c_inc", 206);
+        offset++;
+
+        pos.x = D_FLT_809FF9D4_jp[2] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_br_shop_move.c_inc", 210);
+        offset++;
+    }
+}
 
 /* Record the outdoor return position before entering the broker tent. */
 void func_809FEED4_jp(Actor* thisx, Game_Play* play) {

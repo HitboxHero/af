@@ -1,4 +1,7 @@
 #include "ac_halloween_npc.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aHWN_get_trick_type func_809A4954_jp
 #include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -43,7 +46,7 @@ typedef struct HalloweenThinkInfo {
 } HalloweenThinkInfo;
 extern HalloweenThinkInfo D_809A58BC_jp[];
 extern s32 func_809A4884_jp(Halloween_Npc* actor, u8 prio, u8 idx, u8 type, u16 obj, s16 x, s16 z);
-extern s32 func_809A4954_jp(void);
+extern s32 aHWN_get_trick_type(void);
 void func_809A4928_jp(Actor* thisx, Game_Play* game_play);
 void func_809A5810_jp(Actor* thisx, Game_Play* game_play);
 void func_809A4AF0_jp(Halloween_Npc* actor, s32 msg);
@@ -74,6 +77,9 @@ void func_809A57E0_jp(Actor* thisx, Game_Play* game_play, s32 idx);
 void func_809A5640_jp(Halloween_Npc* actor, Game_Play* game_play);
 void func_809A5680_jp(Halloween_Npc* actor, Game_Play* game_play);
 void func_809A56C8_jp(Halloween_Npc* actor, Game_Play* game_play);
+
+#include "6E3240.h"
+#include "m_private.h"
 
 #if 0
 ActorProfile Halloween_Npc_Profile = {
@@ -118,7 +124,54 @@ void func_809A4928_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_D0(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4954_jp.s")
+s32 aHWN_get_trick_type(void) {
+    s32 count = 0;
+    s32 indices[mPr_POCKETS_SLOT_COUNT];
+    u16* pocket = common_data.privateInfo->inventory.pockets;
+    s32 i;
+    s32 result = 0;
+
+    for (i = 0; i < mPr_POCKETS_SLOT_COUNT; i++) {
+        switch ((*pocket & 0xF000) >> 12) {
+            case 1:
+                if ((mPr_GET_ITEM_COND(
+                        common_data.privateInfo->inventory.item_conditions,
+                        i) & 2) == 0) {
+                    s32 furniture = (*pocket - 0x1000) >> 2;
+
+                    if (furniture != 0x127 && furniture != 0x131) {
+                        indices[count++] = i;
+                    }
+                }
+                break;
+
+            case 2:
+                if (((*pocket & 0x0F00) >> 8) != 2 &&
+                    (mPr_GET_ITEM_COND(
+                        common_data.privateInfo->inventory.item_conditions,
+                        i) & 2) == 0) {
+                    indices[count++] = i;
+                }
+                break;
+        }
+
+        pocket++;
+    }
+
+    if (count > 0 && fqrand() < 0.5f) {
+        u16 newItem;
+
+        mSP_SelectRandomItem_New(NULL, &newItem, 1, NULL, 0, 0, 11);
+        mPr_SetPossessionItem(
+            common_data.privateInfo,
+            indices[(s32)(fqrand() * count)],
+            newItem, 0);
+        mDemo_Set_OrderValue(0, 0, 0xFD);
+        result = 1;
+    }
+
+    return result;
+}
 
 void func_809A4AF0_jp(Halloween_Npc* actor, s32 msg) {
     MessageWindow* window = mMsg_Get_base_window_p();

@@ -1,4 +1,7 @@
 #include "ac_ev_pumpkin.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aEPK_get_trick_type func_809E6530_jp
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -27,7 +30,7 @@ extern s32 func_8009E658_jp(MessageWindow*,s32);
 
 extern struct_809AEFA4 D_809E7044_jp;
 extern Ev_PumpkinActionFunc D_809E7068_jp[];
-extern s32 func_809E6530_jp(void);
+extern s32 aEPK_get_trick_type(void);
 extern s32 func_800B2B60_jp(Game_Play*, u16, s32);
 void aEPK_actor_ct(Actor* thisx, Game_Play* game_play);
 void aEPK_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -93,7 +96,54 @@ void func_809E6504_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_D0(thisx,game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6530_jp.s")
+s32 aEPK_get_trick_type(void) {
+    s32 count = 0;
+    s32 indices[mPr_POCKETS_SLOT_COUNT];
+    u16* pocket = common_data.privateInfo->inventory.pockets;
+    s32 i;
+    s32 result = 0;
+
+    for (i = 0; i < mPr_POCKETS_SLOT_COUNT; i++) {
+        switch ((*pocket & 0xF000) >> 12) {
+            case 1:
+                if ((mPr_GET_ITEM_COND(
+                        common_data.privateInfo->inventory.item_conditions,
+                        i) & 2) == 0) {
+                    s32 furniture = (*pocket - 0x1000) >> 2;
+
+                    if (furniture != 0x127 && furniture != 0x131) {
+                        indices[count++] = i;
+                    }
+                }
+                break;
+
+            case 2:
+                if (((*pocket & 0x0F00) >> 8) != 2 &&
+                    (mPr_GET_ITEM_COND(
+                        common_data.privateInfo->inventory.item_conditions,
+                        i) & 2) == 0) {
+                    indices[count++] = i;
+                }
+                break;
+        }
+
+        pocket++;
+    }
+
+    if (count > 0 && fqrand() < 0.5f) {
+        u16 newItem;
+
+        mSP_SelectRandomItem_New(NULL, &newItem, 1, NULL, 0, 0, 11);
+        mPr_SetPossessionItem(
+            common_data.privateInfo,
+            indices[(s32)(fqrand() * count)],
+            newItem, 0);
+        mDemo_Set_OrderValue(0, 0, 0xFD);
+        result = 1;
+    }
+
+    return result;
+}
 
 void func_809E66CC_jp(s32 msg) {
     MessageWindow* window=mMsg_Get_base_window_p();

@@ -1,4 +1,7 @@
 #include "m_police_box.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aBGY_set_bgOffset func_809FFF90_jp
 #include "m_name_table.h"
 #include "m_snowman.h"
 #include "ac_buggy.h"
@@ -49,6 +52,10 @@ void func_80A00600_jp(Actor* thisx, Game_Play* play);
 void func_80A00634_jp(Actor* thisx, s32 action);
 void func_80A006F0_jp(Actor* thisx, Game_Play* play);
 void aBGY_actor_init(Actor* thisx, Game_Play* play);
+
+#include "m_collision_bg.h"
+extern mCoBG_unkStruct2* D_80A00CD4_jp[2];
+extern f32 D_FLT_80A00CDC_jp[3], D_FLT_80A00CE8_jp[3];
 
 #if 0
 ActorProfile Buggy_Profile = {
@@ -110,7 +117,31 @@ void func_809FFDA8_jp(Actor* thisx, s32 enable) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_809FFF90_jp.s")
+void aBGY_set_bgOffset(Actor* thisx, s32 index) {
+    s32 i;
+    xyz_t pos;
+    mCoBG_unkStruct2* offset = D_80A00CD4_jp[index];
+
+    /* The native collision helper converts only X/Z to unit coordinates. */
+    for (i = 0; i < 3; i++) {
+        pos.z = D_FLT_80A00CE8_jp[i] + thisx->home.pos.z;
+
+        pos.x = D_FLT_80A00CDC_jp[0] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_buggy_move.c_inc", 188);
+        offset++;
+
+        pos.x = D_FLT_80A00CDC_jp[1] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_buggy_move.c_inc", 192);
+        offset++;
+
+        pos.x = D_FLT_80A00CDC_jp[2] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_buggy_move.c_inc", 196);
+        offset++;
+    }
+}
 
 void aBGY_rewrite_out_data(Actor* thisx, Game_Play* play) {
     DoorData* door = &common_data.structureExitDoorData;
