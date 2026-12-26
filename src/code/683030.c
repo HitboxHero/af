@@ -1088,7 +1088,26 @@ void func_80064444_jp(Game_Play* play, f32 t) {
                    &CAMERA(play)->mainData.inter.goalEyePos, t, &CAMERA(play)->eye);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006447C_jp.s")
+void func_8006447C_jp(Game_Play* play) {
+    NativeCamera2* camera = CAMERA(play);
+
+    if (camera->mainData.inter.flags & 2) {
+        if (camera->mainData.inter.nowDelta <= 0) {
+            camera->mainData.inter.nowDelta = 0;
+            Camera2_request_main_normal(play, 0, 5);
+        } else {
+            camera->mainData.inter.nowDelta--;
+        }
+    } else {
+        if (camera->mainData.inter.nowDelta >=
+            camera->mainData.inter.maxDelta) {
+            camera->mainData.inter.nowDelta =
+                camera->mainData.inter.maxDelta;
+        } else {
+            camera->mainData.inter.nowDelta++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800644FC_jp.s")
 

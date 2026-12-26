@@ -118,6 +118,7 @@ void aHWN_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
+void func_809A5178_jp(Halloween_Npc*, s32);
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4884_jp.s")
 
 void func_809A4928_jp(Actor* thisx, Game_Play* game_play) {
@@ -182,7 +183,13 @@ void func_809A4AF0_jp(Halloween_Npc* actor, s32 msg) {
     func_8009E9F8_jp(window);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4B70_jp.s")
+void func_809A4B70_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    s32 looks = mNpc_GetLooks(actor->talk_info->npc_id);
+    s32 msg = 0x98B + looks * 6;
+
+    func_8009DBA4_jp(mMsg_Get_base_window_p(), msg);
+    func_809A5178_jp(actor, 1);
+}
 
 extern s32 func_8009E908_jp(MessageWindow*);
 void func_809A4BD0_jp(Halloween_Npc* actor, Game_Play* play) {

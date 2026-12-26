@@ -48,6 +48,8 @@ void aSTM_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
     mNpc_RenewalSetNpc(thisx);
 }
 
+extern void func_809D4738_jp(Npc_Station_Master*, Game_Play*);
+extern void func_809D52B0_jp(Npc_Station_Master*, Game_Play*, u8);
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/aSTM_actor_dt.s")
 
 void aSTM_actor_init(Actor* thisx, Game_Play* game_play) {
@@ -204,7 +206,13 @@ void func_809D4C24_jp(Npc_Station_Master* actor, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4CD4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4D84_jp.s")
+void func_809D4D84_jp(Npc_Station_Master* actor, Game_Play* game_play) {
+    func_809D4738_jp(actor, game_play);
+
+    if ((mPlib_get_player_actor_main_index(game_play) == 0x4B) == FALSE) {
+        func_809D52B0_jp(actor, game_play, 20);
+    }
+}
 
 void func_809D4DD4_jp(Npc_Station_Master* actor, Game_Play* game_play) {
     extern void func_809D52B0_jp(Npc_Station_Master*, Game_Play*, u8);

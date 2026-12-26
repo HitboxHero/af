@@ -164,7 +164,19 @@ void func_809D79DC_jp(Ev_Broker* broker, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker/ac_ev_broker/func_809D7A58_jp.s")
+s32 func_809D7A58_jp(void) {
+    s32 count = 0;
+    u16* item = common_data.save.eventSaveInfo.brokerItems;
+    s32 i;
+
+    for (i = 0; i < 3; i++, item++) {
+        if (*item != 0) {
+            count++;
+        }
+    }
+
+    return count;
+}
 
 s32 func_809D7A94_jp(PersonalID_c* id, s32 count) {
     s32 result = -1;

@@ -174,6 +174,11 @@ void func_809E6880_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
     if(func_8009D274_jp(window)==1){mSM_open_submenu(&game_play->submenu,SUBMENU_PROGRAM_1,6,0);func_8009E9E8_jp(window);func_809E6E58_jp(actor,3);}
 }
 
+#include "m_player_lib.h"
+#include "m_msg_main.h"
+extern void func_8009E9F8_jp(MessageWindow*);
+extern s32 func_8009E658_jp(MessageWindow*, s32);
+void func_809E6E58_jp(Ev_Pumpkin*, s32);
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E68E8_jp.s")
 
 void func_809E69E0_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
@@ -192,7 +197,15 @@ void func_809E6AF4_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6BE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6C38_jp.s")
+void func_809E6C38_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if ((mPlib_get_player_actor_main_index(game_play) == 0x63) == FALSE) {
+        MessageWindow* window = mMsg_Get_base_window_p();
+
+        func_8009E9F8_jp(window);
+        func_8009E658_jp(window, 0x9B7);
+        func_809E6E58_jp(actor, 14);
+    }
+}
 
 void func_809E6C98_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
     if(mDemo_Get_OrderValue(4,1)==3&&HANDOVER_BUSY!=0){func_8009E9E8_jp(mMsg_Get_base_window_p());func_809E6E58_jp(actor,11);}

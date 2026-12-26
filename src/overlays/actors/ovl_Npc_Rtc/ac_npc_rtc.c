@@ -188,7 +188,10 @@ void func_80AAAA64_jp(Npc_Rtc* npc, s32 idx) {
     npc->talkProc = D_80AAAD7C_jp[idx];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rtc/ac_npc_rtc/func_80AAAA84_jp.s")
+void func_80AAAA84_jp(Actor* thisx) {
+    mDemo_Set_msg_num(common_data.saveValidationFailed == FALSE ? 0x9CC : 0x9D1);
+    mDemo_Set_camera(1);
+}
 
 void func_80AAAACC_jp(Actor* thisx, Game_Play* play) {
     mDemo_Request(8, thisx, func_80AAAA84_jp);

@@ -126,6 +126,7 @@ typedef union Player_MainIndexData {
     xyz_t scoopTarget;
     xyz_t shakeTarget;
     f32 putawayRodTimer;
+    f32 stungBeeTimer;
     u8 forceAlignment[72];
 } Player_MainIndexData;
 

@@ -122,7 +122,9 @@ s32 func_8092E3B4_jp(u8 area, s32* block) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E564_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E5E0_jp.s")
+u8 func_8092E5E0_jp(u8 records[][8], s32 index) {
+    return *((u8*)(records + index) + 4);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E5F4_jp.s")
 

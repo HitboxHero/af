@@ -152,7 +152,17 @@ void func_809D5B80_jp(Actor* thisx) {
     record->pos_z = (s16)thisx->world.pos.z;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5C28_jp.s")
+s32 func_809D5C28_jp(void) {
+    AnglerSaveRecord* record = func_809D5978_jp();
+    u8* flag = func_809D59E8_jp();
+    u8 player = common_data.playerNumber;
+
+    if (player == 4) {
+        return *flag;
+    }
+
+    return (u8)(1 << player) & record->talk_flags;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5C7C_jp.s")
 

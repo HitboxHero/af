@@ -93,6 +93,7 @@ extern PlayerSubmenuProc D_808DFA54_jp[];
 #include "m_scene_table.h"
 #include "m_debug.h"
 #include "m_demo.h"
+#include "m_choice_main.h"
 #include "m_bgm.h"
 #include "sys_math_atan.h"
 #include "macros.h"
@@ -1903,7 +1904,17 @@ s32 func_808BAAE4_jp(Actor* actor, const xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_check_pitfall.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BADFC_jp.s")
+s32 func_808BADFC_jp(Actor* actor) {
+    Player* player = (Player*)actor;
+
+    s32 index = player->nowMainIndex;
+    if (index == 0x5E) {
+        if (player->mainIndexData.stungBeeTimer <= 81.0f) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BAE38_jp.s")
 
@@ -12943,7 +12954,21 @@ void Player_actor_BGcheck_Fail_emu(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DD18C_jp.s")
+void func_808DD18C_jp(Actor* actor) {
+    Color_RGBA8 color;
+
+    mDemo_Set_msg_num(0x2B6A);
+    mDemo_Set_talk_display_name(FALSE);
+    mDemo_Set_ListenAble();
+
+    color.r = 255;
+    color.g = 255;
+    color.b = 20;
+    color.a = 255;
+
+    mDemo_Set_talk_window_color(&color);
+    mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DD1F8_jp.s")
 

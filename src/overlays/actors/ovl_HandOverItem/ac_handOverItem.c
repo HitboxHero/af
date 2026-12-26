@@ -143,7 +143,19 @@ void func_8096415C_jp(HandOverItem* item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_HandOverItem/ac_handOverItem/func_809643B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_HandOverItem/ac_handOverItem/func_809644A4_jp.s")
+s32 func_809644A4_jp(HandOverItem* actor) {
+    s32 item = actor->item;
+    s32 result = 0;
+
+    if (item == 0x2513 || common_data.save.sceneNo == 14) {
+        result = 2;
+    } else if (((item & 0xF000) >> 12) == 2 &&
+               ((item & 0x0F00) >> 8) == 3) {
+        result = 1;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_HandOverItem/ac_handOverItem/aHOI_actor_move.s")
 
