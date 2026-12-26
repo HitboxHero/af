@@ -7,9 +7,21 @@
 #include "zurumode.h"
 #include "m_std_dma.h"
 #include "PreRender.h"
+#include "sys_matrix.h"
+#include "m_lib.h"
 
+#define mCL_paper_draw func_808A7B68_jp
+#define mCL_DrawRegistModel func_808A7710_jp
+#define mCL_DrawSkelShape func_808A77B4_jp
+#define mCL_DrawUniqueShape func_808A7814_jp
 /* Native preview layout, distinct from later GameCube's larger buffers. */
 #include "m_catalog_ovl.h"
+
+
+typedef struct_8085E9B0_unk_10088 Menu;
+extern Gfx* D_808AE880_jp[];
+extern Gfx* D_808AE980_jp[];
+extern Gfx D_C0011F8[];
 
 typedef char CatalogPage_size_check[(sizeof(CatalogPage) == 0x3C6) ? 1 : -1];
 typedef char CatalogOverlay_render_offset[(offsetof(CatalogOverlay, render) == 0x30C0) ? 1 : -1];
@@ -119,15 +131,95 @@ void func_808A70E8_jp(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7670_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7710_jp.s")
+void mCL_DrawRegistModel(FurnitureActorProfile* profile,
+                      Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A77B4_jp.s")
+    if (profile->unk10 != NULL) {
+        gSPDisplayList(gfx->polyOpa.p++, profile->unk10);
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7814_jp.s")
+    if (profile->unk14 != NULL) {
+        gSPDisplayList(gfx->polyOpa.p++, profile->unk14);
+    }
+
+    if (profile->unk18 != NULL) {
+        gSPDisplayList(gfx->polyXlu.p++, profile->unk18);
+    }
+
+    if (profile->unk1C != NULL) {
+        gSPDisplayList(gfx->polyXlu.p++, profile->unk1C);
+    }
+}
+
+void mCL_DrawSkelShape(CatalogItem* item,
+                      FurnitureActorProfile* profile,
+                      Game_Play* play) {
+    FurnitureActor* actor = (FurnitureActor*)item;
+
+    if (profile->unk28 != NULL) {
+        s32 frame = play->state.frameCounter & 1;
+        SkeletonInfoR* keyframe = &actor->skeletonInfo;
+        Mtx* matrix = actor->matrix[frame];
+        cKF_Si3_draw_R_SV(
+            play,
+            keyframe,
+            matrix,
+            NULL, NULL, NULL);
+    }
+}
+
+void mCL_DrawUniqueShape(CatalogItem* item,
+                      FurnitureActorProfile* profile,
+                      Game_Play* play) {
+    if (profile->furnitureActorFunctions != NULL &&
+        profile->furnitureActorFunctions->furnitureDraw != NULL) {
+        OPEN_DISPS(play->state.gfxCtx);
+
+        gSPMatrix(
+            POLY_OPA_DISP++,
+            _Matrix_to_Mtx_new(play->state.gfxCtx),
+            G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        gSPMatrix(
+            POLY_XLU_DISP++,
+            _Matrix_to_Mtx_new(play->state.gfxCtx),
+            G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        CLOSE_DISPS(play->state.gfxCtx);
+        profile->furnitureActorFunctions->furnitureDraw(
+            (FurnitureActor*)item, NULL, play,
+            item->objectBank);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A78E0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7B68_jp.s")
+void mCL_paper_draw(CatalogItem* item, Menu* menu,
+                      GraphicsContext* gfx) {
+    OPEN_POLY_OPA_DISP(gfx);
+
+    gSPSegment(__polyOpa++, 0xC,
+               (uintptr_t)item->objectBank -
+                   item->segmentOffset);
+
+    gSPDisplayList(__polyOpa++,
+                   D_808AE880_jp[item->itemIndex]);
+
+    if (D_808AE980_jp[item->itemIndex] != NULL) {
+        gSPSegment(__polyOpa++, 0xC, menu->resources);
+        gSPDisplayList(__polyOpa++, D_C0011F8);
+
+        gSPSegment(__polyOpa++, 0xC,
+                   (uintptr_t)item->objectBank -
+                       item->segmentOffset);
+
+        gSPDisplayList(__polyOpa++,
+                       D_808AE980_jp[item->itemIndex]);
+    }
+
+    CLOSE_POLY_OPA_DISP(gfx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7C4C_jp.s")
 

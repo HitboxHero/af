@@ -15,6 +15,7 @@
 #include "overlays/submenu/ovl__0078CB80/ovl__0078CB80.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+#define mBD_set_writing_header func_80889CD8_jp
 typedef struct_8085E9B0_unk_10088 BoardMenuInfo;
 typedef struct BoardScrollView {
     u8 page;
@@ -46,6 +47,12 @@ typedef char board_size[(sizeof(BoardScrollView) == 0xC0) ? 1 : -1];
 typedef struct BoardTextColor {
     u8 r, g, b, a;
 } BoardTextColor;
+
+extern BoardScrollView B_8088AC00_jp;
+extern struct_func_8085D43C_jp_arg2 D_8088ABC0_jp;
+void func_8088A2D0_jp(Submenu*);
+void func_8088A604_jp(Submenu*);
+
 extern Gfx D_C000120[], D_C000158[], D_C0001C0[], D_C000040[];
 extern Gfx* D_8088A7A0_jp[];
 extern Gfx* D_8088A8A0_jp[];
@@ -272,7 +279,79 @@ void func_808899E4_jp(Submenu* submenu, Game_Play* game_play, f32 x, f32 y, Boar
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889A9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889CD8_jp.s")
+void mBD_set_writing_header(Submenu* submenu, Game_Play* play,
+                      BoardMenuInfo* menuInfo, f32 x, f32 y,
+                      BoardTextColor* color) {
+    BoardScrollView* board =
+        (BoardScrollView*)submenu->unk_2C->board;
+    MailContent* content = &board->mail.content;
+    u8 header[MAIL_HEADER_LEN + PLAYER_NAME_LEN];
+    s32 len;
+
+    if (menuInfo->procStatus == 1) {
+        if (board->page == 0) {
+            len = PLAYER_NAME_LEN;
+        } else {
+            len = board->recipientLength;
+        }
+
+        func_80090E98_jp(
+            &play->state, content->header,
+            content->headerBackStart, x, y,
+            color->r, color->g, color->b,
+            255, 0, 0, 1.0f, 1.0f, 0);
+
+        x += (f32)content->headerBackStart * 12.0f;
+
+        func_80090E98_jp(
+            &play->state,
+            (u8*)board->mail.header.recipient.personalID.playerName,
+            len, x, y, 185, 0, 0, 255,
+            0, 0, 1.0f, 1.0f, 0);
+
+        if (content->headerBackStart < MAIL_HEADER_LEN) {
+            x += (f32)len * 12.0f;
+
+            func_80090E98_jp(
+                &play->state,
+                &content->header[content->headerBackStart],
+                board->headerLength - content->headerBackStart,
+                x, y, color->r, color->g, color->b,
+                255, 0, 0, 1.0f, 1.0f, 0);
+        }
+    } else {
+        if (content->mailType == 2 ||
+            content->mailType == 3 ||
+            content->mailType == 5) {
+            mem_copy(header, content->header, MAIL_HEADER_LEN);
+            len = MAIL_HEADER_LEN;
+        } else {
+            mem_copy(header, content->header,
+                     content->headerBackStart);
+
+            mem_copy(
+                &header[content->headerBackStart],
+                (u8*)board->mail.header.recipient.personalID.playerName,
+                board->recipientLength);
+
+            if (content->headerBackStart < MAIL_HEADER_LEN) {
+                mem_copy(
+                    &header[board->recipientLength +
+                            content->headerBackStart],
+                    &content->header[content->headerBackStart],
+                    board->headerLength -
+                        content->headerBackStart);
+            }
+
+            len = board->headerLength + board->recipientLength;
+        }
+
+        func_80090E98_jp(
+            &play->state, header, len, x, y,
+            color->r, color->g, color->b,
+            255, 0, 0, 1.0f, 1.0f, 0);
+    }
+}
 
 /* GameCube mBD_set_character */
 void func_80889FB0_jp(Submenu* submenu, Game_Play* game_play, BoardMenuInfo* menuInfo, f32 x, f32 y) {
@@ -338,7 +417,22 @@ void mBD_board_ovl_set_proc(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_8088A604_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/mBD_board_ovl_construct.s")
+void mBD_board_ovl_construct(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+
+    if (overlay->board == NULL) {
+        submenu->unk_2C->unk_106CC(
+            submenu,
+            &overlay->unk_10088[SUBMENU_PROGRAM_BOARD].resources,
+            &D_8088ABC0_jp);
+
+        overlay->board = (struct BoardOverlay*)&B_8088AC00_jp;
+    }
+    func_8088A2D0_jp(submenu);
+
+    mBD_board_ovl_set_proc(submenu);
+    func_8088A604_jp(submenu);
+}
 
 void mBD_board_ovl_destruct(Submenu* submenu) {
     submenu->unk_2C->board = NULL;

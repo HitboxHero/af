@@ -7,7 +7,16 @@
 #include "m_lib.h"
 #include "libc/math.h"
 #include "sys_math.h"
+#include "libc/stddef.h"
+#include "code_variables.h"
+#include "game.h"
+#include "m_field_info.h"
+#include "m_mail.h"
+#include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
 
+#define mMP_set_init_data func_8088E430_jp
+#define mMP_map_draw_init func_8088E940_jp
 // Original N64 map layout: 30 acres, 512-byte DMA textures.
 #define mMP_check_bg_kind func_8088DBD0_jp
 #define mMP_dma_texture func_8088DD44_jp
@@ -28,6 +37,11 @@ enum {
     MAP_TEXTURE_BYTES = 0x200,
     MAP_CURSOR_FRAMES = 18
 };
+
+#ifndef CC_CHECK
+typedef char MapStructureExitDoorOffset[(offsetof(CommonData, structureExitDoorData) == 0x10768) ? 1 : -1];
+typedef char MapStructureExitPositionOffset[(offsetof(CommonData, structureExitDoorData.exitPos) == 0x10770) ? 1 : -1];
+#endif
 
 typedef struct MapLabelInfo {
     /* 0x00 */ u8 unk_00[0x10];
@@ -56,6 +70,20 @@ typedef struct MapOverlay {
     /* 0x3F4E */ u8 landNameLength;
     /* 0x3F4F */ u8 unk_3F4F[9];
 } MapOverlay;
+
+
+typedef struct_8085E9B0_unk_10088 Menu;
+extern void* D_8088FEE8_jp[];
+extern u8 D_C0073B8[], D_C001510[], D_C0015C0[], D_C001620[], D_C001680[], D_C007A40[], D_C007AD0[];
+extern void* B_80894058_jp;
+extern void* B_80894054_jp;
+extern void* B_80894050_jp;
+extern void* B_8089404C_jp;
+extern void* B_80894048_jp;
+extern void* B_8089405C_jp;
+extern void* B_80894060_jp;
+void func_8088DE88_jp(MapOverlay*, Menu*);
+void func_8088E230_jp(MapOverlay*);
 
 extern MapOverlay B_808900F0_jp;
 extern void (*D_8088FE8C_jp[])(Submenu*, struct_8085E9B0_unk_10088*);
@@ -105,7 +133,53 @@ u16 mMP_GetFgBlockName(MapOverlay* map, s32 blockX, s32 blockZ) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088E230_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088E430_jp.s")
+void mMP_set_init_data(MapOverlay* map, Menu* menu) {
+    MapLabelInfo* label = map->labels;
+    Player* player =
+        get_player_actor_withoutCheck((Game_Play*)gamePT);
+    s32 i;
+    s32 blockX;
+    s32 blockZ;
+
+    if (common_data.unk_10001 != 0 &&
+        common_data.doorData.nextSceneId != 0) {
+        xyz_t pos;
+
+        xyz_t_move_s_xyz(
+            &pos, &common_data.structureExitDoorData.exitPos);
+
+        mFI_Wpos2BlockNum(&blockX, &blockZ, pos);
+    } else {
+        mFI_Wpos2BlockNum(
+            &blockX, &blockZ, player->actor.world.pos);
+    }
+
+    map->playerX = blockX - 1;
+    map->playerZ = blockZ - 1;
+
+    map->selectedX = map->playerX;
+    map->selectedZ = map->playerZ;
+
+    map->cursorX = (f32)map->playerX * 22.0f;
+    map->cursorZ = -(f32)map->playerZ * 22.0f;
+
+    map->cursorFrame = 0;
+
+    map->targetX = map->cursorX;
+    map->targetZ = map->cursorZ;
+
+    mMP_set_map_texture_pal(map);
+
+    for (i = 0; i < MAP_BLOCK_COUNT; i++, label++) {
+        label->count = 0;
+    }
+
+    func_8088DE88_jp(map, menu);
+    func_8088E230_jp(map);
+
+    map->landNameLength =
+        mMl_strlen(common_data.save.landInfo.name, 6, 0x20);
+}
 
 void mMP_move_Move(Submenu* submenu, struct_mSM_move_Move_arg1* menu) {
     submenu->unk_2C->moveMove(submenu, menu);
@@ -133,7 +207,26 @@ void mMP_map_ovl_move(Submenu* submenu) {
     D_8088FE8C_jp[menu->procStatus](submenu, menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088E940_jp.s")
+void mMP_map_draw_init(Menu* menu) {
+    void** entry;
+    s32 i;
+
+    SegmentBaseAddress[0xC] =
+        (uintptr_t)menu->resources - K0BASE;
+    entry = D_8088FEE8_jp;
+
+    for (i = 0; i != 6; i++, entry++) {
+        *entry = Lib_SegmentedToVirtual(*entry);
+    }
+
+    B_80894058_jp = Lib_SegmentedToVirtual(D_C0073B8);
+    B_80894054_jp = Lib_SegmentedToVirtual(D_C001510);
+    B_80894050_jp = Lib_SegmentedToVirtual(D_C0015C0);
+    B_8089404C_jp = Lib_SegmentedToVirtual(D_C001620);
+    B_80894048_jp = Lib_SegmentedToVirtual(D_C001680);
+    B_8089405C_jp = Lib_SegmentedToVirtual(D_C007A40);
+    B_80894060_jp = Lib_SegmentedToVirtual(D_C007AD0);
+}
 
 s32 mMP_get_label_cnt(MapLabelInfo* label) {
     s32 type = label->type;
