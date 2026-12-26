@@ -1,4 +1,10 @@
 #include "ac_psnowman.h"
+#include "m_collision_bg.h"
+#include "m_roll_lib.h"
+#include "m_snowman.h"
+#include "m_field_info.h"
+extern void func_80972564_jp(Psnowman*, struct Game_Play*);
+extern void func_800BC830_jp(xyz_t);
 #include "m_demo.h"
 #include "m_player_lib.h"
 
@@ -30,7 +36,9 @@ ActorProfile Psnowman_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Psnowman/ac_psnowman/aPSM_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Psnowman/ac_psnowman/aPSM_actor_dt.s")
+void aPSM_actor_dt(Actor* thisx, Game_Play* play) {
+    mCoBG_SetPlussOffset(thisx->home.pos, 0, 100);
+}
 
 void aPSM_set_talk_info(Psnowman* snowman) {
     mDemo_Set_msg_num(snowman->messageNum);
@@ -41,6 +49,20 @@ void aPSM_set_talk_info(Psnowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Psnowman/ac_psnowman/func_80972564_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Psnowman/ac_psnowman/aPSM_actor_move.s")
+void aPSM_actor_move(Actor* thisx, Game_Play* play) {
+    Psnowman* snowman = (Psnowman*)thisx;
+    Game_Play* game_play = play;
+
+    if (mRlib_PSnowman_NormalTalk(thisx, game_play, &snowman->speed,
+                                 aPSM_set_talk_info) == FALSE) {
+        if (mFI_GetUnitFG(thisx->world.pos) != NULL) {
+            mSN_ClearSnowman(&thisx->fgName);
+        }
+
+        func_80972564_jp(snowman, play);
+        func_800BC830_jp(thisx->world.pos);
+        Actor_delete(thisx);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Psnowman/ac_psnowman/aPSM_actor_draw.s")

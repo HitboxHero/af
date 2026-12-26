@@ -1,5 +1,10 @@
 #include "global.h"
 #include "m_field_info.h"
+#include "m_lib.h"
+#include "overlays/gamestates/ovl_play/m_play.h"
+extern s32 func_80072990_jp(xyz_t wpos);
+extern s32 func_80072B24_jp(xyz_t wpos);
+extern s32 (*D_80106984_jp[6])(u16*, xyz_t);
 #include "m_random_field.h"
 #include "m_collision_bg.h"
 #include "libc64/qrand.h"
@@ -1160,7 +1165,24 @@ s32 func_8008B318_jp(void) {
     return g_fdinfo->unk_165 & 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_SetBearActor.s")
+void mFI_SetBearActor(Game_Play* play, xyz_t wpos, s32 setFlag) {
+    s32 bx;
+    s32 bz;
+    xyz_t* pos = &wpos;
+
+    g_fdinfo->unk_165 = TRUE;
+    mFI_Wpos2BlockNum(&bx, &bz, *pos);
+
+    if (setFlag == FALSE) {
+        ((mFIBlockTable*)((u8*)play + 0xF4))->blockX = -1;
+        ((mFIBlockTable*)((u8*)play + 0xF4))->blockZ = -1;
+        ((mFIBlockTable*)((u8*)play + 0xF4))->items = NULL;
+    } else {
+        mem_copy((u8*)play + 0xF4, (u8*)play + 0xE4, sizeof(mFIBlockTable));
+    }
+
+    mFI_SetBlockTable((mFIBlockTable*)((u8*)play + 0xE4), bx, bz);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B3E8_jp.s")
 
@@ -1697,7 +1719,33 @@ s32 func_8008CA14_jp(u16* item, xyz_t wpos) {
     return res;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008CAD8_jp.s")
+#define mFI_GetDigStatus func_8008CAD8_jp
+s32 mFI_GetDigStatus(u16* item, xyz_t wpos) {
+    u16* fg;
+    s32 status = 1;
+    fg = mFI_GetUnitFG(wpos);
+
+    *item = EMPTY_NO;
+
+    if (fg != NULL) {
+        *item = *fg;
+
+        if (func_80072990_jp(wpos) == TRUE) {
+            s32 i;
+
+            for (i = 0; i < 6; i++) {
+                if (D_80106984_jp[i](item, wpos) == TRUE) {
+                    status = i;
+                    break;
+                }
+            }
+        } else if (func_80072B24_jp(wpos) == TRUE) {
+            status = 0;
+        }
+    }
+
+    return status;
+}
 
 void func_8008CC1C_jp(u16* items) {
     s32 i;

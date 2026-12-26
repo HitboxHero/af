@@ -1,4 +1,7 @@
 #include "ac_haniwa.h"
+#include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
+#include "overlays/actors/ovl_MyHouse/ac_my_house.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -194,9 +197,45 @@ void func_8096B958_jp(Haniwa* haniwa, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B9DC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BB98_jp.s")
+#define aHNW_door_open_wait func_8096BB98_jp
+void aHNW_door_open_wait(Haniwa* haniwa, Game_Play* play) {
+    u16 houseItem = 0x5800 + haniwa->house_idx;
+    MyHouse* house = (MyHouse*)Actor_info_fgName_search(
+        &play->actorInfo, houseItem, ACTOR_PART_0);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BC3C_jp.s")
+    if (house != NULL) {
+        house->request_type = 6;
+
+        if (house != get_player_actor_withoutCheck(
+                (Game_Play*)gamePT)->unk_122C((Game_Play*)gamePT)) {
+            aHNW_setupAction(haniwa, play, 13);
+            haniwa->timer = 0;
+        } else {
+            aHNW_setupAction(haniwa, play, 0);
+        }
+    }
+}
+
+#define aHNW_door_open_timer func_8096BC3C_jp
+void aHNW_door_open_timer(Haniwa* haniwa, Game_Play* play) {
+    u16 houseItem = 0x5800 + haniwa->house_idx;
+    MyHouse* house = (MyHouse*)Actor_info_fgName_search(
+        &play->actorInfo, houseItem, ACTOR_PART_0);
+
+    if (house != NULL) {
+        if (house == get_player_actor_withoutCheck(
+                (Game_Play*)gamePT)->unk_122C((Game_Play*)gamePT)) {
+            aHNW_setupAction(haniwa, play, 0);
+        } else {
+            haniwa->timer++;
+
+            if (haniwa->timer > 40) {
+                house->actor.world.rot.z = 1;
+                aHNW_setupAction(haniwa, play, 0);
+            }
+        }
+    }
+}
 
 void func_8096BD00_jp(Haniwa* haniwa, Game_Play* play) {
     func_8009D4F0_jp(mMsg_Get_base_window_p());
