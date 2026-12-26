@@ -17,6 +17,10 @@
 #include "code_variables.h"
 #include "gfx.h"
 #include "sys_matrix.h"
+extern void* B_8094F478_jp[];
+typedef char MyRoomUnallocatedBankOffsetCheck[(offsetof(My_Room, unallocatedBankCount) == 0x4C0) ? 1 : -1];
+typedef char MyRoomAllocatedBankOffsetCheck[(offsetof(My_Room, allocatedBankCount) == 0x4C4) ? 1 : -1];
+
 #define aMR_RequestForceOpenDemo func_8093DB4C_jp
 #define aMR_SetOpenFtrDemoData func_80941230_jp
 #define aMR_RotateY func_8093C540_jp
@@ -1576,7 +1580,17 @@ void func_8093B43C_jp(FurnitureActor* furniture, Actor* actor, u8 track) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/My_Room_Actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093B6F4_jp.s")
+void func_8093B6F4_jp(My_Room* room) {
+    My_Room* self = room;
+    s32 i;
+
+    if (room->allocatedBankCount != 0) {
+        for (i = 0; i < self->allocatedBankCount; i++) {
+            s32 slot = room->unallocatedBankCount + i;
+            zelda_free(B_8094F478_jp[slot]);
+        }
+    }
+}
 
 void func_8093B778_jp(My_Room* room) {
     extern u8* D_80947564_jp;

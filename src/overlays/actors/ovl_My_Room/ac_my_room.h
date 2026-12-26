@@ -71,7 +71,10 @@ typedef struct My_Room {
     s32 frameMod60;
     u8 unk_49C[0x4AC - 0x49C];
     /* 0x4AC */ s32 furnitureCount;
-    /* 0x4B0 */ u8 unk_4B0[0x1E];
+    /* 0x4B0 */ u8 unk_4B0[0x10];
+    /* 0x4C0 */ s32 unallocatedBankCount;
+    /* 0x4C4 */ s32 allocatedBankCount;
+    /* 0x4C8 */ u8 unk_4C8[0x6];
     s16 forceOpenDemoFlag;
     /* 0x4D0 */ void* roomBuffer;
     /* 0x4D4 */ u8 unk_4D4[4];

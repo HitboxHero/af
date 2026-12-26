@@ -18,20 +18,54 @@ void aSPR_actor_draw(Actor* thisx, Game_Play* game_play);
 #include "audio.h"
 #include "code_variables.h"
 
+/* Established GameCube roles, retaining native linker symbols. */
+#define aSPR_rewrite_out_data func_80A0B64C_jp
+#define aSPR_set_talk_info_close_wait func_80A0B888_jp
+#define aSPR_set_bgOffset func_80A0B9DC_jp
+#define aSPR_open_wait func_80A0BB84_jp
+#define aSPR_setup_action func_80A0BD30_jp
+#define aSPR_actor_draw_before func_80A0BF28_jp
+#define aSPR_actor_draw_after func_80A0BFBC_jp
+
 extern s32 func_800C2578_jp(void);
 
 void func_80A0B61C_jp(Actor* thisx, u16 se);
 s32 func_80A0B750_jp(Game_Play* play);
 s32 func_80A0B7AC_jp(Actor* thisx, Game_Play* play);
-void func_80A0B888_jp(Actor* thisx);
+void aSPR_set_talk_info_close_wait(Actor* thisx);
 void func_80A0B99C_jp(Actor* thisx);
 void func_80A0BAE8_jp(Actor* thisx, Game_Play* play);
 void func_80A0BCC8_jp(Actor* thisx, Game_Play* play);
 void func_80A0BCFC_jp(Actor* thisx, Game_Play* play);
-void func_80A0BD30_jp(Actor* thisx, s32 action);
+void aSPR_setup_action(Actor* thisx, s32 action);
 void func_80A0BE38_jp(Actor* thisx, Game_Play* play);
-void func_80A0B64C_jp(Actor* thisx, Game_Play* play);
+void aSPR_rewrite_out_data(Actor* thisx, Game_Play* play);
 
+#include "overlays/actors/player_actor/m_player.h"
+#include "m_time.h"
+#include "m_rcp.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
+
+extern s32 func_800B5F18_jp(Game_Play*);
+extern DoorData D_80A0C2B8_jp;
+extern ShadowData D_80A0C29C_jp;
+extern mCoBG_unkStruct2* D_80A0C374_jp[];
+extern f32 D_FLT_80A0C37C_jp[24];
+extern f32 D_FLT_80A0C3DC_jp[24];
+extern BaseAnimationR* D_80A0C43C_jp[];
+extern f32 D_FLT_80A0C444_jp[4];
+extern f32 D_FLT_80A0C454_jp[4];
+extern f32 D_FLT_80A0C464_jp[4];
+extern ActorFunc D_80A0C474_jp[4];
+extern Gfx* D_80A0C484_jp[];
+
+void aSPR_set_bgOffset(Actor*, s32);
+void aSPR_open_wait(Actor*, Game_Play*);
+
+s32 aSPR_actor_draw_before(Game_Play*, SkeletonInfoR*, s32, Gfx**,
+                     u8*, void*, s_xyz*, xyz_t*);
+s32 aSPR_actor_draw_after(Game_Play*, SkeletonInfoR*, s32, Gfx**,
+                     u8*, void*, s_xyz*, xyz_t*);
 #if 0
 ActorProfile Super_Profile = {
     /* */ ACTOR_SUPER,
@@ -63,7 +97,29 @@ void func_80A0B61C_jp(Actor* thisx, u16 se) {
     sAdo_OngenTrgStart(se, &thisx->world.pos);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/func_80A0B64C_jp.s")
+void aSPR_rewrite_out_data(Actor* thisx, Game_Play* play) {
+    CommonData* data = &common_data;
+    xyz_t pos;
+
+    if (play->unk_1EE3 == 0) {
+        data->structureExitDoorData.nextSceneId = data->save.sceneNo;
+        data->structureExitDoorData.exitOrientation = 7;
+        data->structureExitDoorData.exitType = 0;
+        data->structureExitDoorData.params = 3;
+
+        pos.x = thisx->world.pos.x - 62.0f;
+        pos.z = thisx->world.pos.z + 118.57f;
+        pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, 0.0f);
+
+        data->structureExitDoorData.exitPos.x = (s16)pos.x;
+        data->structureExitDoorData.exitPos.y = (s16)pos.y;
+        data->structureExitDoorData.exitPos.z = (s16)pos.z;
+        data->structureExitDoorData.fgName = 0x5806;
+        data->structureExitDoorData.wipeType = 1;
+
+        mBGMPsComp_make_ps_wipe(0x28A);
+    }
+}
 
 s32 func_80A0B750_jp(Game_Play* play) {
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
@@ -92,7 +148,46 @@ s32 func_80A0B7AC_jp(Actor* thisx, Game_Play* play) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/func_80A0B888_jp.s")
+void aSPR_set_talk_info_close_wait(Actor* thisx UNUSED) {
+    s32 timeSec;
+    Color_RGBA8 color;
+    s32 msgNum;
+
+    timeSec = common_data.time.nowSec;
+
+    if (func_8007D318_jp(0) != 0) {
+        if (func_800C2578_jp() == 0) {
+            msgNum = 0x7D3;
+        } else {
+            msgNum = 0x7D9;
+        }
+    } else if (common_data.time.rtcTime.day ==
+                   lbRTC_GetDaysByMonth(common_data.time.rtcTime.year,
+                                        common_data.time.rtcTime.month) &&
+               timeSec >= 0x5460) {
+        if (func_800C2578_jp() == 0) {
+            msgNum = 0x7D6;
+        } else {
+            msgNum = 0x7D7;
+        }
+    } else if (func_800C2578_jp() == 3) {
+        msgNum = 0x7D8;
+    } else {
+        msgNum = 0x7CF;
+    }
+
+    mDemo_Set_msg_num(msgNum);
+    mDemo_Set_talk_display_name(0);
+    mDemo_Set_camera(1);
+    mPlib_Set_able_hand_all_item_in_demo(1);
+    mDemo_Set_ListenAble();
+
+    color.r = 0x91;
+    color.g = 0x3C;
+    color.b = 0x28;
+    color.a = 0xFF;
+    mDemo_Set_talk_window_color(&color);
+}
 
 void func_80A0B99C_jp(Actor* thisx) {
     Super* shop = (Super*)thisx;
@@ -104,37 +199,100 @@ void func_80A0B99C_jp(Actor* thisx) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/func_80A0B9DC_jp.s")
+void aSPR_set_bgOffset(Actor* thisx, s32 index) {
+    mCoBG_unkStruct2* offset;
+    xyz_t pos;
+    s32 i;
+
+    offset = D_80A0C374_jp[index];
+
+    /* The native collision helper converts only X/Z to unit coordinates. */
+    for (i = 0; i < 24; i++) {
+        pos.z = D_FLT_80A0C3DC_jp[i] + thisx->home.pos.z;
+        pos.x = D_FLT_80A0C37C_jp[i] + thisx->home.pos.x;
+
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_super_move.c_inc", 349);
+
+        offset++;
+    }
+}
 
 void func_80A0BAE8_jp(Actor* thisx, Game_Play* play) {
     if (mDemo_Check(7, thisx) != TRUE) {
         if (func_800C2578_jp() == 2) {
             if (func_80A0B7AC_jp(thisx, play) != 0) {
-                func_80A0BD30_jp(thisx, 3);
+                aSPR_setup_action(thisx, 3);
             }
         } else if (func_80A0B7AC_jp(thisx, play) == 2) {
-            mDemo_Request(7, thisx, func_80A0B888_jp);
+            mDemo_Request(7, thisx, aSPR_set_talk_info_close_wait);
         }
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/func_80A0BB84_jp.s")
+void aSPR_open_wait(Actor* thisx, Game_Play* play) {
+    Actor* actor = thisx;
+    xyz_t pos;
+
+    if (get_player_actor_withoutCheck((Game_Play*)gamePT)
+            ->unk_122C((Game_Play*)gamePT) == actor) {
+        aSPR_rewrite_out_data(actor, play);
+        goto_other_scene(play, &D_80A0C2B8_jp, 0);
+    } else if (!func_800B5F18_jp(play)) {
+        if (func_800C2578_jp() != 2) {
+            aSPR_setup_action(actor, 2);
+        } else if (func_80A0B7AC_jp(actor, play) != 2) {
+            if (func_80A0B7AC_jp(actor, play) == 0) {
+                aSPR_setup_action(actor, 2);
+            }
+        } else if (func_80A0B750_jp(play)) {
+            pos.y = ((Actor*)get_player_actor_withoutCheck(play))->world.pos.y;
+            pos.x = actor->world.pos.x - 45.0f;
+            pos.z = actor->world.pos.z + 102.5f;
+            mPlib_request_main_door_type1(play, &pos, 0x6000, 1, thisx);
+        }
+    }
+}
 
 void func_80A0BCC8_jp(Actor* thisx, Game_Play* play) {
     Super* shop = (Super*)thisx;
     if (shop->keyframe_state == 1) {
-        func_80A0BD30_jp(thisx, 0);
+        aSPR_setup_action(thisx, 0);
     }
 }
 
 void func_80A0BCFC_jp(Actor* thisx, Game_Play* play) {
     Super* shop = (Super*)thisx;
     if (shop->keyframe_state == 1) {
-        func_80A0BD30_jp(thisx, 1);
+        aSPR_setup_action(thisx, 1);
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/func_80A0BD30_jp.s")
+void aSPR_setup_action(Actor* thisx, s32 action) {
+    f32 speed = D_FLT_80A0C444_jp[action];
+    s32 isWinter = common_data.time.season == mTM_SEASON_WINTER;
+
+    cKF_SkeletonInfo_R_init(
+        &((Super*)thisx)->keyframe,
+        ((Super*)thisx)->keyframe.skeleton,
+        D_80A0C43C_jp[isWinter],
+        1.0f,
+        D_FLT_80A0C464_jp[action],
+        D_FLT_80A0C454_jp[action],
+        speed, 0.0f, ANIMATION_STOP, NULL);
+
+    switch (action) {
+        case 2:
+            func_80A0B61C_jp(thisx, 0x44C);
+            break;
+        case 3:
+            func_80A0B61C_jp(thisx, 0x44B);
+            break;
+    }
+
+    ((Super*)thisx)->action_proc = D_80A0C474_jp[action];
+    ((Super*)thisx)->action = action;
+}
 
 void func_80A0BE38_jp(Actor* thisx, Game_Play* play) {
     Super* shop = (Super*)thisx;
@@ -151,8 +309,113 @@ void aSPR_actor_init(Actor* thisx, Game_Play* play) {
     thisx->update = func_80A0BE38_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/func_80A0BF28_jp.s")
+s32 aSPR_actor_draw_before(Game_Play* play,
+                     SkeletonInfoR* skeleton UNUSED,
+                     s32 jointIndex, Gfx** dlist,
+                     u8* displayFlag UNUSED, void* thisx,
+                     s_xyz* rotation UNUSED,
+                     xyz_t* translation UNUSED) {
+    Super* self = (Super*)thisx;
+    GraphicsContext* gfxCtx = play->state.gfxCtx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/func_80A0BFBC_jp.s")
+    if (jointIndex == 1) {
+        OPEN_POLY_OPA_DISP(gfxCtx);
+        gDPPipeSync(__polyOpa++);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Super/ac_super/aSPR_actor_draw.s")
+        if (self->light != 0) {
+            gDPSetPrimColor(__polyOpa++, 0, 0xFF,
+                            0xFF, 0xFF, 0xDC, 0);
+        } else {
+            gDPSetPrimColor(__polyOpa++, 0, 0, 0, 0, 0, 0);
+        }
+
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    } else if (jointIndex == 7) {
+        *dlist = NULL;
+    }
+
+    return 1;
+}
+
+s32 aSPR_actor_draw_after(Game_Play* play,
+                     SkeletonInfoR* skeleton UNUSED,
+                     s32 jointIndex, Gfx** dlist UNUSED,
+                     u8* displayFlag UNUSED, void* thisx,
+                     s_xyz* rotation UNUSED,
+                     xyz_t* translation UNUSED) {
+    GraphicsContext* gfxCtx;
+    Super* self = (Super*)thisx;
+    s32 object;
+    u16* palette;
+    s32 isWinter;
+    Mtx* mtx;
+
+    gfxCtx = play->state.gfxCtx;
+
+    if (jointIndex == 7) {
+        mtx = _Matrix_to_Mtx_new(gfxCtx);
+
+        if (mtx != NULL) {
+            object = common_data.clip.structureClip
+                         ->getObjectSegment(STRUCTURE_TYPE_SUPER);
+            palette = common_data.clip.structureClip
+                          ->getPalSegment(STRUCTURE_PALETTE_SUPER);
+            isWinter = common_data.time.season == mTM_SEASON_WINTER;
+
+            _texture_z_light_fog_prim_shadow(gfxCtx);
+
+            OPEN_SHADOW_DISP(gfxCtx);
+            gSPSegment(__shadow_gfx++, G_MWO_SEGMENT_8, palette);
+            gSPSegment(__shadow_gfx++, G_MWO_SEGMENT_6, object);
+            gDPPipeSync(__shadow_gfx++);
+
+            if (self->light != 0) {
+                gDPSetPrimColor(__shadow_gfx++, 0, 0x78,
+                                0xFF, 0xFF, 0xDC, 0);
+            } else {
+                gDPSetPrimColor(__shadow_gfx++, 0, 0, 0, 0, 0, 0);
+            }
+
+            gSPMatrix(__shadow_gfx++, mtx,
+                      G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList(__shadow_gfx++, D_80A0C484_jp[isWinter]);
+            CLOSE_SHADOW_DISP(gfxCtx);
+        }
+    }
+
+    return 1;
+}
+
+void aSPR_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfxCtx = play->state.gfxCtx;
+    Super* self = (Super*)thisx;
+    SkeletonInfoR* skeletonInfo = &self->keyframe;
+    Mtx* mtx;
+    s32 object;
+    u16* palette;
+    u8 numberOfDisplayLists = skeletonInfo->skeleton->unk01;
+
+    mtx = GRAPH_ALLOC_NO_ALIGN(
+        gfxCtx, sizeof(Mtx) * numberOfDisplayLists);
+
+    if (mtx != NULL) {
+        object = common_data.clip.structureClip
+                     ->getObjectSegment(STRUCTURE_TYPE_SUPER);
+        palette = common_data.clip.structureClip
+                      ->getPalSegment(STRUCTURE_PALETTE_SUPER);
+
+        _texture_z_light_fog_prim_npc(gfxCtx);
+
+        OPEN_POLY_OPA_DISP(gfxCtx);
+        gSPSegment(__polyOpa++, G_MWO_SEGMENT_8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)OS_PHYSICAL_TO_K0(object);
+        gSPSegment(__polyOpa++, G_MWO_SEGMENT_6, object);
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+
+        cKF_Si3_draw_R_SV(play, skeletonInfo, mtx,
+                          aSPR_actor_draw_before, aSPR_actor_draw_after, self);
+
+        common_data.clip.unk_074->unk_04(
+            play, &D_80A0C29C_jp, STRUCTURE_TYPE_SUPER);
+    }
+}
