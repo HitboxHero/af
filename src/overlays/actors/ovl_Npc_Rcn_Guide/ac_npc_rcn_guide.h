@@ -33,7 +33,9 @@ typedef struct Npc_Rcn_Guide {
     /* 0x940 */ Npc_Rcn_GuideActionFunc thinkProc;
     /* 0x944 */ s32 demoState;
     /* 0x948 */ Npc_Rcn_GuideActionFunc talkProc;
-    /* 0x94C */ u8 unk_94C[4];
+    /* 0x94C */ u8 unk_94C;
+    /* 0x94D */ u8 path;
+    /* 0x94E */ u8 unk_94E[2];
     /* 0x950 */ s32 blockX;
     /* 0x954 */ s32 blockZ;
 } Npc_Rcn_Guide; // size = 0x958

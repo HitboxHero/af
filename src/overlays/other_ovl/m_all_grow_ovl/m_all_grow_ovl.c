@@ -112,6 +112,33 @@ void func_80AB07F4_jp(GrowInfo* info) {
     }
 }
 
+#include "m_field_info.h"
+#include "m_collision_bg.h"
+
+extern s32 D_80AB52DC_jp[2];
+
+extern s32 func_80072880_jp(u32 attribute);
+extern s32 func_800728B4_jp(mCoBG_unkStructUnion* col);
+
+
+u8 func_80AB47D8_jp(u16*, mCoBG_unkStructUnion*,
+                    u16*, s32, s32);
+void func_80AB4988_jp(u16*, u16, mCoBG_unkStructUnion*,
+                      u8*, u16*, s32, s32);
+void func_80AB457C_jp(u16*);
+extern xyz_t D_80AB530C_jp, D_80AB5318_jp, D_80AB5324_jp, D_80AB5330_jp;
+
+// Established sibling names retain native linker symbols.
+#define mAGrw_GetDepositAbleFlatNum func_80AB391C_jp
+#define mAGrw_SearchDump func_80AB4328_jp
+#define mAGrw_ClearDumpArea func_80AB43CC_jp
+#define mAGrw_SetItemDump func_80AB4674_jp
+#define mAGrw_ClearGrass func_80AB4DE4_jp
+#define mAGrw_AllMeltSnowman func_80AB4E9C_jp
+#define mAGrw_CheckClearDumpDay func_80AB41FC_jp
+#define mAGrw_GetChangeAbleGrass func_80AB47D8_jp
+#define mAGrw_PutGrassBlock func_80AB4988_jp
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0810_jp.s")
 
 /* GameCube mAGrw_get_pastDays */
@@ -705,7 +732,40 @@ void func_80AB3774_jp(u16* cancel, u16* items, s32 baseX, s32 baseZ) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3884_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB391C_jp.s")
+void mAGrw_GetDepositAbleFlatNum(u8* candidates, u8* flat,
+                      u16* items, mCoBG_unkStructUnion* col,
+                      u16* cancel) {
+    s32 z;
+    s32 x;
+
+    *candidates = 0;
+    *flat = 0;
+
+    if (items != NULL && col != NULL) {
+        for (z = 0; z < 16; z++) {
+            for (x = 0; x < 16; x++) {
+                if (((*cancel >> x) & 1) != 1 &&
+                    *items == 0 &&
+                    func_80072880_jp(col->data.unitAttribute)) {
+                    (*candidates)++;
+
+                    if (col->data.center == col->data.top_left &&
+                        col->data.center == col->data.bot_left &&
+                        col->data.center == col->data.bot_right &&
+                        col->data.center == col->data.top_right &&
+                        func_800728B4_jp(col) != TRUE) {
+                        (*flat)++;
+                    }
+                }
+
+                items++;
+                col++;
+            }
+
+            cancel++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3A74_jp.s")
 
@@ -727,11 +787,100 @@ void func_80AB40A8_jp(u16* items, s32 count) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB40F0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB41FC_jp.s")
+s32 mAGrw_CheckClearDumpDay(lbRTC_time_c* growTime,
+                     lbRTC_time_c* nowTime) {
+    lbRTC_time_c temp;
+    s32 deltaDays;
+    s32 addDays;
+    s32 result = FALSE;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB4328_jp.s")
+    if (lbRTC_IsOverTime(growTime, nowTime) == 1) {
+        deltaDays = lbRTC_GetIntervalDays(growTime, nowTime);
+    } else {
+        deltaDays = lbRTC_GetIntervalDays(nowTime, growTime);
+    }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB43CC_jp.s")
+    if (deltaDays >= 7) {
+        result = TRUE;
+    } else {
+        for (i = 0; i < 2; i++) {
+            addDays = 0;
+            lbRTC_TimeCopy(&temp, growTime);
+
+            if (temp.weekday > D_80AB52DC_jp[i]) {
+                addDays = D_80AB52DC_jp[i] - temp.weekday + 7;
+            } else if (temp.weekday < D_80AB52DC_jp[i]) {
+                addDays = D_80AB52DC_jp[i] - temp.weekday;
+            }
+
+            lbRTC_Add_DD(&temp, addDays);
+
+            if (lbRTC_IsOverTime(&temp, nowTime) == 1) {
+                result = TRUE;
+                break;
+            }
+        }
+    }
+
+    return result;
+}
+
+void mAGrw_SearchDump(DumpGrowInfo* dump) {
+    if (mFI_BlockKind2BkNum(&dump->blockX, &dump->blockZ,
+                            0x10000)) {
+        u16* items;
+
+        items = mFI_BkNumtoUtFGTop(dump->blockX, dump->blockZ);
+        dump->blockData = items;
+
+        if (items != NULL) {
+            s32 i;
+
+            for (i = 0; i < 256; i++) {
+                if (*items == 0x583A) {
+                    dump->utX = i & 15;
+                    dump->utZ = i >> 4;
+                    break;
+                }
+
+                items++;
+            }
+        }
+    } else {
+        dump->blockX = -1;
+        dump->blockZ = -1;
+        dump->blockData = NULL;
+    }
+}
+
+void mAGrw_ClearDumpArea(DumpGrowInfo* dump) {
+    u16* deposit = mFI_GetDepositP(dump->blockX, dump->blockZ);
+    u16* items = dump->blockData + dump->utX +
+                 dump->utZ * 16 - 68;
+    s32 x;
+    s32 z;
+    s32 startX = dump->utX - 4;
+    s32 startZ = dump->utZ - 4;
+
+    for (z = 0; z < 4; z++) {
+        for (x = 0; x < 4; x++) {
+            if (items != NULL) {
+                mSN_ClearSnowman(items);
+                *items = 0;
+
+                if (deposit != NULL) {
+                    mFI_BlockDepositOFF(deposit,
+                                        startX + x, startZ + z);
+                }
+            }
+
+            items++;
+        }
+
+        items += 12;
+    }
+}
 
 /* GameCube mAGrw_ClearDump */
 void func_80AB44A0_jp(DumpGrowInfo* dump, lbRTC_time_c* growTime, lbRTC_time_c* nowTime) {
@@ -754,18 +903,165 @@ u16 func_80AB44EC_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB457C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB4674_jp.s")
+void mAGrw_SetItemDump(DumpGrowInfo* dump) {
+    s32 count = 0;
+    s32 x;
+    s32 z;
+    u16* items;
+    u16* start;
+
+    if (dump->blockData != NULL) {
+        items = dump->blockData + dump->utX +
+                dump->utZ * 16 - 68;
+        start = items;
+
+        for (z = 0; z < 4; z++) {
+            for (x = 0; x < 4; x++) {
+                if (*items != 0) {
+                    count++;
+                }
+
+                items++;
+            }
+
+            items += 12;
+        }
+
+        if (count < 8) {
+            for (z = 0; z < 2; z++) {
+                func_80AB457C_jp(start);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB4754_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB47D8_jp.s")
+u8 mAGrw_GetChangeAbleGrass(u16* items, mCoBG_unkStructUnion* col,
+                     u16* cancel, s32 bx, s32 bz) {
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB4988_jp.s")
+    u8 count = 0;
+    s32 z;
+    s32 x;
+
+    xyz_t pos = D_80AB530C_jp;
+    xyz_t origin = D_80AB5318_jp;
+
+    mFI_BkNum2WposXZ(&origin.x, &origin.z, bx, bz);
+
+    origin.x += 20.0f;
+    origin.z += 20.0f;
+    pos = origin;
+
+    for (z = 0; z < 16; z++) {
+        pos.x = origin.x;
+
+        for (x = 0; x < 16; x++) {
+            if (((*cancel >> x) & 1) != 1 &&
+                *items == 0 &&
+                mCoBG_Attribute2CheckPlant(
+                    col->data.unitAttribute, &pos) == 4) {
+                count++;
+            }
+
+            items++;
+            col++;
+            pos.x += 40.0f;
+        }
+
+        cancel++;
+        pos.z += 40.0f;
+    }
+
+    return count;
+}
+
+void mAGrw_PutGrassBlock(u16* items, u16 grass,
+                      mCoBG_unkStructUnion* col,
+                      u8* count, u16* cancel,
+                      s32 bx, s32 bz) {
+
+    s32 selected;
+    s32 z;
+    s32 x;
+
+    xyz_t pos = D_80AB5324_jp;
+    xyz_t origin = D_80AB5330_jp;
+
+    mFI_BkNum2WposXZ(&origin.x, &origin.z, bx, bz);
+
+    origin.x += 20.0f;
+    origin.z += 20.0f;
+    pos = origin;
+
+    selected = (s32)(*count * fqrand());
+
+    for (z = 0; z < 16; z++) {
+        pos.x = origin.x;
+
+        for (x = 0; x < 16; x++) {
+            if (((*cancel >> x) & 1) != 1 &&
+                *items == 0 &&
+                mCoBG_Attribute2CheckPlant(
+                    col->data.unitAttribute, &pos) == 4) {
+                if (selected <= 0) {
+                    *items = grass;
+                    (*count)--;
+                    return;
+                } else {
+                    selected--;
+                }
+            }
+
+            items++;
+            col++;
+            pos.x += 40.0f;
+        }
+
+        cancel++;
+        pos.z += 40.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB4B90_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB4DE4_jp.s")
+void mAGrw_ClearGrass(void) {
+    Foreground* block = common_data.save.foreground[0];
+    u16* items;
+    s32 i;
+    s32 j;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB4E9C_jp.s")
+    for (i = 0; i < 30; i++) {
+        items = block->items[0];
+
+        for (j = 0; j < 256; j++) {
+            if (*items >= 8 && *items < 11) {
+                *items = 0;
+            }
+
+            items++;
+        }
+
+        block++;
+    }
+}
+
+void mAGrw_AllMeltSnowman(void) {
+    Foreground* block = common_data.save.foreground[0];
+    u16* items;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 30; i++) {
+        items = block->items[0];
+
+        for (j = 0; j < 256; j++) {
+            mSN_ClearSnowman(items);
+            items++;
+        }
+
+        block++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/mAGrw_RenewalFgItem_ovl.s")

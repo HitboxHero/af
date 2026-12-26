@@ -34,7 +34,9 @@ typedef struct Halloween_Npc {
     /* 0x7D4 */ u8 act_priority;
     /* 0x7D5 */ u8 act_idx;
     /* 0x7D6 */ u8 act_type;
-    /* 0x7D7 */ u8 unk_7D7[0x26];
+    /* 0x7D7 */ u8 unk_7D7;
+    /* 0x7D8 */ u8 request_args[12];
+    /* 0x7E4 */ u8 unk_7E4[0x19];
     /* 0x7FD */ u8 hide_request;
     /* 0x7FE */ u8 unk_7FE[0xE];
     /* 0x80C */ s32 demo_flg;

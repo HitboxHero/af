@@ -81,6 +81,11 @@ void func_809A56C8_jp(Halloween_Npc* actor, Game_Play* game_play);
 #include "6E3240.h"
 #include "m_private.h"
 
+
+// Established sibling names retain native linker symbols.
+#define aHWN_set_request_act func_809A4884_jp
+#define aHWN_menu_close_wait_talk_proc func_809A4CCC_jp
+
 #if 0
 ActorProfile Halloween_Npc_Profile = {
     /* */ ACTOR_HALLOWEEN_NPC,
@@ -119,7 +124,28 @@ void aHWN_actor_init(Actor* thisx, Game_Play* game_play) {
 }
 
 void func_809A5178_jp(Halloween_Npc*, s32);
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4884_jp.s")
+s32 aHWN_set_request_act(Halloween_Npc* actor, u8 prio, u8 idx,
+                     u8 type, u16 obj, s16 x, s16 z) {
+    s32 result = FALSE;
+
+    if (prio >= actor->act_priority) {
+        u16 args[6];
+
+        bzero(args, sizeof(args));
+        args[0] = obj;
+        args[2] = x;
+        args[3] = z;
+        args[5] = 70;
+
+        actor->act_priority = prio;
+        actor->act_idx = idx;
+        actor->act_type = type;
+        mem_copy(actor->request_args, (u8*)args, sizeof(args));
+        result = TRUE;
+    }
+
+    return result;
+}
 
 void func_809A4928_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_D0(thisx, game_play);
@@ -216,7 +242,42 @@ void func_809A4C64_jp(Halloween_Npc* actor, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4CCC_jp.s")
+void aHWN_menu_close_wait_talk_proc(Halloween_Npc* actor, Game_Play* play) {
+    Submenu* submenu = &play->submenu;
+    u16 item;
+    s32 next;
+    s32 removeItem;
+
+    if (submenu->unk_DC == FALSE) {
+        removeItem = TRUE;
+        item = submenu->unk_E0;
+        actor->received_item = item;
+
+        if (item == 0) {
+            next = 7;
+            func_809A4AF0_jp(actor, 0x98C);
+            removeItem = FALSE;
+        } else if (item != 0x2806) {
+            if (((item & 0xF000) >> 12) == 2 &&
+                ((item & 0x0F00) >> 8) == 2) {
+                removeItem = FALSE;
+            }
+
+            next = 4;
+            mDemo_Set_OrderValue(4, 1, 3);
+        } else {
+            next = 10;
+            func_809A4AF0_jp(actor, 0x98F);
+        }
+
+        if (removeItem == TRUE) {
+            mPr_SetPossessionItem(common_data.privateInfo,
+                                  submenu->unk_DF, 0, 0);
+        }
+
+        func_809A5178_jp(actor, next);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4DC8_jp.s")
 

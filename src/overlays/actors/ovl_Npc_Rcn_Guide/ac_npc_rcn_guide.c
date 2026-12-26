@@ -20,6 +20,24 @@ void aNRG_actor_dt(Actor* thisx, Game_Play* game_play);
 void aNRG_actor_init(Actor* thisx, Game_Play* game_play);
 void aNRG_actor_save(Actor* thisx, Game_Play* game_play);
 
+#include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
+#include "overlays/actors/ovl_Intro_Demo/ac_intro_demo.h"
+
+extern s32 func_800B5FD0_jp(Game_Play*);
+extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
+
+extern s16 D_809C7CB4_jp[4];
+extern s16 D_809C7CBC_jp[4];
+
+void func_809C7A54_jp(Npc_Rcn_Guide*, Game_Play*, s32);
+// Established sibling names retain native linker symbols.
+#define aNRG_decide_house_wait func_809C746C_jp
+#define aNRG_exit func_809C7570_jp
+#define aNRG_restart_wait func_809C76BC_jp
+#define aNRG_approach_init func_809C77C8_jp
+#define aNRG_take_with func_809C73D4_jp
+
 #if 0
 ActorProfile Npc_Rcn_Guide_Profile = {
     /* */ ACTOR_NPC_RCN_GUIDE,
@@ -183,9 +201,46 @@ void func_809C7394_jp(Npc_Rcn_Guide* guide, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C73D4_jp.s")
+void aNRG_take_with(Npc_Rcn_Guide* guide, Game_Play* play) {
+    if (guide->unk_7C6 == 0xFF && guide->unk_7C5 == 2) {
+        s32 path = guide->path;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C746C_jp.s")
+        if (path > 0) {
+            func_809C7A54_jp(guide, play, 5);
+        } else {
+            func_809C6D10_jp(guide, 4, 2, 3, 0, 2240, 1500);
+            path++;
+        }
+        guide->path = path;
+    }
+}
+
+void aNRG_decide_house_wait(Npc_Rcn_Guide* guide, Game_Play* play) {
+    s32 next = -1;
+
+    if (get_player_actor_withoutCheck((Game_Play*)gamePT)->unk_11B0) {
+        next = 7;
+    } else if (common_data.clip.demo_clip != NULL &&
+               common_data.clip.demo_clip->type == 1) {
+        Intro_Demo* intro = common_data.clip.demo_clip->demoActor;
+
+        if (intro != NULL) {
+            switch (intro->player_intro_demo_state) {
+                case 1:
+                    next = 8;
+                    break;
+
+                case 2:
+                    next = 9;
+                    break;
+            }
+        }
+    }
+
+    if (next >= 0) {
+        func_809C7A54_jp(guide, play, next);
+    }
+}
 
 void func_809C7520_jp(Npc_Rcn_Guide* guide, Game_Play* game_play) {
     extern void func_809C7A54_jp(Npc_Rcn_Guide*, Game_Play*, s32);
@@ -200,9 +255,65 @@ void func_809C7520_jp(Npc_Rcn_Guide* guide, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C7570_jp.s")
+void aNRG_exit(Npc_Rcn_Guide* guide, Game_Play* play) {
+    if (guide->unk_7C6 == 0xFF) {
+        f32 z = guide->actor.world.pos.z;
+        s32 idx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C76BC_jp.s")
+        if (z < 1540.0f) {
+            if (z <= 1220.0f) {
+                idx = -1;
+            } else if (z <= 1300.0f) {
+                idx = 3;
+            } else {
+                idx = 2;
+            }
+        } else {
+            if (z >= 1980.0f) {
+                idx = -1;
+            } else if (z >= 1900.0f) {
+                idx = 1;
+            } else {
+                idx = 0;
+            }
+        }
+
+        if (idx == -1) {
+            if (common_data.clip.demo_clip != NULL &&
+                common_data.clip.demo_clip->type == 1) {
+                Intro_Demo* intro = common_data.clip.demo_clip->demoActor;
+
+                if (intro != NULL) {
+                    intro->guide = NULL;
+                    Actor_delete(&guide->actor);
+                    play->submenu.unk_E2 = FALSE;
+                }
+            }
+        } else {
+            func_809C6D10_jp(guide, 4, 2, 3, 0,
+                             D_809C7CB4_jp[idx],
+                             D_809C7CBC_jp[idx]);
+        }
+    }
+}
+
+void aNRG_restart_wait(Npc_Rcn_Guide* guide, Game_Play* play) {
+    s32 next;
+
+    if (!func_800B5FD0_jp(play)) {
+        switch (guide->actor.params) {
+            case 1:
+                next = 13;
+                break;
+
+            default:
+                next = 12;
+                break;
+        }
+
+        func_809C7A54_jp(guide, play, next);
+    }
+}
 
 void func_809C7710_jp(Npc_Rcn_Guide* guide, Game_Play* game_play) {
     guide->thinkProc(guide, game_play);
@@ -230,7 +341,24 @@ void func_809C777C_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     thisx->world.rot.y = angle;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C77C8_jp.s")
+void aNRG_approach_init(Npc_Rcn_Guide* guide, Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+    f32 x;
+    f32 z;
+
+    play->submenu.unk_E2 = TRUE;
+    func_800B2C3C_jp(play, 0, NULL);
+
+    if (player != NULL) {
+        x = player->actor.world.pos.x;
+        z = player->actor.world.pos.z + 70.0f;
+    } else {
+        x = 2320.0f;
+        z = 1050.0f;
+    }
+
+    func_809C6D10_jp(guide, 4, 2, 3, 0, x, z);
+}
 
 void func_809C7874_jp(Npc_Rcn_Guide* guide, Game_Play* game_play UNUSED) {
     extern s32 func_809C6D10_jp(Npc_Rcn_Guide*, u8, u8, u8, u16, s16, s16);
