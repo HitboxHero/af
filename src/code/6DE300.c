@@ -16,6 +16,11 @@
 #include "overlays/actors/ovl_Npc/ac_npc.h"
 
 // Established GameCube names retain native linker symbols.
+#define mQst_CheckFirstJobQuestbyItemIdx func_800BBD00_jp
+#define mQst_GetOccuredDeliveryIdx func_800BABE8_jp
+#define mQst_GetMailRank func_800BBAB0_jp
+#define mQst_BackSnowman func_800BC830_jp
+#define mQst_CopyErrand func_800BA8F4_jp
 #define mQst_GetPresent func_800BB740_jp
 #define mQst_GetGoods_common func_800BC454_jp
 #define mQst_GetRemailData func_800BB86C_jp
@@ -67,6 +72,7 @@ extern QuestGrab B_80144620_jp;
 u16 func_800BB740_jp(s32);
 u8 func_800BBAB0_jp(u8*, u16);
 s32 func_800BAC84_jp(s32);
+s32 func_800BAAA4_jp(QuestBase*);
 s32 func_800BADBC_jp(s32);
 
 void func_800BA7E8_jp(QuestBase*, QuestBase*);
@@ -146,7 +152,23 @@ void func_800BA8A0_jp(mQst_delivery_c* dst, mQst_delivery_c* src) {
     mNpc_CopyAnimalPersonalID(&dst->sender, &src->sender);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BA8F4_jp.s")
+void mQst_CopyErrand(QuestErrand* dst, QuestErrand* src) {
+    u8* infoSrc = (u8*)&src->info;
+    u8* infoDst = (u8*)&dst->info;
+    s32 size = sizeof(ErrandInfo);
+    s32 i;
+    func_800BA7E8_jp(&dst->base, &src->base);
+    mNpc_CopyAnimalPersonalID(&dst->recipient, &src->recipient);
+    mNpc_CopyAnimalPersonalID(&dst->sender, &src->sender);
+    dst->item = src->item;
+    dst->pocketIdx = src->pocketIdx;
+    dst->errandType = src->errandType;
+    for (i = 0; i < size; i++) {
+        *infoDst = *infoSrc;
+        infoSrc++;
+        infoDst++;
+    }
+}
 
 /* Native contest copy */
 void func_800BAA10_jp(QuestContest* dst, QuestContest* src) {
@@ -168,7 +190,21 @@ s32 func_800BAA7C_jp(QuestBase* quest) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BAAA4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BABE8_jp.s")
+s32 mQst_GetOccuredDeliveryIdx(s32 kind) {
+    s32 result = -1;
+    s32 i;
+    mQst_delivery_c* delivery = common_data.privateInfo->deliveries;
+    for (i = 0; i < mPr_POCKETS_SLOT_COUNT; i++) {
+        if (func_800BAA7C_jp(&delivery->base) == FALSE &&
+            delivery->base.questType == mQst_QUEST_TYPE_DELIVERY &&
+            (u32)delivery->base.questKind == kind) {
+            result = i;
+            break;
+        }
+        delivery++;
+    }
+    return result;
+}
 
 /* GameCube mQst_GetDeliveryIdxbyItemIdx */
 s32 func_800BAC84_jp(s32 idx) {
@@ -204,7 +240,31 @@ s32 func_800BADBC_jp(s32 idx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BAE78_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/mQst_CheckLimitbyPossessionIdx.s")
+s32 mQst_CheckLimitbyPossessionIdx(s32 idx) {
+    s32 result = FALSE;
+    if (idx >= 0 && idx < mPr_POCKETS_SLOT_COUNT) {
+        mQst_delivery_c* delivery = &common_data.privateInfo->deliveries[idx];
+        QuestErrand* errand = common_data.privateInfo->errands;
+        u16 item = common_data.privateInfo->inventory.pockets[idx];
+        if (item != 0) {
+            if (func_800BAA7C_jp(&delivery->base) == FALSE && func_800BAAA4_jp(&delivery->base) == TRUE) {
+                result = TRUE;
+            }
+            if (result == FALSE) {
+                s32 i;
+                for (i = 0; i < mPr_ERRAND_QUEST_NUM; i++) {
+                    if (func_800BAA7C_jp(&errand->base) == FALSE && errand->pocketIdx == idx &&
+                        item == errand->item && func_800BAAA4_jp(&errand->base) == TRUE) {
+                        result = TRUE;
+                        break;
+                    }
+                    errand++;
+                }
+            }
+        }
+    }
+    return result;
+}
 
 /* GameCube mQst_ClearGrabItemInfo_common */
 void func_800BB0A8_jp(QuestGrab* grab) {
@@ -415,7 +475,24 @@ s32 mQst_SendRemail(QuestContest* contest,
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BBAB0_jp.s")
+u8 mQst_GetMailRank(u8* body, u16 present) {
+    u8 bonus;
+    s32 length = 0;
+    u8 rank = 0;
+    bonus = mNpc_CheckNormalMail_length(&length, body);
+    if (length >= 49) {
+        rank = 2;
+    } else if (length >= 17) {
+        rank = 1;
+    }
+    if (bonus > 0) {
+        rank += 3;
+    }
+    if (present != 0) {
+        rank += 6;
+    }
+    return rank;
+}
 
 void mQst_SetReceiveLetter(QuestContest* contest, PersonalID_c* sender, u8* body, u16 present) {
     if (contest->base.questType == mQst_QUEST_TYPE_CONTEST && contest->base.questKind == 6) {
@@ -463,7 +540,17 @@ s32 func_800BBCBC_jp(QuestErrand* errand) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BBD00_jp.s")
+s32 mQst_CheckFirstJobQuestbyItemIdx(s32 idx) {
+    s32 errandIdx;
+    s32 result = FALSE;
+    if (idx >= 0 && idx < mPr_POCKETS_SLOT_COUNT) {
+        errandIdx = func_800BACEC_jp(idx);
+        if (errandIdx != -1) {
+            result = func_800BBCBC_jp(&common_data.privateInfo->errands[errandIdx]);
+        }
+    }
+    return result;
+}
 
 /* GameCube mQst_CheckFirstJobFin */
 s32 func_800BBD68_jp(QuestErrand* errand) {
@@ -727,7 +814,20 @@ void mQst_NextSoccer(Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BC6B0_jp.s")
+s32 func_800BC6B0_jp(void) {
+    QuestContest* contest;
+    Animal_c* animal;
+    s32 result = FALSE;
+    s32 idx = mQst_GetOccuredContestIdx(1);
+    if (idx != -1) {
+        animal = &common_data.save.animals[idx];
+        contest = &animal->contestQuest;
+        if (contest->base.progress == 1) {
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
 void mQst_NextSnowman(xyz_t position) {
     QuestContest* contest;
@@ -753,6 +853,26 @@ void mQst_NextSnowman(xyz_t position) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BC830_jp.s")
+void mQst_BackSnowman(xyz_t position) {
+    QuestContest* contest;
+    Animal_c* animal;
+    s32 bx;
+    s32 bz;
+    s32 idx = mQst_GetOccuredContestIdx(2);
+
+    if (idx != -1) {
+        animal = &common_data.save.animals[idx];
+
+        contest = &animal->contestQuest;
+
+        if (contest->base.progress == 1) {
+            if (mFI_Wpos2BlockNum(&bx, &bz, position) == TRUE &&
+                animal->homeInfo.blockX == bx &&
+                animal->homeInfo.blockZ == bz) {
+                mPr_ClearPersonalID(&contest->playerId);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/mQst_PrintQuestInfo.s")
