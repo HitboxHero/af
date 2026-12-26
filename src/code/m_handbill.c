@@ -4,6 +4,27 @@
 #include "m_malloc.h"
 #include "m_handbill.h"
 #include "m_common_data.h"
+#include "m_lib.h"
+#include "libc/stddef.h"
+
+extern u8 B_80140748_jp[120];
+
+typedef struct HandbillzDMA {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ s32 number;
+    /* 0x08 */ u8* buffer;
+    /* 0x0C */ size_t capacity;
+    /* 0x10 */ RomOffset address;
+    /* 0x14 */ u32 size;
+} HandbillzDMA;
+
+typedef char HandbillzDMASizeCheck[(sizeof(HandbillzDMA) == 0x18) ? 1 : -1];
+typedef char HandbillzDMASizeOffsetCheck[(offsetof(HandbillzDMA, size) == 0x14) ? 1 : -1];
+void func_80093478_jp(u8*, s32, s32, s32);
+s32 func_800940A8_jp(HandbillzDMA*);
+
+#define mHandbillz_mail_load func_800942A0_jp
+
 /* Shared GameCube function names, native linker symbols retained. */
 #define mHandbill_CopyString func_80092E14_jp
 #define mHandbill_Put_String_FREE0 func_800930B0_jp
@@ -37,7 +58,7 @@ void func_80093B28_jp(u8*, s32, s32*, s32);
 void func_80093C98_jp(u8*, s32, s32);
 void func_80093DA8_jp(u8*, s32);
 s32 func_800941B0_jp(HandbillzInfo*);
-s32 func_800942A0_jp(HandbillzInfo*);
+s32 mHandbillz_mail_load(HandbillzInfo*);
 s32 func_80094400_jp(HandbillzInfo*);
 
 void Balloon_init(struct Game_Play* play UNUSED) {
@@ -211,13 +232,57 @@ void mHandbill_Load_HandbillFromRom2(u8* header, s32 headerSize, s32* headerBack
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_800941B0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_800942A0_jp.s")
+s32 mHandbillz_mail_load(HandbillzInfo* info) {
+    HandbillzDMA parts[3];
+    HandbillzDMA* part;
+    u8* dst = info->mailBuf;
+    s32 result = TRUE;
+    u32 total = 0;
+    s32 i;
+
+    parts[0].type = 1;
+    parts[0].number = info->mailANo;
+    parts[1].type = 2;
+    parts[1].number = info->mailBNo;
+    parts[2].type = 3;
+    parts[2].number = info->mailCNo;
+
+    for (i = 0, part = parts; i < 3 && result; i++, part++) {
+        bzero(B_80140748_jp, sizeof(B_80140748_jp));
+        part->buffer = B_80140748_jp;
+        part->capacity = sizeof(B_80140748_jp);
+
+        if (func_800940A8_jp(part)) {
+            total += part->size;
+
+            if (total <= info->mailBufSize) {
+                bcopy(B_80140748_jp, dst, part->size);
+                dst += part->size;
+            } else {
+                result = FALSE;
+            }
+        } else {
+            result = FALSE;
+        }
+    }
+
+    if (result) {
+        if (total < info->mailBufSize) {
+            mem_clear(dst, info->mailBufSize - total, 0xCD);
+        }
+
+        func_80093478_jp(
+            info->mailBuf, info->mailBufSize, total, 1);
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_80094400_jp.s")
 
 s32 mHandbillz_load(HandbillzInfo* info) {
     s32 headerResult = func_800941B0_jp(info);
-    s32 mailResult = func_800942A0_jp(info);
+    s32 mailResult = mHandbillz_mail_load(info);
     s32 footerResult = func_80094400_jp(info);
 
     return headerResult && mailResult && footerResult;

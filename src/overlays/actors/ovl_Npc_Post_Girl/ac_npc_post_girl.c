@@ -14,6 +14,8 @@
 #include "6DA460.h"
 #include "m_event.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+void func_8009E9E8_jp(MessageWindow*);
+
 /* Established GameCube roles, retaining original N64 linker symbols. */
 #define aPG_Set_continue_msg_num func_809C3580_jp
 #define aPG_ChangeMsgData func_809C35C0_jp
@@ -122,9 +124,72 @@ void aPG_office_space_check(Npc_Post_Girl* post, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C3868_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C3938_jp.s")
+s32 func_809C3938_jp(s32 status) {
+    s32 msg = 0x8E9;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C39AC_jp.s")
+    switch (status) {
+        case 0:
+            if (!func_8007A080_jp()) {
+                msg = 0x1BDB;
+            } else {
+                msg = 0x8E7;
+            }
+            break;
+
+        case 1:
+            msg = 0x1BD3;
+            break;
+
+        case 2:
+            msg = 0x8EB;
+            break;
+
+        case 3:
+        case 4:
+        case 5:
+            break;
+        case 6:
+            msg = 0x1BD9;
+            break;
+    }
+
+    return msg;
+}
+
+s32 func_809C39AC_jp(Npc_Post_Girl* post) {
+    s32 nextAction = 18;
+    s32 status;
+    s32 msg;
+
+    status = func_80079D00_jp();
+    msg = func_809C3938_jp(status);
+
+    aPG_Set_continue_msg_num(post, msg);
+    post->msgNo = msg;
+
+    switch (status) {
+        case 0:
+            if (!func_8007A080_jp()) {
+                nextAction = 25;
+            }
+            break;
+
+        case 2:
+            nextAction = 22;
+            break;
+
+        case 3:
+        case 4:
+            nextAction = 20;
+            break;
+
+        case 6:
+            nextAction = 22;
+            break;
+    }
+
+    return nextAction;
+}
 
 /* Route original Controller Pak status to both message and action state. */
 void func_809C3A54_jp(s32* nextAction, s32* action, Npc_Post_Girl* post) {
@@ -490,7 +555,13 @@ void func_809C4C8C_jp(Npc_Post_Girl* post UNUSED, Game_Play* game_play) {
     mMl_clear_mail(&submenu->mail);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C4CD4_jp.s")
+void func_809C4CD4_jp(Npc_Post_Girl* post, Game_Play* play) {
+    Submenu* submenu = &play->submenu;
+
+    mSM_open_submenu(submenu, SUBMENU_PROGRAM_19, 1, 0);
+    mMl_clear_mail(&submenu->mail);
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+}
 
 void func_809C4D2C_jp(Npc_Post_Girl* post UNUSED, Game_Play* game_play UNUSED) {
     mDemo_Set_OrderValue(4, 9, 0);
