@@ -3250,6 +3250,43 @@ typedef char PlayerReceiveRecord_item_offset[((u32)&((PlayerReceiveRequest*)0)->
 typedef char PlayerReceiveRecord_surface_offset[((u32)&((PlayerReceiveRequest*)0)->surfaceFlag == 0x10) ? 1 : -1];
 typedef char PlayerReceiveView_state_offset[((u32)&((PlayerReceiveView*)0)->receive == 0xD10) ? 1 : -1];
 
+typedef struct {
+    xyz_t pos;
+    u16 item;
+} PlayerItemPositionRequest;
+
+typedef struct {
+    xyz_t pos;
+    u16 item;
+    Actor* hitActor;
+} PlayerReflectScoopRequest;
+
+typedef struct {
+    xyz_t pos;
+    u16 item;
+    s32 value;
+} PlayerPutawayScoopRequest;
+
+typedef struct {
+    s16 angle;
+    s32 exchangeFlag;
+} PlayerPutawayRodRequest;
+
+typedef struct {
+    f32 morphSpeed;
+    s32 flags;
+} PlayerLocomotionRequest;
+
+typedef struct {
+    s16 angle;
+    xyz_t pos;
+} PlayerTrainRequest;
+
+typedef struct {
+    u8 unk_00[0x30];
+    s32 previousMainIndex;
+} PlayerItemTransitionRequest;
+
 /* Original overlapping requested-action fields at 0xD58. */
 typedef struct PlayerRequestView {
     Actor actor;
@@ -3276,10 +3313,46 @@ typedef struct PlayerRequestView {
         s32 sitdownFurnitureIndex;
         s32 putawayNetExchangeFlag;
         s32 demoWadeDirection;
+        PlayerItemPositionRequest digScoop;
+        PlayerItemPositionRequest putinScoop;
+        PlayerItemPositionRequest getScoop;
+        xyz_t fillScoop;
+        xyz_t castRodTarget;
+        PlayerReflectScoopRequest reflectScoop;
+        PlayerPutawayScoopRequest putawayScoop;
+        s16 noticeRodAngle;
+        PlayerPutawayRodRequest putawayRod;
+        PlayerItemPositionRequest pickupExchange;
+        PlayerLocomotionRequest locomotion;
+        s32 rollBedDirection;
+        PlayerTrainRequest train;
+        PlayerItemTransitionRequest itemTransition;
         s16 turnDashAngle;
     } request;
 } PlayerRequestView;
+typedef char PlayerRequestView_offset[(offsetof(PlayerRequestView, request) == 0xD58) ? 1 : -1];
+typedef char PlayerPositionItem_offset[(offsetof(PlayerItemPositionRequest, item) == 0xC) ? 1 : -1];
+typedef char PlayerReflectActor_offset[(offsetof(PlayerReflectScoopRequest, hitActor) == 0x10) ? 1 : -1];
+typedef char PlayerPutawayScoopValue_offset[(offsetof(PlayerPutawayScoopRequest, value) == 0x10) ? 1 : -1];
+typedef char PlayerPutawayRodFlag_offset[(offsetof(PlayerPutawayRodRequest, exchangeFlag) == 4) ? 1 : -1];
+typedef char PlayerTrainPos_offset[(offsetof(PlayerTrainRequest, pos) == 4) ? 1 : -1];
+typedef char PlayerItemTransitionIndex_offset[(offsetof(PlayerItemTransitionRequest, previousMainIndex) == 0x30) ? 1 : -1];
 
+
+#define Player_actor_request_main_dig_scoop_all func_808D01D0_jp
+#define Player_actor_request_main_putin_scoop_all func_808D2458_jp
+#define Player_actor_request_main_get_scoop_all func_808D2B7C_jp
+#define Player_actor_request_main_fill_scoop_all func_808D0AE4_jp
+#define Player_actor_request_main_cast_rod func_808CE3D0_jp
+#define Player_actor_request_main_reflect_scoop_all func_808D12F0_jp
+#define Player_actor_request_main_putaway_scoop_all func_808D283C_jp
+#define Player_actor_request_main_putaway_rod func_808CFE6C_jp
+#define Player_actor_request_main_pickup_exchange func_808C9134_jp
+#define Player_actor_request_main_roll_bed func_808C7250_jp
+#define Player_actor_request_main_demo_geton_train func_808D63C0_jp
+#define Player_actor_request_main_demo_getoff_train func_808D6820_jp
+#define Player_actor_request_main_takeout_item func_808D4E84_jp
+#define Player_actor_request_main_putin_item func_808D53D0_jp
 /* Original player startup and return-state routines; N64 state indices and timing retained. */
 #define Player_actor_request_main_demo_wait_all func_808D5848_jp
 #define Player_actor_request_main_notice_net func_808CD46C_jp
@@ -4003,7 +4076,17 @@ void Player_actor_main_Walk(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromWalk(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C1E5C_jp.s")
+s32 Player_actor_request_main_run_all(Game* game, f32 morphSpeed, s32 flags, s32 priority) {
+    if (func_808B8874_jp(game, 9, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerLocomotionRequest* request = &player->request.locomotion;
+        func_808B3334_jp((Game_Play*)game, 9, priority);
+        request->morphSpeed = morphSpeed;
+        request->flags = flags;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C1EDC_jp.s")
 
@@ -4059,7 +4142,17 @@ void Player_actor_main_Run(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromRun(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2300_jp.s")
+s32 Player_actor_request_main_dash_all(Game* game, f32 morphSpeed, s32 flags, s32 priority) {
+    if (func_808B8874_jp(game, 10, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerLocomotionRequest* request = &player->request.locomotion;
+        func_808B3334_jp((Game_Play*)game, 10, priority);
+        request->morphSpeed = morphSpeed;
+        request->flags = flags;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2380_jp.s")
 
@@ -4296,7 +4389,17 @@ void Player_actor_main_Turn_dash(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromTurn_dash(actor, game, stopped, direction);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3888_jp.s")
+s32 Player_actor_request_main_fall_all(Game* game, f32 morphSpeed, s32 flags, s32 priority) {
+    if (func_808B8874_jp(game, 14, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerLocomotionRequest* request = &player->request.locomotion;
+        func_808B3334_jp((Game_Play*)game, 14, priority);
+        request->morphSpeed = morphSpeed;
+        request->flags = flags;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3908_jp.s")
 
@@ -5218,7 +5321,15 @@ s32 Player_actor_Check_able_request_main_roll_bed(Game* game) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C7250_jp.s")
+s32 Player_actor_request_main_roll_bed(Game* game, s32 direction, s32 priority) {
+    if (func_808B8874_jp(game, 28, priority) && Player_actor_Check_able_request_main_roll_bed(game)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        player->request.rollBedDirection = direction;
+        func_808B3334_jp((Game_Play*)game, 28, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_settle_main_Roll_bed(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -5719,7 +5830,22 @@ void Player_actor_main_Pickup_furniture(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPickup_furniture(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C9134_jp.s")
+s32 Player_actor_request_main_pickup_exchange(Game* game, const xyz_t* pos,
+                     u16 item, s32 priority) {
+    if (func_808B8874_jp(game, 33, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+        PlayerItemPositionRequest* request =
+            &player->request.pickupExchange;
+
+        func_808B3334_jp((Game_Play*)game, 33, priority);
+        request->pos = *pos;
+        request->item = item;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C91C8_jp.s")
 
@@ -7075,7 +7201,19 @@ void Player_actor_main_Ready_rod(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromReady_rod(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CE3D0_jp.s")
+s32 Player_actor_request_main_cast_rod(Game* game, const xyz_t* pos,
+                     s32 priority) {
+    if (func_808B8874_jp(game, 49, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+
+        player->request.castRodTarget = *pos;
+        func_808B3334_jp((Game_Play*)game, 49, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CE44C_jp.s")
 
@@ -7397,7 +7535,20 @@ void Player_actor_main_Fly_rod(Actor* actor, Game* game) {
     Player_actor_main_Fly_rod_other_func2(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CF5F0_jp.s")
+s32 Player_actor_request_main_notice_rod(Game* game, s16 angle,
+                     s32 priority) {
+    if (func_808B8874_jp(game, 55, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+        s16* request = &player->request.noticeRodAngle;
+
+        func_808B3334_jp((Game_Play*)game, 55, priority);
+        *request = angle;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CF664_jp.s")
 
@@ -7457,7 +7608,22 @@ void Player_actor_main_Notice_rod(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromNotice_rod(actor, game, control);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CFE6C_jp.s")
+s32 Player_actor_request_main_putaway_rod(Game* game, s16 angle,
+                     s32 exchangeFlag, s32 priority) {
+    if (func_808B8874_jp(game, 56, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+        PlayerPutawayRodRequest* request =
+            &player->request.putawayRod;
+
+        func_808B3334_jp((Game_Play*)game, 56, priority);
+        request->angle = angle;
+        request->exchangeFlag = exchangeFlag;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CFEEC_jp.s")
 
@@ -7506,7 +7672,20 @@ void Player_actor_main_Putaway_rod(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPutaway_rod(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D01D0_jp.s")
+s32 Player_actor_request_main_dig_scoop_all(Game* game, const xyz_t* pos,
+                     u16 item, s32 priority) {
+    if (func_808B8874_jp(game, 57, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+
+        player->request.digScoop.pos = *pos;
+        player->request.digScoop.item = item;
+        func_808B3334_jp((Game_Play*)game, 57, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D0258_jp.s")
 
@@ -7573,7 +7752,19 @@ void Player_actor_main_Dig_scoop(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromDig_scoop(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D0AE4_jp.s")
+s32 Player_actor_request_main_fill_scoop_all(Game* game, const xyz_t* pos,
+                     s32 priority) {
+    if (func_808B8874_jp(game, 58, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+
+        player->request.fillScoop = *pos;
+        func_808B3334_jp((Game_Play*)game, 58, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D0B60_jp.s")
 
@@ -7635,7 +7826,21 @@ void Player_actor_main_Fill_scoop(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromFill_scoop(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D12F0_jp.s")
+s32 Player_actor_request_main_reflect_scoop_all(Game* game, const xyz_t* pos,
+                     u16 item, Actor* hitActor, s32 priority) {
+    if (func_808B8874_jp(game, 59, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+
+        player->request.reflectScoop.pos = *pos;
+        player->request.reflectScoop.item = item;
+        player->request.reflectScoop.hitActor = hitActor;
+        func_808B3334_jp((Game_Play*)game, 59, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D1380_jp.s")
 
@@ -7963,7 +8168,20 @@ void Player_actor_main_Air_scoop(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromAir_scoop(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D2458_jp.s")
+s32 Player_actor_request_main_putin_scoop_all(Game* game, const xyz_t* pos,
+                     u16 item, s32 priority) {
+    if (func_808B8874_jp(game, 63, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+
+        player->request.putinScoop.pos = *pos;
+        player->request.putinScoop.item = item;
+        func_808B3334_jp((Game_Play*)game, 63, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_request_main_putin_scoop_from_submenu(Actor* actor, Game* game) {
     PlayerSubmenuRequest* request = func_800B1F74_jp();
@@ -8031,7 +8249,21 @@ void Player_actor_main_Putin_scoop(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPutin_scoop(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D283C_jp.s")
+s32 Player_actor_request_main_putaway_scoop_all(Game* game, const xyz_t* pos,
+                     u16 item, s32 value, s32 priority) {
+    if (func_808B8874_jp(game, 62, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+
+        player->request.putawayScoop.pos = *pos;
+        player->request.putawayScoop.item = item;
+        player->request.putawayScoop.value = value;
+        func_808B3334_jp((Game_Play*)game, 62, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D28CC_jp.s")
 
@@ -8094,7 +8326,20 @@ void Player_actor_main_Putaway_scoop(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPutaway_scoop(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D2B7C_jp.s")
+s32 Player_actor_request_main_get_scoop_all(Game* game, const xyz_t* pos,
+                     u16 item, s32 priority) {
+    if (func_808B8874_jp(game, 61, priority)) {
+        PlayerRequestView* player =
+            (PlayerRequestView*)get_player_actor_withoutCheck(
+                (Game_Play*)game);
+
+        player->request.getScoop.pos = *pos;
+        player->request.getScoop.item = item;
+        func_808B3334_jp((Game_Play*)game, 61, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D2C04_jp.s")
 
@@ -8572,7 +8817,16 @@ void Player_actor_main_Give_wait(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromGive_wait(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4E84_jp.s")
+s32 Player_actor_request_main_takeout_item(Game* game, s32 priority) {
+    if (func_808B8874_jp(game, 71, priority)) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerRequestView* requestPlayer = (PlayerRequestView*)player;
+        requestPlayer->request.itemTransition.previousMainIndex = player->requestedMainIndex;
+        func_808B3334_jp((Game_Play*)game, 71, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4EE8_jp.s")
 
@@ -8622,7 +8876,16 @@ void Player_actor_main_Takeout_item(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromTakeout_item(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D53D0_jp.s")
+s32 Player_actor_request_main_putin_item(Game* game, s32 priority) {
+    if (func_808B8874_jp(game, 72, priority)) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerRequestView* requestPlayer = (PlayerRequestView*)player;
+        requestPlayer->request.itemTransition.previousMainIndex = player->requestedMainIndex;
+        func_808B3334_jp((Game_Play*)game, 72, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D5434_jp.s")
 
@@ -9215,7 +9478,16 @@ void Player_actor_main_Demo_walk(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromDemo_walk(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D63C0_jp.s")
+s32 Player_actor_request_main_demo_geton_train(Game* game, const xyz_t* pos, s16 angle, s32 priority) {
+    if (func_808B8874_jp(game, 75, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        player->request.train.pos = *pos;
+        player->request.train.angle = angle;
+        func_808B3334_jp((Game_Play*)game, 75, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D6448_jp.s")
 
@@ -9289,7 +9561,16 @@ void Player_actor_main_Demo_geton_train_wait(Actor* actor, Game* game) {
     func_808B36F4_jp(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D6820_jp.s")
+s32 Player_actor_request_main_demo_getoff_train(Game* game, const xyz_t* pos, s16 angle, s32 priority) {
+    if (func_808B8874_jp(game, 77, priority)) {
+        PlayerRequestView* player = (PlayerRequestView*)get_player_actor_withoutCheck((Game_Play*)game);
+        player->request.train.pos = *pos;
+        player->request.train.angle = angle;
+        func_808B3334_jp((Game_Play*)game, 77, priority);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D68A8_jp.s")
 
