@@ -5,6 +5,12 @@
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+#include "m_land.h"
+
+// Established GameCube names retain native linker symbols.
+#define aSHM_set_start_think func_80A6D8F4_jp
+#define aSHM_wait_player2 func_80A6DCD0_jp
+
 void aSHM_actor_ct(Actor* thisx, Game_Play* game_play);
 void aSHM_actor_dt(Actor* thisx, Game_Play* game_play);
 void aSHM_actor_init(Actor* thisx, Game_Play* game_play);
@@ -571,7 +577,29 @@ s32 aSHM_talk_end_chk(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6D8F4_jp.s")
+void aSHM_set_start_think(Npc_Shop_Mastersp* self, Game_Play* play) {
+    s32 state;
+    Actor* actor = &self->actor;
+
+    if (!mLd_PlayerManKindCheck() &&
+        func_8007D318_jp(0x2000000E + common_data.playerNumber)
+            == TRUE) {
+        state = 0x16;
+    } else {
+        actor->unk_144 = 55.0f;
+
+        if (check_null_lottery()) {
+            state = 1;
+        } else if (ABS(actor->yawTowardsPlayer) < 4000) {
+            actor->unk_144 = 100.0f;
+            state = 0;
+        } else {
+            state = 2;
+        }
+    }
+
+    aSHM_setup_think_proc(self, play, state);
+}
 
 void aSHM_normal_wait_common(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
     if (player_go_away(game_play))
@@ -653,7 +681,19 @@ void aSHM_wait_player(Npc_Shop_Mastersp* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6DCD0_jp.s")
+void aSHM_wait_player2(Npc_Shop_Mastersp* self, Game_Play* play) {
+    xyz_t pos;
+    s32 rotating = mPlib_get_player_actor_main_index(play) == 0x54;
+
+    if (rotating == FALSE) {
+        pos.x = self->points[0][0];
+        pos.y = self->actor.world.pos.y;
+        pos.z = self->points[0][1] + 78;
+        func_800B2908_jp(play, &pos, -0x8000);
+    } else {
+        aSHM_setup_think_proc(self, play, 0x13);
+    }
+}
 
 void aSHM_wait_player3(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
     if (func_800B5598_jp()) {

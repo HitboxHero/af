@@ -26,6 +26,13 @@
 #include "6B3DC0.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+#include "overlays/actors/player_actor/m_player.h"
+extern void func_809B7E9C_jp(Npc_Mamedanuki*);
+
+// Established GameCube names retain native linker symbols.
+#define aNSC_message_ctrl_talk_request_normal_day func_809B7F8C_jp
+#define aNSC_message_ctrl_talk_request_fukubiki_day func_809B80C4_jp
+
 void aNMD_actor_ct(Actor* thisx, Game_Play* game_play);
 void aNMD_actor_dt(Actor* thisx, Game_Play* game_play);
 void aNMD_actor_init(Actor* thisx, Game_Play* game_play);
@@ -618,9 +625,74 @@ void func_809B7F6C_jp(Npc_Mamedanuki* self, Game_Play* play) {
     aNSC_setupAction(self, play, 2);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B7F8C_jp.s")
+void aNSC_message_ctrl_talk_request_normal_day(Npc_Mamedanuki* self, Player* player) {
+    self->offeredItem = 0;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B80C4_jp.s")
+    if (player->pressedAButton == TRUE) {
+        u16 item;
+        s32 ux;
+        s32 uz;
+
+        mFI_Wpos2UtNum(&ux, &uz, player->forwardUtPos);
+        item = SHOP_DESIGN_CLIP->unitNum2ItemNo(ux, uz);
+
+        if (item != 0 && item != 0xFFFF) {
+            // Native default callback ignores the generic no-op return value.
+            DemoRequestFunc request = (DemoRequestFunc)none_proc1;
+
+            self->offeredItem = item;
+            self->offerTileX = ux;
+            self->offerTileZ = uz;
+
+            switch ((item & 0xF000) >> 12) {
+                case 1:
+                    request =
+                        (DemoRequestFunc)aNSC_set_talk_info_sell_item;
+                    break;
+
+                case 2:
+                    switch ((item & 0xF00) >> 8) {
+                        case 6:
+                        case 7:
+                            request = (DemoRequestFunc)
+                                aNSC_set_talk_info_show_item;
+                            break;
+
+                        case 4:
+                            request = (DemoRequestFunc)
+                                aNSC_set_talk_info_show_cloth;
+                            break;
+
+                        default:
+                            request = (DemoRequestFunc)
+                                aNSC_set_talk_info_sell_item;
+                            break;
+                    }
+                    break;
+            }
+
+            mDemo_Request(8, &self->actor, request);
+            self->countdown = -1;
+        }
+    }
+}
+
+void aNSC_message_ctrl_talk_request_fukubiki_day(Npc_Mamedanuki* self, Player* player) {
+    if (player->pressedAButton == TRUE) {
+        u16 item;
+        s32 ux;
+        s32 uz;
+
+        mFI_Wpos2UtNum(&ux, &uz, player->forwardUtPos);
+        item = SHOP_DESIGN_CLIP->unitNum2ItemNo(ux, uz);
+
+        if (item != 0 && item != 0xFFFF) {
+            mDemo_Request(8, &self->actor,
+                          (DemoRequestFunc)func_809B7E9C_jp);
+            self->countdown = -1;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B8168_jp.s")
 

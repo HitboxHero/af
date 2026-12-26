@@ -13,6 +13,32 @@
 #include "overlays/actors/ovl_Intro_Demo/ac_intro_demo.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+#include "6B3DC0.h"
+#include "m_field_info.h"
+#include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
+
+extern void func_809C8130_jp(Actor*);
+extern void func_809C83F4_jp(void);
+extern void func_809C9D00_jp(Npc_Rcn_Guide2*, Game_Play*, s32);
+extern void func_8009D820_jp(MessageWindow*, s32, char*, s32, s32);
+extern void func_8009E9A4_jp(MessageWindow*);
+extern s32 func_8008A81C_jp(u16, s32, s32, s32);
+extern s32 D_809C9FC0_jp[];
+extern s32 D_809C9FEC_jp[];
+extern s32 D_809CA018_jp[];
+
+// Established GameCube names retain native linker symbols.
+#define aNRG2_demo2_start_wait_talk_proc func_809C8E0C_jp
+#define aNRG2_decide_new_target_talk_proc func_809C9090_jp
+#define aNRG2_setup_j1_cont func_809C96FC_jp
+#define aNRG2_think_init_proc func_809C9B10_jp
+#define aNRG2_set_str_j3 func_809C8248_jp
+#define aNRG2_check_job_start func_809C8564_jp
+#define aNRG2_say_hello_talk_proc func_809C899C_jp
+#define aNRG2_set_str_j4 func_809C834C_jp
+#define aNRG2_check_upstair func_809C93D8_jp
+
 void aNRG2_actor_ct(Actor* thisx, Game_Play* game_play);
 void aNRG2_actor_dt(Actor* thisx, Game_Play* game_play);
 void aNRG2_actor_init(Actor* thisx, Game_Play* game_play);
@@ -109,7 +135,16 @@ void aNRG2_actor_init(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8130_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8190_jp.s")
+void aNRG2_exit_check(Actor* thisx, Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+
+    if (player != NULL) {
+        u16 item = player->itemInFront;
+        if (item == 0x4081 && play->unk_1EE3 == 0) {
+            mDemo_Request(2, thisx, func_809C8130_jp);
+        }
+    }
+}
 
 void aNRG2_actor_move(Actor* thisx, Game_Play* play) {
     Npc_Rcn_Guide2* guide = (Npc_Rcn_Guide2*)thisx;
@@ -120,9 +155,38 @@ void aNRG2_actor_move(Actor* thisx, Game_Play* play) {
     aNRG2_exit_check(thisx, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8248_jp.s")
+void aNRG2_set_str_j3(void) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    QuestErrand* errand = mQst_GetFirstJobData();
+    AnmPersonalID_c* recipient = &errand->recipient;
+    char str[6];
+    s32 index = mNpc_SearchAnimalinfo(
+        common_data.save.animals, recipient->npcId, 15);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C834C_jp.s")
+    if (index != -1) {
+        Anmhome_c* home = &common_data.save.animals[index].homeInfo;
+
+        mFont_UnintToString(str, home->blockZ, 6, TRUE, FALSE);
+        mMsg_Set_free_str(window, 3, str, 6);
+
+        mFont_UnintToString(str, home->blockX, 6, TRUE, FALSE);
+        mMsg_Set_free_str(window, 4, str, 6);
+    }
+
+    mNpc_GetNpcWorldNameAnm(str, recipient);
+    func_8009D820_jp(window, 5, str, 6, 1);
+}
+
+void aNRG2_set_str_j4(void) {
+    char str;
+    s32 bx;
+    s32 bz;
+
+    func_809C8248_jp();
+    mFI_BlockKind2BkNum(&bx, &bz, 0x10);
+    mFont_UnintToString(&str, bx, 1, TRUE, FALSE);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 6, &str, 1);
+}
 
 void aNRG2_set_str_proc(void) {
     QuestErrand* errand = mQst_GetFirstJobData();
@@ -132,7 +196,34 @@ void aNRG2_set_str_proc(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C83F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8564_jp.s")
+s32 aNRG2_check_job_start(void) {
+    QuestErrand* errand = mQst_GetFirstJobData();
+    u32 freeSlots;
+    s32 result = FALSE;
+    freeSlots = mPr_GetPossessionItemSum(common_data.privateInfo, 0);
+
+    switch (errand->base.questKind) {
+        case 4:
+            if (freeSlots >= 10) {
+                result = TRUE;
+            }
+            break;
+
+        case 9:
+        case 12:
+        case 13:
+            result = TRUE;
+            break;
+
+        default:
+            if (freeSlots > 0) {
+                result = TRUE;
+            }
+            break;
+    }
+
+    return result;
+}
 
 void aNRG2_stepup_j1(void) {
     extern void func_800BBE78_jp(QuestErrand*, u16);
@@ -228,7 +319,39 @@ void aNRG2_setup_job(s32 job) {
     errand->base.progress = 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C899C_jp.s")
+void aNRG2_say_hello_talk_proc(Npc_Rcn_Guide2* guide) {
+    MessageWindow* window;
+    QuestErrand* errand;
+    s32 message;
+    s32 talk;
+    s32 job;
+
+    window = mMsg_Get_base_window_p();
+    errand = mQst_GetFirstJobData();
+
+    if (errand->base.progress == 1) {
+        job = errand->base.questKind - 3;
+
+        if (func_809C8564_jp() == TRUE) {
+            aNRG2_stepup_job(guide, job);
+            func_809C83F4_jp();
+            message = D_809C9FC0_jp[job];
+            talk = 0;
+            guide->jobState = 4;
+        } else {
+            message = D_809C9FEC_jp[job];
+            talk = 1;
+            guide->jobState = 5;
+        }
+
+        func_8009DBA4_jp(window, message);
+        func_809C9224_jp(guide, D_809CA018_jp[talk]);
+    } else {
+        guide->jobState = 4;
+        func_8009E9A4_jp(window);
+        func_809C9224_jp(guide, 4);
+    }
+}
 
 void func_809C8AA8_jp(Npc_Rcn_Guide2* guide) {
     extern void func_809C9224_jp(Npc_Rcn_Guide2*, s32);
@@ -322,7 +445,27 @@ void func_809C8D78_jp(Npc_Rcn_Guide2* guide) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8E0C_jp.s")
+void aNRG2_demo2_start_wait_talk_proc(Npc_Rcn_Guide2* guide) {
+    u16 order = mDemo_Get_OrderValue(4, 9);
+
+    if (order != 0) {
+        QuestErrand* errand = mQst_GetFirstJobData();
+        s32 index = mPr_GetPossessionItemIdxWithCond(
+            common_data.privateInfo, errand->item, 2);
+
+        if (index == -1) {
+            index = 0;
+        }
+
+        mPr_SetPossessionItem(common_data.privateInfo, index, 0, 0);
+        mDemo_Set_OrderValue(4, 9, 0);
+        func_8009E9E8_jp(mMsg_Get_base_window_p());
+        func_800B25F4_jp(
+            (Game_Play*)gamePT, errand->item, 7, 0, 0);
+        aNRG2_setup_job(errand->base.questKind - 3);
+        func_809C9224_jp(guide, 11);
+    }
+}
 
 void func_809C8EE0_jp(Npc_Rcn_Guide2* guide) {
     extern void func_809C9224_jp(Npc_Rcn_Guide2*, s32);
@@ -356,7 +499,18 @@ void func_809C8F78_jp(Npc_Rcn_Guide2* guide) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8FEC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9090_jp.s")
+void aNRG2_decide_new_target_talk_proc(Npc_Rcn_Guide2* guide) {
+    u16 order = mDemo_Get_OrderValue(4, 9);
+    QuestErrand* errand;
+
+    if (order != 0) {
+        errand = mQst_GetFirstJobData();
+        mDemo_Set_OrderValue(4, 9, 0);
+        aNRG2_setup_job(errand->base.questKind - 3);
+        aNRG2_stepup_job(guide, errand->base.questKind - 3);
+        func_809C9224_jp(guide, 14);
+    }
+}
 
 void aNRG2_demo3_start_wait_talk_proc(Npc_Rcn_Guide2* guide) {
     u16 order = mDemo_Get_OrderValue(4, 9);
@@ -421,7 +575,20 @@ s32 func_809C9374_jp(void) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C93D8_jp.s")
+s32 aNRG2_check_upstair(void) {
+    Player* player = get_player_actor_withoutCheck((Game_Play*)gamePT);
+    s32 result = FALSE;
+    u16 angle = player->actor.shape.rot.y;
+
+    if (angle > 0x6000 && angle < 0xA000) {
+        u16 item = player->itemInFront;
+        if (item == 0xF10A) {
+            result = TRUE;
+        }
+    }
+
+    return result;
+}
 
 /* GameCube aNRG2_set_force_talk_info. */
 typedef struct Guide2TalkInfo {
@@ -501,7 +668,21 @@ s32 func_809C9654_jp(Npc_Rcn_Guide2* guide, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9684_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C96FC_jp.s")
+s32 aNRG2_setup_j1_cont(Npc_Rcn_Guide2* guide) {
+    s32 talk = 18;
+
+    if (mPr_GetPossessionItemIdxWithCond(
+            common_data.privateInfo, 0x2410, 0) == -1) {
+        if (mPr_GetPossessionItemIdx(
+                common_data.privateInfo, 0) == -1) {
+            talk = 20;
+        } else {
+            talk = 19;
+        }
+    }
+
+    return talk;
+}
 
 s32 func_809C9768_jp(Npc_Rcn_Guide2* guide) {
     s32 result = 0x15;
@@ -624,7 +805,43 @@ void func_809C9ADC_jp(Npc_Rcn_Guide2* guide) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9B10_jp.s")
+void aNRG2_think_init_proc(Npc_Rcn_Guide2* guide, Game_Play* play) {
+    QuestErrand* errand = mQst_GetFirstJobData();
+    s32 state;
+
+    guide->hideRequest = FALSE;
+    guide->actor.colStatus.mass = 255;
+    guide->actor.shape.rot.y = guide->actor.yawTowardsPlayer;
+    guide->actor.world.rot.y = guide->actor.yawTowardsPlayer;
+
+    if (common_data.quest.work == 0) {
+        common_data.quest.work = 1;
+        guide->dailySpeakFlag = TRUE;
+
+        if (errand->base.questKind == 14) {
+            if (common_data.privateInfo->cloth.item == 0x2410) {
+                aNRG2_setup_job(1);
+                state = 2;
+            } else {
+                aNRG2_setup_job(0);
+                state = 0;
+            }
+        } else {
+            state = 1;
+        }
+    } else if (errand->base.progress == 1) {
+        state = 5;
+    } else {
+        state = 4;
+    }
+
+    if (common_data.save.sceneNo == 0x19) {
+        func_8008A81C_jp(0xF10A, 7, 1, FALSE);
+        func_8008A81C_jp(0xF10A, 8, 1, FALSE);
+    }
+
+    func_809C9D00_jp(guide, play, state);
+}
 
 void aNRG2_send_away_init(Npc_Rcn_Guide2* guide, Game_Play* play) {
     goto_other_scene(play, &common_data.structureExitDoorData, TRUE);
