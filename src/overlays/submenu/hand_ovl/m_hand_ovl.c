@@ -39,7 +39,30 @@ void func_8087B698_jp(Submenu*);
 void func_8087BEFC_jp(Submenu*, struct Game_Play*);
 void func_8087C2F8_jp(Submenu*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087A330_jp.s")
+/* Native 32-by-32 capture target initialization. */
+void func_8087A330_jp(GraphicsContext* gfx, PreRender* render) {
+    gDPPipeSync(gfx->polyOpa.p++);
+    gSPLoadGeometryMode(gfx->polyOpa.p++, 0);
+
+    gDPSetOtherMode(
+        gfx->polyOpa.p++,
+        G_AD_DISABLE | G_CD_DISABLE | G_CK_NONE |
+            G_TC_FILT | G_TF_BILERP | G_TT_NONE |
+            G_TL_TILE | G_TD_CLAMP | G_TP_NONE |
+            G_CYC_FILL | G_PM_NPRIMITIVE,
+        G_AC_NONE | G_ZS_PRIM | G_RM_NOOP | G_RM_NOOP2);
+
+    gDPSetScissor(gfx->polyOpa.p++,
+                  G_SC_NON_INTERLACE, 0, 0, 32, 32);
+    gSPClipRatio(gfx->polyOpa.p++, FRUSTRATIO_1);
+
+    gDPSetColorImage(gfx->polyOpa.p++,
+                     G_IM_FMT_RGBA, G_IM_SIZ_16b,
+                     32, render->fbuf_save);
+
+    gDPSetFillColor(gfx->polyOpa.p++, 0);
+    gDPFillRectangle(gfx->polyOpa.p++, 0, 0, 31, 31);
+}
 
 /* GameCube mHD_set_anime; native action table and morph duration. */
 void func_8087A474_jp(Submenu* submenu, SkeletonInfoR* keyframe) {

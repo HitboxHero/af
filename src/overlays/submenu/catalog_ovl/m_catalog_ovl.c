@@ -8,8 +8,13 @@
 #include "m_std_dma.h"
 #include "PreRender.h"
 #include "sys_matrix.h"
+#include "sys_math.h"
 #include "m_lib.h"
 
+#define mCL_carpet_init func_808A694C_jp
+#define mCL_wall_init func_808A6854_jp
+#define mCL_catalog_ovl_move func_808A7118_jp
+#define mCL_SetKankyoMapping func_808A75AC_jp
 #define mCL_paper_draw func_808A7B68_jp
 #define mCL_DrawRegistModel func_808A7710_jp
 #define mCL_DrawSkelShape func_808A77B4_jp
@@ -19,6 +24,13 @@
 
 
 typedef struct_8085E9B0_unk_10088 Menu;
+
+extern u32 func_800C0194_jp(u16);
+extern s32 func_800C0490_jp(u16, s32, s32, Game*);
+extern u8 D_182A000[], D_17A1000[];
+extern xyz_t D_808AF920_jp, D_808AF92C_jp;
+extern void (*D_808AF90C_jp[])(Submenu*, Menu*);
+
 extern Gfx* D_808AE880_jp[];
 extern Gfx* D_808AE980_jp[];
 extern Gfx D_C0011F8[];
@@ -45,7 +57,7 @@ typedef char CatalogItem_profile_offset[(offsetof(CatalogItem, profile) == 0x748
 typedef char CatalogItem_posY_offset[(offsetof(CatalogItem, posY) == 0x75C) ? 1 : -1];
 typedef char CatalogOverlay_pointer_offset[(offsetof(struct_8085E9B0, catalog) == 0x10720) ? 1 : -1];
 
-void func_808A7118_jp(Submenu*);
+void mCL_catalog_ovl_move(Submenu*);
 void func_808A9298_jp(Submenu*, struct Game_Play*);
 void func_808A917C_jp(Submenu*, struct_8085E9B0_unk_10088*, struct Game_Play*);
 
@@ -92,9 +104,54 @@ void func_808A61C8_jp(CatalogItem* item, u16 itemNo) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A6730_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A6854_jp.s")
+/* The native wall and carpet indices narrow before their DMA offset is computed. */
+void mCL_wall_init(CatalogItem* item, u16 itemNo) {
+    s32 index = (u16)(itemNo - 0x2700);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A694C_jp.s")
+    item->drawType = 2;
+    item->profile = NULL;
+    item->itemIndex = index;
+    item->posY = -90.0f;
+    item->scale = 0.5f;
+    item->segmentOffset = index * 0x1020;
+
+    DmaMgr_RequestSyncDebug(
+        item->objectBank,
+        (uintptr_t)D_182A000 + item->segmentOffset,
+        0x1020, "../m_catalog_ovl.c", 0x2B8);
+
+    if (func_800C0490_jp(itemNo, 4, 0, NULL) ||
+        func_800C0490_jp(itemNo, 4, 1, NULL) ||
+        func_800C0490_jp(itemNo, 4, 2, NULL)) {
+        item->price = func_800C0194_jp(itemNo);
+    } else {
+        item->price = 0;
+    }
+}
+
+void mCL_carpet_init(CatalogItem* item, u16 itemNo) {
+    s32 index = (u16)(itemNo - 0x2600);
+
+    item->drawType = 3;
+    item->profile = NULL;
+    item->itemIndex = index;
+    item->posY = -90.0f;
+    item->scale = 0.5f;
+    item->segmentOffset = index * 0x2020;
+
+    DmaMgr_RequestSyncDebug(
+        item->objectBank,
+        (uintptr_t)D_17A1000 + item->segmentOffset,
+        0x2020, "../m_catalog_ovl.c", 0x2DF);
+
+    if (func_800C0490_jp(itemNo, 3, 0, NULL) ||
+        func_800C0490_jp(itemNo, 3, 1, NULL) ||
+        func_800C0490_jp(itemNo, 3, 2, NULL)) {
+        item->price = func_800C0194_jp(itemNo);
+    } else {
+        item->price = 0;
+    }
+}
 
 /* GameCube mCL_music_init; original N64 timer is 30. */
 void func_808A6A44_jp(CatalogItem* item, u16 itemNo) {
@@ -123,11 +180,45 @@ void func_808A70E8_jp(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {
     submenu->unk_2C->moveEnd(submenu, menuInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7118_jp.s")
+/* Native selection alpha uses a symmetric 30-tick period. */
+void mCL_catalog_ovl_move(Submenu* submenu) {
+    Menu* menu = &submenu->unk_2C->unk_10088[20];
+    CatalogOverlay* catalog = submenu->unk_2C->catalog;
+
+    menu->unk_0C(submenu);
+    D_808AF90C_jp[menu->procStatus](submenu, menu);
+
+    catalog->counter = (catalog->counter + 1) % 30;
+
+    if (catalog->counter < 15) {
+        catalog->alpha =
+            (s32)(((f32)catalog->counter * 255.0f) / 15.0f);
+    } else {
+        catalog->alpha =
+            (s32)(((f32)(30 - catalog->counter) * 255.0f) / 15.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7250_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A75AC_jp.s")
+void mCL_SetKankyoMapping(FurnitureActorProfile* profile,
+                     Game_Play* play) {
+    xyz_t eye;
+
+    eye.x = 0.0f;
+    eye.y = sin_s(0x900) * 330.0f + 25.0f;
+    eye.z = cos_s(0x900) * 330.0f;
+
+    if ((u8)profile->unk3B == 1) {
+        HiliteReflect_init(
+            &D_808AF92C_jp, &eye, &D_808AF920_jp,
+            play->state.gfxCtx);
+    } else if ((u8)profile->unk3B == 2) {
+        HiliteReflect_xlu_init(
+            &D_808AF92C_jp, &eye, &D_808AF920_jp,
+            play->state.gfxCtx);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7670_jp.s")
 
@@ -246,7 +337,7 @@ void func_808A9298_jp(Submenu* submenu, struct Game_Play* play) {
 
 void mCL_catalog_ovl_set_proc(Submenu* submenu) {
     struct_8085E9B0_unk_10670* control = &submenu->unk_2C->unk_10670;
-    control->unk_00 = func_808A7118_jp;
+    control->unk_00 = mCL_catalog_ovl_move;
     control->unk_04 = func_808A9298_jp;
 }
 

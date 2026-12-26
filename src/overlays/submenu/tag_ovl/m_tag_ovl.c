@@ -9,6 +9,7 @@
 #include "overlays/submenu/catalog_ovl/m_catalog_ovl.h"
 #include "m_room_type.h"
 #include "m_home.h"
+#include "m_player_lib.h"
 #include "overlays/submenu/inventory_ovl/m_inventory_ovl.h"
 
 s32 func_80072340_jp(xyz_t);
@@ -21,6 +22,8 @@ s32 func_80871A60_jp(Submenu*, u16);
 s32 func_8086FA88_jp(char**, s32);
 
 
+#define mTG_field_put_proc func_80872A34_jp
+#define mTG_move_cursol_between_table_inventory_left func_808748B0_jp
 #define mTG_present_open_proc func_80871ECC_jp
 #define mTG_get_unit_front_player func_80871C18_jp
 #define mTG_make_money_sack func_80871A60_jp
@@ -51,7 +54,11 @@ typedef struct TagSelectData {
 } TagSelectData;
 
 extern TagTableData D_80878A00_jp[];
+s32 func_808747D0_jp(Submenu*, s32);
 typedef struct_8085E9B0_unk_10088 Menu;
+
+void func_800B2170_jp(void);
+s32 func_80870C6C_jp(Actor*, xyz_t*, s32);
 
 #include "6B3DC0.h"
 #include "color.h"
@@ -513,7 +520,33 @@ void func_808727E0_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087287C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872A34_jp.s")
+void mTG_field_put_proc(Submenu* submenu, Menu* menu) {
+    Game_Play* play = (Game_Play*)gamePT;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 index = func_8086F910_jp(
+        &submenu->unk_2C->tag->tags[0]);
+    u16 item = common_data.privateInfo->inventory.pockets[index];
+    xyz_t pos;
+
+    if (func_80870C6C_jp(player, &pos, 0) &&
+        func_808715C8_jp(play, item, &pos)) {
+        if (menu->unk_38 == 13) {
+            mPr_SetPossessionItem(
+                common_data.privateInfo, index,
+                (u16)menu->unk_3C, 0);
+            func_800B2170_jp();
+        } else {
+            mPr_SetPossessionItem(
+                common_data.privateInfo, index, 0, 0);
+        }
+
+        func_8086F4AC_jp(submenu, 0, 0);
+        func_80871760_jp(
+            submenu, (struct_mSM_move_chg_base_arg0*)menu, 0);
+    } else {
+        func_80871570_jp(submenu, menu, 11);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872B54_jp.s")
 
@@ -728,13 +761,89 @@ s32 func_80874770_jp(u16 item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808747D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808748B0_jp.s")
+s32 mTG_move_cursol_between_table_inventory_left(Submenu* submenu, TagInfo* tag) {
+    if (tag->table == 1) {
+        if (mMl_check_not_used_mail(
+                &submenu->unk_2C->hand->mail) == TRUE) {
+            if (tag->row < 2 &&
+                func_808747D0_jp(submenu, 2)) {
+                tag->table = 2;
+                tag->row = 0;
+                return TRUE;
+            }
+
+            tag->table = 0;
+            tag->col = 4;
+            tag->row -= 2;
+
+            if (tag->row < 0) {
+                tag->row = 0;
+            }
+
+            return TRUE;
+        }
+    } else if (tag->table == 8) {
+        if (submenu->unk_2C->inventory->pageOrder[0] != 1) {
+            tag->table = 7;
+            tag->col = 7;
+            return TRUE;
+        }
+
+        tag->table = 1;
+        tag->col = 1;
+
+        if (tag->row == 0) {
+            tag->row = 0;
+        } else if (tag->row == 1) {
+            tag->row = 2;
+        } else {
+            tag->row = 3;
+        }
+
+        return TRUE;
+    } else if (tag->table == 2) {
+        if (func_808747D0_jp(submenu, 3)) {
+            tag->table = 3;
+            return TRUE;
+        }
+    } else if (tag->table == 0) {
+        if (func_80871708_jp(submenu) == TRUE) {
+            tag->table = 8;
+
+            if (tag->row == 0) {
+                tag->row = 1;
+            } else {
+                tag->row = 2;
+            }
+
+            submenu->unk_2C->hand->moveFlag = 2;
+            return TRUE;
+        }
+    } else if (tag->table == 3) {
+        if (func_80871708_jp(submenu) == TRUE) {
+            tag->table = 8;
+            submenu->unk_2C->hand->moveFlag = 2;
+            return TRUE;
+        }
+    } else if (tag->table == 7) {
+        submenu->unk_2C->hand->moveFlag = 2;
+        tag->table = 8;
+
+        if (tag->row >= 3) {
+            tag->row = 2;
+        }
+
+        tag->col = 0;
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874B1C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874C8C_jp.s")
 
-s32 func_808747D0_jp(Submenu*, s32);
 /* GameCube mTG_move_cursol_between_table_inventory_lower. */
 s32 func_80874E08_jp(Submenu* submenu, TagInfo* tag) {
     if (tag->table == 0) {
@@ -857,7 +966,7 @@ s32 mTG_move_cursol_between_table_catalog(Submenu* submenu, TagInfo* tag, u32 tr
     return FALSE;
 }
 
-s32 func_808748B0_jp(Submenu*, TagInfo*);
+s32 mTG_move_cursol_between_table_inventory_left(Submenu*, TagInfo*);
 s32 func_80874E08_jp(Submenu*, TagInfo*);
 s32 func_80874C8C_jp(Submenu*, TagInfo*);
 s32 func_80874B1C_jp(Submenu*, TagInfo*);
@@ -865,7 +974,7 @@ s32 func_80874B1C_jp(Submenu*, TagInfo*);
 s32 func_808753A4_jp(Submenu* submenu, TagInfo* tag, struct_8085E9B0_unk_10088* menu, s32 flags) {
     if (menu->unk_38 == 0 || menu->unk_38 == 13) {
         if (flags & 2) {
-            return func_808748B0_jp(submenu, tag);
+            return mTG_move_cursol_between_table_inventory_left(submenu, tag);
         } else if (flags & 4) {
             return func_80874E08_jp(submenu, tag);
         } else if (flags & 8) {
