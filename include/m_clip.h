@@ -168,7 +168,9 @@ struct My_Room;
 typedef struct MyRoomClip {
     /* 0x00 */ struct My_Room* room;
     /* 0x04 */ Clip_unk_080_unk_04 unk_04;
-    /* 0x08 */ UNK_TYPE1 unk_08[0x1C - 0x08];
+    /* 0x08 */ UNK_TYPE1 unk_08[4];
+    /* 0x0C */ void (*furnitureToItemBag)(struct Game*);
+    /* 0x10 */ UNK_TYPE1 unk_10[0xC];
     /* 0x1C */ MyRoomGetFurnitureProc getFurniture;
     /* 0x20 */ MyRoomRemoveFurnitureProc removeFurniture;
     /* 0x24 */ Clip_unk_080_unk_24 unk_24;

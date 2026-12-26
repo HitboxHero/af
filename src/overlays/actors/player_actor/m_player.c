@@ -1,3 +1,4 @@
+#define Player_actor_putin_furniture func_808B5644_jp
 #include "libc/stddef.h"
 #define Player_actor_settle_main_Pray func_808D88F4_jp
 #define Player_actor_Movement_Get_scoop func_808D2DD0_jp
@@ -620,7 +621,7 @@ typedef struct PlayerPickupJumpNativeRequest {
     xyz_t itemPos;
     s32 furnitureFlag;
 } PlayerPickupJumpNativeRequest;
-extern void func_808B5644_jp(Game*, s32, u16);
+extern void Player_actor_putin_furniture(Game*, s32, u16);
 typedef struct PlayerPutawayScoopView {
     Actor actor;
     u8 unk_0174[0xD10 - 0x174];
@@ -1208,7 +1209,12 @@ void func_808B55E8_jp(s32 slot, u16 item, xyz_t* pos) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B5644_jp.s")
+void Player_actor_putin_furniture(Game* game, s32 slot, u16 item) {
+    func_808B5544_jp(slot, item);
+    if (common_data.clip.myRoomClip != NULL) {
+        common_data.clip.myRoomClip->furnitureToItemBag(game);
+    }
+}
 
 s32 func_808B5698_jp(Actor* actor, f32 frame) {
     Player* player = (Player*)actor;
@@ -6931,7 +6937,7 @@ void Player_actor_setup_main_Pickup_jump(Actor* actor, Game* game) {
     if (furnitureFlag == FALSE) {
         func_808B55E8_jp(slot, item, itemPos);
     } else {
-        func_808B5644_jp(game, slot, item);
+        Player_actor_putin_furniture(game, slot, item);
     }
 
     if (slot >= 0) {

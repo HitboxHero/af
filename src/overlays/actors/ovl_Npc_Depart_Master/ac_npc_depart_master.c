@@ -443,7 +443,16 @@ void aNSC_set_item_name_str(u16 item, s32 slot) {
     mMsg_Set_item_str(mMsg_Get_base_window_p(), slot, name, sizeof(name));
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AAE68_jp.s")
+void aNSC_set_item_str(Npc_Depart_Master* actor) {
+    Npc_Depart_Master* self = actor;
+    u16 item = self->offeredItem;
+    u32 value;
+
+    aNSC_set_item_name_str(item, 0);
+    value = func_800C0194_jp(item);
+    aNSC_set_value_str(value, 4);
+    self->itemPrice = value;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AAEB8_jp.s")
 
