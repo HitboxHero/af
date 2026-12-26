@@ -1,4 +1,7 @@
 #include "ac_npc_majin3.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aMJN3_talk_end_chk func_809B5084_jp
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -206,7 +209,20 @@ void func_809B4F90_jp(Actor* thisx, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B4FC4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin3/ac_npc_majin3/func_809B5084_jp.s")
+s32 aMJN3_talk_end_chk(Actor* thisx, Game_Play* play) {
+    Npc_Majin3* actor = (Npc_Majin3*)thisx;
+    Game_Play* game_play = play;
+    s32 result = FALSE;
+
+    actor->talkProc(actor, game_play);
+
+    if (!mDemo_Check(8, thisx)) {
+        func_809B5530_jp(actor, game_play, actor->nextThink);
+        result = TRUE;
+    }
+
+    return result;
+}
 
 void func_809B50F0_jp(Npc_Majin3* actor) {
     actor->requestPriority = 1;

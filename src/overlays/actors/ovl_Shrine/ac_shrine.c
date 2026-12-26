@@ -37,6 +37,8 @@ void func_80A0AB64_jp(Actor* thisx, f32 speed);
 void func_80A0ABE4_jp(Actor* thisx, Game_Play* play);
 void aSHR_actor_init(Actor* thisx, Game_Play* play);
 
+#include "m_time.h"
+
 #if 0
 ActorProfile Shrine_Profile = {
     /* */ ACTOR_SHRINE,
@@ -131,7 +133,23 @@ void func_80A0AB08_jp(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AB44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AB64_jp.s")
+void func_80A0AB64_jp(Actor* thisx, f32 speed) {
+    Shrine* shrine = (Shrine*)thisx;
+    s32 winter = common_data.time.season == mTM_SEASON_WINTER;
+
+    cKF_SkeletonInfo_R_init(
+        &shrine->keyframe,
+        shrine->keyframe.skeleton,
+        D_80A0B270_jp[winter],
+        1.0f,
+        65.0f,
+        1.0f,
+        speed,
+        0.0f,
+        ANIMATION_STOP,
+        NULL
+    );
+}
 
 // Advance the keyframe and action, play the sound cue and consume the animation request.
 void func_80A0ABE4_jp(Actor* thisx, Game_Play* play) {

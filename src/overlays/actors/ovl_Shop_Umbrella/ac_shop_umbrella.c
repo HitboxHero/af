@@ -71,7 +71,18 @@ s32 func_80A79350_jp(xyz_t pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79594_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A79780_jp.s")
+RomOffset func_80A79780_jp(s32 idx) {
+    extern u8 D_6000000[];
+
+    if (idx >= 0 && idx < 32) {
+        RomOffset offset =
+            D_80A7A2A0_jp[idx].start - (RomOffset)D_6000000;
+
+        return offset + 8;
+    }
+
+    return 0;
+}
 
 // Convert the umbrella resource offset into its original ROM address.
 RomOffset func_80A797BC_jp(s32 idx) {

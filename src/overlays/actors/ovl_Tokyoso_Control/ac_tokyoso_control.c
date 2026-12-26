@@ -36,6 +36,8 @@ typedef struct {
     u8 goal[2];
 } RaceEvent;
 
+extern s16 D_80A78B8C_jp[], D_80A78B94_jp[];
+
 #if 0
 ActorProfile Tokyoso_Control_Profile = {
     /* */ ACTOR_TOKYOSO_CONTROL,
@@ -343,7 +345,13 @@ s16 func_80A788B4_jp(Actor* thisx) {
     return event->goal[index];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A7892C_jp.s")
+void func_80A7892C_jp(Actor* thisx, s32 idx) {
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+
+    actor->targetX = D_80A78B8C_jp[idx] + event->center[0];
+    actor->targetZ = D_80A78B94_jp[idx] + event->center[1];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78990_jp.s")
 

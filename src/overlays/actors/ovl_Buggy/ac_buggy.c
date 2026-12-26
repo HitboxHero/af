@@ -1,6 +1,10 @@
 #include "m_police_box.h"
 
 /* Established GameCube role names, original native linker symbols. */
+#define aBGY_check_player2 func_80A0024C_jp
+#define aBGY_check_player func_80A002A8_jp
+
+/* Established GameCube role names, original native linker symbols. */
 #define aBGY_set_bgOffset func_809FFF90_jp
 #include "m_name_table.h"
 #include "m_snowman.h"
@@ -41,8 +45,8 @@ extern BaseAnimationR* D_80A00D04_jp[];
 extern f32 D_FLT_80A00D0C_jp[], D_FLT_80A00D1C_jp[], D_FLT_80A00D2C_jp[];
 void aBGY_actor_dt(Actor* thisx, Game_Play* play);
 void aBGY_rewrite_out_data(Actor* thisx, Game_Play* play);
-s32 func_80A0024C_jp(Game_Play* play);
-s32 func_80A002A8_jp(Actor* thisx, Game_Play* play);
+s32 aBGY_check_player2(Game_Play* play);
+s32 aBGY_check_player(Actor* thisx, Game_Play* play);
 s32 func_80A00378_jp(void);
 void func_80A003A4_jp(Actor* thisx);
 void func_80A00400_jp(Actor* thisx, Game_Play* play);
@@ -163,9 +167,41 @@ void aBGY_rewrite_out_data(Actor* thisx, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A0024C_jp.s")
+s32 aBGY_check_player2(Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A002A8_jp.s")
+    if ((u16)player->world.rot.y > 0x6000 &&
+        (u16)player->world.rot.y < 0xA000 &&
+        player->speed > 0.0f) {
+        result = TRUE;
+    }
+
+    return result;
+}
+
+s32 aBGY_check_player(Actor* thisx, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 result = 0;
+    f32 dx;
+    f32 dz;
+
+    if (player == NULL) {
+        return 0;
+    }
+
+    dx = player->world.pos.x - thisx->world.pos.x;
+    dz = player->world.pos.z - (thisx->world.pos.z + 60.0f);
+
+    if ((u16)player->shape.rot.y > 0x6000 && (u16)player->shape.rot.y < 0xA000 &&
+        dx * dx + dz * dz < 480.0f) {
+        result = 2;
+    } else if (dx * dx + dz * dz < 1200.0f) {
+        result = 1;
+    }
+
+    return result;
+}
 
 // Return the original event-open state for the fortune teller tent.
 s32 func_80A00378_jp(void) {

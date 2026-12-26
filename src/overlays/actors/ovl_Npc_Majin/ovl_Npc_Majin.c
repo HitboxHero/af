@@ -1,4 +1,7 @@
 #include "ovl_Npc_Majin.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aMJN_talk_end_chk func_809B34C4_jp
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -110,7 +113,20 @@ s32 aMJN_talk_init(Actor* thisx, Game_Play* play UNUSED) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin/ovl_Npc_Majin/func_809B34C4_jp.s")
+s32 aMJN_talk_end_chk(Actor* thisx, Game_Play* play) {
+    Npc_Majin* actor = (Npc_Majin*)thisx;
+    Game_Play* game_play = play;
+    s32 result = FALSE;
+
+    actor->talkProc(actor, game_play);
+
+    if (!mDemo_Check(8, thisx)) {
+        func_809B38A0_jp(actor, game_play, actor->nextThink);
+        result = TRUE;
+    }
+
+    return result;
+}
 
 void func_809B3530_jp(Npc_Majin* actor) {
     actor->requestPriority = 1;

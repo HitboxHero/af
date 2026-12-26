@@ -1,4 +1,8 @@
 #include "ac_npc_majin.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aMJN2_check_submenu func_809B4118_jp
+#define aMJN2_wait func_809B4294_jp
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -26,6 +30,9 @@ void aMJN2_actor_ct(Actor* thisx, Game_Play* game_play);
 void aMJN2_actor_dt(Actor* thisx, Game_Play* game_play);
 void aMJN2_actor_init(Actor* thisx, Game_Play* game_play);
 void aMJN2_actor_save(Actor* thisx, Game_Play* game_play);
+
+#include "m_controller.h"
+extern s32 D_809B47E4_jp[];
 
 #if 0
 ActorProfile Npc_Majin2_Profile = {
@@ -162,7 +169,31 @@ void func_809B40E8_jp(Npc_Majin2* actor, Game_Play* game_play, s32 index) {
     D_809B47D8_jp[index](actor, game_play, index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4118_jp.s")
+s32 aMJN2_check_submenu(Game_Play* play) {
+    s32 result = FALSE;
+
+    if (chkTrigger(0x1000) ||
+        (chkTrigger(0x10) && common_data.mapFlag == 1) == TRUE) {
+        result = TRUE;
+    } else {
+        Player* player = get_player_actor_withoutCheck(play);
+
+        if (player != NULL && player->pressedAButton == 1) {
+            s16 angle = player->actor.shape.rot.y + 0x8000;
+
+            if ((angle >= 0 ? angle : -angle) < 0x2000) {
+                u16 item = player->itemInFront;
+
+                if (item == 7 || item == 11 ||
+                    item == 12 || item == 13) {
+                    result = TRUE;
+                }
+            }
+        }
+    }
+
+    return result;
+}
 
 void aMJN2_start_wait(Npc_Majin2* actor, Game_Play* play) {
     if (!func_800B5FD0_jp(play)) {
@@ -177,7 +208,25 @@ void aMJN2_start_wait_st(Npc_Majin2* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4294_jp.s")
+void aMJN2_wait(Npc_Majin2* actor, Game_Play* play) {
+    s32 resetType = (u8)common_data.unk_10A69[0];
+
+    play->submenu.unk_E2 = TRUE;
+
+    if (resetType == 0) {
+        if (aMJN2_check_submenu(play) == TRUE) {
+            resetType = 3;
+        } else if (get_player_actor_withoutCheck((Game_Play*)gamePT)->unk_11B0) {
+            resetType = 2;
+        }
+    }
+
+    if (resetType != 0 &&
+        !mDemo_Check(8, &actor->actor) &&
+        !mDemo_Check(7, &actor->actor)) {
+        func_809B4594_jp(actor, play, D_809B47E4_jp[resetType]);
+    }
+}
 
 void func_809B4360_jp(Npc_Majin2* actor, Game_Play* game_play UNUSED) {
     if (actor->animationState == 1) {

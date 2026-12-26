@@ -244,4 +244,7 @@ void func_809B6364_jp(Npc_Majin4* actor, Game_Play* game_play, s32 index) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B6394_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B6690_jp.s")
+void func_809B6690_jp(Actor* thisx, Game_Play* play) {
+    common_data.clip.unk_040->unk_E4(thisx, play);
+    func_809B6394_jp(thisx, play);
+}

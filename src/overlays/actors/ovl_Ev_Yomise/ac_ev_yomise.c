@@ -210,7 +210,10 @@ void func_80A739D0_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_D0(thisx,game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73A18_jp.s")
+void func_80A73A18_jp(Ev_Yomise* actor, s32 idx) {
+    actor->action = idx;
+    actor->talk_proc = D_80A73AF0_jp[idx];
+}
 
 void func_80A73A38_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_E4(thisx,game_play);

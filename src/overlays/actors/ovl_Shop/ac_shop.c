@@ -50,6 +50,8 @@ void func_80A0DD54_jp(Actor*, s32);
 s32 func_80A0E654_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**, u8*, void*, s_xyz*, xyz_t*);
 s32 func_80A0E6E8_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**, u8*, void*, s_xyz*, xyz_t*);
 
+extern BaseSkeletonR* D_80A0E9E0_jp[2];
+
 #if 0
 ActorProfile Shop_Profile = {
     /* */ ACTOR_SHOP,
@@ -66,7 +68,47 @@ ActorProfile Shop_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop/ac_shop/aSHOP_actor_ct.s")
+void aSHOP_actor_ct(Actor* thisx, Game_Play* play) {
+    Shop* shop = (Shop*)thisx;
+    Game_Play* game_play = play;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(game_play);
+    s32 winter = common_data.time.season == mTM_SEASON_WINTER;
+    s32 action = 1;
+    s32 x;
+    s32 z;
+    SkeletonInfoR* skeleton = &shop->keyframe;
+
+    SegmentBaseAddress[6] =
+        (u32)common_data.clip.structureClip->getObjectSegment(8)
+        + 0x80000000U;
+
+    cKF_SkeletonInfo_R_ct(skeleton, D_80A0E9E0_jp[winter],
+                          NULL, shop->work, shop->morph);
+
+    func_80A0DD54_jp(thisx, 1);
+
+    thisx->world.pos.x += -20.0f;
+    thisx->world.pos.z += 20.0f;
+    thisx->uncullZoneScale = 550.0f;
+    thisx->unk_140 = 550.0f;
+    thisx->unk_144 = 80.0f;
+
+    if (func_800C2578_jp() != 2) {
+        action = 0;
+    }
+
+    x = (s32)(thisx->world.pos.x - 68.29f);
+    z = (s32)(thisx->world.pos.z + 68.29f);
+
+    if (x == (s32)player->world.pos.x &&
+        z == (s32)player->world.pos.z) {
+        action = 1;
+    }
+
+    func_80A0E4A8_jp(thisx, action);
+    shop->keyframe_state = cKF_SkeletonInfo_R_play(skeleton);
+    shop->saved_frame = 1;
+}
 
 void aSHOP_actor_dt(Actor* thisx, Game_Play* play) {
     Shop* shop = (Shop*)thisx;

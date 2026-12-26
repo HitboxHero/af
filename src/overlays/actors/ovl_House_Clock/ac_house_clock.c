@@ -60,7 +60,12 @@ s32 func_80A90CAC_jp(s16 index) {
     return D_80A91550_jp[index][1] - D_80A91550_jp[index][0] - 8;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A90CE0_jp.s")
+uintptr_t func_80A90CE0_jp(s16 index) {
+    extern uintptr_t D_80A91550_jp[][2];
+    extern u8 D_6000000[];
+
+    return D_80A91550_jp[index][0] - (uintptr_t)D_6000000 + 8;
+}
 
 uintptr_t func_80A90D14_jp(s16 index) {
     extern uintptr_t func_80A90CE0_jp(s16);
@@ -112,7 +117,25 @@ void func_80A90F80_jp(Actor* thisx, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A9101C_jp.s")
+s32 func_80A9101C_jp(Game_Play* play UNUSED,
+                     SkeletonInfoR* skeleton UNUSED,
+                     s32 jointIndex,
+                     Gfx** dlist,
+                     u8* displayBufferFlag UNUSED,
+                     void* arg,
+                     s_xyz* rotation UNUSED,
+                     xyz_t* translation UNUSED) {
+    House_Clock* clock = (House_Clock*)arg;
+    s16 idx = clock->clockIndex;
+    HouseClockDrawInfo* info = &D_80A91588_jp[idx];
+
+    if (jointIndex == info->hourJoint ||
+        jointIndex == info->minuteJoint) {
+        *dlist = NULL;
+    }
+
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A9106C_jp.s")
 

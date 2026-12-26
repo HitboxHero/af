@@ -16,6 +16,12 @@ u8 func_80966F90_jp(void);
 void func_809670A0_jp(Actor* actor, Game_Play* play);
 void func_8096739C_jp(Actor* actor, Game_Play* play);
 
+#include "m_kankyo.h"
+#include "gfx.h"
+extern Gfx D_60000C0[];
+s32 func_809671D8_jp(Actor*, Game_Play*, s32);
+void func_8096722C_jp(Actor*, Game_Play*);
+
 #if 0
 ActorProfile Room_Sunshine_Police_Profile = {
     /* */ ACTOR_ROOM_SUNSHINE_POLICE,
@@ -111,7 +117,32 @@ void Ef_Room_Sunshine_PoliceR_actor_move(Actor* actor, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Room_Sunshine_Police/ef_room_sunshine_police/func_8096722C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Room_Sunshine_Police/ef_room_sunshine_police/func_8096739C_jp.s")
+void func_8096739C_jp(Actor* actor, Game_Play* play) {
+    GraphicsContext* graph;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Room_Sunshine_Police/ef_room_sunshine_police/Ef_Room_Sunshine_PoliceR_actor_draw.s")
+    if (mKK_windowlight_alpha_get() < 0.0001f) {
+        return;
+    }
+
+    if (func_809671D8_jp(actor, play, 0) == 0) {
+        graph = play->state.gfxCtx;
+        func_8096722C_jp(actor, play);
+        gSPDisplayList(graph->polyXlu.p++, D_60000C0);
+    }
+}
+
+void Ef_Room_Sunshine_PoliceR_actor_draw(Actor* actor,
+                                         Game_Play* play) {
+    GraphicsContext* graph;
+
+    if (mKK_windowlight_alpha_get() < 0.0001f) {
+        return;
+    }
+
+    if (func_809671D8_jp(actor, play, 1) == 0) {
+        graph = play->state.gfxCtx;
+        func_8096722C_jp(actor, play);
+        gSPDisplayList(graph->polyXlu.p++, D_60000C0);
+    }
+}
 // clang-format on
