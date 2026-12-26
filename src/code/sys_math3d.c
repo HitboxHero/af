@@ -3,6 +3,15 @@
 #include "m_lib.h"
 #include "libc/math.h"
 
+typedef struct {
+    xyz_t normal;
+    f32 originDistance;
+} Math3DPlaneData;
+
+/* The native helper reads the consecutive normal and plane-distance fields. */
+typedef char Math3DPlaneSizeCheck[(sizeof(Math3DPlaneData) == 0x10) ? 1 : -1];
+f32 func_800DC2A8_jp(Math3DPlaneData*, xyz_t*);
+
 /* Original native collision structure layouts. */
 typedef char SphereSizeCheck[(sizeof(Sphere) == 0x8) ? 1 : -1];
 typedef char PipeHeightCheck[(offsetof(Pipe, height) == 2) ? 1 : -1];
@@ -804,7 +813,69 @@ s32 Math3D_pipeVsPipe_cl(Pipe* a, Pipe* b, f32* overlap) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/Math3D_pipeVsPipe_cl_cc.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DF924_jp.s")
+/* Triangle and plane view are contiguous in the native layout. */
+#define PLANE_OF(t) ((Math3DPlaneData*)&(t)->normal)
+#define VERT(t, i) (&(t)->triangle.vertices[i])
+
+#define EDGE_TEST(t, p, q, out)                         \
+    func_800DDA48_jp(                                  \
+        VERT(t, 0), VERT(t, 1), VERT(t, 2),            \
+        (t)->normal.x, (t)->normal.y, (t)->normal.z,   \
+        (t)->originDistance, (p), (q), (out), FALSE)
+
+s32 func_800DF924_jp(Triangle3* a, Triangle3* b, xyz_t* out) {
+    f32 d0;
+    f32 d1;
+    f32 d2;
+
+    d0 = func_800DC2A8_jp(PLANE_OF(a), VERT(b, 0));
+    d1 = func_800DC2A8_jp(PLANE_OF(a), VERT(b, 1));
+    d2 = func_800DC2A8_jp(PLANE_OF(a), VERT(b, 2));
+
+    if ((d0 > 0.0f && d1 > 0.0f && d2 > 0.0f) ||
+        (d0 < 0.0f && d1 < 0.0f && d2 < 0.0f)) {
+        return FALSE;
+    }
+
+    d0 = func_800DC2A8_jp(PLANE_OF(b), VERT(a, 0));
+    d1 = func_800DC2A8_jp(PLANE_OF(b), VERT(a, 1));
+    d2 = func_800DC2A8_jp(PLANE_OF(b), VERT(a, 2));
+
+    if ((d0 > 0.0f && d1 > 0.0f && d2 > 0.0f) ||
+        (d0 < 0.0f && d1 < 0.0f && d2 < 0.0f)) {
+        return FALSE;
+    }
+
+    if (EDGE_TEST(b, VERT(a, 0), VERT(a, 1), out)) {
+        return TRUE;
+    }
+
+    if (EDGE_TEST(b, VERT(a, 1), VERT(a, 2), out)) {
+        return TRUE;
+    }
+
+    if (EDGE_TEST(b, VERT(a, 2), VERT(a, 0), out)) {
+        return TRUE;
+    }
+
+    if (EDGE_TEST(a, VERT(b, 0), VERT(b, 1), out) == TRUE) {
+        return TRUE;
+    }
+
+    if (EDGE_TEST(a, VERT(b, 1), VERT(b, 2), out) == TRUE) {
+        return TRUE;
+    }
+
+    if (EDGE_TEST(a, VERT(b, 2), VERT(b, 0), out) == TRUE) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+#undef EDGE_TEST
+#undef VERT
+#undef PLANE_OF
 
 // Test a point against the sphere's projected XZ disk.
 s32 func_800DFCA4_jp(Sphere* sphere, f32 x, f32 z) {

@@ -6,7 +6,12 @@
 #include "m_actor.h"
 #include "m_field_info.h"
 #include "m_name_table.h"
+#include "m_lib.h"
 
+s32 func_8007620C_jp(u32);
+
+#define mCoBG_GetHoleNumber_ClData func_80072610_jp
+#define mCoBG_Change2PoorAttr func_80074090_jp
 #define mCoBG_GetDistPointAndLine2D_Norm func_8006811C_jp
 #define mCoBG_GetPointInfoFrontLine func_8006800C_jp
 // Source names shared with the GameCube reference, confirmed against the native bodies.
@@ -496,7 +501,7 @@ f32 mCoBG_GetBgHeightGapBetweenNowDefault(xyz_t);
 extern u32 D_80104518_jp;
 extern f32 D_FLT_801045F8_jp;
 s32 mCoBG_Attr2CheckPlaceNpc(u32);
-s32 func_80072610_jp(mCoBG_unkStructUnion*);
+s32 mCoBG_GetHoleNumber_ClData(mCoBG_unkStructUnion*);
 
 extern xyz_t D_80103EA4_jp; // zero-valued point used to initialize intersection outputs
 extern xyz_t D_FLT_80103EB0_jp[]; // eight neighboring-unit offsets
@@ -3325,7 +3330,39 @@ u32 mCoBG_Wpos2BgAttribute_Original(xyz_t pos) {
     return col->data.unitAttribute;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80072610_jp.s")
+/* Original 25 normalized packed hole shapes. */
+extern mCoBG_unkStructUnion D_8010436C_jp[25];
+
+s32 mCoBG_GetHoleNumber_ClData(mCoBG_unkStructUnion* col) {
+    mCoBG_unkStructUnion check_col;
+    s32 i;
+    u32 min;
+    u32 attr;
+
+    attr = col->data.unitAttribute;
+    check_col = *col;
+
+    min = mCoBG_GetMinOffset(
+        col->data.center,
+        col->data.top_left,
+        col->data.bot_left,
+        col->data.bot_right,
+        col->data.top_right);
+
+    check_col.data.center -= min;
+    check_col.data.top_left -= min;
+    check_col.data.bot_left -= min;
+    check_col.data.bot_right -= min;
+    check_col.data.top_right -= min;
+
+    for (i = 0; i < 25; i++) {
+        if (attr == check_col.raw - D_8010436C_jp[i].raw) {
+            return i;
+        }
+    }
+
+    return -1;
+}
 
 s32 func_800727D8_jp(xyz_t pos) {
     mCoBG_unkStructUnion* col = mFI_GetUnitCol(pos);
@@ -3432,9 +3469,65 @@ s32 mCoBG_ExistHeightGap_KeepAndNow(xyz_t pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_SearchWaterLimitDistN.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80072E70_jp.s")
+/* Four orthogonal neighboring-room samples. */
+extern xyz_t D_FLT_80104400_jp[4];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetBalloonGroundY.s")
+s32 func_80072E70_jp(const xyz_t* pos) {
+    f32 y = mCoBG_GetBgY_AngleS_FromWpos(NULL, *pos, 0.0f);
+    f32 check_y;
+    xyz_t check_pos = *pos;
+    s32 i;
+    s32 result = 0;
+
+    check_pos.y = 0.0f;
+
+    for (i = 0; i < 4; i++) {
+        check_pos.x = D_FLT_80104400_jp[i].x + pos->x;
+        check_pos.z = D_FLT_80104400_jp[i].z + pos->z;
+
+        check_y = mCoBG_GetBgY_AngleS_FromWpos(
+            NULL, check_pos, 0.0f);
+
+        if (check_y <= y) {
+            result |= 1 << i;
+        }
+    }
+
+    return result;
+}
+
+f32 mCoBG_GetBalloonGroundY(xyz_t* pos) {
+    mCoBG_UnitInfo_c info;
+    s_xyz normal_angle;
+    f32 normal_y;
+    u32 attr;
+    s32 bx;
+    s32 bz;
+
+    attr = mCoBG_Wpos2Attribute(*pos, NULL);
+
+    if (mFI_Wpos2BlockNum(&bx, &bz, *pos)) {
+        u32 block_kind = mFI_BkNum2BlockKind(bx, bz);
+
+        if (block_kind & 0x800) {
+            if (mCoBG_CheckWaterAttribute(attr) == TRUE ||
+                attr == mCoBG_ATTRIBUTE_WAVE ||
+                attr == mCoBG_ATTRIBUTE_SAND ||
+                attr == mCoBG_ATTRIBUTE_SEA) {
+                return 40.0f;
+            }
+        }
+    }
+
+    mCoBG_Wpos2UnitInfo(&info, *pos);
+    normal_y = mCoBG_GetBGHeight_Normal(&normal_angle, &info);
+
+    if (mCoBG_CheckWaterAttribute(attr)) {
+        return normal_y + 40.0f;
+    }
+
+    return normal_y;
+}
 
 s32 mCoBG_CheckAttribute_BallRolling(s16* angle, xyz_t* pos) {
     u32 attr = mCoBG_Wpos2BgAttribute_Original(*pos);
@@ -3477,7 +3570,42 @@ f32 mCoBG_Wpos2GroundCheckOnly(const xyz_t* pos, f32 ground_dist) {
     return 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_ExistHeightGap_KeepAndNow_Detail.s")
+s32 mCoBG_ExistHeightGap_KeepAndNow_Detail(xyz_t pos) {
+    mCoBG_UnitInfo_c info;
+    f32 center_height;
+
+    center_height = mCoBG_Wpos2BgUtCenterHeight_AddColumn(pos);
+    mCoBG_Wpos2UnitInfo(&info, pos);
+
+    if (!mCoBG_ExistHeightGap_KeepAndNow(pos)) {
+        return FALSE;
+    }
+
+    if (info.slate_flag) {
+        xyz_t center;
+        xyz_t vec;
+        f32 corner0;
+        f32 corner1;
+
+        mFI_Wpos2UtCenterWpos(&center, pos);
+        xyz_t_sub(&pos, &center, &vec);
+
+        corner0 = vec.z <= vec.x
+                    ? info.rightUp_offset
+                    : info.leftDown_offset;
+
+        corner1 = 0.0f <= vec.x + vec.z
+                    ? info.rightDown_offset
+                    : info.leftUp_offset;
+
+        if (corner0 < center_height ||
+            corner1 < center_height) {
+            return FALSE;
+        }
+    }
+
+    return TRUE;
+}
 
 s32 mCoBG_Wpos2CheckSlateCol(const xyz_t* pos, s32 check_attr) {
     mCoBG_unkStructUnion* col = mFI_GetUnitCol(*pos);
@@ -3584,9 +3712,85 @@ void mCoBG_Ut2SetPluss5PointOffset_file(s32 ux, s32 uz, mCoBG_unkStruct2 ofs_dat
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_SetPluss5PointOffset_file.s")
+void mCoBG_SetPluss5PointOffset_file(
+    xyz_t pos, mCoBG_unkStruct2 ofs, char* file, s32 line) {
+    s32 ux;
+    s32 uz;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80074090_jp.s")
+    if (mFI_Wpos2UtNum(&ux, &uz, pos)) {
+        u8 keep_h = func_800898F4_jp(ux, uz);
+        mCoBG_unkStructUnion* col = mFI_UtNum2UtCol(ux, uz);
+
+        if (col->data.center == col->data.top_left &&
+            col->data.center == col->data.bot_left &&
+            col->data.center == col->data.bot_right &&
+            col->data.center == col->data.top_right) {
+
+            col->data.center =
+                mCoBG_OffsetInRule(keep_h + ofs.unk1);
+            col->data.top_left =
+                mCoBG_OffsetInRule(keep_h + ofs.unk2);
+            col->data.bot_left =
+                mCoBG_OffsetInRule(keep_h + ofs.unk3);
+            col->data.bot_right =
+                mCoBG_OffsetInRule(keep_h + ofs.unk4);
+            col->data.top_right =
+                mCoBG_OffsetInRule(keep_h + ofs.unk5);
+
+            col->data.slate_flag = ofs.unk6;
+
+            if (ofs.unk0 != mCoBG_ATTRIBUTE_NONE) {
+                col->data.unitAttribute = ofs.unk0;
+            }
+        } else if (ofs.unk1 == 0 &&
+                   ofs.unk2 == 0 &&
+                   ofs.unk3 == 0 &&
+                   ofs.unk4 == 0 &&
+                   ofs.unk5 == 0) {
+
+            if (col->data.slate_flag) {
+                col->data.center = keep_h;
+                col->data.top_left = keep_h;
+                col->data.bot_left = keep_h;
+                col->data.bot_right = keep_h;
+                col->data.top_right = keep_h;
+                col->data.slate_flag = FALSE;
+            } else {
+                col->data.center = keep_h;
+                col->data.top_left = keep_h;
+                col->data.bot_left = keep_h;
+                col->data.bot_right = keep_h;
+                col->data.top_right = keep_h;
+            }
+
+            if (ofs.unk0 != mCoBG_ATTRIBUTE_NONE) {
+                col->data.unitAttribute = ofs.unk0;
+            }
+        }
+    }
+}
+
+typedef struct {
+    u8 src;
+    u8 dst;
+} mCoBG_change_poor_c;
+
+/* Original grass and soil degradation pairs. */
+extern mCoBG_change_poor_c D_80104508_jp[4];
+
+s32 mCoBG_Change2PoorAttr(mCoBG_unkStructUnion* col) {
+    u8 attr = col->data.unitAttribute;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (attr == D_80104508_jp[i].src) {
+            col->data.unitAttribute = D_80104508_jp[i].dst;
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 void mCoBG_Ut2SetDefaultOffset(s32 ux, s32 uz) {
     mCoBG_Ut2SetPluss5PointOffset_file(ux, uz, D_80104510_jp, RO_801164B4_jp, 511);
