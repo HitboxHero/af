@@ -12,9 +12,12 @@ extern s32 (*D_80106984_jp[6])(u16*, xyz_t);
 #include "m_name_table.h"
 #include "m_police_box.h"
 #include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
 
 #include "m_field_item_table.h"
 
+#define mFI_UtNumtoFGSet_common func_8008A81C_jp
+#define mFI_BlockUtNumtoFGSet func_8008A74C_jp
 /* Shared source names; preserve the original N64 linker symbols. */
 #define mFI_InitItemTable func_8008AC74_jp
 #define mFI_GetOldItemTableIdx func_8008ACBC_jp
@@ -47,6 +50,8 @@ s32 mFI_BlockCheck(s32 blockX, s32 blockZ);
 extern mCoBG_unkStructUnion l_edge_ut;
 
 extern FieldMakeInfo* g_fdinfo;
+s32 func_8008C764_jp(u16 item);
+typedef char FieldPlayerEndPosCheck[(offsetof(Player, getEndPos) == 0x1244) ? 1 : -1];
 
 typedef struct FieldLoadRequest {
     s32 pending;
@@ -969,11 +974,88 @@ u16* func_8008A608_jp(xyz_t wpos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A670_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A74C_jp.s")
+s32 mFI_BlockUtNumtoFGSet(u16 item, s32 bx, s32 bz,
+                     s32 ux, s32 uz) {
+    s32 blockNum;
+    s32 utNum;
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A81C_jp.s")
+    blockNum = mFI_GetBlockNum(bx, bz);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A960_jp.s")
+    if (g_fdinfo->blockInfo[blockNum].fgInfo.fgId != 0xCB) {
+        result = TRUE;
+    }
+    // The original still writes the item when this block reports failure.
+    utNum = mFI_GetUtNum(ux, uz);
+    g_fdinfo->blockInfo[blockNum].fgInfo.itemsPtr[utNum] = item;
+
+    return result;
+}
+
+s32 mFI_UtNumtoFGSet_common(u16 item, s32 utX, s32 utZ,
+                     s32 update) {
+    s32 bx;
+    s32 bz;
+    s32 localX;
+    s32 localZ;
+    s32 utNum;
+    s32 blockNum;
+
+    if (mFI_UtNumCheck(utX, utZ,
+                       mFI_GetBlockXMax(),
+                       mFI_GetBlockZMax()) == FALSE) {
+        return FALSE;
+    }
+
+    if (mFI_UtNum2BlockNum(&bx, &bz, utX, utZ) == FALSE) {
+        return FALSE;
+    }
+
+    blockNum = mFI_GetBlockNum(bx, bz);
+
+    if (g_fdinfo->blockInfo[blockNum].fgInfo.fgId == 0xCB) {
+        return FALSE;
+    }
+
+    mFI_GetUtNumInBK(&localX, &localZ, utX, utZ);
+    utNum = mFI_GetUtNum(localX, localZ);
+
+    g_fdinfo->blockInfo[blockNum].fgInfo.itemsPtr[utNum] = item;
+
+    if (update) {
+        func_8008B238_jp();
+    }
+
+    return TRUE;
+}
+
+s32 func_8008A960_jp(u16 item, s32 utX, s32 utZ) {
+    s32 bx;
+    s32 bz;
+    s32 localX;
+    s32 localZ;
+    s32 utNum;
+    u16* items;
+    s32 result = FALSE;
+
+    if (mFI_UtNumCheck(utX, utZ,
+                       mFI_GetBlockXMax(),
+                       mFI_GetBlockZMax()) == TRUE &&
+        mFI_UtNum2BlockNum(&bx, &bz, utX, utZ) == TRUE) {
+        items = func_8008A3BC_jp(bx, bz);
+
+        if (items != NULL) {
+            mFI_GetUtNumInBK(&localX, &localZ, utX, utZ);
+            utNum = mFI_GetUtNum(localX, localZ);
+            items += utNum;
+            *items = item;
+            func_8008B238_jp();
+            result = TRUE;
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_SetFG_common.s")
 
@@ -1489,9 +1571,27 @@ s32 mFI_CheckPlayerWade(s32 wade) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_GetPlayerWade.s")
+s32 mFI_GetPlayerWade(void) {
+    s32 wade = D_FLT_80106968_jp;
+    return wade;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_GetNextBlockNum.s")
+s32 mFI_GetNextBlockNum(s32* bx, s32* bz) {
+    extern xyz_t D_8010696C_jp;
+    xyz_t endPos = D_8010696C_jp;
+    s32 result = FALSE;
+    s32 valid;
+
+    if ((s8)common_data.unk_107B8[0x26]) {
+        struct Player* player =
+            get_player_actor_withoutCheck((struct Game_Play*)gamePT);
+        result = player->getEndPos(gamePT, &endPos);
+    }
+
+    valid = mFI_Wpos2BlockNum(bx, bz, endPos);
+    valid &= result;
+    return valid;
+}
 
 u16* mFI_GetDepositP(s32 bx, s32 bz) {
     u16* deposit = NULL;
@@ -1642,7 +1742,21 @@ s32 func_8008C708_jp(xyz_t wpos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C764_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008C798_jp.s")
+s32 func_8008C798_jp(xyz_t wpos) {
+    u16* item;
+    s32 result = FALSE;
+
+    if (func_8008C708_jp(wpos) == FALSE) {
+        item = mFI_GetUnitFG(wpos);
+
+        if (item != NULL &&
+            func_8008C764_jp(*item) == TRUE) {
+            result = TRUE;
+        }
+    }
+
+    return result;
+}
 
 s32 func_8008C830_jp(u16* item UNUSED, xyz_t wpos UNUSED) {
     return FALSE;

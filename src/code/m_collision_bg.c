@@ -7,6 +7,8 @@
 #include "m_field_info.h"
 #include "m_name_table.h"
 
+#define mCoBG_GetDistPointAndLine2D_Norm func_8006811C_jp
+#define mCoBG_GetPointInfoFrontLine func_8006800C_jp
 // Source names shared with the GameCube reference, confirmed against the native bodies.
 #define mCoBG_UtNum2UtCenterY func_8007249C_jp
 #define mCoBG_UtNum2UtCenterY_Keep func_80072530_jp
@@ -474,7 +476,7 @@ extern mCoBG_DIST_REV_PROC D_801041F0_jp[], D_801041FC_jp[];
 extern mCoBG_GET_BG_Y_NORMAL_PROC D_80104220_jp[];
 extern mCoBG_MAKE_JUMP_FLAG_PROC D_80104228_jp[];
 extern f32 B_FLT_80124170_jp[], B_FLT_80124278_jp[];
-s32 func_8006811C_jp(f32*, f32*, f32*, f32*, f32*);
+s32 mCoBG_GetDistPointAndLine2D_Norm(f32*, f32*, f32*, f32*, f32*);
 s32 func_8006E0AC_jp(mCoBG_WallHeight_c*, f32, mCoBG_unit_vec_info_c*, f32*);
 f32 func_800694DC_jp(xyz_t*, mCoBG_UnitInfo_c*);
 
@@ -502,7 +504,7 @@ extern f32 B_80124150_jp[]; // three-component normal calculation scratch
 extern f32 B_80124160_jp[]; // three-component normal calculation scratch
 
 s32 func_8006818C_jp(f32*, f32*, f32*, f32*, f32*, f32);
-s32 func_8006800C_jp(f32*, f32*, f32*);
+s32 mCoBG_GetPointInfoFrontLine(f32*, f32*, f32*);
 
 void mCoBG_RotateY(f32* pos, f32 rad) {
     f32 p[2];
@@ -654,11 +656,36 @@ s16 mCoBG_Get2VectorAngleS(f32* v0, f32* v1) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80067F50_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006800C_jp.s")
+s32 mCoBG_GetPointInfoFrontLine(f32* start, f32* point,
+                     f32* normal) {
+    f32 a = normal[0];
+    f32 b = normal[1];
+    f32 x = start[0] * a;
+    f32 z = start[1] * b;
+    s32 result = FALSE;
+
+    f32 d = (a * point[0] + b * point[1]) - (x + z);
+    if (d >= 0.0f) {
+        return TRUE;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006806C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006811C_jp.s")
+s32 mCoBG_GetDistPointAndLine2D_Norm(f32* dist, f32* line0,
+                     f32* line1, f32* normal,
+                     f32* point) {
+    f32 a = normal[0];
+    f32 b = normal[1];
+    f32 x = line0[0] * a;
+    f32 z = line0[1] * b;
+    f32 d = (a * point[0] + b * point[1]) - (x + z);
+
+    *dist = d >= 0.0f ? d : -d;
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006818C_jp.s")
 
@@ -794,12 +821,12 @@ s32 mCoBG_RangeCheckLinePoint(f32* start, f32* end, f32* point) {
 
     normal01[0] = end[0] - start[0];
     normal01[1] = end[1] - start[1];
-    if (func_8006800C_jp(start, point, normal01)) {
+    if (mCoBG_GetPointInfoFrontLine(start, point, normal01)) {
         f32 normal10[2];
 
         normal10[0] = start[0] - end[0];
         normal10[1] = start[1] - end[1];
-        if (func_8006800C_jp(end, point, normal10)) {
+        if (mCoBG_GetPointInfoFrontLine(end, point, normal10)) {
             return TRUE;
         }
     }
@@ -2383,7 +2410,7 @@ s32 mCoBG_RoughCheckWallHeight(f32 bot_y, mCoBG_WallBounds_c* bounds) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006E0AC_jp.s")
 
 s32 mCoBG_SearchWallFront(f32* point, mCoBG_unit_vec_info_c* unit_vec) {
-    return func_8006800C_jp(unit_vec->start, point, unit_vec->normal);
+    return mCoBG_GetPointInfoFrontLine(unit_vec->start, point, unit_vec->normal);
 }
 
 s32 mCoBG_Check45Angle(s16 angle0, s16 angle1) {
@@ -2519,7 +2546,7 @@ void mCoBG_Cross2Reverse_NormalWall(f32* reverse, mCoBG_unit_vec_info_c* unit_ve
                 f32 dist;
                 f32 rev_dist;
 
-                func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
+                mCoBG_GetDistPointAndLine2D_Norm(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
                 rev_dist = actor_inf->range + dist + 0.00001f;
 
                 reverse[0] = unit_vec->normal[0] * rev_dist;
@@ -2550,7 +2577,7 @@ void mCoBG_Cross2Reverse(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, s32 unit
     speed[0] = actor_end[0] - actor_start[0];
     speed[1] = actor_end[1] - actor_start[1];
 
-    if (func_8006800C_jp(unit_vec->start, actor_start, unit_vec->normal) && mCoBG_JudgeWallFromVector(speed, unit_vec->normal)) {
+    if (mCoBG_GetPointInfoFrontLine(unit_vec->start, actor_start, unit_vec->normal) && mCoBG_JudgeWallFromVector(speed, unit_vec->normal)) {
 
         s16 kind = mCoBG_GetWallKind(unit_vec);
 
@@ -2561,7 +2588,7 @@ void mCoBG_Cross2Reverse(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, s32 unit
 s32 mCoBG_Distance2Reverse_NormalWall(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
     f32 dist;
 
-    if (func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end)) {
+    if (mCoBG_GetDistPointAndLine2D_Norm(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end)) {
         mCoBG_WallHeight_c height;
 
         if (dist < actor_info->range) {
@@ -2594,10 +2621,10 @@ s32 mCoBG_Distance2Reverse_NormalWall(f32* reverse, mCoBG_unit_vec_info_c* unit_
 }
 
 void mCoBG_GetSpecialDistanceReverse(f32* reverse, f32* actor_end, mCoBG_unit_vec_info_c* unit_vec, f32* cross0, f32* cross1, f32* edge) {
-    if (!func_8006800C_jp(unit_vec->start, cross0, unit_vec->normal)) {
+    if (!mCoBG_GetPointInfoFrontLine(unit_vec->start, cross0, unit_vec->normal)) {
         reverse[0] = edge[0] - cross0[0];
         reverse[1] = edge[1] - cross0[1];
-    } else if (!func_8006800C_jp(unit_vec->start, cross1, unit_vec->normal)) {
+    } else if (!mCoBG_GetPointInfoFrontLine(unit_vec->start, cross1, unit_vec->normal)) {
         reverse[0] = edge[0] - cross1[0];
         reverse[1] = edge[1] - cross1[1];
     }
@@ -2630,10 +2657,10 @@ s32 mCoBG_CheckDistSPCheck(mCoBG_unit_vec_info_c* unit_vec, f32* point) {
 }
 
 s32 mCoBG_Distance2Reverse_NormalWall_Special(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
-    if (func_8006800C_jp(unit_vec->start, actor_end, unit_vec->normal) && func_8006800C_jp(unit_vec->start, actor_start, unit_vec->normal)) {
+    if (mCoBG_GetPointInfoFrontLine(unit_vec->start, actor_end, unit_vec->normal) && mCoBG_GetPointInfoFrontLine(unit_vec->start, actor_start, unit_vec->normal)) {
         f32 dist;
 
-        func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
+        mCoBG_GetDistPointAndLine2D_Norm(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
         if (dist < actor_info->range) {
             f32 cross0[2];
             f32 cross1[2];
@@ -2688,7 +2715,7 @@ s32 mCoBG_Distance2Reverse_NormalWall_Special(f32* reverse, mCoBG_unit_vec_info_
 s32 mCoBG_Distance2Reverse_AttributeWall(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
     f32 dist;
 
-    if (func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end)) {
+    if (mCoBG_GetDistPointAndLine2D_Norm(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end)) {
         if (dist < actor_info->range) {
             f32 rev_dist = (actor_info->range - dist) + 0.00001f;
 
@@ -2706,10 +2733,10 @@ s32 mCoBG_Distance2Reverse_AttributeWall(f32* reverse, mCoBG_unit_vec_info_c* un
 }
 
 s32 mCoBG_Distance2Reverse_AttributeWall_Special(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, f32* actor_start, f32* actor_end, mCoBG_ActorInf_c* actor_info, Actor* actorx) {
-    if (func_8006800C_jp(unit_vec->start, actor_end, unit_vec->normal) && func_8006800C_jp(unit_vec->start, actor_start, unit_vec->normal)) {
+    if (mCoBG_GetPointInfoFrontLine(unit_vec->start, actor_end, unit_vec->normal) && mCoBG_GetPointInfoFrontLine(unit_vec->start, actor_start, unit_vec->normal)) {
         f32 dist;
 
-        func_8006811C_jp(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
+        mCoBG_GetDistPointAndLine2D_Norm(&dist, unit_vec->start, unit_vec->end, unit_vec->normal, actor_end);
         if (dist < actor_info->range) {
             f32 cross0[2];
             f32 cross1[2];
@@ -2745,7 +2772,7 @@ void mCoBG_Distance2Reverse(f32* reverse, mCoBG_unit_vec_info_c* unit_vec, s32 u
 
     s16 kind;
 
-    if (func_8006800C_jp(unit_vec->start, actor_start, unit_vec->normal)) {
+    if (mCoBG_GetPointInfoFrontLine(unit_vec->start, actor_start, unit_vec->normal)) {
         switch (actor_info->check_type) {
             case 0:
                 if (mCoBG_RangeCheckLinePoint(unit_vec->start, unit_vec->end, actor_start)) {
