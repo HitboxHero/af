@@ -294,7 +294,17 @@ void aEvMgr_dt(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C09C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C264_jp.s")
+#include "m_event_artist.h"
+
+s32 func_8095C264_jp(void) {
+    ArtistGiftRecords* records = (ArtistGiftRecords*)&common_data.save.eventSaveInfo.unk00[0xC];
+    s32 i;
+    for (i = 0; i < ARTIST_GIFT_RECORD_COUNT; i++) {
+        mPr_ClearPersonalID(&records->players[i]);
+        records->wallpapers[i] = 0;
+    }
+    return TRUE;
+}
 
 s32 func_8095C2C0_jp(void) {
     *(u32*)(common_data.save.eventSaveInfo.unk00 + 0xC) = 0;

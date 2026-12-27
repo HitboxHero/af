@@ -481,7 +481,7 @@ typedef struct FlashAsyncWriteState {
     s32 page;
     u8* current;
     u8* base;
-    s32 unk_10;
+    s32 verifyRetries;
     s32 writeRetries;
     s32 readRetries;
     s32 allocRetries;
@@ -494,7 +494,7 @@ void func_8008FA28_jp(FlashAsyncWriteState* state) {
     state->page = 0;
     state->current = NULL;
     state->base = NULL;
-    state->unk_10 = 0;
+    state->verifyRetries = 0;
     state->writeRetries = 0;
     state->readRetries = 0;
     state->allocRetries = 0;
@@ -544,7 +544,36 @@ s32 func_8008FB64_jp(FlashAsyncWriteState* state) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FBEC_jp.s")
+s32 func_8008FBEC_jp(FlashAsyncWriteState* state) {
+    s32 ret = 0;
+    if (sFRm_IsBusy() == TRUE) {
+        if (sFRm_GetResult() == -1) {
+            if (state->writeRetries < 3) {
+                state->page = 0;
+                state->current = state->base;
+                sFRm_WriteAsync(state->current, 0, 0x80);
+                state->writeRetries++;
+            } else {
+                func_8008FAB4_jp();
+                ret = -1;
+                func_8008ECC8_jp(2);
+            }
+        } else {
+            state->page += 0x80;
+            if ((u32)state->page >= 0x200) {
+                sFRm_AwaitResult();
+                state->state = 3;
+                state->writeRetries = 0;
+                state->current = state->base;
+            } else {
+                sFRm_AwaitResult();
+                state->current += 0x4000;
+                sFRm_WriteAsync(state->current, state->page, 0x80);
+            }
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FCE8_jp.s")
 
@@ -566,9 +595,61 @@ s32 func_8008FDD4_jp(FlashAsyncWriteState* state) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FE74_jp.s")
+s32 func_8008FE74_jp(FlashAsyncWriteState* state) {
+    s32 ret = 0;
+    if (sFRm_IsBusy() == TRUE) {
+        if (sFRm_GetResult() == -1) {
+            if (state->writeRetries < 3) {
+                state->current = state->base;
+                state->state = 4;
+                state->writeRetries++;
+            } else {
+                func_8008FAB4_jp();
+                ret = -1;
+                func_8008ECC8_jp(2);
+            }
+        } else {
+            state->page += 0x80;
+            if ((u32)state->page >= 0x400) {
+                sFRm_AwaitResult();
+                state->state = 6;
+                state->writeRetries = 0;
+                state->current = state->base;
+            } else {
+                sFRm_AwaitResult();
+                state->current += 0x4000;
+                sFRm_WriteAsync(state->current, state->page, 0x80);
+            }
+        }
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FF60_jp.s")
+s32 func_8008FF60_jp(FlashAsyncWriteState* state) {
+    s32 ret = 0;
+    if (func_8008F8A0_jp((Save*)state->current, 0x200) == TRUE) {
+        state->readRetries = 0;
+        if (mFRm_ReturnCheckSum(state->current, SAVE_FLASH_PAYLOAD_SIZE) == 0) {
+            func_8008FA74_jp();
+            ret = 1;
+            func_8008ECA0_jp();
+        } else if (state->verifyRetries < 3) {
+            state->verifyRetries++;
+            state->state = 4;
+        } else {
+            func_8008FA74_jp();
+            ret = -1;
+            func_8008ECC8_jp(4);
+        }
+    } else if (state->readRetries < 3) {
+        state->readRetries++;
+    } else {
+        func_8008FA74_jp();
+        ret = -1;
+        func_8008ECC8_jp(3);
+    }
+    return ret;
+}
 
 extern s32 (*D_80106ACC_jp[])(FlashAsyncWriteState*);
 s32 func_80090044_jp(void) {

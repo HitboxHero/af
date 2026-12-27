@@ -395,7 +395,12 @@ void func_809D4F7C_jp(Npc_Station_Master* actor, Game_Play* game_play UNUSED) {
     func_809D4320_jp(actor, 4, 4, 2, 1, 0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4FC4_jp.s")
+extern xyz_t D_809D5534_jp;
+
+void func_809D4FC4_jp(Npc_Station_Master* actor, Game_Play* play) {
+    func_809D4F7C_jp(actor, play);
+    func_80073C38_jp(D_809D5534_jp, mCoBG_ATTRIBUTE_BRIDGE_N);
+}
 
 void func_809D5010_jp(Npc_Station_Master* actor, Game_Play* game_play UNUSED) {
     extern s32 func_809D4320_jp(Npc_Station_Master*, u8, u8, u8, u16, s16, s16);

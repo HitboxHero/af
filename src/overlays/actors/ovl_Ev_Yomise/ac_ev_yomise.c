@@ -29,7 +29,7 @@ extern s32 func_8009E658_jp(MessageWindow*,s32);
 extern u32 D_80A73AC8_jp[];
 extern u16 D_80A73AD8_jp[],D_80A73AE0_jp[],D_80A73AE8_jp[];
 extern Ev_YomiseActionFunc D_80A73AF0_jp[];
-extern void func_80A72BD8_jp(u16*);
+extern void func_80A72BD8_jp(void);
 extern s32 func_80A72DB8_jp(s32,s32);
 void aEYMS_actor_dt(Actor* thisx, Game_Play* game_play);
 u16* func_80A72AE8_jp(void);
@@ -98,7 +98,13 @@ s32 func_80A72B0C_jp(s32 start) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72BD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72D78_jp.s")
+void func_80A72D78_jp(void) {
+    if (func_80A72AE8_jp() == NULL) {
+        func_80080080_jp(0xB, 0);
+        func_80A72AE8_jp();
+        func_80A72BD8_jp();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72DB8_jp.s")
 

@@ -31,14 +31,7 @@ s32 func_809D6D90_jp(u16 item);
 void func_809D6DF8_jp(Ev_Artist* artist, Game_Play* play);
 void func_809D74D8_jp(Actor* thisx, Game_Play* play);
 
-enum { ARTIST_GIFT_RECORD_COUNT = 2 };
-
-/* Artist records occupy the shared special-event save area. */
-typedef struct ArtistGiftRecords {
-    PersonalID_c players[ARTIST_GIFT_RECORD_COUNT];
-    s32 used;
-    u16 wallpapers[ARTIST_GIFT_RECORD_COUNT];
-} ArtistGiftRecords;
+#include "m_event_artist.h"
 
 #if 0
 ActorProfile Ev_Artist_Profile = {
