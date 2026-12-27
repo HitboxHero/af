@@ -231,7 +231,44 @@ void func_809D4E40_jp(Npc_Station_Master* actor, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4E94_jp.s")
+#define aSTM_think_init_proc func_809D4E94_jp
+extern void func_809D52B0_jp(
+    Npc_Station_Master*,
+    Game_Play*,
+    u8
+);
+void aSTM_think_init_proc(
+    Npc_Station_Master* actor,
+    Game_Play* play
+) {
+    u8 think;
+
+    if (mEv_CheckFirstIntro() == TRUE ||
+        Actor_info_name_search(
+            &play->actorInfo, 0x17, 7
+        ) != NULL) {
+        actor->actor.shape.rot.y -= 0x4000;
+        actor->actor.world.rot.y -= 0x4000;
+        think = 0;
+    } else if (mEv_CheckFirstJob() == TRUE) {
+        think = 5;
+    } else {
+        if (mEv_CheckTitleDemo() <= 0) {
+            actor->actor.world.pos.x += 40.0f;
+        }
+
+        if (common_data.playerNumber < 4) {
+            think = 8;
+        } else {
+            think = 9;
+        }
+    }
+
+    actor->actor.colStatus.mass = 0xFF;
+    actor->unk_7E4[0x19] = 0;
+
+    func_809D52B0_jp(actor, play, think);
+}
 
 void func_809D4F7C_jp(Npc_Station_Master* actor, Game_Play* game_play UNUSED) {
     extern s32 func_809D4320_jp(Npc_Station_Master*, u8, u8, u8, u16, s16, s16);

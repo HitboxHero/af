@@ -228,7 +228,49 @@ void func_809E1D30_jp(Countdown_Npc1* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1D6C_jp.s")
+#define aCD1_fire func_809E1D6C_jp
+#include "c_keyframe.h"
+#include "game.h"
+#include "libc/stddef.h"
+
+typedef struct NativeCountdownDrawView {
+    u8 unk_000[0x198];
+    FrameControl frameControl;
+} NativeCountdownDrawView;
+
+typedef struct NativeCountdownHandView {
+    u8 unk_000[0x864];
+    xyz_t handPosition;
+} NativeCountdownHandView;
+
+typedef char CountdownFrameOffsetCheck[(offsetof(NativeCountdownDrawView, frameControl) == 0x198) ? 1 : -1];
+typedef char CountdownHandOffsetCheck[(offsetof(NativeCountdownHandView, handPosition) == 0x864) ? 1 : -1];
+void aCD1_fire(Countdown_Npc1* actor) {
+    if (cKF_FrameControl_passCheck_now(
+            &((NativeCountdownDrawView*)actor)->frameControl,
+            3.0f
+        ) == TRUE &&
+        actor->actor.isDrawn) {
+        common_data.clip.unk_090->unk_00(
+            0x59,
+            ((NativeCountdownHandView*)actor)->handPosition,
+            1, 0,
+            gamePT,
+            actor->actor.fgName,
+            0, 0
+        );
+    }
+
+    if (actor->animation_state == 2) {
+        if (actor->animation_timer == 0) {
+            actor->next_action = 7;
+            actor->animation_timer = 43;
+            actor->step = 0xFF;
+        } else {
+            actor->animation_timer--;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1E4C_jp.s")
 

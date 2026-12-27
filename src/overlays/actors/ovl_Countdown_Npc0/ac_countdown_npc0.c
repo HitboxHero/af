@@ -177,7 +177,45 @@ void func_809E107C_jp(Actor* thisx, Game_Play* game_play, s32 type) {
     D_809E1610_jp[type](thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc0/ac_countdown_npc0/func_809E10AC_jp.s")
+#define aCD0_schedule_init_proc func_809E10AC_jp
+void aCD0_schedule_init_proc(Actor* thisx, Game_Play* play) {
+    Countdown_Npc0* actor = (Countdown_Npc0*)thisx;
+
+    actor->think_proc = func_809E107C_jp;
+    actor->hide_request = FALSE;
+    actor->palActorIgnoreTimer = -1;
+    actor->term = func_809E0DF0_jp();
+
+    actor->default_animation = 5;
+    actor->check_kind = 1;
+    thisx->colStatus.mass = 0xFE;
+
+    thisx->shape.rot.y = 0;
+    thisx->world.rot.y = 0;
+    actor->move_angle = 0;
+
+    switch (actor->term) {
+        case 5:
+            common_data.clip.unk_090->unk_00(
+                0x2B,
+                thisx->world.pos,
+                3, 0,
+                (Game*)play,
+                0xFFFF,
+                0, 0
+            );
+            break;
+
+        case 4:
+            mEv_set_status(6, 8);
+            actor->talk_request_proc = (ActorFunc)none_proc1;
+            break;
+    }
+
+    common_data.clip.unk_040->unk_110(
+        thisx, play, 8, 0
+    );
+}
 
 void func_809E11C0_jp(Actor* thisx, Game_Play* game_play) {
     if (!common_data.clip.unk_040->unk_110(thisx, game_play, -1, 1)) {

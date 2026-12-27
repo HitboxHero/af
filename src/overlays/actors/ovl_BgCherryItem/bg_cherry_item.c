@@ -149,7 +149,127 @@ void bIT_copy_vtx(Vtx* dst, Vtx* src, u32 count, u8* fixTable, s32 displacement)
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EC2FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgCherryItem/bg_cherry_item/func_808EC4E0_jp.s")
+/* Native seasonal clip, including callbacks absent from the incomplete shared header. */
+typedef struct NativeSeasonClip {
+    BgItemCommonData* common;
+    void (*shadow)(Game_Play*, struct ShadowData*, s32);
+    void (*singleDraw)(Game_Play*, u16, xyz_t*, f32,
+                       s32, s32, s32);
+    s32 (*cutCount)(Game_Play*, s32, s32);
+    s32 (*dig)(u16, xyz_t*, u16, u16);
+    s32 (*bury)(u16, xyz_t*, u16);
+    s32 (*pitFall)(u16, s32, s32, u16);
+    s32 (*pitStop)(u16, s32, s32, u16);
+    s32 (*pitExit)(u16, s32, s32, u16);
+    void* unk_24;
+    s32 (*randPos)(xyz_t*, xyz_t*);
+    s32 (*coin)(xyz_t*, s16);
+    s32 (*fruitSet)(u16, void*, xyz_t*, s16);
+    void (*fly)(u16, xyz_t*, s16);
+    void (*fruitDrop)(u16, s32, s32, xyz_t*);
+    s32 (*playerDrop)(Game_Play*, u16, s32, s32);
+    s32 (*dropV1)(u16, xyz_t*, xyz_t*);
+    BgItemHoleEffect* hole;
+    BgItemActionEntry* drop;
+    Actor* actor;
+    s32 (*fade)(u16, xyz_t*);
+} NativeSeasonClip;
+
+typedef char NativeSeasonClipSizeCheck[
+    sizeof(NativeSeasonClip) == 0x54 ? 1 : -1
+];
+
+typedef char NativeSeasonClipDropCheck[
+    offsetof(NativeSeasonClip, drop) == 0x48 ? 1 : -1
+];
+#define bIT_clip_ct func_808EC4E0_jp
+#define season_shadow func_808EC2FC_jp
+#define season_draw func_808F0CE0_jp
+#define season_player_drop func_808EF3E4_jp
+#define season_cut_count func_808EEA24_jp
+#define season_dig func_808EEC5C_jp
+#define season_bury func_808EED04_jp
+#define season_fly func_808EF6C4_jp
+#define season_drop_v1 func_808EF590_jp
+#define season_fruit_drop func_808EEB10_jp
+#define season_pit_fall func_808F2D98_jp
+#define season_pit_stop func_808F2E70_jp
+#define season_pit_exit func_808F2F38_jp
+#define season_rand_pos func_808ED660_jp
+#define season_coin func_808ECE58_jp
+#define season_fruit_set func_808EE82C_jp
+#define season_fade func_808EC818_jp
+#define SEASON_COMMON_OFFSET 0x174
+/* Callback signatures retain the original JP call shapes. */
+extern void season_shadow(
+    Game_Play*, struct ShadowData*, s32
+);
+
+extern void season_draw(
+    Game_Play*, u16, xyz_t*, f32, s32, s32, s32
+);
+
+extern s32 season_player_drop(
+    Game_Play*, u16, s32, s32
+);
+
+extern s32 season_cut_count(Game_Play*, s32, s32);
+
+extern s32 season_dig(u16, xyz_t*, u16, u16);
+extern s32 season_bury(u16, xyz_t*, u16);
+extern void season_fly(u16, xyz_t*, s16);
+
+extern s32 season_drop_v1(u16, xyz_t*, xyz_t*);
+extern void season_fruit_drop(u16, s32, s32, xyz_t*);
+
+extern s32 season_pit_fall(u16, s32, s32, u16);
+extern s32 season_pit_stop(u16, s32, s32, u16);
+extern s32 season_pit_exit(u16, s32, s32, u16);
+
+extern s32 season_rand_pos(xyz_t*, xyz_t*);
+extern s32 season_coin(xyz_t*, s16);
+
+extern s32 season_fruit_set(
+    u16, void*, xyz_t*, s16
+);
+
+extern s32 season_fade(u16, xyz_t*);
+#define SEASON_CLIP \
+    ((NativeSeasonClip*)common_data.clip.unk_074)
+
+#define SEASON_COMMON(actor) \
+    ((BgItemCommonData*)((u8*)(actor) + SEASON_COMMON_OFFSET))
+
+void bIT_clip_ct(Actor* actor) {
+    if (common_data.clip.unk_074 == NULL) {
+        common_data.clip.unk_074 = zelda_malloc(sizeof(NativeSeasonClip));
+
+        SEASON_CLIP->shadow = season_shadow;
+        SEASON_CLIP->singleDraw = season_draw;
+        SEASON_CLIP->playerDrop = season_player_drop;
+        SEASON_CLIP->cutCount = season_cut_count;
+        SEASON_CLIP->dig = season_dig;
+        SEASON_CLIP->bury = season_bury;
+        SEASON_CLIP->fly = season_fly;
+        SEASON_CLIP->dropV1 = season_drop_v1;
+        SEASON_CLIP->fruitDrop = season_fruit_drop;
+        SEASON_CLIP->pitFall = season_pit_fall;
+        SEASON_CLIP->pitStop = season_pit_stop;
+        SEASON_CLIP->pitExit = season_pit_exit;
+        SEASON_CLIP->randPos = season_rand_pos;
+        SEASON_CLIP->coin = season_coin;
+        SEASON_CLIP->fruitSet = season_fruit_set;
+        SEASON_CLIP->fade = season_fade;
+
+        SEASON_CLIP->drop = SEASON_COMMON(actor)->drop;
+        SEASON_CLIP->hole = SEASON_COMMON(actor)->hole;
+        SEASON_CLIP->common = SEASON_COMMON(actor);
+        SEASON_CLIP->actor = actor;
+    }
+}
+#undef SEASON_CLIP
+#undef SEASON_COMMON
+#undef SEASON_COMMON_OFFSET
 
 void bIT_clip_dt(void) {
     if (common_data.clip.unk_074 != NULL) {
