@@ -1,4 +1,5 @@
 #include "gfx.h"
+#include "c_keyframe.h"
 #include "m_rcp.h"
 #include "sys_matrix.h"
 #include "code_variables.h"
@@ -36,7 +37,30 @@ ActorProfile Effectbg_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1CBD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/Effectbg_actor_ct.s")
+extern void* func_80088CD0_jp(void);
+extern void func_80A1CBD0_jp(Actor*, Game_Play*);
+extern EffectbgEntry* B_80A1EB70_jp;
+extern u8* B_80A1EB74_jp;
+extern void func_80A1E71C_jp(Game_Play*, s16, s16, xyz_t*);
+
+void Effectbg_actor_ct(Actor* thisx, Game_Play* play) {
+    Effectbg* effect = (Effectbg*)thisx;
+    u8* fieldPal = func_80088CD0_jp();
+    EffectbgEntry* entry;
+    s32 i;
+
+    if (fieldPal != NULL) {
+        effect->palette = fieldPal + 0xE0;
+    }
+    func_80A1CBD0_jp(thisx, play);
+    B_80A1EB70_jp = effect->entries;
+    B_80A1EB74_jp = effect->segment;
+    entry = B_80A1EB70_jp;
+    for (i = 0; i < 3; i++, entry++) {
+        func_80A1D760_jp(entry, play);
+    }
+    common_data.clip.make_effect_bg_proc = func_80A1E71C_jp;
+}
 
 void Effectbg_actor_dt(Actor* thisx, Game_Play* play) {
     zelda_free(((Effectbg*)thisx)->segment);
@@ -74,7 +98,18 @@ void Effectbg_actor_move(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1DE88_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1E2A4_jp.s")
+#define EffectBG_object_after_display func_80A1E2A4_jp
+
+s32 EffectBG_object_after_display(Game_Play* play, SkeletonInfoR* skeleton,
+                     s32 joint, Gfx** dlist, u8* displayFlag,
+                     void* arg, s_xyz* rotation, xyz_t* translation) {
+    EffectbgEntry* entry = (EffectbgEntry*)arg;
+    if ((joint == 3 && entry->type != 0 && entry->type != 3 && entry->type != 4) ||
+        (joint == 0 && (entry->type == 0 || entry->type == 3 || entry->type == 4))) {
+        Matrix_Position_VecX(2000.0f, &entry->position);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1E324_jp.s")
 

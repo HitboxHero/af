@@ -98,7 +98,19 @@ void mSP_MakeRandomGoodsList(Game* game, s32* count, u16* goods) {
     *count += config[5];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C088C_jp.s")
+#define mSP_CountElementInGoodsList func_800C088C_jp
+
+s32 mSP_CountElementInGoodsList(void) {
+    u16* items = SHOP_NATIVE.shopItems;
+    s32 count = 0;
+    s32 i;
+    for (i = 0; i < ARRAY_COUNT(SHOP_NATIVE.shopItems); i++) {
+        if (items[i] != 0) {
+            count++;
+        }
+    }
+    return count;
+}
 
 /* GameCube mSP_SelectTool; original N64 tool and umbrella stock. */
 void func_800C092C_jp(u16* goods, s32* count, s32 toolCount, s32 level) {

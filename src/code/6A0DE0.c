@@ -319,7 +319,22 @@ s32 mEv_SetTitleDemo(s32 demo) {
     return demo;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007D930_jp.s")
+/* Native first-job completion condition, before the first introduction flag. */
+s32 func_8007D930_jp(void) {
+    QuestErrand* errand;
+    u32 player = common_data.playerNumber;
+    s32 result = FALSE;
+    if (player < PLAYER_NUM) {
+        errand = mQst_GetFirstJobData();
+        if (func_8007D650_jp() == TRUE && !mEv_CheckFirstIntro()) {
+            if (errand != NULL && errand->base.questType == 1 &&
+                errand->base.questKind == 14) {
+                result = TRUE;
+            }
+        }
+    }
+    return result;
+}
 
 /* GameCube mEv_RenewalDataEveryDay */
 void func_8007D9C8_jp(void) {

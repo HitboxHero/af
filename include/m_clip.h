@@ -346,7 +346,7 @@ typedef struct Clip {
     /* 0x0A4 */ Clip_unk_0A4* unk_0A4;
     /* 0x0A8 */ Clip_unk_0A8* unk_0A8;
     /* 0x0AC */ void* shopGoodsClip;
-    /* 0x0B0 */ s8 unk_0B0[4];
+    /* 0x0B0 */ void (*make_effect_bg_proc)(struct Game_Play*, s16, s16, xyz_t*);
     /* 0x0B4 */ Clip_unk_0B4* unk_0B4;
     /* 0x0B8 */ Arrange_RoomClip* arrangeRoomClip;
     /* 0x0BC */ struct GaragaraClip* garagaraClip;

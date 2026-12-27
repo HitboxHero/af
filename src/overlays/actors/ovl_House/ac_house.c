@@ -1,5 +1,9 @@
 #include "gfx.h"
 #include "m_lib.h"
+#include "m_npc_schedule.h"
+#include "6A5B00.h"
+
+extern s32 func_8007D650_jp(void);
 #include "unknown_structs.h"
 #include "m_police_box.h"
 
@@ -7,6 +11,7 @@
 #define aHUS_set_bgOffset func_80A042A4_jp
 
 /* GameCube role names, original native linker symbols. */
+#define aHUS_ctrl_light func_80A044A4_jp
 #define aHUS_check_open func_80A041D8_jp
 #define aHUS_wait func_80A04590_jp
 #define aHUS_open_door func_80A046C8_jp
@@ -45,7 +50,7 @@ void func_80A0401C_jp(Actor* thisx);
 s32 func_80A040B4_jp(Actor* thisx, Game_Play* play);
 void func_80A041A4_jp(Actor* thisx);
 s32 aHUS_check_open(Actor* thisx, Game_Play* play);
-void func_80A044A4_jp(Actor* thisx);
+void aHUS_ctrl_light(Actor* thisx);
 void aHUS_wait(Actor* thisx, Game_Play* play);
 void func_80A04654_jp(Actor* thisx, Game_Play* play);
 void aHUS_open_door(Actor* thisx, Game_Play* play);
@@ -235,7 +240,30 @@ void aHUS_set_bgOffset(Actor* thisx, s32 index) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A044A4_jp.s")
+/* Native N64 writes an integer light flag; later GC returns a float. */
+void aHUS_ctrl_light(Actor* thisx) {
+    Animal_c* animal = ((House*)thisx)->animal;
+    NpsSchedule* schedule = mNPS_get_schedule_area(&animal->id);
+    s32 time = common_data.time.nowSec;
+
+    if (schedule == NULL) {
+        ((House*)thisx)->light = 0;
+    } else if (mEvNM_CheckJointEvent(
+                   common_data.npclist[((House*)thisx)->animal_idx].name) &&
+               !func_8007D650_jp()) {
+        ((House*)thisx)->light = 0;
+    } else if (schedule->currentType == 1 &&
+               animal->isHome == 1 &&
+               (time >= 64800 || time <= 18000)) {
+        if (((House*)thisx)->request_type == 2) {
+            ((House*)thisx)->light = 0;
+        } else {
+            ((House*)thisx)->light = 1;
+        }
+    } else {
+        ((House*)thisx)->light = 0;
+    }
+}
 
 void aHUS_wait(Actor* thisx, Game_Play* play) {
     s32 nextAction = -1;
@@ -320,7 +348,7 @@ void func_80A04798_jp(Actor* thisx, Game_Play* play) {
     SegmentBaseAddress[6] = (u32)common_data.clip.structureClip->getObjectSegment((s16)house->structure_type) + 0x80000000U;
     func_80A03BD8_jp(thisx);
     house->action_proc(thisx, play);
-    func_80A044A4_jp(thisx);
+    aHUS_ctrl_light(thisx);
 }
 
 void aHUS_actor_init(Actor* thisx, Game_Play* play) {
