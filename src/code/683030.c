@@ -1025,11 +1025,43 @@ void func_80063628_jp(Game_Play* play) {
     func_80064F84_jp(play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063674_jp.s")
+s32 func_80063674_jp(Game_Play* play, const xyz_t* pos,
+                     const s_xyz* dir, f32 dist,
+                     s32 morphCounter, s32 mode, s32 priority) {
+    if (func_80060554_jp(play, priority) > 0) {
+        CAMERA(play)->requestData.simple.centerPos = *pos;
+        CAMERA(play)->requestData.simple.angle = *dir;
+        CAMERA(play)->requestData.simple.distance = dist;
+        CAMERA(play)->requestData.simple.morphCounter = morphCounter;
+        CAMERA(play)->requestData.simple.mode = mode;
+        func_80060574_jp(play, CAMERA2_PROCESS_SIMPLE, priority);
+    }
+
+    return FALSE;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_simple_kirin.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800637C8_jp.s")
+/* GameCube: Camera2_request_main_simple_fishing. */
+s32 func_800637C8_jp(Game_Play* play, const xyz_t* player_pos, const xyz_t* bobber_pos, s32 priority) {
+    xyz_t center;
+    s_xyz dir;
+    f32 dist;
+    f32 dist_mult = 1.0f;
+    Camera2_main_Simple_AngleDistStd(play, &dir, &dist);
+    if (player_pos->y - bobber_pos->y > 70.0f) {
+        dist_mult = 1.15f;
+        center.x = player_pos->x * 0.55f + bobber_pos->x * 0.45f;
+        center.y = player_pos->y * 0.55f + bobber_pos->y * 0.45f;
+        center.z = player_pos->z * 0.55f + bobber_pos->z * 0.45f;
+    } else {
+        center.x = player_pos->x * 0.65f + bobber_pos->x * 0.35f;
+        center.y = player_pos->y * 0.65f + bobber_pos->y * 0.35f;
+        center.z = player_pos->z * 0.65f + bobber_pos->z * 0.35f;
+    }
+    return Camera2_request_main_simple(play, &center, &dir, dist * dist_mult, 20, priority);
+}
 
 /* GameCube Camera2_request_main_simple_fishing_return */
 s32 func_8006393C_jp(Game_Play* play, const xyz_t* playerPos, s32 priority) {

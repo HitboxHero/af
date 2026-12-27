@@ -125,7 +125,22 @@ void func_80952F84_jp(Intro_Demo* intro, Game_Play* play) {
     if(intro->talk_flag==1){intro->talk_flag=0;func_80953580_jp(intro,play,8);}
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952FB8_jp.s")
+#include "../ovl_Npc_Rcn_Guide/ac_npc_rcn_guide.h"
+
+extern f32 D_FLT_8095363C_jp[];
+
+void func_80952FB8_jp(Intro_Demo* intro, Game_Play* play) {
+    Npc_Rcn_Guide* guide = (Npc_Rcn_Guide*)intro->guide;
+    f32 scale = D_FLT_8095363C_jp[guide->actor.xzDistToPlayer < 80.0f];
+    func_800B35E4_jp(guide->actor.world.pos.x,
+                     guide->actor.world.pos.z, guide->actor.speed * scale);
+
+    if (((Npc_Rcn_Guide*)intro->guide)->unk_7C5 == 0) {
+        mPlib_request_main_wait_type3(play);
+        func_80953580_jp(intro, play, 10);
+    }
+}
+
 
 void func_8095305C_jp(Intro_Demo* intro, Game_Play* play) {
     if(intro->talk_flag==1)func_80953580_jp(intro,play,11);

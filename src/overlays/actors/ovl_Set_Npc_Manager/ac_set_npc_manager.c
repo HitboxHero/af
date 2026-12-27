@@ -296,7 +296,23 @@ s32 aSNMgr_get_make_npc_idx(u16 name, s32 index, NpcPlacementEntry* entry) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A24114_jp.s")
+s32 aSNMgr_set_make_npc(NpcPlacementEntry* entry, u16 name, s32 bx, s32 bz,
+                           s32 ux, s32 uz, NpcPlacementEvent* info, s32 index) {
+    NpcPlacementEntry* selected;
+    s32 idx = aSNMgr_get_make_npc_idx(0, -1, entry);
+    if (idx != -1) {
+        selected = &entry[idx];
+        selected->name = name;
+        selected->actorName = name;
+        aSNMgr_get_event_name(&selected->actorName, info, index);
+        selected->bx = bx;
+        selected->bz = bz;
+        selected->ux = ux;
+        selected->uz = uz;
+        selected->index = index;
+    }
+    return idx;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A241C4_jp.s")
 
@@ -355,7 +371,21 @@ void aSNMgr_check_into_block_npc_sum(u8* status, u8* block, u8* counts) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A247B4_jp.s")
+extern void func_80A242E0_jp(u8*, xyz_t, u8, u8);
+extern void func_80A24418_jp(xyz_t*, u8*, u8*, Set_Npc_Manager*);
+
+void aSNMgr_walk_to_goal_npc(
+    NpcList* list, NpcWalkInfo* info, u8* to_block,
+    u8* in_block, Set_Npc_Manager* manager, s32 walk_flag) {
+    func_80A242E0_jp(to_block, list->position, info->goalX, info->goalZ);
+
+    if (walk_flag == TRUE) {
+        func_80A24418_jp(&list->position, to_block, in_block, manager);
+        aSNMgr_check_set_arrive(&info->status, list->position,
+                                info->goalX, info->goalZ);
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A2487C_jp.s")
 

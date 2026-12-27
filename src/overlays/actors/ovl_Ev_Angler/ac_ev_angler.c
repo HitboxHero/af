@@ -260,7 +260,25 @@ void func_809D616C_jp(Ev_Angler* actor, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6200_jp.s")
+void func_809D6200_jp(Ev_Angler* actor, Game_Play* game_play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    if (order == 3) {
+        s32 next_action = 0;
+
+        mDemo_Set_OrderValue(4, 9, 0);
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                mPr_SetPossessionItem(common_data.privateInfo,
+                                      actor->pocket_idx, actor->fish, 0);
+                next_action = 6;
+                break;
+        }
+
+        actor->setup_action(actor, game_play, next_action);
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6298_jp.s")
 

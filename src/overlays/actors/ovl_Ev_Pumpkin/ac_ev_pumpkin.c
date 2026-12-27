@@ -215,7 +215,20 @@ void func_809E6CFC_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
     if(HANDOVER_BUSY==0){func_8009E9F8_jp(mMsg_Get_base_window_p());func_809E6E58_jp(actor,12);}
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6D4C_jp.s")
+void func_809E6D4C_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if (mDemo_Get_OrderValue(4, 1) == 2) {
+        mDemo_Set_OrderValue(5, 0, 0x251C);
+        mDemo_Set_OrderValue(5, 1, 7);
+        mDemo_Set_OrderValue(5, 2, 1);
+        func_8009E9E8_jp(mMsg_Get_base_window_p());
+        mPr_SetFreePossessionItem(common_data.privateInfo, actor->present, 1);
+    }
+
+    if (HANDOVER_BUSY) {
+        func_809E6E58_jp(actor, 13);
+    }
+}
+
 
 void func_809E6DF8_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
     if(HANDOVER_BUSY==0){MessageWindow* window=mMsg_Get_base_window_p();func_8009E9F8_jp(window);func_8009DBA4_jp(window,0x9BA);func_809E6E58_jp(actor,14);}

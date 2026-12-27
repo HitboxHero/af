@@ -5954,7 +5954,33 @@ s32 Player_actor_CulcAnimation_Hold(Actor* actor) {
     return func_808B488C_jp(actor, &frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4E6C_jp.s")
+typedef struct PlayerHoldStateNative {
+    s32 furnitureNo;
+    s16 angleY;
+    xyz_t playerPos;
+} PlayerHoldStateNative;
+
+typedef char PlayerHoldPositionOffset[
+    (offsetof(PlayerHoldStateNative, playerPos) == 8) ? 1 : -1];
+
+
+void Player_actor_Movement_Hold(Actor* actor) {
+    Player* player = (Player*)actor;
+    PlayerHoldStateNative* state =
+        (PlayerHoldStateNative*)&player->mainIndexData;
+    s16 angle = state->angleY;
+    f32 x = state->playerPos.x;
+    f32 z = state->playerPos.z;
+
+    add_calc_short_angle2(&actor->shape.rot.y, angle,
+                          0.5f, 0x4000, 100);
+    actor->world.rot.y = actor->shape.rot.y;
+
+    add_calc(&actor->world.pos.x, x, 0.1f, 1000.0f, 1.0f);
+    add_calc(&actor->world.pos.z, z, 0.1f, 1000.0f, 1.0f);
+    func_808B3D28_jp(actor, FALSE);
+}
+
 
 void Player_actor_ObjCheck_Hold(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
@@ -10286,7 +10312,32 @@ void Player_actor_settle_main_Talk(Actor* actor, Game* game) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3660_jp.s")
+void Player_actor_Movement_Talk(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainTalk* talk = (Player_MainTalk*)&player->mainIndexData;
+    Actor* talkActor = talk->talkActor;
+    s32 turnFlag = talk->turnFlag;
+
+    func_808B3C74_jp(actor);
+
+    if (turnFlag) {
+        if (talkActor != NULL) {
+            s16 targetAngle = -0x8000 + talkActor->yawTowardsPlayer;
+            s16 currentAngle = add_calc_short_angle2(
+                &actor->shape.rot.y, targetAngle, 0.5f, 5000, 100);
+
+            actor->world.rot.y = actor->shape.rot.y;
+
+            if (mDemo_Check_SpeakerAble() == FALSE &&
+                mDemo_Check_DiffAngle_forTalk(currentAngle)) {
+                mDemo_Set_SpeakerAble();
+            }
+        }
+    } else {
+        mDemo_Set_SpeakerAble();
+    }
+}
+
 
 s32 Player_actor_CulcAnimation_Talk(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
@@ -12980,7 +13031,17 @@ void Player_actor_BGcheck_Stung_bee(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DAC18_jp.s")
+void Player_actor_request_proc_index_fromStung_bee(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    f32* timer = &player->mainIndexData.stungBeeTimer;
+    if (*timer > 126.0f) {
+        if (Player_actor_request_main_notice_bee_all(game, 26)) {
+            return;
+        }
+    } else {
+        *timer += 1.0f;
+    }
+}
 
 void Player_actor_main_Stung_bee(Actor* actor, Game* game) {
     f32 frame;
@@ -13672,7 +13733,40 @@ void Player_actor_BGcheck_Complete_payment(Actor* actor) {
     Player_actor_BGcheck_common_type2(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DCD9C_jp.s")
+#include "m_msg_main.h"
+
+extern void func_8009E9E8_jp(MessageWindow*);
+
+void func_808DCD9C_jp(Actor* actor) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    s32 message;
+    Color_RGBA8 color;
+
+    switch (common_data.paymentType) {
+        case 1:
+            message = 0x17B6;
+            break;
+
+        default:
+            message = 0x17B7;
+            break;
+    }
+
+    mDemo_Set_msg_num(message);
+    mDemo_Set_talk_display_name(FALSE);
+    mDemo_Set_camera(5);
+    mDemo_Set_ListenAble();
+    func_8009E9E8_jp(window);
+
+    color.r = 185;
+    color.g = 245;
+    color.b = 80;
+    color.a = 255;
+
+    mDemo_Set_talk_window_color(&color);
+    mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DCE40_jp.s")
 

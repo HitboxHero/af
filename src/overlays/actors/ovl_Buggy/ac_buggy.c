@@ -222,7 +222,24 @@ void func_80A003A4_jp(Actor* thisx) {
     mDemo_Set_talk_window_color(&color);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00400_jp.s")
+void func_80A00400_jp(Actor* thisx, Game_Play* play) {
+    if (mDemo_Check(7, thisx) == TRUE) {
+        return;
+    }
+
+    if (func_80A00378_jp() == 2) {
+        if (aBGY_check_player(thisx, play)) {
+            func_80A00634_jp(thisx, 3);
+        }
+    } else {
+        s32 angle = thisx->yawTowardsPlayer;
+
+        if ((angle >= 0 ? angle : -angle) < 0x2000) {
+            mDemo_Request(7, thisx, func_80A003A4_jp);
+        }
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A004A4_jp.s")
 

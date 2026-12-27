@@ -214,7 +214,21 @@ void func_80A98794_jp(Actor* thisx, Game_Play* game_play) {
     else ((Ev_Dozaemon*)thisx)->change_think = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Dozaemon/ac_ev_dozaemon/func_80A987E0_jp.s")
+void func_80A987E0_jp(Actor* thisx) {
+    Ev_Dozaemon* actor = (Ev_Dozaemon*)thisx;
+    u16* flags = (u16*)mEv_get_save_area(0x1E, 13);
+
+    mDemo_Set_camera(3);
+    mDemo_Set_talk_turn(TRUE);
+
+    if ((*flags & 2) == 0) {
+        func_80A98320_jp(actor);
+    } else {
+        mDemo_Set_msg_num(0x240A + (s32)(fqrand() * 6.0f));
+        actor->talk_proc = (Ev_DozaemonActionFunc)none_proc1;
+    }
+}
+
 
 void func_80A98878_jp(Actor* thisx, Game_Play* game_play) {
     mDemo_Request(7, thisx, func_80A987E0_jp);
@@ -259,7 +273,16 @@ void func_80A98A58_jp(Ev_Dozaemon* actor, Game_Play* game_play) {
     actor->animation_request = 0x75;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Dozaemon/ac_ev_dozaemon/func_80A98AC0_jp.s")
+void func_80A98AC0_jp(Ev_Dozaemon* actor, Game_Play* play) {
+    actor->act_index = 0;
+    common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x73, 0);
+    actor->frame.mode = 0;
+    func_80A98A20_jp(actor, play);
+    actor->head_lock = 0;
+    actor->request_type = 0;
+    actor->animation_request = 0x15;
+    actor->actor.colStatus.mass = 0x32;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Dozaemon/ac_ev_dozaemon/func_80A98B2C_jp.s")
 

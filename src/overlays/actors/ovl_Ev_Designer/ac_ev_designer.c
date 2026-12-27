@@ -309,7 +309,24 @@ s32 func_809DBA54_jp(Ev_Designer* actor, Game_Play* game_play) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DBAD0_jp.s")
+void func_809DBAD0_jp(Ev_Designer* actor, Game_Play* game_play) {
+    if (actor->act_step == 0xFF) {
+        switch (actor->act_index) {
+            case 5:
+            case 6:
+                func_809DB014_jp(
+                    actor, 1, 3, 3, 0,
+                    (s32)actor->actor.world.pos.x,
+                    (s32)(actor->actor.world.pos.z + 40.0f));
+                break;
+
+            case 3:
+                func_809DB014_jp(actor, 1, 0, 0, 0, 0, 0);
+                break;
+        }
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DBB84_jp.s")
 

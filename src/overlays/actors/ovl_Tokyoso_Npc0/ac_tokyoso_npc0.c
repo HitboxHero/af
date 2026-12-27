@@ -158,7 +158,20 @@ void func_80A7424C_jp(Tokyoso_Npc0* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc0/ac_tokyoso_npc0/func_80A7428C_jp.s")
+void func_80A7428C_jp(Tokyoso_Npc0* actor, Game_Play* play) {
+    s16* event = (s16*)mEv_get_save_area(10, 8);
+
+    actor->demoFlags |= 0x800;
+
+    if (((u16*)event)[1] & 0x6000) {
+        func_80A746B0_jp(actor, play, 2);
+        actor->demoFlags &= ~0x800;
+    } else {
+        func_80A73E2C_jp(actor, 4, 4, 3, 0,
+                         (s16)event[5], (s16)event[6]);
+    }
+}
+
 
 void func_80A7432C_jp(Tokyoso_Npc0* actor, Game_Play* play) {
     if (mDemo_Check(7, &actor->actor) == TRUE) {
