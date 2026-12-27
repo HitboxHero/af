@@ -52,11 +52,56 @@ extern void func_80A9FD6C_jp(void);
 extern void func_80A9FE38_jp(void);
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80A9FC70_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80A9FCD0_jp.s")
+void func_80A9FCD0_jp(void) {
+    common_data.time.rtcEnabled = TRUE;
+    if (lbRTC_IsAbnormal()) {
+        s32 invalid = mFRm_CheckSaveData() == FALSE;
+        s32 failed = common_data.saveValidationFailed == TRUE;
+        const lbRTC_time_c* source;
+        common_data.time.rtcCrashed = TRUE;
+        common_data.time.addSec = 2;
+        if (invalid == TRUE || failed == TRUE) {
+            source = &mTM_rtcTime_default_code;
+        } else {
+            source = &common_data.save.saveTime;
+        }
+        lbRTC_TimeCopy(&common_data.time.rtcTime, source);
+    } else {
+        lbRTC_GetTime(&common_data.time.rtcTime);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80A9FD6C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80A9FE38_jp.s")
+void func_80A9FE38_jp(void) {
+    PrivateInfo* info;
+    PrivateInfo* first;
+    s32 i;
+    mCPk_InitPak(0);
+    first = &common_data.save.saveFilePrivateInfo[0];
+    common_data.privateInfo = first;
+    common_data.playerNumber = 0;
+    func_80A9FCD0_jp();
+    mTM_set_season();
+    if (mFRm_CheckSaveData() == FALSE) {
+        bzero(&common_data.save, sizeof(Save));
+        mFRm_ClearSaveCheckData(&common_data);
+        info = first;
+        for (i = 0; i < PLAYER_NUM; i++, info++) {
+            mPr_ClearPrivateInfo(info);
+        }
+        common_data.save.landInfo.exists = TRUE;
+        common_data.houseOwnerName = 0xFFFF;
+        common_data.lastFieldId = 0xFFFF;
+        mEv_ClearEventInfo();
+    } else {
+        mEv_ClearEventInfo();
+    }
+    common_data.sceneFromTitleDemo = -1;
+    common_data.doorData.nextSceneId = 0;
+    common_data.unk_104AD = TRUE;
+    common_data.time.rtcEnabled = FALSE;
+}
 
 void func_80A9FF24_jp(void) {
     sFRm_EraseAll();

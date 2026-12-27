@@ -13,6 +13,7 @@
 #include "padmgr.h"
 #include "6DA460.h"
 #include "m_event.h"
+#include "unknown_structs.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 void func_8009E9E8_jp(MessageWindow*);
 
@@ -57,7 +58,23 @@ ActorProfile Npc_Post_Girl_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/aPG_actor_ct.s")
+extern struct_809AEFA4 D_809C5024_jp;
+void func_809C4E74_jp(Npc_Post_Girl*, Game_Play*, s32);
+void aPG_actor_ct(Actor* thisx, Game_Play* game) {
+    Npc_Post_Girl* post = (Npc_Post_Girl*)thisx;
+    Game_Play* play = game;
+    if (common_data.clip.unk_040->unk_BC(thisx, game) == TRUE) {
+        s32 offset;
+        common_data.clip.unk_040->unk_C0(thisx, game, &D_809C5024_jp);
+        thisx->unk_144 = 85.0f;
+        offset = thisx->fgName;
+        offset = offset != 0xD003;
+        post->messageOffset = offset;
+        thisx->world.pos.x -= 20.0f;
+        post->setupAction = func_809C4E74_jp;
+        post->unk_950 = Actor_info_name_search(&play->actorInfo, 0x52, 0);
+    }
+}
 
 void aPG_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);

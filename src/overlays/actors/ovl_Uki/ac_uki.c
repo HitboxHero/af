@@ -1,3 +1,4 @@
+#define aUKI_color func_80A65BA8_jp
 #include "libc/stddef.h"
 #include "ac_uki.h"
 #include "m_actor_dlftbls.h"
@@ -179,7 +180,26 @@ void func_80A65714_jp(Actor* thisx, f32 height, f32 velocity, f32 gravity) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65754_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65BA8_jp.s")
+extern void func_80A64BDC_jp(s32* color, u32 target, s32 step);
+
+typedef char UkiColorOffset[
+    (offsetof(Uki, color) == 0x298) ? 1 : -1];
+
+void aUKI_color(Actor* actor) {
+    Uki* uki = (Uki*)actor;
+    f32 waterHeight = mCoBG_GetWaterHeight_File(
+        actor->world.pos, "../ac_uki_move.c", 728);
+
+    if (actor->world.pos.y < waterHeight - 3.0f) {
+        func_80A64BDC_jp(&uki->color[0], 100, -52);
+        func_80A64BDC_jp(&uki->color[1], 100, -52);
+        func_80A64BDC_jp(&uki->color[2], 128, -43);
+    } else {
+        func_80A64BDC_jp(&uki->color[0], 255, 52);
+        func_80A64BDC_jp(&uki->color[1], 255, 52);
+        func_80A64BDC_jp(&uki->color[2], 255, 43);
+    }
+}
 
 s32 func_80A65C84_jp(Uki* uki, Game_Play* play) {
     xyz_t* pos;

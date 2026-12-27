@@ -42,7 +42,9 @@ typedef struct Uki {
     /* 0x288 */ s32 fishCommand;
     /* 0x28C */ s32 fishStatus;
     /* 0x290 */ s32 fishType;
-    /* 0x294 */ u8 unk_294[0x24];
+    /* 0x294 */ u8 unk_294[4];
+    /* 0x298 */ s32 color[3];
+    /* 0x2A4 */ u8 unk_2A4[0x14];
 } Uki; // size = 0x2B8
 
 #endif

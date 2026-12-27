@@ -23,6 +23,7 @@
 #include "m_malloc.h"
 #include "libc64/qrand.h"
 #include "bg_item_common.h"
+#include "bg_item_native_clip.h"
 #include "m_field_item_table.h"
 #include "libc/math.h"
 #include "sys_matrix.h"
@@ -149,39 +150,7 @@ void bIT_copy_vtx(Vtx* dst, Vtx* src, u32 count, u8* fixTable, s32 displacement)
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/func_8090224C_jp.s")
 
-/* Native seasonal clip, including callbacks absent from the incomplete shared header. */
-typedef struct NativeSeasonClip {
-    BgItemCommonData* common;
-    void (*shadow)(Game_Play*, struct ShadowData*, s32);
-    void (*singleDraw)(Game_Play*, u16, xyz_t*, f32,
-                       s32, s32, s32);
-    s32 (*cutCount)(Game_Play*, s32, s32);
-    s32 (*dig)(u16, xyz_t*, u16, u16);
-    s32 (*bury)(u16, xyz_t*, u16);
-    s32 (*pitFall)(u16, s32, s32, u16);
-    s32 (*pitStop)(u16, s32, s32, u16);
-    s32 (*pitExit)(u16, s32, s32, u16);
-    void* unk_24;
-    s32 (*randPos)(xyz_t*, xyz_t*);
-    s32 (*coin)(xyz_t*, s16);
-    s32 (*fruitSet)(u16, void*, xyz_t*, s16);
-    void (*fly)(u16, xyz_t*, s16);
-    void (*fruitDrop)(u16, s32, s32, xyz_t*);
-    s32 (*playerDrop)(Game_Play*, u16, s32, s32);
-    s32 (*dropV1)(u16, xyz_t*, xyz_t*);
-    BgItemHoleEffect* hole;
-    BgItemActionEntry* drop;
-    Actor* actor;
-    s32 (*fade)(u16, xyz_t*);
-} NativeSeasonClip;
 
-typedef char NativeSeasonClipSizeCheck[
-    sizeof(NativeSeasonClip) == 0x54 ? 1 : -1
-];
-
-typedef char NativeSeasonClipDropCheck[
-    offsetof(NativeSeasonClip, drop) == 0x48 ? 1 : -1
-];
 #define bIT_clip_ct func_80902430_jp
 #define season_shadow func_8090224C_jp
 #define season_draw func_80906C30_jp

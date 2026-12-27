@@ -1,3 +1,4 @@
+#define aMR_HaniwaSwitchOn func_80937EEC_jp
 #include "ac_my_room.h"
 #include "libc/stddef.h"
 #include "audio.h"
@@ -793,7 +794,31 @@ void aMR_ClearHaniwaSwitch(My_Room* room, FurnitureActor* furniture) {
     aMR_HaniwaOffReport(room, furniture->slot);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937EEC_jp.s")
+void aMR_HaniwaSwitchOn(My_Room* room, FurnitureActor* furniture) {
+    My_Room* self = room;
+    s32 freeIdx = aMR_GetHaniwaSwitchVac(room);
+    s32* table = self->haniwaOnTable;
+
+    if (freeIdx == -1) {
+        s32 id = table[0];
+
+        if (id >= 0) {
+            RoomFurnitureEntry* target = D_80947560_jp + id;
+
+            target->switchChanged = TRUE;
+            target->switchState = FALSE;
+            aMR_HaniwaOffReport(room, target->slot);
+
+            furniture->switchChanged = TRUE;
+            furniture->unk_12C = TRUE;
+            table[N64_HANIWA_ON_TABLE_NUM - 1] = furniture->slot;
+        }
+    } else {
+        furniture->switchChanged = TRUE;
+        furniture->unk_12C = TRUE;
+        table[freeIdx] = furniture->slot;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937FB0_jp.s")
 

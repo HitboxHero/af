@@ -1,3 +1,4 @@
+#include "bg_item_native_clip.h"
 #define Player_actor_main_Get_scoop func_808D3404_jp
 #define Player_actor_Set_Item_Get_scoop func_808D3318_jp
 #define Player_actor_putin_furniture func_808B5644_jp
@@ -2010,7 +2011,19 @@ void Player_actor_request_camera2_change_priority(Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B9028_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B90C8_jp.s")
+void func_808B90C8_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+
+    if (player->itemKind == 0) {
+        common_data.clip.unk_090->unk_00(
+            0x57, actor->world.pos, 2, actor->shape.rot.y,
+            game, 0xFFFF, 1, 0);
+    } else if (player->itemKind == 0x23) {
+        common_data.clip.unk_090->unk_00(
+            0x57, actor->world.pos, 2, actor->shape.rot.y,
+            game, 0xFFFF, 2, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B91CC_jp.s")
 
@@ -8402,7 +8415,34 @@ void Player_actor_SetEffect_Swing_axe(Actor* actor, Game* game) {
     func_808B7E6C_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CA400_jp.s")
+
+extern s32 func_800B5CD4_jp(void);
+
+s32 func_808CA400_jp(Actor* actor, Game_Play* play,
+                     u16 item, s32 utX, s32 utZ) {
+    s32 count;
+    xyz_t pos;
+    Player* player = (Player*)actor;
+    NativeSeasonClip* clip =
+        (NativeSeasonClip*)common_data.clip.unk_074;
+
+    if (clip != NULL && clip->cutCount != NULL) {
+        count = clip->cutCount(play, utX, utZ);
+
+        if (item != 0x5E) {
+            ((NativeSeasonClip*)common_data.clip.unk_074)
+                ->fruitDrop(item, utX, utZ, &pos);
+        } else if (func_800B5CD4_jp()) {
+            player->mainIndexData.swingAxe.beeCounter = 5;
+        }
+
+        if (count <= 0) {
+            return bg_item_fg_sub(item, 0);
+        }
+    }
+
+    return item;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CA4C8_jp.s")
 
@@ -14717,7 +14757,29 @@ void Player_actor_main_Fail_emu(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DD398_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_ct.s")
+extern void func_808DD398_jp(Actor*, Game*);
+
+void Player_actor_ct(Actor* actor, Game_Play* play) {
+    Game* game = &play->state;
+
+    if (mEv_CheckTitleDemo() > 0) {
+        actor->colStatus.mass = 0xFF;
+    } else {
+        actor->colStatus.mass = 50;
+    }
+
+    func_808DD398_jp(actor, game);
+    common_data.unk_107B8[0x26] = TRUE;
+    Player_actor_ct_other_func1(actor, game);
+    Player_actor_set_eye_PositionAndAngle(actor);
+    Camera2_request_main_normal(play, 1, 1);
+    Shape_Info_init(actor, 0.0f, mAc_ActorShadowCircle,
+                    18.0f, 18.0f);
+    actor->shape.unk_08 = 200.0f;
+    func_800B1F84_jp();
+    Player_actor_request_main_dma(game, 41);
+    Player_actor_change_proc_index(actor, game);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_dt.s")
 
