@@ -6194,7 +6194,23 @@ void Player_actor_main_Invade(Actor* actor, Game* game) {
     func_808BF410_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4CA0_jp.s")
+s32 func_808C4CA0_jp(Game* game) {
+    Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+    s32 index = player->nowMainIndex;
+    switch (index) {
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+            return TRUE;
+        default:
+            return FALSE;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4CF4_jp.s")
 

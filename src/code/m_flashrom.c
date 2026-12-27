@@ -1,4 +1,5 @@
 #include "m_flashrom.h"
+#include "6FD410.h"
 #include "m_common_data.h"
 #include "m_lib.h"
 #include "libc/stddef.h"
@@ -512,15 +513,58 @@ s32 func_8008FAB4_jp(void) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FAE0_jp.s")
+s32 func_8008FAE0_jp(FlashAsyncWriteState* state) {
+    s32 ret = 0;
+    func_8008ECA0_jp();
+    state->current = func_800D97A0_jp(SAVE_FLASH_PAYLOAD_SIZE);
+    if (state->current != NULL) {
+        state->base = state->current;
+        state->state = 1;
+        state->allocRetries = 0;
+    } else if (state->allocRetries < 10) {
+        state->allocRetries++;
+    } else {
+        func_8008FA74_jp();
+        ret = -1;
+        func_8008ECC8_jp(1);
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FB64_jp.s")
+s32 func_8008FB64_jp(FlashAsyncWriteState* state) {
+    Save* save = (Save*)state->current;
+    bcopy(&common_data.save, save, SAVE_FLASH_PAYLOAD_SIZE);
+    state->page = 0;
+    state->writeRetries = 0;
+    save->saveVersion = 2;
+    mFRm_SetSaveCheckData(save);
+    save->checksum = mFRm_GetFlatCheckSum(save, SAVE_FLASH_PAYLOAD_SIZE, save->checksum);
+    sFRm_WriteAsync(state->current, 0, FLASH_BLOCK_SIZE);
+    state->state = 2;
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FBEC_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FCE8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FDD4_jp.s")
+s32 func_8008FDD4_jp(FlashAsyncWriteState* state) {
+    s32 ret = 0;
+    state->current = state->base;
+    if (func_8008F8A0_jp((Save*)state->current, 0) == TRUE) {
+        state->readRetries = 0;
+        state->state = 5;
+        state->page = 0x200;
+        sFRm_WriteAsync(state->current, 0x200, FLASH_BLOCK_SIZE);
+    } else if (state->readRetries < 3) {
+        state->readRetries++;
+    } else {
+        func_8008FA74_jp();
+        ret = -1;
+        func_8008ECC8_jp(3);
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FE74_jp.s")
 

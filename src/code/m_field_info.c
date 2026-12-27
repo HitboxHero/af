@@ -607,7 +607,21 @@ void func_80088F14_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80088F94_jp.s")
+s32 func_80088F94_jp(s32 bx, s32 bz) {
+    FieldLoadedBlock* block;
+    s32 i;
+    s32 result = FALSE;
+    if (mFI_CheckFieldData() == TRUE) {
+        block = func_80088CBC_jp();
+        for (i = 0; i < 4; i++, block++) {
+            if (block->blockX == bx && block->blockZ == bz && block->loadedData != NULL) {
+                result = TRUE;
+                break;
+            }
+        }
+    }
+    return result;
+}
 
 s32 func_8008902C_jp(xyz_t wpos) {
     s32 blockX;

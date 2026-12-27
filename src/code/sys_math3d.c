@@ -437,7 +437,10 @@ f32 func_800DC268_jp(f32 nox, f32 noy, f32 noz, f32 odist, xyz_t* pos) {
     return nox * pos->x + noy * pos->y + noz * pos->z + odist;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DC2A8_jp.s")
+f32 func_800DC2A8_jp(Math3DPlaneData* plane, xyz_t* pos) {
+    return plane->normal.x * pos->x + plane->normal.y * pos->y +
+           plane->normal.z * pos->z + plane->originDistance;
+}
 
 f32 Math3DLengthPlaneAndPos(f32 nox, f32 noy, f32 noz, f32 odist, xyz_t* pos) {
     return fabsf(func_800DC31C_jp(nox, noy, noz, odist, pos));

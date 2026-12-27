@@ -1487,7 +1487,16 @@ void mCoBG_RegistSlatingWallVector_AttributeOff(mCoBG_vec_info_c* vec_info, mCoB
     D_80103FBC_jp[ut->slate_flag & 1](vec_info, ut, check_type, old_in_water);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006AD58_jp.s")
+u8* func_8006AD58_jp(s32 count) {
+    u8* info;
+    switch (count) {
+        case 3: info = D_80103F40_jp; break;
+        case 5: info = D_80103F4C_jp; break;
+        case 7: info = D_80103F68_jp; break;
+        default: info = D_80103F40_jp; break;
+    }
+    return info;
+}
 
 void mCoBG_MakeForbidVectorData(mCoBG_vec_info_c* vec_info, mCoBG_UnitInfo_c* ut_info, u8 check_type) {
     u8 attribute = ut_info->attribute;

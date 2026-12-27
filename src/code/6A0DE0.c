@@ -365,4 +365,16 @@ void mEv_GetEventWeather(s16* weather, s16* intensity) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007DF98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007E0FC_jp.s")
+/* First set hour in the 24-hour event mask. */
+s32 func_8007E0FC_jp(u32 mask) {
+    s32 hour = 0;
+    if ((mask & 0xFFFFFF) == 0) {
+        return -1;
+    }
+    for (hour = 0; hour < 24; hour++, mask >>= 1) {
+        if (mask & 1) {
+            break;
+        }
+    }
+    return hour;
+}
