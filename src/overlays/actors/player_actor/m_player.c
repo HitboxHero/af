@@ -3453,8 +3453,8 @@ void Player_actor_Item_draw_umbrella(Actor* actor, Game* game) {
         (ToolActor*)Player_actor_Get_umbrella_p(actor, game);
 
     if (umbrella != NULL) {
-        Matrix_get(&umbrella->unk178);
-        umbrella->unk1B8 = TRUE;
+        Matrix_get(&umbrella->matrixWork);
+        umbrella->initMatrix = TRUE;
     }
 
     player->unk_0F44 = FALSE;

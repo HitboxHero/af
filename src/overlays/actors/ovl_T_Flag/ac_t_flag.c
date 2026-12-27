@@ -57,8 +57,8 @@ void func_80A2083C_jp(Vtx* vertices, T_Flag* flag) {
     s16 x;
     s16 y;
 
-    if (flag->tool.unk1B8 == 1) {
-        Matrix_put(&flag->tool.unk178);
+    if (flag->tool.initMatrix == 1) {
+        Matrix_put(&flag->tool.matrixWork);
         Matrix_translate(0.0f, 0.0f, 48.1f, MTXMODE_APPLY);
         Matrix_Position(&D_80A20C04_jp, &pos);
         if (flag->positionInitialized == 0) {

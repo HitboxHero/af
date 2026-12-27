@@ -146,10 +146,10 @@ void aTKT_actor_draw(Actor* thisx, Game_Play* game_play) {
     if (1) {} /* FAKE */
 
     if (mtx != NULL) {
-        if (this->toolActor.unk1B8 == 1) {
-            Matrix_put(&this->toolActor.unk178);
+        if (this->toolActor.initMatrix == 1) {
+            Matrix_put(&this->toolActor.matrixWork);
             Matrix_Position(&D_80A1F9F4_jp, &this->toolActor.actor.world.pos);
-            this->toolActor.unk1B8 = 0;
+            this->toolActor.initMatrix = 0;
         } else {
             Matrix_translate(this->toolActor.actor.world.pos.x, this->toolActor.actor.world.pos.y,
                              this->toolActor.actor.world.pos.z, MTXMODE_NEW);

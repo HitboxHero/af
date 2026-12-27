@@ -77,10 +77,10 @@ void aTNS_actor_draw(Actor* thisx, Game_Play* game_play) {
     GraphicsContext* gfxCtx = game_play->state.gfxCtx;
     xyz_t* pos = &this->bobberPos;
 
-    if (this->toolActor.unk1B8 == 1) {
-        Matrix_put(&this->toolActor.unk178);
+    if (this->toolActor.initMatrix == 1) {
+        Matrix_put(&this->toolActor.matrixWork);
         Matrix_Position(&D_80A212E8_jp, &thisx->world.pos);
-        this->toolActor.unk1B8 = 0;
+        this->toolActor.initMatrix = 0;
     } else {
         Matrix_translate(thisx->world.pos.x, thisx->world.pos.y, thisx->world.pos.z, MTXMODE_NEW);
         Matrix_scale(RO_FLT_80A21300_jp[0], RO_FLT_80A21300_jp[0], RO_FLT_80A21300_jp[0], MTXMODE_APPLY);

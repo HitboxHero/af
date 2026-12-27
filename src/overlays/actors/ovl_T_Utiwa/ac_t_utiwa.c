@@ -82,4 +82,30 @@ void aTUT_actor_move(Actor* thisx, Game_Play* game_play UNUSED) {
     fan->actionProc(thisx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_T_Utiwa/ac_t_utiwa/aTUT_actor_draw.s")
+#include "gfx.h"
+#include "sys_matrix.h"
+#include "m_rcp.h"
+extern xyz_t D_80A1FD54_jp;
+extern Gfx main_utiwa1_model[];
+
+void aTUT_actor_draw(Actor* thisx, Game_Play* play) {
+    T_Utiwa* fan = (T_Utiwa*)thisx;
+    GraphicsContext* gfxCtx = play->state.gfxCtx;
+
+    if (fan->tool.initMatrix == 1) {
+        Matrix_put(&fan->tool.matrixWork);
+        Matrix_Position(&D_80A1FD54_jp, &thisx->world.pos);
+        fan->tool.initMatrix = 0;
+    } else {
+        Matrix_translate(thisx->world.pos.x, thisx->world.pos.y, thisx->world.pos.z, MTXMODE_NEW);
+        Matrix_scale(0.01f, 0.01f, 0.01f, MTXMODE_APPLY);
+    }
+    Matrix_scale(thisx->scale.x, thisx->scale.y, thisx->scale.z, MTXMODE_APPLY);
+    _texture_z_light_fog_prim_npc(gfxCtx);
+    {
+        OPEN_POLY_OPA_DISP(gfxCtx);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(__polyOpa++, main_utiwa1_model);
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    }
+}

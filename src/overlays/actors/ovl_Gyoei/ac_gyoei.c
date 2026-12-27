@@ -416,4 +416,27 @@ void func_80A5C234_jp(GraphicsContext* graph,
     CLOSE_DISPS(graph);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/aGYO_actor_draw.s")
+extern void func_80A5BED4_jp(GraphicsContext*, GyoeiCtrl*, Game*);
+
+void aGYO_actor_draw(Actor* thisx, Game_Play* play) {
+    Gyoei* gyoei = (Gyoei*)thisx;
+    GyoeiCtrl* ctrl = gyoei->ctrl;
+    GraphicsContext* gfxCtx = play->state.gfxCtx;
+    s32 i;
+
+    Matrix_push();
+    _texture_z_light_fog_prim(gfxCtx);
+    _texture_z_light_fog_prim_xlu(gfxCtx);
+    for (i = 0; i < 2; i++) {
+        if (ctrl->exist == TRUE && ctrl->actor.isDrawn &&
+            (ctrl->actor.flags & 0x60) == 0x60) {
+            if (ctrl->draw_type == 1) {
+                func_80A5BED4_jp(gfxCtx, ctrl, &play->state);
+            } else {
+                func_80A5C234_jp(gfxCtx, ctrl, &play->state);
+            }
+        }
+        ctrl++;
+    }
+    Matrix_pull();
+}

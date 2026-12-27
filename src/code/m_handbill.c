@@ -21,9 +21,12 @@ typedef struct HandbillzDMA {
 typedef char HandbillzDMASizeCheck[(sizeof(HandbillzDMA) == 0x18) ? 1 : -1];
 typedef char HandbillzDMASizeOffsetCheck[(offsetof(HandbillzDMA, size) == 0x14) ? 1 : -1];
 void func_80093478_jp(u8*, s32, s32, s32);
+void func_80093520_jp(u8*, s32, s32, s32*, s32);
+void func_800939B8_jp(u8*, s32, s32*, u8*, s32);
 s32 func_800940A8_jp(HandbillzDMA*);
 
 #define mHandbillz_mail_load func_800942A0_jp
+#define mHandbillz_super_load func_800941B0_jp
 
 /* Shared GameCube function names, native linker symbols retained. */
 #define mHandbill_CopyString func_80092E14_jp
@@ -57,7 +60,7 @@ s32 func_80092FC4_jp(u8*, s32, s32, s32, s32, s32);
 void func_80093B28_jp(u8*, s32, s32*, s32);
 void func_80093C98_jp(u8*, s32, s32);
 void func_80093DA8_jp(u8*, s32);
-s32 func_800941B0_jp(HandbillzInfo*);
+s32 mHandbillz_super_load(HandbillzInfo*);
 s32 mHandbillz_mail_load(HandbillzInfo*);
 s32 func_80094400_jp(HandbillzInfo*);
 
@@ -230,7 +233,33 @@ void mHandbill_Load_HandbillFromRom2(u8* header, s32 headerSize, s32* headerBack
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_800940A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_800941B0_jp.s")
+s32 mHandbillz_super_load(HandbillzInfo* info) {
+    HandbillzDMA dma;
+    u8 ram[29];
+
+    bzero(ram, sizeof(ram));
+    dma.type = 0;
+    dma.number = info->superNo;
+    dma.buffer = ram;
+    dma.capacity = sizeof(ram);
+
+    if (func_800940A8_jp(&dma)) {
+        u8 superBuf[23];
+        s32 headerBackStart;
+        size_t copySize;
+
+        mem_clear(superBuf, sizeof(superBuf), 0x20);
+        func_800939B8_jp(superBuf, sizeof(superBuf), &headerBackStart, ram, dma.size);
+        func_80093520_jp(superBuf, sizeof(superBuf), dma.size - 1, &headerBackStart, 2);
+        mem_clear(info->superBuf, info->superBufSize, 0x20);
+        copySize = info->superBufSize < sizeof(superBuf) ? info->superBufSize : sizeof(superBuf);
+        bcopy(superBuf, info->superBuf, copySize);
+
+        info->headerBackStart = headerBackStart;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 mHandbillz_mail_load(HandbillzInfo* info) {
     HandbillzDMA parts[3];
@@ -281,7 +310,7 @@ s32 mHandbillz_mail_load(HandbillzInfo* info) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_80094400_jp.s")
 
 s32 mHandbillz_load(HandbillzInfo* info) {
-    s32 headerResult = func_800941B0_jp(info);
+    s32 headerResult = mHandbillz_super_load(info);
     s32 mailResult = mHandbillz_mail_load(info);
     s32 footerResult = func_80094400_jp(info);
 

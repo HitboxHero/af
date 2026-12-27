@@ -1,4 +1,6 @@
 #include "m_map_ovl.h"
+#include "gfx.h"
+#include "sys_matrix.h"
 #include "../submenu_ovl/m_submenu_ovl.h"
 #include "audio.h"
 #include "m_common_data.h"
@@ -15,6 +17,9 @@
 #include "m_player_lib.h"
 #include "overlays/actors/player_actor/m_player.h"
 
+#define mMP_set_cursol_dl func_8088EFC8_jp
+#define mMP_set_base_dl func_8088F37C_jp
+#define mMP_set_win_dl func_8088F49C_jp
 #define mMP_set_init_data func_8088E430_jp
 #define mMP_map_draw_init func_8088E940_jp
 // Original N64 map layout: 30 acres, 512-byte DMA textures.
@@ -268,13 +273,75 @@ s32 mMP_get_label_cnt(MapLabelInfo* label) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088EDE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088EFC8_jp.s")
+extern s32 D_80890018_jp[];
+extern f32 D_FLT_80890060_jp[];
+extern Gfx D_C000320[];
+
+void mMP_set_cursol_dl(GraphicsContext* gfxCtx, MapOverlay* map, f32 x, f32 y) {
+    f32 cursorX = map->cursorX + x;
+    f32 cursorY = map->cursorZ + y;
+    s32 frame = map->cursorFrame;
+
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
+    Matrix_translate(cursorX + 9.5f, cursorY + 46.0f, 140.0f, MTXMODE_APPLY);
+    Matrix_scale(D_FLT_80890060_jp[frame], D_FLT_80890060_jp[frame], 1.0f, MTXMODE_APPLY);
+    {
+        OPEN_POLY_OPA_DISP(gfxCtx);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gDPSetPrimColor(__polyOpa++, 0, 255, 255, D_80890018_jp[frame], 255, 255);
+        gSPDisplayList(__polyOpa++, D_C000320);
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088F110_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088F37C_jp.s")
+extern Gfx D_C007998[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088F49C_jp.s")
+void mMP_set_base_dl(GraphicsContext* gfxCtx, Menu* menu) {
+    OPEN_POLY_OPA_DISP(gfxCtx);
+    gSPSegment(__polyOpa++, 0xC, menu->resources);
+    if (menu->unk_38 == 0) {
+        gSPSegment(__polyOpa++, 0xB, B_8089405C_jp);
+    } else {
+        gSPSegment(__polyOpa++, 0xB, B_80894060_jp);
+    }
+    Matrix_scale(0.1f, 0.1f, 0.1f, MTXMODE_APPLY);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, D_C007998);
+    Matrix_scale(10.0f, 10.0f, 10.0f, MTXMODE_APPLY);
+    CLOSE_POLY_OPA_DISP(gfxCtx);
+}
+
+extern Gfx D_C0079B8[], D_C001160[];
+
+void mMP_set_win_dl(GraphicsContext* gfxCtx, MapOverlay* map, MapLabelInfo* labelInfo) {
+    s32 count = labelInfo->count;
+    OPEN_POLY_OPA_DISP(gfxCtx);
+    gSPSegment(__polyOpa++, 8, D_8088FEE8_jp[map->selectedX]);
+    gSPSegment(__polyOpa++, 9, D_8088FEE8_jp[map->selectedZ]);
+    if (count == 4) {
+        gSPSegment(__polyOpa++, 10, B_80894048_jp);
+    } else if (count == 3) {
+        gSPSegment(__polyOpa++, 10, B_8089404C_jp);
+    } else if (count == 1) {
+        gSPSegment(__polyOpa++, 10, B_80894058_jp);
+    } else if (count == 0) {
+        gSPSegment(__polyOpa++, 10, B_80894054_jp);
+    } else {
+        gSPSegment(__polyOpa++, 10, B_80894050_jp);
+    }
+    Matrix_scale(0.1f, 0.1f, 0.1f, MTXMODE_APPLY);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, D_C0079B8);
+    Matrix_scale(10.0f, 10.0f, 10.0f, MTXMODE_APPLY);
+    Matrix_push();
+    Matrix_translate((f32)(u32)map->landNameLength * 12.0f + -98.0f, 64.0f, 0.0f, MTXMODE_APPLY);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, D_C001160);
+    Matrix_pull();
+    CLOSE_POLY_OPA_DISP(gfxCtx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088F73C_jp.s")
 

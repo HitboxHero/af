@@ -123,10 +123,10 @@ void aTUMB_actor_draw(Actor* thisx, Game_Play* game_play) {
     Actor* parent = thisx->parent;
 
     // Keep the native Boolean normalization before testing the draw flag.
-    if (((parent->isDrawn != 0) != 0) && ((ToolActor*)thisx)->unk1B8) {
-        Matrix_put(&((ToolActor*)thisx)->unk178);
+    if (((parent->isDrawn != 0) != 0) && ((ToolActor*)thisx)->initMatrix) {
+        Matrix_put(&((ToolActor*)thisx)->matrixWork);
         Matrix_Position(&D_80A1F32C_jp, &thisx->world.pos);
-        ((ToolActor*)thisx)->unk1B8 = 0;
+        ((ToolActor*)thisx)->initMatrix = 0;
         _texture_z_light_fog_prim_npc(gfxCtx);
         OPEN_POLY_OPA_DISP(gfxCtx);
         Matrix_rotateXYZ(0, -0x4000, 0, MTXMODE_APPLY);

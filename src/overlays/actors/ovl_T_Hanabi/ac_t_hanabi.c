@@ -88,10 +88,10 @@ void aTHB_actor_draw(Actor* thisx, Game_Play* game_play) {
     T_Hanabi* this = THIS;
     GraphicsContext* gfxCtx = game_play->state.gfxCtx;
 
-    if (this->toolActor.unk1B8 == 1) {
-        Matrix_put(&this->toolActor.unk178);
+    if (this->toolActor.initMatrix == 1) {
+        Matrix_put(&this->toolActor.matrixWork);
         Matrix_Position(&D_80A200A4_jp, &this->toolActor.actor.world.pos);
-        this->toolActor.unk1B8 = 0;
+        this->toolActor.initMatrix = 0;
 
     } else {
         Matrix_translate(thisx->world.pos.x, thisx->world.pos.y, thisx->world.pos.z, MTXMODE_NEW);

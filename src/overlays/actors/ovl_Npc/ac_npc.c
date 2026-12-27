@@ -2141,8 +2141,8 @@ void aNPC_set_right_hand_item(Game_Play* play, NpcDrawJointView* npc, s32 joint)
 
         Matrix_push();
         Matrix_scale(scale, scale, scale, MTXMODE_APPLY);
-        Matrix_get(&tool->unk178);
-        tool->unk1B8 = TRUE;
+        Matrix_get(&tool->matrixWork);
+        tool->initMatrix = TRUE;
         Matrix_pull();
     }
 }
@@ -2156,8 +2156,8 @@ void aNPC_set_left_hand_item(Game_Play* play, NpcDrawJointView* npc, s32 joint) 
         Matrix_push();
         Matrix_translate(npc->leftHandPosition.x, npc->leftHandPosition.y, npc->leftHandPosition.z, MTXMODE_NEW);
         Matrix_scale(0.01f, 0.01f, 0.01f, MTXMODE_APPLY);
-        Matrix_get(&tool->unk178);
-        tool->unk1B8 = TRUE;
+        Matrix_get(&tool->matrixWork);
+        tool->initMatrix = TRUE;
         Matrix_pull();
     }
 }

@@ -23,6 +23,7 @@
 #define aPOL2_set_run_spd func_809C2148_jp
 #define aPOL2_get_zone func_809C2174_jp
 #define aPOL2_get_next_zone func_809C24FC_jp
+#define aPOL2_decide_next_move_act func_809C2568_jp
 #define aPOL2_search_player func_809C2690_jp
 #define aPOL2_set_zone_data func_809C2810_jp
 #define aPOL2_set_player_angl func_809C288C_jp
@@ -86,7 +87,7 @@ extern s32 D_809C31B0_jp[];
 extern f32 D_FLT_809C31D4_jp[], D_FLT_809C31E4_jp[];
 extern void (*D_809C3204_jp[])(Npc_Police2*);
 extern Npc_Police2ActionFunc D_809C3228_jp[];
-extern s32 func_809C2568_jp(Npc_Police2*, Game_Play*);
+extern s32 aPOL2_decide_next_move_act(Npc_Police2*, Game_Play*);
 extern void func_809C2994_jp(Npc_Police2*, Game_Play*);
 void aPOL2_actor_ct(Actor* thisx, Game_Play* game_play);
 void aPOL2_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -240,7 +241,48 @@ u8 aPOL2_get_next_zone(u8 dst, u8 src) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police2/ac_npc_police2/func_809C2568_jp.s")
+s32 aPOL2_decide_next_move_act(Npc_Police2* actor, Game_Play* play) {
+    Actor* player;
+    f32 dx, dz, dist;
+    u8 target, current;
+
+    if (actor->collider.base.prop.ocFlags1 & OC1_2) {
+        return aPOL2_ACT_WAIT;
+    } else {
+        player = (Actor*)get_player_actor_withoutCheck(play);
+
+        if (player == NULL) {
+            return actor->action;
+        } else {
+            dx = player->world.pos.x - actor->actor.world.pos.x;
+            dz = player->world.pos.z - actor->actor.world.pos.z;
+            dist = dx * dx + dz * dz;
+
+            if (dist < 2450.0f) {
+                return aPOL2_ACT_WAIT;
+            }
+            target = actor->player_zone;
+            current = actor->cur_zone;
+            if (target != current) {
+                if (actor->action != aPOL2_ACT_WALK_PL_OTHER_ZONE && actor->action != aPOL2_ACT_RUN_PL_OTHER_ZONE) {
+                    actor->next_zone = aPOL2_get_next_zone(target, current);
+                }
+                if (dist < 5000.0f) {
+                    return aPOL2_ACT_WALK_PL_OTHER_ZONE;
+                } else {
+                    return aPOL2_ACT_RUN_PL_OTHER_ZONE;
+                }
+            } else {
+                actor->next_zone = current;
+                if (dist < 5000.0f) {
+                    return aPOL2_ACT_WALK_PL_SAME_ZONE;
+                } else {
+                    return aPOL2_ACT_RUN_PL_SAME_ZONE;
+                }
+            }
+        }
+    }
+}
 
 
 void aPOL2_search_player(Npc_Police2* actor, Game_Play* play) {
@@ -352,35 +394,35 @@ void aPOL2_wait(Npc_Police2* actor, Game_Play* game_play) {
             actor->actor.world.rot.y = actor->actor.shape.rot.y;
         }
     } else if (actor->action != aPOL2_ACT_GREET) {
-        s32 action = func_809C2568_jp(actor, game_play);
+        s32 action = aPOL2_decide_next_move_act(actor, game_play);
         if (action != actor->action) aPOL2_setupAction(actor, action);
         else aPOL2_search_player(actor, game_play);
     }
 }
 
 void aPOL2_walk_pl_same_zone(Npc_Police2* actor, Game_Play* game_play) {
-    s32 action = func_809C2568_jp(actor, game_play);
+    s32 action = aPOL2_decide_next_move_act(actor, game_play);
     func_809C2994_jp(actor, game_play);
     if (action != actor->action) aPOL2_setupAction(actor, action);
     else aPOL2_search_player(actor, game_play);
 }
 
 void aPOL2_walk_pl_other_zone(Npc_Police2* actor, Game_Play* game_play) {
-    s32 action = func_809C2568_jp(actor, game_play);
+    s32 action = aPOL2_decide_next_move_act(actor, game_play);
     func_809C2994_jp(actor, game_play);
     if (action != actor->action) aPOL2_setupAction(actor, action);
     else func_809C2720_jp(actor, game_play);
 }
 
 void aPOL2_run_pl_same_zone(Npc_Police2* actor, Game_Play* game_play) {
-    s32 action = func_809C2568_jp(actor, game_play);
+    s32 action = aPOL2_decide_next_move_act(actor, game_play);
     func_809C2994_jp(actor, game_play);
     if (action != actor->action) aPOL2_setupAction(actor, action);
     else aPOL2_search_player(actor, game_play);
 }
 
 void aPOL2_run_pl_other_zone(Npc_Police2* actor, Game_Play* game_play) {
-    s32 action = func_809C2568_jp(actor, game_play);
+    s32 action = aPOL2_decide_next_move_act(actor, game_play);
     func_809C2994_jp(actor, game_play);
     if (action != actor->action) aPOL2_setupAction(actor, action);
     else func_809C2720_jp(actor, game_play);
