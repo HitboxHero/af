@@ -1,3 +1,4 @@
+#include "6DA460.h"
 #include "ac_event_manager.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -147,7 +148,24 @@ typedef struct EventShopHandbill {
     u16 items[5];
 } EventShopHandbill;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095B8B0_jp.s")
+/* Native event manager player block lookup. */
+s32 func_8095B8B0_jp(s32* bx, s32* bz) {
+    if (common_data.unk_107B8[0x26] == 0) {
+        return FALSE;
+    }
+    if (!mFI_GetNextBlockNum(bx, bz)) {
+        Actor* player = (Actor*)get_player_actor_withoutCheck((Game_Play*)gamePT);
+        xyz_t pos;
+        if (player == NULL) {
+            return FALSE;
+        }
+        pos = player->world.pos;
+        if (!mFI_Wpos2BlockNum(bx, bz, pos)) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
 
 void func_8095B96C_jp(Game_Play* game_play UNUSED, Event_Manager* manager) {
     extern s32 func_8095B8B0_jp(s32*, s32*);
@@ -163,7 +181,20 @@ void func_8095B96C_jp(Game_Play* game_play UNUSED, Event_Manager* manager) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095B9CC_jp.s")
+extern Mail_c B_80962330_jp;
+extern u8 B_80962356_jp, B_80962357_jp, B_80962358_jp, B_80962359_jp;
+extern u8 B_8096235A_jp[], B_80962364_jp[], B_809623C4_jp[];
+void func_8095B9CC_jp(s32 kind, u8 paper, u8 type) {
+    Mail_c* mail = &B_80962330_jp;
+    s32 headerBack;
+    mMl_clear_mail(mail);
+    mHandbill_Load_HandbillFromRom(B_8096235A_jp, &headerBack, B_809623C4_jp, B_80962364_jp, kind);
+    B_80962356_jp = 0;
+    B_80962359_jp = paper;
+    B_80962357_jp = headerBack;
+    B_80962358_jp = type;
+    mPO_receipt_proc(mail, 2);
+}
 
 /* GameCube counterpart: aEvMgr_actor_set_shop_handbill_str (native string capacities) */
 void func_8095BA60_jp(EventShopHandbill* event,
@@ -1822,7 +1853,21 @@ s32 func_80960C28_jp(Event_Manager* manager, EventManagerControl* control) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_80960CCC_jp.s")
+typedef struct EventItemCheck { u16 items[3]; } EventItemCheck;
+extern EventItemCheck D_80961F40_jp;
+extern s32 func_8008B878_jp(u16*, s32);
+extern s32 func_80081D24_jp(void);
+s32 func_80960CCC_jp(Event_Manager* manager, EventManagerControl* control) {
+    EventItemCheck check = D_80961F40_jp;
+    s32 exists = func_8008B878_jp(check.items, 3);
+    if (!exists) {
+        if (func_80081D24_jp()) {
+            make_move_actor_in_free_block(manager, control, 0x800D, 0x64);
+            make_move_actor_in_free_block(manager, control, 0x800E, 0x65);
+        }
+    }
+    return TRUE;
+}
 
 s32 func_80960D50_jp(Event_Manager* manager, EventManagerControl* control) {
     extern EventManagerPlace* func_8095D324_jp(Event_Manager*, EventManagerControl*, u16, u8);

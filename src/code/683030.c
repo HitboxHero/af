@@ -1059,7 +1059,18 @@ s32 func_80063674_jp(Game_Play* play, const xyz_t* pos,
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_request_main_simple_kirin.s")
+s32 Camera2_request_main_simple_kirin(Game_Play* play, xyz_t* center, s32 priority) {
+    xyz_t pos;
+    s_xyz dir;
+    f32 dist;
+    Camera2_main_Simple_AngleDistStd(play, &dir, &dist);
+    dir.x += -1000;
+    dir.y += 2000;
+    pos.x = center->x + -45.0f;
+    pos.y = center->y;
+    pos.z = center->z + -105.0f;
+    return func_80063674_jp(play, &pos, &dir, dist * 0.8f, 10, 1, priority);
+}
 
 /* GameCube: Camera2_request_main_simple_fishing. */
 s32 func_800637C8_jp(Game_Play* play, const xyz_t* player_pos, const xyz_t* bobber_pos, s32 priority) {
