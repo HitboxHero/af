@@ -110,7 +110,7 @@ s32 mPlib_check_request_main_demo_wade_priority(struct Game_Play*);
 // void func_800B314C_jp();
 // void func_800B31B4_jp();
 // void func_800B321C_jp();
-void mPlib_strength_request_main_door_priority(struct Game_Play*);
+s32 mPlib_strength_request_main_door_priority(struct Game_Play*);
 s32 mPlib_check_request_main_outdoor_priority(struct Game_Play*);
 // void func_800B32FC_jp();
 // void func_800B3330_jp();

@@ -101,7 +101,17 @@ s32 mPO_receipt_proc(Mail_c* mail, s32 sendType) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DA460/func_800B6AC8_jp.s")
+/* Native delivery into a resident's mailbox free slot. */
+s32 func_800B6AC8_jp(s32 houseNo, Mail_c* mail) {
+    s32 index;
+    s32 result = FALSE;
+    index = mMl_chk_mail_free_space(SAVE_GET(homes[houseNo].mailbox), HOME_MAILBOX_SIZE);
+    if (index >= 0) {
+        mMl_copy_mail(&SAVE_GET(homes[houseNo].mailbox[index]), mail);
+        result = TRUE;
+    }
+    return result;
+}
 
 /* mPO_delivery_mail_with_item */
 void func_800B6B94_jp(Mail_c* mail, s32 mailNo, u16 present, PersonalID_c* pid) {

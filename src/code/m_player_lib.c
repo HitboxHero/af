@@ -890,7 +890,19 @@ s32 func_800B321C_jp(Game_Play* play) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_strength_request_main_door_priority.s")
+s32 mPlib_strength_request_main_door_priority(Game_Play* play) {
+    s32 current = mPlib_get_player_actor_main_index(play) == 0x10;
+    s32 requested;
+    if (current != FALSE) {
+        return TRUE;
+    }
+    requested = mPlib_get_player_actor_request_main_index(play) == 0x10;
+    if (requested != FALSE) {
+        mPlib_strength_request_main_index_priority(play, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 mPlib_check_request_main_outdoor_priority(Game_Play* play) {
     return TRUE;

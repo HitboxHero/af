@@ -221,7 +221,8 @@ void aNSC_request_show_camera(Game_Play* play, s32 type) {
     func_80064178_jp(play, &D_809BD020_jp[idx][type], &D_809BD050_jp[idx][type]);
 }
 
-void aNSC_Set_ListenAble(void) {
+/* Native legacy listener has no formal parameters; original callers pass self. */
+void aNSC_Set_ListenAble() {
     extern void func_8009D1A8_jp(void);
 
     func_8009D1A8_jp();
@@ -711,7 +712,18 @@ void aNSC_set_talk_info_start_wait(Actor* actor) {
     mDemo_Set_msg_num(msg);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B84A8_jp.s")
+/* GameCube aNSC_say_hello_start_wait; native Mamedanuki sibling. */
+void func_809B84A8_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    Actor* actor = &self->actor;
+    if (mDemo_Check(8, actor) == TRUE) {
+        if (!mDemo_Check_ListenAble()) {
+            aNSC_Set_ListenAble(self);
+            aNSC_setupAction(self, play, 1);
+        }
+    } else {
+        mDemo_Request(8, actor, aNSC_set_talk_info_start_wait);
+    }
+}
 
 void func_809B8520_jp(Npc_Mamedanuki* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Mamedanuki*, Game_Play*, s32);
@@ -731,12 +743,23 @@ void func_809B8564_jp(Npc_Mamedanuki* self, Game_Play* play) {
     }
 }
 
-void aNSC_set_talk_info_request_Q_start_wait(Npc_Mamedanuki* self) {
+void aNSC_set_talk_info_request_Q_start_wait(Actor* actor UNUSED) {
     mDemo_Set_msg_num(aNSC_get_msg_no(0x17));
     mDemo_Set_talk_turn(FALSE);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B85F0_jp.s")
+/* GameCube aNSC_request_Q_start_wait; native Mamedanuki sibling. */
+void func_809B85F0_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    Actor* actor = &self->actor;
+    if (mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) {
+        if (!mDemo_Check_ListenAble()) {
+            aNSC_Set_ListenAble(self);
+            aNSC_setupAction(self, play, 7);
+        }
+    } else {
+        mDemo_Request(DEMO_TYPE_TALK, actor, aNSC_set_talk_info_request_Q_start_wait);
+    }
+}
 
 void aNSC_request_Q_answer_wait(
     Npc_Mamedanuki* self, Game_Play* play) {
@@ -827,7 +850,32 @@ void aNSC_buy_menu_close_wait(Npc_Mamedanuki* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B88E4_jp.s")
+/* GameCube aNSC_msg_win_open_wait; original native message map. */
+void func_809B88E4_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    extern s32 D_809BD108_jp[];
+    extern s32 D_809BD11C_jp[];
+    extern void func_8009E9C0_jp(MessageWindow*);
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (mMsg_Check_not_series_main_wait(window) == TRUE) {
+        s32 action;
+        Submenu* submenu = &play->submenu;
+        u16 item = submenu->unk_E0;
+        s32 message;
+        if (item == 0) {
+            action = 1;
+        } else {
+            action = aNSC_check_buy_item(self, play, item);
+        }
+        if (action == 5) {
+            message = 0x173D;
+        } else {
+            message = aNSC_get_msg_no(D_809BD108_jp[action]);
+        }
+        aNSC_Set_continue_msg_num(window, self, message);
+        func_8009E9C0_jp(window);
+        aNSC_setupAction(self, play, D_809BD11C_jp[action]);
+    }
+}
 
 void aNSC_buy_sum_check(Npc_Mamedanuki* self, Game_Play* play) {
     if (mDemo_Get_OrderValue(4, 9)) {
@@ -1079,7 +1127,16 @@ void aNSC_show_item_check(Npc_Mamedanuki* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B9594_jp.s")
+/* GameCube aNSC_chg_cloth_start_wait. */
+void func_809B9594_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    extern s32 func_800B2B60_jp(Game_Play*, u16, s32);
+    s32 changing = mPlib_get_player_actor_main_index(play) == 0x63;
+    if (changing != FALSE) {
+        aNSC_setupAction(self, play, 0x21);
+    } else {
+        func_800B2B60_jp(play, self->changeCloth, TRUE);
+    }
+}
 
 void aNSC_chg_cloth_end_wait(Npc_Mamedanuki* self, Game_Play* play) {
     extern void func_8009E9F8_jp(MessageWindow*);

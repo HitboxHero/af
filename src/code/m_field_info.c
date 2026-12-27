@@ -298,7 +298,14 @@ s32 mFI_GetUtNum(s32 utX, s32 utZ) {
     return utX + utZ * UT_X_NUM;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_BlockCheck.s")
+s32 mFI_BlockCheck(s32 bx, s32 bz) {
+    s32 index = mFI_GetBlockNum(bx, bz);
+    if (bx < 0 || bx >= mFI_GetBlockXMax() || bz < 0 || bz >= mFI_GetBlockZMax() ||
+        g_fdinfo->blockInfo[index].bgInfo.bgId.combinationType == 0xE9) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 s32 mFI_UtNumCheck(int utX, int utZ, int blockXMax, int blockZMax) {
     int result = TRUE;
