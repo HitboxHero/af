@@ -10,6 +10,7 @@
 #include "sys_math_atan.h"
 #include "sys_math3d.h"
 #include "m_actor.h"
+#include "m_actor_dlftbls.h"
 #include "m_field_info.h"
 #include "m_name_table.h"
 #include "m_lib.h"
@@ -4324,7 +4325,26 @@ void mCoBG_MoveActorWithMoveBg(Actor* actorx) {
     (*D_80104674_jp[actorx->colCheck.colResult.unk6 & 1])(actorx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800764CC_jp.s")
+extern xyz_t D_8010467C_jp;
+extern xyz_t func_800743EC_jp(Actor*, const xyz_t*, f32, f32,
+                             f32, f32);
+
+void func_800764CC_jp(Actor* actor, f32 range, f32 groundDist) {
+    if (actor->name == ACTOR_HOUSE_GOKI) {
+        s32 scene = common_data.save.sceneNo;
+
+        if (scene == 20) {
+            func_800743EC_jp(actor, &D_8010467C_jp,
+                             160.0f, 160.0f, range, groundDist);
+        } else if (scene == 21) {
+            func_800743EC_jp(actor, &D_8010467C_jp,
+                             240.0f, 240.0f, range, groundDist);
+        } else if (scene == 22) {
+            func_800743EC_jp(actor, &D_8010467C_jp,
+                             320.0f, 320.0f, range, groundDist);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_BgCheckControll.s")
 

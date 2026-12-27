@@ -10,6 +10,7 @@
 #include "overlays/submenu/tag_ovl/m_tag_ovl.h"
 
 #include "m_rcp.h"
+#define mIV_pl_check_anm_change func_8087DE34_jp
 #define mIV_pl_shadow_draw func_8087EE2C_jp
 extern Gfx D_4005540[];
 
@@ -62,7 +63,31 @@ s16 func_8087D51C_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087DC14_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087DE34_jp.s")
+extern void func_8087D5A4_jp(Submenu*, ObjectExchangeBank*, f32);
+
+void mIV_pl_check_anm_change(Submenu* submenu) {
+    struct_8085E9B0_unk_10000* segment = &submenu->unk_2C->unk_10000;
+    f32 morph;
+    if (segment->changePlayerMainAnimeIdx != segment->playerMainAnimeIdx) {
+        Game_Play* play = (Game_Play*)gamePT;
+        if (segment->changePlayerMainAnimeIdx == 3) {
+            morph = 6.0f;
+        } else if (segment->changePlayerMainAnimeIdx == 2) {
+            morph = -5.0f;
+        } else if (segment->changePlayerMainAnimeIdx == 1) {
+            morph = -7.0f;
+        } else if (segment->playerMainAnimeIdx == 2) {
+            morph = -5.0f;
+        } else if (segment->playerMainAnimeIdx == 3) {
+            morph = -5.0f;
+        } else {
+            segment->playerItemAnimeIdx = func_8087D51C_jp();
+            morph = -8.0f;
+        }
+        segment->playerMainAnimeIdx = segment->changePlayerMainAnimeIdx;
+        func_8087D5A4_jp(submenu, &play->objectExchangeBank, morph);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087DF20_jp.s")
 

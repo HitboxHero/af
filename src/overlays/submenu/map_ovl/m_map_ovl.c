@@ -18,6 +18,7 @@
 #define mMP_set_init_data func_8088E430_jp
 #define mMP_map_draw_init func_8088E940_jp
 // Original N64 map layout: 30 acres, 512-byte DMA textures.
+#define mMP_make_max_no_table func_8088DC18_jp
 #define mMP_check_bg_kind func_8088DBD0_jp
 #define mMP_dma_texture func_8088DD44_jp
 #define mMP_set_map_texture_pal func_8088DDA4_jp
@@ -103,7 +104,30 @@ s32 mMP_check_bg_kind(u8 kind) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088DC18_jp.s")
+void mMP_make_max_no_table(s32* table, s32 count) {
+    s32 rowOffset;
+    s32 i;
+    s32 found = 0;
+
+    for (i = 0; i < count; i++) {
+        table[i] = 0x27;
+    }
+
+    for (rowOffset = 7; rowOffset < 49; rowOffset += 7) {
+        u8 type;
+        s32 bx;
+        for (bx = 1; bx < 6; bx++) {
+            type = (rowOffset + g_block_type_p)[bx];
+            if (mMP_check_bg_kind(type) == TRUE) {
+                *table++ = type;
+                found++;
+            }
+            if (found >= count) {
+                return;
+            }
+        }
+    }
+}
 
 extern u8* D_8088FCE0_jp[];
 extern u8 D_18BC000[];
@@ -113,12 +137,12 @@ void mMP_dma_texture(u8* texture, s32 type) {
                             MAP_TEXTURE_BYTES, "../m_map_ovl.c", 0x121);
 }
 
-extern void func_8088DC18_jp(s32*, s32);
+extern void mMP_make_max_no_table(s32*, s32);
 extern u8 D_8088FE30_jp[];
 void mMP_set_map_texture_pal(MapOverlay* map) {
     s32 maxNoTable[MAP_BLOCK_COUNT];
     s32 i;
-    func_8088DC18_jp(maxNoTable, MAP_BLOCK_COUNT);
+    mMP_make_max_no_table(maxNoTable, MAP_BLOCK_COUNT);
     for (i = 0; i < MAP_BLOCK_COUNT; i++) {
         map->mapPalettes[i] = D_8088FE30_jp[maxNoTable[i]];
         mMP_dma_texture(map->mapTextures[i], maxNoTable[i]);

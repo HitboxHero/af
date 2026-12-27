@@ -23,8 +23,19 @@ typedef struct ShopGoodsDrop {
 
 typedef struct Shop_Goods {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ u8 unk174[0x18];
+    /* 0x174 */ s32 pictureCount;
+    /* 0x178 */ s32 bx;
+    /* 0x17C */ s32 bz;
+    /* 0x180 */ f32 blockX;
+    /* 0x184 */ f32 blockZ;
+    /* 0x188 */ s16 mode;
+    /* 0x18A */ u8 unk18A[2];
     /* 0x18C */ ShopGoodsDrop drops[3];
 } Shop_Goods; // size = 0x240
+
+typedef struct ShopGoodsClip {
+    void (*draw)(struct Game_Play*, u16, xyz_t*, f32);
+    s32 (*playerDropEntry)(struct Game_Play*, u16, s32, s32, s32);
+} ShopGoodsClip;
 
 #endif

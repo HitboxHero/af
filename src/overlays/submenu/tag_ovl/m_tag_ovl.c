@@ -6,6 +6,7 @@
 
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
 #include "m_tag_ovl.h"
+#include "overlays/actors/ovl_Shop_Goods/ac_shop_goods.h"
 #include "overlays/submenu/catalog_ovl/m_catalog_ovl.h"
 #include "m_room_type.h"
 #include "m_home.h"
@@ -22,6 +23,9 @@ s32 func_80871A60_jp(Submenu*, u16);
 s32 func_8086FA88_jp(char**, s32);
 
 
+#define mTG_chg_tag_func func_80870974_jp
+#define mTG_common_throw_put_room func_80871664_jp
+#define mTG_check_move_proc func_808764BC_jp
 #define mTG_field_put_proc func_80872A34_jp
 #define mTG_move_cursol_between_table_inventory_left func_808748B0_jp
 #define mTG_present_open_proc func_80871ECC_jp
@@ -307,7 +311,21 @@ void mTG_init_tag_data_select_win_after_select(TagInfo* tag, TagSelectData* data
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087080C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80870974_jp.s")
+extern void func_8087080C_jp(Submenu*, s32, s32, f32, f32, s32, s32);
+
+void mTG_chg_tag_func(Submenu* submenu, s32 table, s32 type,
+                     f32 x, f32 y, s32 idx) {
+    TagOverlay* overlay = submenu->unk_2C->tag;
+    TagTableData* data = &D_80878A00_jp[table];
+    s32 col = idx % data->colCount;
+    s32 row = idx / data->colCount;
+
+    if (overlay->selectedTag < 2) {
+        overlay->selectedTag++;
+        overlay->returnTag = overlay->selectedTag;
+        func_8087080C_jp(submenu, table, type, x, y, col, row);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80870A1C_jp.s")
 
@@ -363,7 +381,19 @@ s32 func_808715C8_jp(Game_Play* play, u16 item, xyz_t* pos) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871664_jp.s")
+s32 mTG_common_throw_put_room(Game_Play* play, u16 item, xyz_t* pos, s32 layer) {
+    s32 ux;
+    s32 uz;
+
+    if (!mFI_Wpos2UtNum(&ux, &uz, *pos)) {
+        return FALSE;
+    }
+    if (common_data.clip.shopGoodsClip != NULL &&
+        ((ShopGoodsClip*)common_data.clip.shopGoodsClip)->playerDropEntry != NULL) {
+        return ((ShopGoodsClip*)common_data.clip.shopGoodsClip)->playerDropEntry(play, item, ux, uz, layer);
+    }
+    return FALSE;
+}
 
 /* Native held-item and held-mail availability. */
 s32 func_80871708_jp(Submenu* s) {
@@ -710,7 +740,31 @@ s32 func_80874328_jp(Submenu* submenu, Menu* menu, TagInfo* tag) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874394_jp.s")
+/* Native scrolling list cursor, including two boundary rows. */
+s32 func_80874394_jp(Submenu* submenu, TagInfo* tag, u32 trigger) {
+    TagListView* list = submenu->unk_2C->tagList;
+    s32 idx = tag->row + list->top;
+    if (trigger & 4) {
+        if (idx < list->count - 1) {
+            if (idx + 2 == list->count || tag->row <= 0) {
+                tag->row++;
+            } else {
+                list->top++;
+            }
+            return TRUE;
+        }
+    } else if (trigger & 8) {
+        if (idx > 0) {
+            if (idx == 1 || tag->row >= 2) {
+                tag->row--;
+            } else {
+                list->top--;
+            }
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874444_jp.s")
 
@@ -1124,7 +1178,19 @@ s32 mTG_select_tag_decide_catalog(Submenu* submenu,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80876204_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808764BC_jp.s")
+s32 mTG_check_move_proc(Submenu* submenu, TagInfo* tag) {
+    InventoryOverlay* inv = submenu->unk_2C->inventory;
+    if (inv == NULL) {
+        return TRUE;
+    }
+    if ((tag->table == 0 &&
+         ((1 << (tag->row * 5 + tag->col)) & inv->selectableItemBits) == 0) ||
+        (tag->table == 1 &&
+         ((1 << (tag->row * 2 + tag->col)) & inv->selectableMailBits) == 0)) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80876558_jp.s")
 

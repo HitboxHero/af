@@ -97,7 +97,32 @@ s32 func_809633E4_jp(void) {
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Goods/ac_shop_goods/Shop_Goods_Actor_ct.s")
+extern s32 B_80963CC0_jp;
+extern s16 B_80963CC4_jp;
+extern Shop_Goods* B_80963CC8_jp;
+extern s32 func_80962A20_jp(Game_Play*, u16, s32, s32, s32);
+
+void Shop_Goods_Actor_ct(Actor* thisx, Game_Play* play) {
+    Shop_Goods* shop = (Shop_Goods*)thisx;
+    s32 i;
+
+    shop->pictureCount = func_809633E4_jp();
+    B_80963CC0_jp = shop->pictureCount;
+    mFI_Wpos2BlockNum(&shop->bx, &shop->bz, thisx->world.pos);
+    shop->blockX = (f32)shop->bx * 640.0f;
+    shop->blockZ = (f32)shop->bz * 640.0f;
+    shop->mode = thisx->params;
+    B_80963CC4_jp = shop->mode;
+    for (i = 0; i < 3; i++) {
+        shop->drops[i].counter = 0;
+    }
+    B_80963CC8_jp = shop;
+    if (common_data.clip.shopGoodsClip == NULL) {
+        common_data.clip.shopGoodsClip = zelda_malloc(sizeof(ShopGoodsClip));
+        ((ShopGoodsClip*)common_data.clip.shopGoodsClip)->draw = func_80963320_jp;
+        ((ShopGoodsClip*)common_data.clip.shopGoodsClip)->playerDropEntry = func_80962A20_jp;
+    }
+}
 
 void Shop_Goods_Actor_dt(Actor* thisx, Game_Play* play) {
     func_80962D58_jp(thisx);
