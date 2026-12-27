@@ -91,7 +91,33 @@ void func_809D44BC_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     mDemo_Request(8, thisx, func_809D4400_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D44F0_jp.s")
+void func_809D44F0_jp(Actor* actorx) {
+    typedef struct {
+        s32 message;
+        u8 action;
+        u8 camera;
+        u8 unk_06[2];
+    } StationTalkData;
+    typedef struct {
+        s32 (*changeTalkProc)(Npc_Station_Master*, s32);
+    } StationTalkClip;
+    extern StationTalkData D_809D54D8_jp[];
+    Npc_Station_Master* actor = (Npc_Station_Master*)actorx;
+    StationTalkData* data = &D_809D54D8_jp[actor->talkIndex];
+
+    if (common_data.clip.stationClip != NULL) {
+        ((StationTalkClip*)common_data.clip.stationClip)
+            ->changeTalkProc(actor, data->action);
+    } else {
+        actor->talkProc =
+            (Npc_Station_MasterActionFunc)none_proc1;
+    }
+
+    mDemo_Set_msg_num(data->message);
+    mDemo_Set_talk_turn(TRUE);
+    mDemo_Set_camera(data->camera);
+}
+
 
 void func_809D4570_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     extern void func_809D44F0_jp(Actor*);

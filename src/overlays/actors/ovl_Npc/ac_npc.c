@@ -3197,7 +3197,35 @@ void aNPC_act_umb_close_proc(Npc* npc, Game_Play* play, s32 type) {
     D_80983414_jp[type](npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097B0FC_jp.s")
+void func_8097B0FC_jp(Npc* npc, u8 step) {
+    extern u8 D_80983420_jp[];
+    u8 timer = 0;
+
+    switch (step) {
+        case 0:
+            timer = 40;
+            break;
+
+        case 1:
+        case 5:
+            func_80975980_jp(&npc->actor, 0x69);
+            break;
+    }
+
+    if (step == 1 || step == 3) {
+        u16 item = npc->leftHandItem;
+
+        if (((item & 0xF000) >> 12) == 2 &&
+            ((item & 0x0F00) >> 8) == 3) {
+            step++;
+        }
+    }
+
+    npc->demoMoveTimer = timer;
+    npc->actionStep = step;
+    aNPC_setupAction(npc, D_80983420_jp[step]);
+}
+
 
 void aNPC_act_trans_set_arg_data(Npc* npc) {
     u16* args = npc->requestActArgs;

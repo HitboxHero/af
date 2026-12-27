@@ -3267,7 +3267,28 @@ s32 mCoBG_UtCheckPlace(s32 ux, s32 uz) {
     return mCoBG_CheckPlace_OrgAttr(col->data.unitAttribute);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_Attribute2CheckPlant.s")
+s32 mCoBG_Attribute2CheckPlant(u32 attr, const xyz_t* pos) {
+    if ((mFI_GetFieldId() & 0xF000) == 0) {
+        u8 info = D_8010432C_jp[attr];
+        if (attr == 0x3F) {
+            mCoBG_unkStructUnion* col;
+            u32 newAttr;
+            xyz_t newPos;
+            newPos = *pos;
+            newPos.z += 40.0f;
+            col = mFI_GetUnitCol(newPos);
+            newAttr = col->data.unitAttribute;
+            return mCoBG_Attribute2CheckPlant(newAttr, &newPos);
+        } else {
+            u8 plant = info & 7;
+            if (plant == 7) {
+                return -1;
+            }
+            return plant;
+        }
+    }
+    return -1;
+}
 
 s32 mCoBG_CheckPlant(xyz_t pos) {
     mCoBG_unkStructUnion* collision = mFI_GetUnitCol(pos);

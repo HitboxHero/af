@@ -2718,7 +2718,33 @@ void mMsr_SetBlockMashroom(u16* items, u8 count) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A518C_jp.s")
+/* GameCube mMsr_SetLineMushroom. */
+void func_800A518C_jp(Foreground* column, u8* candidates) {
+    u8* start = candidates;
+    s32 rows = 0;
+    s32 z;
+    for (z = 0; z < FG_BLOCK_Z_NUM; z++) {
+        if (*candidates > 0) {
+            rows++;
+        }
+        candidates += FG_BLOCK_X_NUM;
+    }
+    if (rows > 0) {
+        s32 selected = (s32)(fqrand() * rows);
+        candidates = start;
+        for (z = 0; z < FG_BLOCK_Z_NUM; z++) {
+            if (*candidates > 0) {
+                if (selected <= 0) {
+                    mMsr_SetBlockMashroom(column->items[0], *candidates);
+                    break;
+                }
+                selected--;
+            }
+            candidates += FG_BLOCK_X_NUM;
+            column += FG_BLOCK_X_NUM;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A524C_jp.s")
 

@@ -2454,7 +2454,35 @@ void func_8099B47C_jp(NpcActionView* npc, Game_Play* play, s32 index) {
 }
 
 extern void func_80998740_jp(Actor*);
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099B4AC_jp.s")
+void func_8099B4AC_jp(NpcActionView* npc, u8 step) {
+    extern u8 D_809A2C78_jp[];
+    u8 timer = 0;
+
+    switch (step) {
+        case 0:
+            timer = 40;
+            break;
+
+        case 1:
+        case 5:
+            func_80997EA4_jp(&npc->actor, 0x69);
+            break;
+    }
+
+    if (step == 1 || step == 3) {
+        u16 item = npc->leftHandItem;
+
+        if (((item & 0xF000) >> 12) == 2 &&
+            ((item & 0x0F00) >> 8) == 3) {
+            step++;
+        }
+    }
+
+    npc->demoMoveTimer = timer;
+    npc->actionStep = step;
+    aNPC_setupAction(npc, D_809A2C78_jp[step]);
+}
+
 
 void aNPC_act_trans_set_arg_data(NpcActionView* npc) {
     u16* args = npc->requestArgs;

@@ -1586,7 +1586,30 @@ void func_808B80D0_jp(Actor* actor) {
     func_800B321C_jp(gamePT);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8114_jp.s")
+/* GameCube Player_actor_Set_ScrollDemo_forWade; original N64 linker symbol retained. */
+s32 func_808B8114_jp(Actor* actor, Game* game, s32 npcCheckFlag) {
+    extern s32 func_800B21E0_jp(void);
+    xyz_t* pos = &actor->world.pos;
+    s16 angle = actor->shape.rot.y;
+    s32 direction = func_808B400C_jp(
+        game, pos, angle, 0.65f, 0x1C71, npcCheckFlag);
+
+    if (direction != 0) {
+        Player* player = (Player*)actor;
+
+        if (func_800B21E0_jp() == FALSE) {
+            ((PlayerWadeDirectionView*)actor)->direction = direction;
+            mDemo_Request(1, actor, Player_actor_Init_ScrollDemo_forWade);
+            return TRUE;
+        }
+
+        player->unk_11AC = player->unk_11B4;
+        player->unk_11B0 = TRUE;
+    }
+
+    return FALSE;
+}
+
 
 s32 func_808B81B4_jp(Actor* actor) {
     extern Actor* func_808B4428_jp(Actor*);
@@ -2087,7 +2110,33 @@ s32 func_808BADFC_jp(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BB098_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BB158_jp.s")
+/* GameCube Player_actor_CheckAndRequest_KnockDoor; original N64 linker symbol retained. */
+s32 func_808BB158_jp(Actor* actor, Game* game, s32 mainIndex) {
+    extern s32 func_808BB098_jp(Actor*);
+    extern s32 func_808DBB90_jp(Game*, const xyz_t*, s16, s32);
+    typedef struct {
+        s16 angle;
+        xyz_t pos;
+        s32 type;
+        void* label;
+    } DoorRequest;
+    Player* player = (Player*)actor;
+
+    if (mainIndex == 16) {
+        DoorRequest* request = (DoorRequest*)player->unk_0D58;
+        Actor* door = request->label;
+
+        if (door != NULL && func_808BB098_jp(door)) {
+            if (func_808DBB90_jp(game, &request->pos,
+                                  request->angle, 38)) {
+                return 98;
+            }
+        }
+    }
+
+    return mainIndex;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BB1DC_jp.s")
 
@@ -3358,7 +3407,27 @@ s32 func_808BF360_jp(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF374_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF410_jp.s")
+/* GameCube Player_actor_Item_main; original N64 linker symbol retained. */
+s32 func_808BF410_jp(Actor* actor, Game* game) {
+    extern s32 (*D_808DF7F8_jp[])(Actor*, Game*);
+    Player* player = (Player*)actor;
+    s32 index = player->unk_0CFC;
+
+    if (index >= 0 && index < 21) {
+        Player_actor_Item_main_other_func1(actor, game);
+
+        if (index == 0) {
+            Player_actor_Item_Set_Command_forUki(actor, 0);
+        } else {
+            if (D_808DF7F8_jp[index] != NULL) {
+                return D_808DF7F8_jp[index](actor, game);
+            }
+        }
+    }
+
+    return FALSE;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF494_jp.s")
 
@@ -8233,9 +8302,49 @@ void Player_actor_BGcheck_Slip_net(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CB5D8_jp.s")
+/* GameCube Player_actor_SearchAnimation_Slip_net; original N64 linker symbol retained. */
+void func_808CB5D8_jp(Actor* actor, Game* game) {
+    typedef struct {
+        f32 timer;
+    } SlipNetState;
+    Player* player = (Player*)actor;
+    SlipNetState* state = (SlipNetState*)&player->mainIndexData;
+    s32 arg;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CB6BC_jp.s")
+    state->timer += 1.0f;
+
+    if (state->timer > 1000.0f) {
+        state->timer = 1000.0f;
+    }
+
+    arg = (s32)state->timer;
+
+    if (!(arg & 1)) {
+        common_data.clip.unk_090->unk_00(
+            0x37, actor->world.pos, 2, actor->world.rot.y,
+            game, 0xFFFF, actor->colCheck.colResult.unk5, arg);
+    }
+}
+
+
+/* GameCube Player_actor_request_proc_index_fromSlip_net; original N64 linker symbol retained. */
+void func_808CB6BC_jp(Actor* actor, Game* game, s32 arg) {
+    Player* player = (Player*)actor;
+    s8 item = Player_actor_Get_ItemKind(actor, player->nowMainIndex);
+
+    if (item != Player_ITEM_KIND_NET) {
+        if (func_808C1064_jp(game, -5.0f, 0, 34)) {
+            return;
+        }
+    } else if (!Player_actor_CheckController_forNet(game)) {
+        if (Player_actor_request_main_swing_net(game, 22)) {
+            return;
+        }
+    } else if (arg != 0) {
+        Player_actor_request_main_ready_net(game, 13);
+    }
+}
+
 
 void Player_actor_main_Slip_net(Actor* actor, Game* game) {
     s32 end = Player_actor_Movement_Slip_net(actor);
@@ -9390,7 +9499,17 @@ s32 Player_actor_request_main_fly_rod(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CF378_jp.s")
+void func_808CF378_jp(Actor* actor, Game* game) {
+    func_808B84DC_jp(actor, 0x22, 0xA, 0x12,
+                     -5.0f, -1.0f, 0);
+
+    func_808B4A44_jp(actor, game, 0x40, 0x40,
+                     1.0f, 1.0f, 1.0, 0.0f, 0, 0);
+
+    Player_actor_sound_ROD_BACK(actor);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+}
+
 
 void Player_actor_settle_main_Fly_rod(Actor* actor, Game* game) {
     Player_actor_settle_main_Fly_rod_other_func2(actor, game);
@@ -10568,7 +10687,32 @@ s32 func_808D3B40_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainInd
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3BD8_jp.s")
+/* GameCube Player_actor_setup_main_Recieve_wait; original N64 linker symbol retained. */
+void func_808D3BD8_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerReceiveRequest* request =
+        &((PlayerRequestView*)actor)->request.receive;
+    PlayerReceiveRequest* state =
+        (PlayerReceiveRequest*)&player->mainIndexData;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0, -5.0f,
+                     &animIndex, &partTableIndex);
+
+    state->talkActor = request->talkActor;
+    state->turnFlag = request->turnFlag;
+    state->prevMainIndex = request->prevMainIndex;
+    state->item = request->item;
+    state->surfaceFlag = request->surfaceFlag;
+
+    func_808B4924_jp(actor, game, 0, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f,
+                     partTableIndex);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
+
 
 void Player_actor_Movement_Recieve_wait(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
@@ -11068,7 +11212,42 @@ void Player_actor_BGcheck_Takeout_item(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D5170_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D5274_jp.s")
+/* GameCube Player_actor_request_proc_index_fromTakeout_item; original N64 linker symbol retained. */
+void func_808D5274_jp(Actor* actor, Game* game, s32 end) {
+    typedef struct {
+        PlayerBackupRequestState backup;
+        u8 unk_34[4];
+        f32 timer;
+    } TakeoutItemState;
+    Player* player = (Player*)actor;
+    TakeoutItemState* state =
+        (TakeoutItemState*)&player->mainIndexData;
+    s32 itemKind = Player_actor_Get_ItemKind_from_submenu();
+    s32 umbrella = itemKind >= 2;
+
+    if (umbrella) {
+        umbrella = itemKind < 34;
+    }
+
+    if (umbrella != FALSE) {
+        if (end == FALSE) {
+            return;
+        }
+    } else {
+        f32 timer = state->timer;
+
+        if (timer < 27.0f) {
+            return;
+        }
+    }
+
+    func_808B3648_jp(actor);
+    bcopy(state->backup.requestData, player->unk_0D58,
+          sizeof(state->backup.requestData));
+    func_808B3334_jp((Game_Play*)game,
+                     state->backup.requestedIndex, 37);
+}
+
 
 void Player_actor_main_Takeout_item(Actor* actor, Game* game) {
     f32 frame;

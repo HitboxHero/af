@@ -32,9 +32,16 @@ void mHm_InitHomeInfo(mHm_hs_c* home, s32 player) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_home/func_8009480C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_home/func_800949B0_jp.s")
+extern void func_8009480C_jp(u16*, s32, u16, u16, u16);
+/* GameCube mHm_EraseWallDoor. */
+void func_800949B0_jp(u16* items, s32 roomType) {
+    func_8009480C_jp(items, roomType, 0, 0, 0);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_home/func_800949D8_jp.s")
+/* GameCube mHm_SetWallDoor. */
+void func_800949D8_jp(u16* items, s32 roomType) {
+    func_8009480C_jp(items, roomType, 0xFFFE, 0x4080, 0xFFFE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_home/func_80094A04_jp.s")
 

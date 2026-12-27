@@ -241,7 +241,16 @@ void func_800B7468_jp(lbRTC_time_c* time) {
     lbRTC_TimeCopy(&SAVE_GET(mailDeliveryTime), time);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DA460/func_800B74E8_jp.s")
+void func_800B74E8_jp(struct Game_Play* play) {
+    lbRTC_time_c now;
+    lbRTC_TimeCopy(&now, &common_data.time.rtcTime);
+    if (lbRTC_IsOverTime(&SAVE_GET(mailDeliveryTime), &now) == TRUE || (u8)common_data.unk_10A69[1] == TRUE) {
+        if (func_800B7350_jp(play) == TRUE) {
+            func_800B7468_jp(&now);
+            common_data.unk_10A69[1] = FALSE;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DA460/func_800B7560_jp.s")
 

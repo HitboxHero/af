@@ -507,6 +507,20 @@ void func_80924DF4_jp(u8* blocks, s32 flags) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924E6C_jp.s")
+s32 func_80924E6C_jp(u8* blocks, s32 enabled) {
+    s32 count = 0;
+    s32 i;
+    if (enabled) {
+        for (i = 0; i < BLOCK_TOTAL_NUM; i++, blocks++) {
+            if (mRF_Type2BlockInfo(*blocks) & 0x4000) {
+                count++;
+            }
+        }
+        if (count == 2) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/mRF_MakeRandomField_ovl.s")

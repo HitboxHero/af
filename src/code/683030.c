@@ -302,7 +302,13 @@ extern s32 func_800617F8_jp(void*, xyz_t*);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F4E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F528_jp.s")
+s32 func_8005F528_jp(Game_Play* play) {
+    if ((func_800B5D34_jp() == TRUE && CAMERA(play)->indoorDistanceAdditionIdx == 0) ||
+        (common_data.save.sceneNo == 12 && CAMERA(play)->nowMainIndex == 3)) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 /* GameCube Camera2_GetUnderBorderAdjust */
 f32 func_8005F590_jp(void) {
