@@ -176,7 +176,26 @@ s32 func_80A732E0_jp(Ev_Yomise* actor,s32 idx) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A73360_jp.s")
+#define aEYMS_talk_give func_80A73360_jp
+void aEYMS_talk_give(Ev_Yomise* actor, Game_Play* game_play) {
+    if (mDemo_Get_OrderValue(4, 1) == 2) {
+        mDemo_Set_OrderValue(5, 0, actor->item);
+        mDemo_Set_OrderValue(5, 1, 7);
+        mDemo_Set_OrderValue(5, 2, 0);
+
+        func_80A73A18_jp(actor, actor->next_action);
+
+        switch (actor->next_action) {
+            case 4:
+                func_8009DBA4_jp(mMsg_Get_base_window_p(), 0x1765);
+                break;
+
+            case 0:
+                func_8009DBA4_jp(mMsg_Get_base_window_p(), 0x1766);
+                break;
+        }
+    }
+}
 
 void func_80A73420_jp(Ev_Yomise* actor, Game_Play* game_play) {
     if(func_8009E908_jp(mMsg_Get_base_window_p()))func_80A73A18_jp(actor,actor->action+1);

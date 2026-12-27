@@ -146,7 +146,43 @@ void func_809D6EF0_jp(Ev_Artist* artist, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D6F24_jp.s")
+#define aEART_msg_win_open_wait func_809D6F24_jp
+extern s32 D_809D7550_jp[5];
+extern s32 D_809D7564_jp[5];
+
+void aEART_msg_win_open_wait(Ev_Artist* artist, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (mMsg_Check_not_series_main_wait(window) == TRUE) {
+        Submenu* submenu = &play->submenu;
+        u16 item = submenu->unk_E0;
+        s32 idx = 0;
+
+        if (item != 0) {
+            mPr_SetPossessionItem(common_data.privateInfo,
+                                  submenu->unk_DF, 0, 0);
+
+            switch (func_809D6D90_jp(item)) {
+                case 0:
+                    idx = 1;
+                    break;
+                case 1:
+                    idx = 2;
+                    break;
+                case 2:
+                    idx = 3;
+                    break;
+                case 3:
+                    idx = 4;
+                    break;
+            }
+        }
+
+        artist->receivedItem = item;
+        func_8009DBA4_jp(window, D_809D7550_jp[idx]);
+        artist->setupAction(artist, play, D_809D7564_jp[idx]);
+    }
+}
 
 void func_809D7028_jp(Ev_Artist* artist, Game_Play* play) {
     if (mDemo_Get_OrderValue(4, 1) == 2) {

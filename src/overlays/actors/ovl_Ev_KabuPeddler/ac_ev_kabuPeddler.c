@@ -157,7 +157,42 @@ void func_809E4E9C_jp(s32 slot, s32 choice) {
     mPr_SetPossessionItem(common_data.privateInfo, slot, D_809E5588_jp[choice], 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_KabuPeddler/ac_ev_kabuPeddler/func_809E4EE4_jp.s")
+#define aEKPD_sell_check func_809E4EE4_jp
+extern s32 D_809E5590_jp[4];
+
+void aEKPD_sell_check(Ev_KabuPeddler* peddler, Game_Play* play) {
+    if (mDemo_Get_OrderValue(4, 9) != 0 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        s32 idx;
+        s32 choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+
+        switch (choice) {
+            case 0:
+            case 1:
+            case 2:
+                if (peddler->talkAction == 1) {
+                    idx = 1;
+                } else {
+                    idx = 2;
+                }
+                break;
+
+            case 3:
+                idx = 3;
+                break;
+
+            default:
+                idx = 0;
+                break;
+        }
+
+        if (idx != 0) {
+            peddler->setupTalk(peddler, play, D_809E5590_jp[idx]);
+            mDemo_Set_OrderValue(4, 9, 0);
+            peddler->selectedQuantity = choice;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_KabuPeddler/ac_ev_kabuPeddler/func_809E4FD8_jp.s")
 

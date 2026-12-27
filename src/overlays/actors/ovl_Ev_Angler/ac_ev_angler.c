@@ -295,7 +295,30 @@ void func_809D6658_jp(Ev_Angler* actor, Game_Play* game_play) {
     func_8009E9F8_jp(window);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D6694_jp.s")
+#define aEANG_demo_measure_init func_809D6694_jp
+void aEANG_demo_measure_init(Ev_Angler* actor, Game_Play* game_play) {
+    s32 size;
+    char str[10];
+    s32 len;
+
+    switch (actor->fish) {
+        case 0x2307:
+            size = FISH_CLIP->fishRandomSize(2);
+            break;
+
+        case 0x2306:
+            size = FISH_CLIP->fishRandomSize(1);
+            break;
+
+        default:
+            size = FISH_CLIP->fishRandomSize(0);
+            break;
+    }
+
+    len = mString_Load_NumberStringAddUnitFromRom(str, size, 0x29E);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 2, str, len);
+    actor->measured_size = size;
+}
 
 void func_809D6760_jp(Ev_Angler* actor, Game_Play* game_play, s32 idx) {
     D_809D6A50_jp[idx](actor, game_play);
@@ -329,7 +352,40 @@ s32 func_809D6848_jp(Ev_Angler* actor, Game_Play* game_play) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D68C4_jp.s")
+#define aEANG_talk_end_chk func_809D68C4_jp
+s32 aEANG_talk_end_chk(Actor* thisx, Game* game) {
+    Ev_Angler* actor = (Ev_Angler*)thisx;
+    Game_Play* game_play = (Game_Play*)game;
+    s32 ret = FALSE;
+
+    actor->action_proc(actor, game_play);
+
+    if (!mDemo_Check(7, thisx)) {
+        ret = TRUE;
+        common_data.clip.unk_040->unk_10C(
+            thisx,
+            thisx->world.pos.x,
+            thisx->world.pos.z + 10.0f);
+    } else {
+        u16 item = actor->hand_item;
+        s16 animation = 5;
+
+        if (item != 0 && HANDOVER->master_actor == thisx) {
+            if (((item & 0xF000) >> 12) == 2 &&
+                ((item & 0x0F00) >> 8) == 3) {
+                if (actor->animation_id != 0x20) {
+                    animation = 0x27;
+                }
+            } else {
+                animation = 0x1E;
+            }
+        }
+
+        actor->animation_request = animation;
+    }
+
+    return ret;
+}
 
 void func_809D69B8_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_D0(thisx, game_play);
