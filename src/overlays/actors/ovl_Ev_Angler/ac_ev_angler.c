@@ -1,3 +1,4 @@
+#include "m_item_name.h"
 #include "ac_ev_angler.h"
 #include "overlays/actors/ovl_Turi/ac_turi.h"
 #include "m_lib.h"
@@ -215,7 +216,29 @@ s32 func_809D5F1C_jp(u16 item) {
     return FISH_CLIP->getMessage(item) + 2;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D5F68_jp.s")
+/* Native fishing contest handover and record update. */
+void func_809D5F68_jp(Ev_Angler* actor, Game_Play* game_play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    char itemName[10];
+    if (order == 4) {
+        MessageWindow* msg = mMsg_Get_base_window_p();
+        mDemo_Set_OrderValue(4, 9, 0);
+        FISH_CLIP->setTopName();
+        if (func_809D5D38_jp() < actor->measured_size) {
+            func_8009DBA4_jp(msg, func_809D5F1C_jp(actor->fish));
+            func_809D5D5C_jp(actor->measured_size);
+            func_809D5CFC_jp(common_data.privateInfo->playerId);
+            actor->setup_action(actor, game_play, 7);
+            actor->fish = func_809D5E14_jp();
+            mPr_SetFreePossessionItem(common_data.privateInfo, actor->fish, 0);
+            mIN_copy_name_str(itemName, actor->fish);
+            mMsg_Set_item_str(msg, 0, itemName, 10);
+        } else {
+            func_8009DBA4_jp(msg, func_809D5E9C_jp(actor->fish));
+            actor->setup_action(actor, game_play, 0);
+        }
+    }
+}
 
 void func_809D60EC_jp(Ev_Angler* actor, Game_Play* game_play) {
     if (mDemo_Get_OrderValue(4, 1) == 2) {

@@ -4042,6 +4042,10 @@ extern void func_808B36F4_jp(Actor*);
 extern void func_808B3648_jp(Actor*);
 extern s32 func_808BF410_jp(Actor*, Game*);
 extern void func_808B846C_jp(Actor*, s32, f32, s32*, s32*);
+extern void func_800B36E0_jp(s32);
+extern s32 func_800B370C_jp(void);
+extern void func_800B3730_jp(s32);
+extern f32 func_800DADE8_jp(f32, f32, f32, f32);
 extern void func_808B4A44_jp(Actor*, Game*, s32, s32, f32, f32, f32, f32, s32, s32);
 extern void func_808B84DC_jp(Actor*, s32, s32, s32, f32, f32, s32);
 extern s32 func_8008EE6C_jp(void);
@@ -11350,7 +11354,31 @@ s32 Player_actor_request_main_demo_walk_all(Game* game, f32 goalX, f32 goalZ, f3
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D5C9C_jp.s")
+/* GameCube Player_actor_setup_main_Demo_walk; native animation rates. */
+void func_808D5C9C_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+        PlayerRequestView* requestPlayer = (PlayerRequestView*)player;
+    s32 anim0Index = 1;
+    s32 anim1Index;
+    s32 partTableIndex;
+    PlayerDemoWalkRequest* request = &requestPlayer->request.demoWalk;
+    Actor* base = &player->actor;
+    func_800B35E4_jp(request->goalX, request->goalZ, request->speed);
+    func_800B36E0_jp(request->waitFlag);
+    func_800B3730_jp(FALSE);
+    if (func_800B370C_jp() == FALSE) {
+        xyz_t demoPos;
+        f32 dist;
+        Player_actor_Get_DemoPosition(&demoPos);
+        dist = func_800DADE8_jp(demoPos.x, demoPos.z, base->world.pos.x, base->world.pos.z);
+        if (dist < 100.0f) {
+            anim0Index = 0;
+        }
+    }
+    func_808B846C_jp(actor, anim0Index, -5.0f, &anim1Index, &partTableIndex);
+    func_808B4924_jp(actor, game, anim0Index, anim1Index, 1.0f, 1.0f, 1.0, -5.0f, partTableIndex);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_CulcAnimation_Demo_walk(
     Actor* actor, f32 speed, f32* frame) {

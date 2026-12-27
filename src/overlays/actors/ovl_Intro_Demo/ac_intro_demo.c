@@ -16,6 +16,10 @@ void aID_actor_move(Actor* thisx, Game_Play* game_play);
 #include "m_quest.h"
 #include "m_time.h"
 #include "683030.h"
+#include "6B81C0.h"
+extern s32 func_80094CAC_jp(s32, s32);
+extern void func_8007D810_jp(void);
+extern void func_800BBDE0_jp(QuestErrand*);
 #include "../ovl_Train1/ac_train1.h"
 
 extern Intro_DemoActionFunc D_80953650_jp[],D_80953684_jp[];
@@ -127,7 +131,28 @@ void func_8095305C_jp(Intro_Demo* intro, Game_Play* play) {
     if(intro->talk_flag==1)func_80953580_jp(intro,play,11);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_8095308C_jp.s")
+/* Native first-home setup after Guide leaves. */
+void func_8095308C_jp(Intro_Demo* intro, Game_Play* play) {
+    if (intro->guide == NULL) {
+        mPlib_request_main_wait_type3(play);
+        func_80094CAC_jp(common_data.playerNumber, intro->homeIndex);
+        mPr_SetItemCollectBit(common_data.privateInfo->cloth.item);
+        mPr_SetItemCollectBit(0x1DA8);
+        mPr_SetItemCollectBit(common_data.save.homes[intro->homeIndex].roomId + 0x2600);
+        mPr_SetItemCollectBit(common_data.save.homes[intro->homeIndex].wallIdx + 0x2700);
+        mHm_SetNowHome();
+        func_800B21D0_jp(0);
+        func_800741DC_jp(0);
+        func_8007D810_jp();
+        common_data.privateInfo->inventory.loan = 0x43F8;
+        {
+            QuestErrand* errand = mQst_GetFirstJobData();
+            func_800BBDE0_jp(errand);
+        }
+        func_80953580_jp(intro, play, 12);
+    }
+    func_80952B48_jp(intro);
+}
 
 void func_809531C8_jp(Intro_Demo* intro, Game_Play* play) {
     if(intro->first_job_done==1){mQst_ClearErrand(mQst_GetFirstJobData(),1);func_8007D734_jp();mTM_off_renew_time(1);Actor_delete(&intro->actor);((u8*)&common_data)[0x107DF]=1;}else func_80952B48_jp(intro);
