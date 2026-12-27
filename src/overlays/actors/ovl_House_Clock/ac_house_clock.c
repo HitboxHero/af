@@ -1,3 +1,8 @@
+#include "gfx.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
 #include "ac_house_clock.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -6,7 +11,6 @@
 #include "m_rcp.h"
 #include "c_keyframe.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
-
 typedef struct HouseClockPosition {
     s32 scene;
     xyz_t position;
@@ -52,7 +56,28 @@ void func_80A90B70_jp(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 void func_80A90B80_jp(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A90B90_jp.s")
+s32 func_80A90B90_jp(Actor* thisx) {
+    House_Clock* clock = (House_Clock*)thisx;
+    s32 scene = common_data.save.sceneNo;
+    s32 i;
+
+    clock->clockIndex = 0;
+
+    for (i = 0; i < 7; i++) {
+        if (scene == D_80A91630_jp[i].scene) {
+            clock->clockIndex = i;
+            clock->position =
+                D_80A91630_jp[clock->clockIndex].position;
+            return TRUE;
+        }
+    }
+
+    thisx->update = func_80A90B80_jp;
+    thisx->draw = func_80A90B80_jp;
+    thisx->dt = func_80A90B80_jp;
+
+    return FALSE;
+}
 
 s32 func_80A90CAC_jp(s16 index) {
     extern uintptr_t D_80A91550_jp[][2];

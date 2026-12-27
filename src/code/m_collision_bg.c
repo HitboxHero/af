@@ -4296,7 +4296,43 @@ void mCoBG_MoveActorWithMoveBg(Actor* actorx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80076778_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800768C8_jp.s")
+extern void func_80069580_jp(Actor*, xyz_t, s16);
+extern void func_80071064_jp(
+    xyz_t*, mCoBG_ActorInf_c*, Actor*, f32,
+    mCoBG_CheckResult*, s_xyz*, s16);
+
+extern s_xyz D_80104690_jp;
+void func_800768C8_jp(xyz_t* actorRevpos, Actor* actor,
+                      f32 range, f32 groundDist, s16 revType) {
+    s_xyz angle = D_80104690_jp;
+
+    mCoBG_MoveActorWithMoveBg(actor);
+    mCoBG_InitRevpos(&B_FLT_80126CF8_jp.rev_pos);
+
+    mCoBG_GetCurrentCenterPosition(
+        &B_FLT_80126CF8_jp.center_pos, actor);
+    mCoBG_GetOldCenterPosition(
+        &B_FLT_80126CF8_jp.old_center_pos, actor);
+
+    mCoBG_GetSpeedByWpos(
+        B_FLT_80126CF8_jp.speed_xz0, actor);
+
+    mCoBG_MakeActorInf(&B_FLT_80126CF8_jp, actor,
+                       0.0f, groundDist, 0);
+
+    func_80071064_jp(
+        &B_FLT_80126CF8_jp.rev_pos,
+        &B_FLT_80126CF8_jp,
+        actor, groundDist,
+        &actor->colCheck.colResult, &angle, FALSE
+    );
+
+    func_80069580_jp(
+        actor, B_FLT_80126CF8_jp.rev_pos, revType);
+
+    mCoBG_GiveRevposToActor(
+        actorRevpos, B_FLT_80126CF8_jp.rev_pos);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80076A04_jp.s")
 

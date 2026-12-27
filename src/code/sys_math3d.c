@@ -1,8 +1,13 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "m_common_data.h"
+#include "unknown_structs.h"
 #include "global.h"
 #include "sys_math3d.h"
 #include "m_lib.h"
 #include "libc/math.h"
-
 typedef struct {
     xyz_t normal;
     f32 originDistance;
@@ -643,7 +648,68 @@ s32 func_800DD130_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, xyz_t* normal, f32 y, f32 
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/sys_math3d/func_800DD1A4_jp.s")
+s32 func_800DD1A4_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2,
+                     f32 x, f32 y, f32 dt, f32 dist, f32 noz) {
+    f32 dvovi;
+    f32 dvive;
+    f32 dvevo;
+    f32 edge;
+    f32 dist_sq;
+
+    if (!func_800DAA48_jp(v0->x, v0->y,
+                          v1->x, v1->y,
+                          v2->x, v2->y,
+                          x, y, dist)) {
+        return 0;
+    }
+
+    dist_sq = dist * dist;
+
+    if (((x - v0->x) * (x - v0->x) +
+         (y - v0->y) * (y - v0->y) < dist_sq) ||
+        ((x - v1->x) * (x - v1->x) +
+         (y - v1->y) * (y - v1->y) < dist_sq) ||
+        ((x - v2->x) * (x - v2->x) +
+         (y - v2->y) * (y - v2->y) < dist_sq)) {
+        return 1;
+    }
+
+    dvovi = (v0->x - x) * (v1->y - y) -
+            (v0->y - y) * (v1->x - x);
+
+    dvive = (v1->x - x) * (v2->y - y) -
+            (v1->y - y) * (v2->x - x);
+
+    dvevo = (v2->x - x) * (v0->y - y) -
+            (v2->y - y) * (v0->x - x);
+
+    if (((dvovi <= dt) && (dvive <= dt) && (dvevo <= dt)) ||
+        ((dvovi >= -dt) && (dvive >= -dt) && (dvevo >= -dt))) {
+        return 1;
+    }
+
+    if (fabsf(noz) > 0.5f) {
+        if (func_800DDCAC_jp(x, y, v0->x, v0->y,
+                              v1->x, v1->y, &edge) &&
+            edge < dist_sq) {
+            return 1;
+        }
+
+        if (func_800DDCAC_jp(x, y, v1->x, v1->y,
+                              v2->x, v2->y, &edge) &&
+            edge < dist_sq) {
+            return 1;
+        }
+
+        if (func_800DDCAC_jp(x, y, v2->x, v2->y,
+                              v0->x, v0->y, &edge) &&
+            edge < dist_sq) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
 
 // GameCube: Math3DTriangleCrossZCheck_chparam.
 s32 func_800DD4EC_jp(xyz_t* v0, xyz_t* v1, xyz_t* v2, f32 x, f32 y, f32 dt, f32 noz) {

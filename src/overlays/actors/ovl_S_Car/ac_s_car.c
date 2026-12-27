@@ -1,16 +1,21 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
 #include "ac_s_car.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
-
+#include "m_common_data.h"
+#include "m_field_info.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
 void aSCR_actor_ct(Actor* thisx, Game_Play* game_play);
 void aSCR_actor_dt(Actor* thisx, Game_Play* game_play);
 void aSCR_actor_init(Actor* thisx, Game_Play* game_play);
 void aSCR_actor_draw(Actor* thisx, Game_Play* game_play);
 
-#include "m_common_data.h"
-#include "m_field_info.h"
-#include "overlays/actors/ovl_Structure/ac_structure.h"
 
 extern void func_80A09928_jp(Actor*, s32);
 extern void func_80A09A88_jp(Actor*, Game_Play*);
@@ -51,7 +56,36 @@ void aSCR_actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
     func_8007D58C_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_S_Car/ac_s_car/func_80A09928_jp.s")
+extern mCoBG_unkStruct2* D_80A0A130_jp[];
+extern f32 D_FLT_80A0A138_jp[];
+extern f32 D_80A0A144_jp[];
+
+void func_80A09928_jp(Actor* thisx, s32 offs) {
+    mCoBG_unkStruct2* offset;
+    xyz_t pos;
+    s32 j;
+    s32 i;
+
+
+    offset = D_80A0A130_jp[offs];
+
+    /* The native offset helper uses X/Z only. */
+    for (i = 0; i < 3; i++) {
+        pos.z = D_80A0A144_jp[i] + thisx->home.pos.z;
+
+        for (j = 0; j < 3; j++) {
+            pos.x = D_FLT_80A0A138_jp[j] + thisx->home.pos.x;
+
+            if (j + i * 3 != 2 && j + i * 3 != 6) {
+                mCoBG_SetPluss5PointOffset_file(
+                    pos, *offset, "../ac_s_car_move.c_inc", 74
+                );
+            }
+
+            offset++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_S_Car/ac_s_car/func_80A09A88_jp.s")
 

@@ -1,18 +1,24 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
 #include "ac_shrine.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
-
-void aSHR_actor_ct(Actor* thisx, Game_Play* game_play);
-void aSHR_actor_dt(Actor* thisx, Game_Play* game_play);
-void aSHR_actor_init(Actor* thisx, Game_Play* game_play);
-void aSHR_actor_draw(Actor* thisx, Game_Play* game_play);
-
 #include "m_common_data.h"
 #include "m_field_info.h"
 #include "m_demo.h"
 #include "audio.h"
 #include "code_variables.h"
+#include "m_time.h"
+void aSHR_actor_ct(Actor* thisx, Game_Play* game_play);
+void aSHR_actor_dt(Actor* thisx, Game_Play* game_play);
+void aSHR_actor_init(Actor* thisx, Game_Play* game_play);
+void aSHR_actor_draw(Actor* thisx, Game_Play* game_play);
+
 
 enum {
     SHRINE_ACTION_WAIT,
@@ -37,7 +43,6 @@ void func_80A0AB64_jp(Actor* thisx, f32 speed);
 void func_80A0ABE4_jp(Actor* thisx, Game_Play* play);
 void aSHR_actor_init(Actor* thisx, Game_Play* play);
 
-#include "m_time.h"
 
 #if 0
 ActorProfile Shrine_Profile = {
@@ -94,7 +99,35 @@ void func_80A0A448_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A468_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A498_jp.s")
+extern mCoBG_unkStruct2* D_80A0B240_jp[];
+extern f32 D_FLT_80A0B248_jp[];
+extern f32 D_FLT_80A0B250_jp[];
+
+void func_80A0A498_jp(Actor* thisx, s32 tableIdx) {
+    mCoBG_unkStruct2* offset = D_80A0B240_jp[tableIdx];
+    xyz_t pos;
+    s32 i;
+
+
+    /* The native offset helper uses X/Z only. */
+    for (i = 0; i < 4; i++) {
+        pos.z = D_FLT_80A0B250_jp[i] + thisx->home.pos.z;
+
+        pos.x = D_FLT_80A0B248_jp[0] + thisx->home.pos.x;
+
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_shrine_move.c_inc", 132
+        );
+        offset++;
+
+        pos.x = D_FLT_80A0B248_jp[1] + thisx->home.pos.x;
+
+        mCoBG_SetPluss5PointOffset_file(
+            pos, *offset, "../ac_shrine_move.c_inc", 136
+        );
+        offset++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A61C_jp.s")
 
