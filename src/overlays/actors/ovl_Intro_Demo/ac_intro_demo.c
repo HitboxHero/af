@@ -160,7 +160,13 @@ void func_809531C8_jp(Intro_Demo* intro, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80953238_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80953288_jp.s")
+void func_80953288_jp(Intro_Demo* intro, Game_Play* play) {
+    xyz_t pos;
+    pos.x = 2180.0f;
+    pos.z = 820.0f;
+    pos.y = 235.0f;
+    func_800628F0_jp(play, &pos, 0.0f, 0.0f, 0.0f, 9);
+}
 
 void func_809532F0_jp(Intro_Demo* intro, Game_Play* play) {
     Train1* train=intro->train;

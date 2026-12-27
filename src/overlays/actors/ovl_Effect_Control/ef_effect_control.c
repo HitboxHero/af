@@ -444,11 +444,23 @@ void* func_80A1906C_jp(s16 name) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A19170_jp.s")
+void func_80A19170_jp(RomOffset* addr, size_t* size, s16 name) {
+    extern u8 D_1410000[];
+    u32 start = D_80A1A43C_jp[name].start;
+    u32 end = D_80A1A43C_jp[name].end;
+    *addr = (u32)D_1410000 + func_80A1902C_jp(name);
+    *size = end - start - 8;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/RO_80A1A880_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A191F0_jp.s")
+void func_80A191F0_jp(void* dst, RomOffset vrom, size_t size, s16 name, s32 index) {
+    EffectTextureInfo* texture;
+    DmaMgr_RequestSyncDebug(dst, vrom, size, "../ef_effect_control.c", 1200);
+    texture = &B_80A1A8E8_jp.textures[index];
+    texture->name = name;
+    texture->segment = D_80A1A43C_jp[name].start;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A19254_jp.s")
 

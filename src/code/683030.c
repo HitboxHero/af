@@ -322,7 +322,13 @@ void func_8005F5C8_jp(xyz_t* center, f32 dist, s16 invX, s16 invY, xyz_t* eye) {
     eye->z += distXZ * cos_s(invY);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F67C_jp.s")
+/* GameCube: Camera2_SetEyePos_fromCenterPosCalc. */
+void func_8005F67C_jp(Game_Play* play, xyz_t* center, xyz_t* eye) {
+    f32 dist = CAMERA(play)->focusDistance;
+    s16 x = CAMERA(play)->direction.x + (u16)0x8000;
+    s16 y = CAMERA(play)->direction.y + (u16)0x8000;
+    func_8005F5C8_jp(center, dist, x, y, eye);
+}
 
 /* GameCube Camera2_SetEyePos_fromCenterPos */
 void func_8005F6E0_jp(Game_Play* play) {

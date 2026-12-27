@@ -2085,7 +2085,26 @@ void aMR_SetPushMoveAnime(RoomFurnitureEntry* entry,
     cKF_SkeletonInfo_R_play(keyframe);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D604_jp.s")
+/* GameCube: aMR_SelectNicePoint. */
+s32 func_8093D604_jp(f32* nice_point, xyz_t player_pos, f32* start_xz,
+                         f32* end_xz, RoomContactInfo* contact_info) {
+    f32 diff[2];
+    f32 contact_percent;
+    diff[0] = end_xz[0] - start_xz[0];
+    diff[1] = end_xz[1] - start_xz[1];
+    contact_percent = contact_info->ratio;
+    if (contact_percent > 0.75f) {
+        nice_point[0] = start_xz[0] + diff[0] * 0.75f;
+        nice_point[1] = start_xz[1] + diff[1] * 0.75f;
+        return TRUE;
+    }
+    if (contact_percent < 0.25f) {
+        nice_point[0] = start_xz[0] + diff[0] * 0.25f;
+        nice_point[1] = start_xz[1] + diff[1] * 0.25f;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D6E0_jp.s")
 
