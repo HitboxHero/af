@@ -1,3 +1,4 @@
+#include "c_keyframe.h"
 #include "global.h"
 #include "src/overlays/gamestates/ovl_play/m_play.h"
 #include "m_field_info.h"
@@ -328,9 +329,79 @@ void func_8005F6E0_jp(Game_Play* play) {
     func_8005F67C_jp(play, &CAMERA(play)->center, &CAMERA(play)->eye);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F704_jp.s")
+/* GameCube Camera2_MoveDirectionAngleXYZ_morph; native N64 parameters retained. */
+void func_8005F704_jp(Game_Play* play,
+                      const s_xyz* goal, s32 delta) {
+    s_xyz* dir;
+    s_xyz* velocity;
+    NativeCamera2* camera = CAMERA(play);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F814_jp.s")
+    dir = &camera->direction;
+    velocity = &camera->directionVelocity;
+
+    if (delta == 0) {
+        dir->x = goal->x;
+        dir->y = goal->y;
+        dir->z = goal->z;
+
+        velocity->x = 0;
+        velocity->y = 0;
+        velocity->z = 0;
+    } else {
+        s_xyz last;
+        f32 t = 1.0f / (f32)delta;
+
+        last.x = dir->x;
+        last.y = dir->y;
+        last.z = dir->z;
+
+        cKF_SkeletonInfo_subRotInterpolation(
+            t, &dir->x, last.x, goal->x);
+        cKF_SkeletonInfo_subRotInterpolation(
+            t, &dir->y, last.y, goal->y);
+        cKF_SkeletonInfo_subRotInterpolation(
+            t, &dir->z, last.z, goal->z);
+
+        velocity->x = dir->x - last.x;
+        velocity->y = dir->y - last.y;
+        velocity->z = dir->z - last.z;
+    }
+}
+
+/* GameCube Camera2_MoveDirectionAngleXYZ; native N64 parameters retained. */
+void func_8005F814_jp(Game_Play* play,
+                      const s_xyz* goal, s32 delta) {
+    NativeCamera2* camera = CAMERA(play);
+    s_xyz* dir = &camera->direction;
+    s_xyz* velocity = &camera->directionVelocity;
+
+    if (delta != 0) {
+        dir->x = goal->x;
+        dir->y = goal->y;
+        dir->z = goal->z;
+
+        velocity->x = 0;
+        velocity->y = 0;
+        velocity->z = 0;
+    } else {
+        s_xyz last;
+
+        last.x = dir->x;
+        last.y = dir->y;
+        last.z = dir->z;
+
+        add_calc_short_angle2(
+            &dir->x, goal->x, 0.1f, 22000, 200);
+        add_calc_short_angle2(
+            &dir->y, goal->y, 0.1f, 22000, 150);
+        add_calc_short_angle2(
+            &dir->z, goal->z, 0.1f, 22000, 300);
+
+        velocity->x = dir->x - last.x;
+        velocity->y = dir->y - last.y;
+        velocity->z = dir->z - last.z;
+    }
+}
 
 /* GameCube Camera2_SetDirectionAngleXYZ */
 void func_8005F934_jp(Game_Play* play, const s_xyz* goal, s32 force) {

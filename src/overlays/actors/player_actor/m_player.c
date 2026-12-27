@@ -1972,6 +1972,19 @@ u16 func_808BA0B0_jp(Actor* actor, s32* utX, s32* utZ, xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BA88C_jp.s")
 
+typedef struct PlayerPitfallView {
+    u8 unk_0000[0x1180];
+    xyz_t pitfallPos;
+    s32 pitfallFlag;
+} PlayerPitfallView;
+typedef char PlayerPitfallPos_offset[(offsetof(PlayerPitfallView, pitfallPos) == 0x1180) ? 1 : -1];
+typedef char PlayerPitfallFlag_offset[(offsetof(PlayerPitfallView, pitfallFlag) == 0x118C) ? 1 : -1];
+
+typedef struct PlayerPitfallClipView {
+    u8 unk_00[0x1C];
+    s32 (*pitFallStop)(u16, s32, s32, u16);
+} PlayerPitfallClipView;
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BA94C_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BAA18_jp.s")
@@ -1987,7 +2000,36 @@ s32 func_808BAAE4_jp(Actor* actor, const xyz_t* pos) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BAB34_jp.s")
+/* GameCube Player_actor_reset_pitfall; native N64 parameters retained. */
+void func_808BAB34_jp(Actor* actor) {
+    PlayerPitfallView* player = (PlayerPitfallView*)actor;
+
+    if (player->pitfallFlag) {
+        if (common_data.clip.unk_074 != NULL &&
+            ((PlayerPitfallClipView*)common_data.clip.unk_074)
+                ->pitFallStop != NULL) {
+            xyz_t* pos = &player->pitfallPos;
+            u16* fg = mFI_GetUnitFG(*pos);
+
+            if (fg != NULL) {
+                u16 item = *fg;
+
+                if (item >= 0x43 && item < 0x5C) {
+                    s32 utX;
+                    s32 utZ;
+
+                    if (mFI_Wpos2UtNum(&utX, &utZ, *pos)) {
+                        ((PlayerPitfallClipView*)
+                            common_data.clip.unk_074)
+                            ->pitFallStop(item, utX, utZ, 0);
+                    }
+                }
+            }
+        }
+
+        player->pitfallFlag = FALSE;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_check_pitfall.s")
 
@@ -6578,7 +6620,30 @@ s32 Player_actor_Get_BasicPlayerAnimeIndex_Roll_bed(s32 direction, s16 angle) {
     return Player_ANIM_NEGAERI_R1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C73C8_jp.s")
+/* GameCube Player_actor_setup_main_Roll_bed; native N64 parameters retained. */
+void func_808C73C8_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf;
+    PlayerRequestView* request = (PlayerRequestView*)actor;
+    s32 animIndex;
+
+    keyf = &player->skeletonInfo0;
+    animIndex = Player_actor_Get_BasicPlayerAnimeIndex_Roll_bed(
+        request->request.rollBedDirection, actor->shape.rot.y);
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &actor->world.pos,
+        actor->shape.rot.y, 0, 5.0f, keyf, 1);
+
+    func_808B4A44_jp(actor, game, animIndex, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_BED_NEGAERI(actor);
+}
 
 s32 Player_actor_CulcAnimation_Roll_bed(Actor* actor) {
     f32 frame;
@@ -7263,7 +7328,33 @@ void Player_actor_settle_main_Sitdown(Actor* actor, Game* game) {
     actor->shape.shadowAlphaRate = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C978C_jp.s")
+/* GameCube Player_actor_setup_main_Sitdown; native N64 parameters retained. */
+void func_808C978C_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf;
+    Player_MainSitdown* mainSitdown =
+        &player->mainIndexData.sitdown;
+    PlayerSitdownRequest* request =
+        &((PlayerRequestView*)actor)->request.sitdown;
+
+    keyf = &player->skeletonInfo0;
+
+    mainSitdown->ftrIdx = request->furnitureIndex;
+    actor->world.rot.y = request->angle;
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &request->pos,
+        actor->shape.rot.y, request->angle, 5.0f, keyf, 5);
+
+    func_808B4A44_jp(actor, game, 0x23, 0x23,
+                     1.0f, 1.0f, 1.0, -3.0f, 0, 0);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_JUMP(actor);
+}
 
 s32 Player_actor_CulcAnimation_Sitdown(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
@@ -7369,7 +7460,29 @@ void Player_actor_main_Sitdown_wait(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C9C60_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C9D40_jp.s")
+/* GameCube Player_actor_setup_main_Standup; native N64 parameters retained. */
+void func_808C9D40_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* keyf;
+    PlayerRequestView* request = (PlayerRequestView*)actor;
+    s32 furnitureIndex;
+
+    keyf = &player->skeletonInfo0;
+    furnitureIndex = request->request.sitdownFurnitureIndex;
+
+    cKF_SkeletonInfo_R_Animation_Set_base_shape_trs(
+        keyf, 0.0f, 1000.0f, 0.0f, 0, 0, 0x4000);
+
+    cKF_SkeletonInfo_R_AnimationMove_ct_base(
+        &actor->world.pos, &actor->world.pos,
+        actor->shape.rot.y, 0, 0.0f, keyf, 1);
+
+    func_808B4A44_jp(actor, game, 0x25, 0x25,
+                     1.0f, 1.0f, 1.0, -3.0f, 0, 0);
+
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_STANDUP(actor, furnitureIndex);
+}
 
 void Player_actor_settle_main_Standup(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
