@@ -31,7 +31,7 @@ extern struct_809AEFA4 D_809A5864_jp;
 extern s32 func_8009D274_jp(MessageWindow*);
 extern void func_8009D4F0_jp(MessageWindow*);
 extern void func_8009D620_jp(MessageWindow*);
-extern void func_8009E658_jp(MessageWindow*, s32);
+extern s32 func_8009E658_jp(MessageWindow*, s32);
 extern void func_8009E9C0_jp(MessageWindow*);
 extern void func_8009E9E8_jp(MessageWindow*);
 extern void func_8009E9F8_jp(MessageWindow*);
@@ -302,7 +302,21 @@ void func_809A4EDC_jp(Halloween_Npc* actor, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4FE4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A503C_jp.s")
+/* GameCube aHWN_trick_chg_cloth_end_wait_talk_proc; preserve native N64 constants and flow. */
+void func_809A503C_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    MessageWindow* window;
+    s32 looks;
+    s32 mainIndex = mPlib_get_player_actor_main_index(game_play);
+
+    if ((mainIndex == 0x63) == FALSE) {
+        window = mMsg_Get_base_window_p();
+        looks = mNpc_GetLooks(actor->talk_info->npc_id);
+
+        func_8009E9F8_jp(window);
+        func_8009E658_jp(window, looks * 6 + 0x98D);
+        func_809A5178_jp(actor, 12);
+    }
+}
 
 void func_809A50C4_jp(Halloween_Npc* actor, Game_Play* play) {
     if (mDemo_Get_OrderValue(4, 1) == 3 && common_data.clip.handoverClip->master != NULL) {
@@ -347,9 +361,29 @@ s32 func_809A5340_jp(Actor* thisx, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A536C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A53F0_jp.s")
+/* GameCube aHWN_approach; preserve native N64 constants and flow. */
+void func_809A53F0_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    Actor* talk = mDemo_Get_talk_actor();
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A5470_jp.s")
+    if ((talk != NULL && talk != &actor->actor) ||
+        (actor->actor.blockX != game_play->unk_00E4 ||
+         actor->actor.blockZ != game_play->unk_00E5)) {
+        func_809A55C0_jp(actor, game_play, 1);
+    } else if (actor->step == 255) {
+        func_809A55C0_jp(actor, game_play, 0);
+    }
+}
+
+/* GameCube aHWN_approach_wait; preserve native N64 constants and flow. */
+void func_809A5470_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    if (mDemo_Get_talk_actor() == NULL &&
+        actor->actor.blockX == game_play->unk_00E4 &&
+        actor->actor.blockZ == game_play->unk_00E5) {
+        func_809A55C0_jp(actor, game_play, 0);
+    } else if (actor->step == 255) {
+        func_809A55C0_jp(actor, game_play, 1);
+    }
+}
 
 void func_809A54E8_jp(Halloween_Npc* actor, Game_Play* game_play) {
     actor->action_proc(actor, game_play);
@@ -396,7 +430,35 @@ void func_809A5680_jp(Halloween_Npc* actor, Game_Play* game_play) {
     func_809A5640_jp(actor, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A56C8_jp.s")
+/* GameCube aHWN_schedule_main_proc; preserve native N64 constants and flow. */
+void func_809A56C8_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    if (actor->talk_done == 1) {
+        if (actor->think_index != 2) {
+            actor->think_index++;
+        }
+
+        func_809A5640_jp(actor, game_play);
+    } else if (actor->waiting == 1) {
+        if (common_data.clip.unk_040->unk_110(
+                &actor->actor, game_play, -1, 1) == 0) {
+            if (actor->step == 255) {
+                actor->waiting = 0;
+                func_809A5640_jp(actor, game_play);
+            }
+        } else {
+            actor->act_priority = 4;
+        }
+    } else {
+        if (common_data.clip.unk_040->unk_110(
+                &actor->actor, game_play, -1, 1) == 0) {
+            common_data.clip.unk_040->unk_110(
+                &actor->actor, game_play, -1, 2);
+        } else {
+            actor->act_priority = 4;
+            actor->waiting = 1;
+        }
+    }
+}
 
 void func_809A57E0_jp(Actor* thisx, Game_Play* game_play, s32 idx) {
     D_809A58F0_jp[idx](thisx, game_play);

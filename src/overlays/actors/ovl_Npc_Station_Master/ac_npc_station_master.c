@@ -202,9 +202,37 @@ void func_809D4C24_jp(Npc_Station_Master* actor, Game_Play* game_play) {
     func_809D52B0_jp(actor, game_play, 14);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4C44_jp.s")
+/* GameCube aSTM_move; preserve native N64 constants and flow. */
+void func_809D4C44_jp(Npc_Station_Master* actor, Game_Play* game_play) {
+    if ((mPlib_get_player_actor_main_index(game_play) == 0x4A) == FALSE) {
+        func_800B2C80_jp(
+            game_play,
+            actor->actor.home.pos.x + 40.0f,
+            actor->train->world.pos.z + 80.0f,
+            2.0f,
+            0);
+    } else {
+        func_809D52B0_jp(actor, game_play, 16);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4CD4_jp.s")
+/* GameCube aSTM_in_train; preserve native N64 constants and flow. */
+void func_809D4CD4_jp(Npc_Station_Master* actor, Game_Play* game_play) {
+    extern s32 func_800B2CD8_jp(Game_Play*, const xyz_t*);
+    xyz_t pos;
+
+    func_809D4738_jp(actor, game_play);
+
+    if ((mPlib_get_player_actor_main_index(game_play) == 0x4B) == FALSE) {
+        pos.x = actor->actor.home.pos.x + 40.0f;
+        pos.y = actor->train->world.pos.y + 20.0f;
+        pos.z = actor->train->world.pos.z + 80.0f;
+
+        func_800B2CD8_jp(game_play, &pos);
+    } else {
+        func_809D52B0_jp(actor, game_play, 19);
+    }
+}
 
 void func_809D4D84_jp(Npc_Station_Master* actor, Game_Play* game_play) {
     func_809D4738_jp(actor, game_play);
@@ -301,7 +329,20 @@ void func_809D5110_jp(Npc_Station_Master* actor UNUSED, Game_Play* game_play) {
     common_data.train_coming_flag = 2;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D5130_jp.s")
+/* GameCube aSTM_move_turn_init; preserve native N64 constants and flow. */
+void func_809D5130_jp(Npc_Station_Master* actor, Game_Play* game_play) {
+    game_play->submenu.unk_E2 = 1;
+
+    actor->moveOffset = func_809D4878_jp(actor) * 40.0f;
+
+    actor->avoidX =
+        actor->actor.home.pos.x + 40.0f + actor->moveOffset;
+    actor->avoidZ =
+        actor->train->world.pos.z + 80.0f;
+
+    func_809D4320_jp(actor, 4, 4, 3, 0,
+                     actor->avoidX, actor->avoidZ);
+}
 
 void func_809D51C4_jp(Npc_Station_Master* actor, Game_Play* game_play UNUSED) {
     extern s32 func_809D4320_jp(Npc_Station_Master*, u8, u8, u8, u16, s16, s16);

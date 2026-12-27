@@ -222,7 +222,23 @@ void func_809DD0F4_jp(Hanabi_Npc0* actor, s32 action) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Hanabi_Npc0/ac_hanabi_npc0/func_809DD13C_jp.s")
+/* GameCube aHN0_setupAction; preserve native N64 constants and flow. */
+void func_809DD13C_jp(Hanabi_Npc0* actor, s32 action) {
+    actor->step = 0;
+    actor->action = action;
+    actor->action_proc = D_809DD6D0_jp[action];
+
+    func_809DCCE4_jp(actor, action);
+    func_809DD0F4_jp(actor, action);
+
+    if (action == 2) {
+        actor->move_angle = actor->default_angle;
+        actor->turn_step = 0x800;
+        actor->demo_flg = 0x103;
+    } else {
+        actor->demo_flg = 3;
+    }
+}
 
 void func_809DD1C8_jp(Hanabi_Npc0* actor, Game_Play* game_play) {
     actor->act_obj = 1;

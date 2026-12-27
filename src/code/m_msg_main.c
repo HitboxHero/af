@@ -2503,7 +2503,20 @@ s32 mMsr_CheckMushroomDay(void) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A4508_jp.s")
+/* GameCube mMsr_Set15Minites; preserve native N64 constants and flow. */
+void func_800A4508_jp(lbRTC_time_c* dst, lbRTC_time_c* src) {
+    extern u8 D_8010AEC8_jp[4];
+    s32 i;
+
+    lbRTC_TimeCopy(dst, src);
+
+    for (i = 0; i < 4; i++) {
+        if (dst->min >= D_8010AEC8_jp[i]) {
+            dst->min = D_8010AEC8_jp[i];
+            break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A456C_jp.s")
 

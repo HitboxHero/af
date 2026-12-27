@@ -211,9 +211,42 @@ void func_80A73758_jp(Ev_Yomise* actor, Game_Play* game_play) {
     if(mDemo_Get_OrderValue(4,9)==1){mDemo_Set_OrderValue(4,9,0);switch(mChoice_Get_ChoseNum(mChoice_Get_base_window_p())){case 0:func_80A72FA4_jp(actor->price,0);func_80A7325C_jp(actor);func_80A73A18_jp(actor,3);break;case 1:func_80A73A18_jp(actor,4);break;}}
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A737F8_jp.s")
+/* GameCube aEYMS_set_talk_info; preserve native N64 constants and flow. */
+void func_80A737F8_jp(Actor* thisx) {
+    s32 message;
+    u16* save = func_80A72AE8_jp();
+    Ev_Yomise* actor = (Ev_Yomise*)thisx;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A7389C_jp.s")
+    if (func_80A72B0C_jp(0) == 0) {
+        message = 0x1757;
+        actor->next_action = 4;
+    } else {
+        message = (s16)D_80A73AE0_jp[(s16)save[9]];
+
+        if ((s16)save[9] == 2) {
+            actor->next_action = 2;
+        } else {
+            actor->next_action = 1;
+        }
+
+        actor->price = D_80A73AE8_jp[(s16)save[9]];
+        actor->start_idx = 0;
+    }
+
+    mDemo_Set_msg_num(message);
+    mDemo_Set_camera(9);
+}
+
+/* GameCube aEYMS_talk_request; preserve native N64 constants and flow. */
+void func_80A7389C_jp(Actor* thisx, Game_Play* game_play) {
+    if (Actor_player_look_direction_check(thisx, 0x2000, game_play)) {
+        s16 diff = thisx->yawTowardsPlayer - thisx->shape.rot.y;
+
+        if ((diff >= 0 ? diff : -diff) < 0x2000) {
+            mDemo_Request(7, thisx, func_80A737F8_jp);
+        }
+    }
+}
 
 s32 func_80A73914_jp(Ev_Yomise* actor, Game_Play* game_play) {
     func_80A73A18_jp(actor,actor->next_action);

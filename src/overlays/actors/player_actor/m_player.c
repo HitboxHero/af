@@ -8355,14 +8355,37 @@ void Player_actor_SearchAnimation_Pull_net(Actor* actor, Game* game, f32 frame) 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CCFDC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CD0EC_jp.s")
-
 typedef struct PlayerPullNetView {
     Actor actor;
     u8 unk_0174[0xD10 - 0x174];
     f32 timer;
     s32 alreadyCollected;
 } PlayerPullNetView;
+
+/* GameCube Player_actor_MessageControl_Pull_net; preserve native N64 constants and flow. */
+s32 func_808CD0EC_jp(Actor* actor) {
+    extern void func_808CCFDC_jp(Actor*);
+    PlayerPullNetView* player = (PlayerPullNetView*)actor;
+
+    f32* timer = &player->timer;
+    *timer += 1.0f;
+
+    if (*timer > 25.0f) {
+        *timer = 25.0f;
+    }
+
+    if (*timer >= 25.0f) {
+        if (!mDemo_Check(9, actor)) {
+            mDemo_Request(9, actor, func_808CCFDC_jp);
+        } else {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+
 extern s32 Player_actor_request_main_notice_net(Game*, s32, s32);
 void Player_actor_request_proc_index_fromPull_net(Actor* actor, Game* game, s32 end, s32 pull) {
     PlayerPullNetView* player = (PlayerPullNetView*)actor;
