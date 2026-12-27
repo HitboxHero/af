@@ -609,7 +609,18 @@ s32 Camera2_CheckCullingMode(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_CheckEnterCullingArea.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_ClearActorTalking_Cull.s")
+void Camera2_ClearActorTalking_Cull(Game_Play* play) {
+    s32 i;
+    ActorListEntry* list = play->actorInfo.actorLists;
+    for (i = 0; i < ACTOR_PART_MAX; i++) {
+        Actor* actor = list->head;
+        list++;
+        while (actor != NULL) {
+            actor->unk_148 = 0;
+            actor = actor->next;
+        }
+    }
+}
 
 /* GameCube Camera2_AddCullTimer */
 void func_80060D1C_jp(f32* timer, f32 max) {

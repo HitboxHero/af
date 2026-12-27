@@ -2140,7 +2140,33 @@ void Player_actor_check_shake_tree_timer(Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BA7BC_jp.s")
+extern u16 func_808B996C_jp(Actor*, xyz_t*);
+extern s32 func_808D8AD0_jp(Game*, const xyz_t*, u16,
+                            s32, s32, s32);
+
+#define Player_actor_CheckAndRequest_main_shake_tree_all func_808BA7BC_jp
+s32 Player_actor_CheckAndRequest_main_shake_tree_all(Game* game) {
+    if (Player_actor_CheckController_forShake_tree(game)) {
+        Actor* actor =
+            (Actor*)get_player_actor_withoutCheck((Game_Play*)game);
+        xyz_t pos;
+        u16 item;
+
+        item = func_808B996C_jp(actor, &pos);
+        if (item != 0) {
+            s32 utX;
+            s32 utZ;
+
+            if (mFI_Wpos2UtNum(&utX, &utZ, pos) &&
+                func_808BA13C_jp(actor, utX, utZ, FALSE, 8.0f)) {
+                return func_808D8AD0_jp(game, &pos, item,
+                                       utX, utZ, 5);
+            }
+        }
+    }
+
+    return FALSE;
+}
 
 /* GameCube Player_actor_Get_tree_shaken_table_index. */
 s32 func_808BA88C_jp(Actor* actor, const xyz_t* pos) {
@@ -4974,7 +5000,7 @@ extern void func_808B3828_jp(Actor*);
 extern s32 func_808B8114_jp(Actor*, Game*, s32);
 extern s32 func_808B7CDC_jp(Game*, s32);
 extern s32 func_808B89F8_jp(Game*, s32);
-extern void func_808BA7BC_jp(Game*);
+extern s32 Player_actor_CheckAndRequest_main_shake_tree_all(Game*);
 extern void func_808BBFD4_jp(Game*);
 extern s32 func_808CB7E4_jp(Game*, s32);
 extern s32 func_808CDF28_jp(Game*, s32);
@@ -5097,7 +5123,7 @@ void Player_actor_request_proc_index_fromWait(Actor* actor, Game* game) {
     }
     func_808B89F8_jp(game, 4);
     func_808B7DD8_jp(game, 4);
-    func_808BA7BC_jp(game);
+    Player_actor_CheckAndRequest_main_shake_tree_all(game);
     if (Player_actor_GetController_move_percentX() || Player_actor_GetController_move_percentY()) {
         Player_actor_request_main_walk_all(game, NULL, -5.0f, 4, 1);
     }

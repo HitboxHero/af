@@ -59,6 +59,24 @@ void func_80A3C510_jp(Game_Play* play) {
     CLOSE_DISPS(play->state.gfxCtx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/weather/ac_weather_rain/ac_weather_rain/func_80A3C53C_jp.s")
+void func_80A3C53C_jp(WeatherPrv* priv, Game_Play* play) {
+    s16 elapsed = 1000 - priv->timer;
+    Actor* actor;
+
+    if (priv->work[0] == 0) {
+        func_80A3C3E8_jp(priv);
+
+        if (elapsed >= 5) {
+            if (common_data.clip.weatherClip != NULL) {
+                actor = (Actor*)common_data.clip.weatherClip->actor;
+
+                if (actor != NULL) {
+                    common_data.clip.weatherClip->removePrv(actor, priv->id);
+                    func_80A3C420_jp(actor, play, priv->pos);
+                }
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/weather/ac_weather_rain/ac_weather_rain/func_80A3C5F0_jp.s")

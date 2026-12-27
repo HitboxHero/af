@@ -4268,8 +4268,8 @@ s32 aNPC_setupActor_sub(Game_Play* play, s8 idx, u16 name, s16 profile, xyz_t* p
     return ret;
 }
 
-s32 aNPC_setupActor_proc(Game_Play* play, u16 name, s8 idx, int mvlist_no, s16 arg, int bx, int bz,
-                         int ux, int uz) {
+s32 aNPC_setupActor_proc(Game_Play* play, u16 name, s8 idx, s32 mvlist_no, s16 arg, s32 bx, s32 bz,
+                         s32 ux, s32 uz) {
     extern s16 D_809A3060_jp[];
     extern f32 D_FLT_809A313C_jp[];
     s16 profile;
@@ -4391,4 +4391,26 @@ void func_809A121C_jp(void) {
     request->type = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80545604.s")
+extern void func_809A0E50_jp(Game_Play*);
+extern void func_809A1020_jp(Game_Play*);
+
+void func_80545604(Actor* thisx, Game_Play* game_play) {
+    func_80995D68_jp(thisx);
+    func_809A0E50_jp(game_play);
+
+    if (mEv_CheckTitleDemo() <= 0) {
+        func_809A1020_jp(game_play);
+    }
+
+    func_809A121C_jp();
+
+    if (common_data.clip.unk_040->setupActor_proc == NULL &&
+        (u8)common_data.unk_107E1 != 0) {
+        Npc2RouteView* ctrl = (Npc2RouteView*)thisx;
+
+        aNPC_make_unitInfo(ctrl);
+        ctrl->routeNodeCount = 0;
+        common_data.clip.unk_040->setupActor_proc =
+            aNPC_setupActor_proc;
+    }
+}
