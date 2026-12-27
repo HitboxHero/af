@@ -7,6 +7,7 @@
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_malloc.h"
+#include "m_std_dma.h"
 #include "m_common_data.h"
 #include "m_rcp.h"
 #include "c_keyframe.h"
@@ -61,13 +62,13 @@ s32 func_80A90B90_jp(Actor* thisx) {
     s32 scene = common_data.save.sceneNo;
     s32 i;
 
-    clock->clockIndex = 0;
+    clock->clock.clockIndex = 0;
 
     for (i = 0; i < 7; i++) {
         if (scene == D_80A91630_jp[i].scene) {
-            clock->clockIndex = i;
-            clock->position =
-                D_80A91630_jp[clock->clockIndex].position;
+            clock->clock.clockIndex = i;
+            clock->clock.position =
+                D_80A91630_jp[clock->clock.clockIndex].position;
             return TRUE;
         }
     }
@@ -99,7 +100,22 @@ uintptr_t func_80A90D14_jp(s16 index) {
     return func_80A90CE0_jp(index) + (uintptr_t)D_13EC000;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A90D4C_jp.s")
+/* Native clock-object DMA allocation; no GameCube equivalent needed. */
+s32 func_80A90D4C_jp(Actor* thisx) {
+    House_Clock* actor = (House_Clock*)thisx;
+    HouseClockData* clock = &actor->clock;
+    s16 idx = clock->clockIndex;
+    s32 size = func_80A90CAC_jp(idx);
+    RomOffset start;
+    uintptr_t rom = func_80A90D14_jp(idx);
+    start = rom;
+    clock->bank = zelda_malloc(size);
+    if (clock->bank != NULL) {
+        DmaMgr_RequestSyncDebug(clock->bank, start, size, "../ac_house_clock.c", 0x10C);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A90DCC_jp.s")
 
@@ -112,7 +128,7 @@ void House_Clock_Actor_ct(Actor* thisx, Game_Play* game_play UNUSED) {
     if (func_80A90B90_jp(thisx)) {
         func_80A90D4C_jp(thisx);
         func_80A90DCC_jp(thisx);
-        clock->position = D_80A91630_jp[clock->clockIndex].position;
+        clock->clock.position = D_80A91630_jp[clock->clock.clockIndex].position;
         if (*(s32*)((u8*)&common_data + 0x10AA4) == 3) {
             thisx->draw = func_80A90B70_jp;
         }
@@ -122,22 +138,22 @@ void House_Clock_Actor_ct(Actor* thisx, Game_Play* game_play UNUSED) {
 void House_Clock_Actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
     House_Clock* clock = (House_Clock*)thisx;
 
-    if (clock->bank != NULL) {
-        zelda_free(clock->bank);
+    if (clock->clock.bank != NULL) {
+        zelda_free(clock->clock.bank);
     }
 }
 
 void func_80A90F80_jp(Actor* thisx, Game_Play* game_play) {
     House_Clock* clock = (House_Clock*)thisx;
 
-    switch (D_80A91588_jp[clock->clockIndex].envMapType) {
+    switch (D_80A91588_jp[clock->clock.clockIndex].envMapType) {
         case 1:
             _texture_z_light_fog_prim(game_play->state.gfxCtx);
-            Setpos_HiliteReflect_init(&clock->position, game_play);
+            Setpos_HiliteReflect_init(&clock->clock.position, game_play);
             break;
         case 2:
             _texture_z_light_fog_prim_xlu(game_play->state.gfxCtx);
-            Setpos_HiliteReflect_xlu_init(&clock->position, game_play);
+            Setpos_HiliteReflect_xlu_init(&clock->clock.position, game_play);
             break;
     }
 }
@@ -151,7 +167,7 @@ s32 func_80A9101C_jp(Game_Play* play UNUSED,
                      s_xyz* rotation UNUSED,
                      xyz_t* translation UNUSED) {
     House_Clock* clock = (House_Clock*)arg;
-    s16 idx = clock->clockIndex;
+    s16 idx = clock->clock.clockIndex;
     HouseClockDrawInfo* info = &D_80A91588_jp[idx];
 
     if (jointIndex == info->hourJoint ||
@@ -171,8 +187,8 @@ extern void func_80A912A8_jp(Actor*, Game_Play*);
 void House_Clock_Actor_draw(Actor* thisx,
                             Game_Play* game_play) {
     House_Clock* clock = (House_Clock*)thisx;
-    uintptr_t offset = func_80A90CE0_jp(clock->clockIndex);
-    uintptr_t object = (uintptr_t)clock->bank - offset;
+    uintptr_t offset = func_80A90CE0_jp(clock->clock.clockIndex);
+    uintptr_t object = (uintptr_t)clock->clock.bank - offset;
 
     SegmentBaseAddress[6] = object - 0x80000000U;
 

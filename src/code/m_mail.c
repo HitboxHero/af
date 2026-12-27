@@ -202,8 +202,8 @@ s32 mMl_hunt_for_send_address(Mail_c* mail) {
     return -1;
 }
 
-s32 mMl_check_send_mail(struct_func_8085CE18_jp_arg4* arg0) {
-    switch (arg0->unk_26) {
+s32 mMl_check_send_mail(Mail_c* arg0) {
+    switch (arg0->content.font) {
         case 1:
             return 1;
 

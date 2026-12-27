@@ -102,7 +102,7 @@ extern s16 B_80963CC4_jp;
 extern Shop_Goods* B_80963CC8_jp;
 extern s32 func_80962A20_jp(Game_Play*, u16, s32, s32, s32);
 
-void Shop_Goods_Actor_ct(Actor* thisx, Game_Play* play) {
+void Shop_Goods_Actor_ct(Actor* thisx, Game_Play* play UNUSED) {
     Shop_Goods* shop = (Shop_Goods*)thisx;
     s32 i;
 
@@ -124,12 +124,12 @@ void Shop_Goods_Actor_ct(Actor* thisx, Game_Play* play) {
     }
 }
 
-void Shop_Goods_Actor_dt(Actor* thisx, Game_Play* play) {
+void Shop_Goods_Actor_dt(Actor* thisx, Game_Play* play UNUSED) {
     func_80962D58_jp(thisx);
     if (common_data.clip.shopGoodsClip != NULL) zelda_free(common_data.clip.shopGoodsClip);
 }
 
-void Shop_Goods_Actor_move(Actor* thisx, Game_Play* play) {
+void Shop_Goods_Actor_move(Actor* thisx, Game_Play* play UNUSED) {
     func_80962E08_jp(thisx);
 }
 

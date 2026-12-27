@@ -1111,20 +1111,20 @@ void mSM_draw_item(GraphicsContext* gfxCtx, f32 arg1, f32 arg2, f32 arg3, u16 ar
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/submenu_ovl/m_submenu_ovl/mSM_draw_item.s")
 #endif
 
-void mSM_draw_mail(GraphicsContext* arg0, f32 arg1, f32 arg2, f32 arg3, struct_func_8085CE18_jp_arg4* arg4, s32 arg5,
+void mSM_draw_mail(GraphicsContext* arg0, f32 arg1, f32 arg2, f32 arg3, Mail_c* arg4, s32 arg5,
                    s32 arg6) {
     struct_8085DCF8* temp_a1;
     s32 var_t0;
 
     if (mMl_check_send_mail(arg4) != 0) {
         var_t0 = 2;
-    } else if ((arg4->unk_26 == 4) || (arg4->unk_26 == 2)) {
+    } else if ((arg4->content.font == 4) || (arg4->content.font == 2)) {
         var_t0 = 4;
     } else {
         var_t0 = 0;
     }
 
-    if (arg4->unk_24 != 0) {
+    if (arg4->present != 0) {
         var_t0 += 1;
     }
 

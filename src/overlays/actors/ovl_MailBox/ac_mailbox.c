@@ -1,6 +1,8 @@
 #include "ac_mailbox.h"
 
 #define aMBX_wait func_8096CDE8_jp
+#define aMBX_setup_flag_anime func_8096C970_jp
+#define aMBX_pl_wait func_8096CE9C_jp
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -14,6 +16,7 @@ void aMBX_actor_init(Actor* thisx, Game_Play* game_play);
 #include "m_mail.h"
 #include "audio.h"
 #include "m_field_info.h"
+#include "m_player_lib.h"
 
 enum {
     MAILBOX_FLAG_RAISING = 4,
@@ -50,7 +53,7 @@ extern void func_8096CCD4_jp(Actor*, Game_Play*);
 extern void func_8096D314_jp(Actor*, Game_Play*);
 void aMBX_actor_dt(Actor* thisx, Game_Play* play);
 void func_8096C8FC_jp(Actor* thisx, Game_Play* play);
-void func_8096C970_jp(MailBox* box, s32 anim);
+void aMBX_setup_flag_anime(MailBox* box, s32 anim);
 void func_8096CB84_jp(MailBox* box);
 void func_8096CC30_jp(u16 sound, MailBox* box, f32 frame);
 void func_8096CC7C_jp(MailBox* box);
@@ -91,7 +94,16 @@ void func_8096C8FC_jp(Actor* thisx, Game_Play* play) {
     box->animState = cKF_SkeletonInfo_R_combine_play(&box->lid, &box->flag, 6, 6, segment, segment, D_8096D53C_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MailBox/ac_mailbox/func_8096C970_jp.s")
+void aMBX_setup_flag_anime(MailBox* box, s32 anim) {
+    MailboxAnimation* info = &D_8096D4C4_jp[anim];
+    SkeletonInfoR* kf = &box->flag;
+    s32 mode = ANIMATION_STOP;
+    if (anim == MAILBOX_FLAG_RAISED) {
+        mode = ANIMATION_REPEAT;
+    }
+    cKF_SkeletonInfo_R_init(kf, kf->skeleton, info->animation, info->start, info->end, info->start, 1.0f, 0.0f, mode, NULL);
+    box->flagAnim = anim;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MailBox/ac_mailbox/func_8096CA0C_jp.s")
 
@@ -106,7 +118,7 @@ void func_8096CB84_jp(MailBox* box) {
         }
     }
     if (box->flagAnim != anim) {
-        func_8096C970_jp(box, anim);
+        aMBX_setup_flag_anime(box, anim);
     }
 }
 
@@ -153,11 +165,25 @@ void aMBX_wait(MailBox* box, Game_Play* play) {
     if (box->flagAnim == MAILBOX_FLAG_RAISING &&
         box->flag.frameControl.currentFrame ==
             box->flag.frameControl.end) {
-        func_8096C970_jp(box, MAILBOX_FLAG_RAISED);
+        aMBX_setup_flag_anime(box, MAILBOX_FLAG_RAISED);
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MailBox/ac_mailbox/func_8096CE9C_jp.s")
+extern s16 D_8096D544_jp[];
+extern f32 D_FLT_8096D548_jp[];
+extern s32 func_800B2A8C_jp(Game_Play*, const xyz_t*, s16);
+
+void aMBX_pl_wait(MailBox* box, Game_Play* play) {
+    if ((mPlib_get_player_actor_main_index(play) == 0x58) != FALSE) {
+        func_8096D0E0_jp(box, MAILBOX_ACTION_PLAYER_OPEN);
+    } else {
+        xyz_t pos;
+        s32 idx = box->arrangeIdx & 1;
+        pos.x = D_FLT_8096D548_jp[idx] + box->actor.world.pos.x;
+        pos.z = box->actor.world.pos.z + 24.0f;
+        func_800B2A8C_jp(play, &pos, D_8096D544_jp[idx]);
+    }
+}
 
 // Handle delivery: open, refresh the flag, close, and return to waiting.
 void func_8096CF40_jp(MailBox* box, Game_Play* play) {

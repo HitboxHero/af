@@ -12,7 +12,7 @@ struct GraphicsContext;
 struct Game_Play;
 struct Submenu;
 struct PreRender;
-struct struct_func_8085CE18_jp_arg4;
+struct Mail_c;
 
 // TODO: Consider merging this two typedefs into one
 typedef void (*SubmenuProgramOverlayFunc)(struct Submenu*);
@@ -130,7 +130,7 @@ typedef void (*struct_8085E9B0_unk_106B4)(struct GraphicsContext*);
 typedef void (*struct_8085E9B0_unk_106B8)(struct GraphicsContext*, struct PreRender*, s32, s32, s32);
 typedef void (*struct_8085E9B0_unk_106BC)(struct GraphicsContext*, struct PreRender*, f32, f32, s16);
 typedef void (*struct_8085E9B0_unk_106C0)(struct GraphicsContext*, f32, f32, f32, u16, s32, s32, s32, s32);
-typedef void (*struct_8085E9B0_unk_106C4)(struct GraphicsContext*, f32, f32, f32, struct struct_func_8085CE18_jp_arg4*, s32, s32);
+typedef void (*struct_8085E9B0_unk_106C4)(struct GraphicsContext*, f32, f32, f32, struct Mail_c*, s32, s32);
 typedef void (*struct_8085E9B0_unk_106C8)(struct Submenu*, struct GraphicsContext*, s32);
 typedef void (*struct_8085E9B0_unk_106CC)(struct Submenu*, void**, struct_func_8085D43C_jp_arg2*);
 

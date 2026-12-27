@@ -138,7 +138,14 @@ s32 aGYO_searchCastFishNum(void) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B3A8_jp.s")
+void func_80A5B3A8_jp(ObjectExchangeBank* bank) {
+    s32 idx = aGYO_searchCastFishNum();
+    Gyoei* manager = D_80A5C540_jp;
+    GyoeiCtrl* ctrl = &manager->ctrl[idx];
+    func_80A5B180_jp(bank->status[manager->keep_bank].segment + 0xA00, 1, ctrl->fish_type);
+    ctrl->segment = manager->segment[1];
+    ctrl->draw_type = 1;
+}
 
 void func_80A5B440_jp(GyoeiCtrl* ctrl,Game_Play* play) {
     ctrl->exist = 0;

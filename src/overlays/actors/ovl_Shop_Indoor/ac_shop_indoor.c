@@ -11,6 +11,8 @@ void Shop_Indoor_Actor_draw(Actor* thisx, Game_Play* game_play);
 
 #include "m_common_data.h"
 #include "audio.h"
+
+#define aSI_Change2Default func_8095B444_jp
 typedef struct ShopIndoorRomData {
     u8 unk_00[8];
     RomOffset normalStart, normalEnd;
@@ -37,7 +39,7 @@ void func_8095B2B0_jp(Actor* thisx, Game_Play* play);
 void Shop_Indoor_Actor_draw(Actor* thisx, Game_Play* play);
 s32 func_8095B33C_jp(u16 item);
 s32 func_8095B3C0_jp(u16 item);
-void func_8095B444_jp(void);
+void aSI_Change2Default(void);
 void func_8095B4B0_jp(void);
 
 #if 0
@@ -203,7 +205,15 @@ s32 func_8095B3C0_jp(u16 item) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Indoor/ac_shop_indoor/func_8095B444_jp.s")
+void aSI_Change2Default(void) {
+    Actor* actor = common_data.clip.unk_070->actor;
+    if (actor != NULL) {
+        Shop_Indoor* shop = (Shop_Indoor*)actor;
+        s32 idx = shop->shop_idx;
+        func_8095B3C0_jp(0x2700 + (u16)D_8095B628_jp[idx]);
+        func_8095B33C_jp(0x2600 + (u16)D_8095B634_jp[idx]);
+    }
+}
 
 void func_8095B4B0_jp(void) {
     if (common_data.clip.unk_070 != NULL) {

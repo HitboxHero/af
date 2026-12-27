@@ -62,7 +62,7 @@ void Effectbg_actor_ct(Actor* thisx, Game_Play* play) {
     common_data.clip.make_effect_bg_proc = func_80A1E71C_jp;
 }
 
-void Effectbg_actor_dt(Actor* thisx, Game_Play* play) {
+void Effectbg_actor_dt(Actor* thisx, Game_Play* play UNUSED) {
     zelda_free(((Effectbg*)thisx)->segment);
 }
 
@@ -72,7 +72,7 @@ void Effectbg_actor_dt(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1D47C_jp.s")
 
-void func_80A1D760_jp(EffectbgEntry* entry, Game_Play* play) {
+void func_80A1D760_jp(EffectbgEntry* entry, Game_Play* play UNUSED) {
     entry->flags = 0;
 }
 
@@ -81,7 +81,7 @@ void func_80A1D760_jp(EffectbgEntry* entry, Game_Play* play) {
 extern EffectbgEntry* B_80A1EB70_jp;
 extern u8* B_80A1EB74_jp;
 extern void func_80A1D770_jp(EffectbgEntry*, Game_Play*);
-void Effectbg_actor_move(Actor* thisx, Game_Play* play) {
+void Effectbg_actor_move(Actor* thisx UNUSED, Game_Play* play) {
     u8* segment = B_80A1EB74_jp;
     EffectbgEntry* entry;
     s32 i;
@@ -100,9 +100,9 @@ void Effectbg_actor_move(Actor* thisx, Game_Play* play) {
 
 #define EffectBG_object_after_display func_80A1E2A4_jp
 
-s32 EffectBG_object_after_display(Game_Play* play, SkeletonInfoR* skeleton,
-                     s32 joint, Gfx** dlist, u8* displayFlag,
-                     void* arg, s_xyz* rotation, xyz_t* translation) {
+s32 EffectBG_object_after_display(Game_Play* play UNUSED, SkeletonInfoR* skeleton UNUSED,
+                     s32 joint, Gfx** dlist UNUSED, u8* displayFlag UNUSED,
+                     void* arg, s_xyz* rotation UNUSED, xyz_t* translation UNUSED) {
     EffectbgEntry* entry = (EffectbgEntry*)arg;
     if ((joint == 3 && entry->type != 0 && entry->type != 3 && entry->type != 4) ||
         (joint == 0 && (entry->type == 0 || entry->type == 3 || entry->type == 4))) {

@@ -13,7 +13,7 @@
 #define MAIL_FOOTER2_LEN 26  
 #define MAIL_HEADER2_LEN (MAIL_FOOTER2_LEN - PLAYER_NAME_LEN)
 
-struct struct_func_8085CE18_jp_arg4;
+struct Mail_c;
 struct AnmPersonalID_c;
 
 // MailName?
@@ -83,7 +83,7 @@ void mMl_copy_mail_header_common(MailHeaderCommon* arg0, MailHeaderCommon* arg1)
 void mMl_set_mail_name_npcinfo(mMl_unk_00* arg0, AnmPersonalID_c* arg1);
 s32 mMl_get_npcinfo_from_mail_name(AnmPersonalID_c* arg0, mMl_unk_00* arg1);
 s32 mMl_hunt_for_send_address(Mail_c* mail);
-s32 mMl_check_send_mail(struct struct_func_8085CE18_jp_arg4* arg0);
+s32 mMl_check_send_mail(struct Mail_c* arg0);
 s32 mMl_check_set_present_myself(Mail_c* mail);
 
 #endif

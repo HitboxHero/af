@@ -5,6 +5,11 @@
 #include "m_private.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
 #include "m_hand_ovl.h"
+#include "sys_matrix.h"
+#include "overlays/submenu/inventory_ovl/m_inventory_ovl.h"
+
+#define mHD_draw_item func_8087B734_jp
+#define mHD_draw_mail func_8087B8CC_jp
 #include "overlays/submenu/tag_ovl/m_tag_ovl.h"
 
 typedef struct HandAnimation {
@@ -103,7 +108,20 @@ void func_8087A5E0_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087AC90_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087AE40_jp.s")
+extern s32 D_808742A8_jp[];
+
+// Return the held money sack to the wallet and start the count animation.
+void func_8087AE40_jp(Submenu* submenu) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    s32 amount = D_808742A8_jp[hand->item];
+    hand->item = 0;
+    common_data.privateInfo->inventory.wallet += amount;
+    hand->moveFlag = TRUE;
+    hand->nextAction = HAND_ACTION_POINT;
+    hand->waitTimer = 21;
+    sAdo_SysTrgStart(0x1052);
+    submenu->unk_2C->inventory->displayMoneyChangeStep = amount / 21;
+}
 
 /* GameCube mHD_drop_mail; native empty-slot and swap paths. */
 void func_8087AEE0_jp(Submenu* s, Mail_c* mail) {
@@ -170,13 +188,70 @@ void func_8087B698_jp(Submenu* submenu) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087B734_jp.s")
+extern Gfx D_C012330[], D_C012300[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087B8CC_jp.s")
+// Render the item held by the hand at its shadow and foreground positions.
+void mHD_draw_item(Submenu* submenu, GraphicsContext* gfx, f32 pos[2]) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    if (hand->item != 0) {
+        s32 condition = hand->itemCondition & 1;
+        SegmentBaseAddress[12] = (uintptr_t)submenu->unk_2C->unk_10000.unk_08 - K0BASE;
+        {
+            OPEN_POLY_OPA_DISP(gfx);
+            gSPSegment(__polyOpa++, 12, submenu->unk_2C->unk_10000.unk_08);
+            gSPDisplayList(__polyOpa++, D_C012330);
+            CLOSE_POLY_OPA_DISP(gfx);
+        }
+        submenu->unk_2C->drawItem(gfx, pos[0] + 4.0f, pos[1] - 4.0f, 1.0f,
+                                 hand->item, condition, TRUE, FALSE, TRUE);
+        {
+            OPEN_POLY_OPA_DISP(gfx);
+            gSPDisplayList(__polyOpa++, D_C012300);
+            CLOSE_POLY_OPA_DISP(gfx);
+        }
+        submenu->unk_2C->drawItem(gfx, pos[0], pos[1], 1.0f,
+                                 hand->item, condition, TRUE, FALSE, FALSE);
+    }
+}
+
+// mHD_draw_mail (native held letter shadow and icon).
+void mHD_draw_mail(Submenu* submenu, GraphicsContext* gfx, f32 pos[2]) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    Mail_c* mail = &hand->mail;
+    if (mMl_check_not_used_mail(mail) != TRUE) {
+        SegmentBaseAddress[12] = (uintptr_t)submenu->unk_2C->unk_10000.unk_08 - K0BASE;
+        {
+            OPEN_POLY_OPA_DISP(gfx);
+            gSPSegment(__polyOpa++, 12, submenu->unk_2C->unk_10000.unk_08);
+            gSPDisplayList(__polyOpa++, D_C012330);
+            CLOSE_POLY_OPA_DISP(gfx);
+        }
+        submenu->unk_2C->drawMail(gfx, pos[0] + 4.0f, pos[1] - 4.0f, 1.0f, mail, TRUE, TRUE);
+        {
+            OPEN_POLY_OPA_DISP(gfx);
+            gSPDisplayList(__polyOpa++, D_C012300);
+            CLOSE_POLY_OPA_DISP(gfx);
+        }
+        submenu->unk_2C->drawMail(gfx, pos[0], pos[1], 1.0f, mail, TRUE, FALSE);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087BA44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087BD3C_jp.s")
+// Display the captured hand texture over the menu.
+void func_8087BD3C_jp(Submenu* submenu, GraphicsContext* gfx, xyz_t* pos, Gfx* model) {
+    OPEN_POLY_OPA_DISP(gfx);
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
+    Matrix_translate(pos->x, pos->y, pos->z, MTXMODE_APPLY);
+    gSPSegment(__polyOpa++, 12, submenu->unk_2C->unk_10000.handBank);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gDPSetColorImage(__polyOpa++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, gfx->unk_2E4);
+    gDPPipeSync(__polyOpa++);
+    gDPLoadTextureBlock(__polyOpa++, submenu->unk_2C, G_IM_FMT_RGBA, G_IM_SIZ_16b,
+        32, 32, 0, G_TX_WRAP, G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+    gSPDisplayList(__polyOpa++, model);
+    CLOSE_POLY_OPA_DISP(gfx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087BEFC_jp.s")
 
