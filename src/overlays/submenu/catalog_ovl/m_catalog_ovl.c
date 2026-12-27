@@ -199,7 +199,46 @@ void mCL_catalog_ovl_move(Submenu* submenu) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7250_jp.s")
+/* GameCube mCL_LoadTexturePal; original N64 behavior. */
+void func_808A7250_jp(FurnitureActorProfile* profile, Game_Play* play) {
+    OPEN_DISPS(play->state.gfxCtx);
+
+    if (profile->unk10 != NULL ||
+        profile->unk14 != NULL ||
+        profile->unk28 != NULL) {
+        if (profile->unk20 != NULL) {
+            gDPLoadTextureBlockS(
+                POLY_OPA_DISP++, profile->unk20,
+                G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+                G_TX_MIRROR | G_TX_WRAP,
+                G_TX_MIRROR | G_TX_WRAP,
+                7, 7, G_TX_NOLOD, G_TX_NOLOD);
+        }
+
+        if (profile->unk24 != NULL) {
+            gDPLoadTLUT_pal16(POLY_OPA_DISP++, 15, profile->unk24);
+        }
+    }
+
+    if (profile->unk18 != NULL ||
+        profile->unk1C != NULL ||
+        profile->unk28 != NULL) {
+        if (profile->unk20 != NULL) {
+            gDPLoadTextureBlockS(
+                POLY_XLU_DISP++, profile->unk20,
+                G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+                G_TX_MIRROR | G_TX_WRAP,
+                G_TX_MIRROR | G_TX_WRAP,
+                7, 7, G_TX_NOLOD, G_TX_NOLOD);
+        }
+
+        if (profile->unk24 != NULL) {
+            gDPLoadTLUT_pal16(POLY_XLU_DISP++, 15, profile->unk24);
+        }
+    }
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}
 
 void mCL_SetKankyoMapping(FurnitureActorProfile* profile,
                      Game_Play* play) {
@@ -318,7 +357,60 @@ void mCL_paper_draw(CatalogItem* item, Menu* menu,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7EAC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7F84_jp.s")
+/* GameCube mCL_item_draw; original N64 behavior. */
+extern Gfx D_C0011C0[];
+extern void (*D_808AF950_jp[])(CatalogItem*, Menu*, GraphicsContext*);
+void func_808A78E0_jp(CatalogItem*, Game_Play*);
+
+void func_808A7F84_jp(
+    Submenu* submenu, Menu* menu, Game_Play* play,
+    GraphicsContext* gfx, CatalogItem* item, f32 x, f32 y) {
+    CatalogOverlay* catalog = submenu->unk_2C->catalog;
+
+    if (item->drawType == 0) {
+        s32 posX;
+        s32 posY = item->posY - y;
+
+        Matrix_push();
+
+        OPEN_DISPS(gfx);
+        gDPPipeSync(POLY_OPA_DISP++);
+        CLOSE_DISPS(gfx);
+
+        posX = (s32)x + 17;
+        submenu->unk_2C->cbufCopy(
+            gfx, &catalog->render, posX, posY, 0);
+        submenu->unk_2C->setDrawMode(
+            gfx, &catalog->render, 330.0f, 25.0f, 0x900);
+
+        func_808A78E0_jp(item, play);
+
+        submenu->unk_2C->setupView(submenu, gfx, 0);
+        submenu->unk_2C->cbufCopy(
+            gfx, &catalog->render, posX, posY, 1);
+
+        Matrix_pull();
+    } else if (item->drawType != 5) {
+        Matrix_scale(16.0f, 16.0f, 1.0f, 0);
+        Matrix_translate(
+            x + -140.0f + 58.0f + item->position.x,
+            y + 96.0f + item->posY,
+            0.0f, 1);
+        Matrix_scale(item->scale, item->scale, 1.0f, 1);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPSegment(__polyOpa++, 12, menu->resources);
+        gSPMatrix(__polyOpa++,
+                  _Matrix_to_Mtx_new(play->state.gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(__polyOpa++, D_C0011C0);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+
+        D_808AF950_jp[item->drawType](item, menu, gfx);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A8218_jp.s")
 

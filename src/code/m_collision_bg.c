@@ -3818,7 +3818,44 @@ void func_80074648_jp(f32* total, f32* work, f32* direction, f32 dist) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80074690_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80074860_jp.s")
+typedef struct CollisionDisplacementXZ { f32 values[2]; } CollisionDisplacementXZ;
+extern CollisionDisplacementXZ D_80104548_jp;
+
+void func_80074690_jp(f32*, mCoBG_vec_info_c*, xyz_t, f32);
+
+/* Native position collision correction; original N64 behavior. */
+void func_80074860_jp(
+    xyz_t* reverse, xyz_t pos, f32 range, f32 groundDist) {
+    s32 utX;
+    s32 utZ;
+    CollisionDisplacementXZ reverseXZ = D_80104548_jp;
+    f32 groundY;
+
+    bzero(B_80124780_jp, sizeof(B_80124780_jp));
+    bzero(&B_801250E0_jp, sizeof(B_801250E0_jp));
+
+    mCoBG_InitRevpos(reverse);
+    mFI_Wpos2UtNum(&utX, &utZ, pos);
+
+    mCoBG_MakeSizeUnitInfo(B_80124780_jp, utX, utZ, 3);
+
+    mCoBG_MakeUnitVector(
+        &B_801250E0_jp, B_80124780_jp,
+        3, 0, 0, 0, 0);
+
+    func_80074690_jp(
+        reverseXZ.values, &B_801250E0_jp, pos, range);
+
+    groundY = mCoBG_GetBgY_AngleS_FromWpos(
+        NULL, pos, groundDist);
+
+    if (pos.y < groundY) {
+        reverse->y = groundY - pos.y;
+    }
+
+    reverse->x = reverseXZ.values[0];
+    reverse->z = reverseXZ.values[1];
+}
 
 void mCoBG_GetSpeedXZ(f32* delta, xyz_t* start, xyz_t* end) {
     delta[0] = end->x - start->x;

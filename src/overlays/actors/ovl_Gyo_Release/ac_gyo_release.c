@@ -159,4 +159,60 @@ void aGYR_actor_move(Actor* thisx, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Release/ac_gyo_release/aGYR_actor_draw.s")
+/* GameCube aGYR_actor_draw; original N64 behavior. */
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "m_actor_shadow.h"
+#include "code_variables.h"
+
+extern Gfx** D_80A7B708_jp[];
+extern xyz_t D_80A7B8A0_jp;
+
+void aGYR_actor_draw(Actor* thisx, Game_Play* play) {
+    Gyo_Release* fish = (Gyo_Release*)thisx;
+    GraphicsContext* gfx = play->state.gfxCtx;
+    s32 frame;
+
+    Matrix_push();
+
+    _texture_z_light_fog_prim(gfx);
+
+    Matrix_translate(
+        thisx->world.pos.x, thisx->world.pos.y,
+        thisx->world.pos.z, 0);
+
+    Matrix_RotateX(-fish->angleXZ, 1);
+    Matrix_RotateY(fish->angleY, 1);
+    Matrix_RotateZ(fish->angleXZ, 1);
+
+    Matrix_scale(
+        thisx->scale.x, thisx->scale.y,
+        thisx->scale.z, 1);
+
+    SegmentBaseAddress[6] =
+        (uintptr_t)fish->segment - K0BASE;
+
+    OPEN_DISPS(gfx);
+
+    gSPSegment(POLY_OPA_DISP++, 6, fish->segment);
+
+    gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(gfx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    if (thisx->colCheck.colResult.onGround) {
+        frame = 0;
+    } else {
+        frame = func_80A7A680_jp(fish);
+    }
+
+    gSPDisplayList(
+        POLY_OPA_DISP++, D_80A7B708_jp[fish->fishType][frame]);
+
+    CLOSE_DISPS(gfx);
+
+    thisx->shape.shadowAlphaRate = 0.5f;
+    mAc_UnagiActorShadow(thisx, play, D_80A7B8A0_jp);
+
+    Matrix_pull();
+}

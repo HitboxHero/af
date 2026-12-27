@@ -80,7 +80,47 @@ void func_8087E108_jp(Submenu* submenu, Game_Play* play) {
     gSPDisplayList(gfxCtx->polyOpa.p++, tol_hata_e_pal);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E138_jp.s")
+/* GameCube mIV_pl_shape_item_draw_umbrella; original N64 behavior. */
+typedef struct InventoryUmbrellaModels {
+    Gfx* shaft;
+    Gfx* canopy;
+} InventoryUmbrellaModels;
+
+extern InventoryUmbrellaModels D_8088139C_jp[];
+
+void func_8087E138_jp(Submenu* submenu, Game_Play* play) {
+    struct_8085E9B0_unk_10000* bank =
+        &submenu->unk_2C->unk_10000;
+    GraphicsContext* gfx = play->state.gfxCtx;
+    s32 index = ((s16*)&bank->unk_20[0x18])[bank->unk_1C];
+    InventoryUmbrellaModels* model;
+
+    _texture_z_light_fog_prim_npc(gfx);
+
+    OPEN_POLY_OPA_DISP(gfx);
+
+    gSPLoadGeometryMode(
+        __polyOpa++,
+        G_ZBUFFER | G_SHADE | G_FOG |
+        G_LIGHTING | G_SHADING_SMOOTH);
+
+    Matrix_RotateY(-0x4000, 1);
+    Matrix_translate(800.0f, 0.0f, 0.0f, 1);
+
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    model = &D_8088139C_jp[index];
+    gSPDisplayList(__polyOpa++, model->shaft);
+
+    Matrix_translate(4000.0f, 0.0f, 0.0f, 1);
+
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, model->canopy);
+
+    CLOSE_POLY_OPA_DISP(gfx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E2AC_jp.s")
 

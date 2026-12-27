@@ -256,4 +256,50 @@ void aTUR_actor_init(Actor* thisx, Game_Play* play) {
     thisx->update = aTUR_actor_move;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/aTUR_actor_draw.s")
+/* GameCube aTUR_actor_draw; original N64 behavior. */
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "unknown_structs.h"
+
+extern Gfx* D_80A90908_jp[];
+extern ShadowData* D_80A90910_jp[];
+
+void aTUR_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* structure = &((Turi*)thisx)->structureActor;
+
+    s32 object =
+        common_data.clip.structureClip->getObjectSegment(
+            (s16)structure->structureType);
+
+    u16* palette =
+        common_data.clip.structureClip->getPalSegment(
+            (s16)structure->structurePalette);
+
+    Mtx* matrix = _Matrix_to_Mtx_new(gfx);
+
+    if (matrix != NULL) {
+        _texture_z_light_fog_prim_npc(gfx);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPSegment(__polyOpa++, 8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__polyOpa++, 6, object);
+
+        gSPMatrix(__polyOpa++, matrix,
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        gSPDisplayList(
+            __polyOpa++, D_80A90908_jp[structure->unk_2B8]);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+
+        common_data.clip.unk_074->unk_04(
+            play,
+            D_80A90910_jp[structure->unk_2B8],
+            structure->structureType);
+    }
+}

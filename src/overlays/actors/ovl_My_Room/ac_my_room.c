@@ -2247,7 +2247,40 @@ s32 aMR_GetBedHeadDirect(RoomFurnitureEntry* entry) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80940378_jp.s")
+/* GameCube aMR_Wpos2FtrInfo; native profile fields are loaded unsigned; original N64 behavior. */
+s32 func_80945ED8_jp(u16*, s32*, s32, s32, s16);
+
+RoomFurnitureEntry* func_80940378_jp(
+    xyz_t pos, u8* action, u16* interaction, s16 layer) {
+    s32 utX;
+    s32 utZ;
+    u16 item;
+    s32 id;
+    RoomFurnitureEntry* entry;
+    FurnitureActorProfile* profile;
+
+    *action = 0;
+    *interaction = 0;
+
+    if (mFI_Wpos2UtNum(&utX, &utZ, pos)) {
+        func_80945ED8_jp(&item, &id, utX, utZ, layer);
+
+        if (((item >= 0x1000 && item < 0x1ECD) ||
+             item == 0x1F27) &&
+            id >= 0 && id < D_80947568_jp) {
+            entry = &D_80947560_jp[id];
+            profile = B_8094E1F0_jp[entry->name];
+
+            if (profile != NULL) {
+                *action = *(u8*)&profile->unk3C;
+                *interaction = *(u16*)&profile->unk3E;
+                return entry;
+            }
+        }
+    }
+
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80940498_jp.s")
 
@@ -2727,9 +2760,69 @@ s32 aMR_ftrID2Wpos(xyz_t* position, s32 id) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809467F0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80946858_jp.s")
+/* GameCube aMR_LoadPallet; original N64 behavior. */
+void func_80946858_jp(FurnitureActorProfile* profile, Game_Play* play) {
+    if (profile->unk24 != NULL) {
+        if (profile->unk10 != NULL ||
+            profile->unk14 != NULL ||
+            profile->unk28 != NULL) {
+            OPEN_DISPS(play->state.gfxCtx);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80946A2C_jp.s")
+            gDPPipeSync(POLY_OPA_DISP++);
+            gDPLoadTLUT_pal16(POLY_OPA_DISP++, 15, profile->unk24);
+
+            CLOSE_DISPS(play->state.gfxCtx);
+        }
+
+        if (profile->unk18 != NULL ||
+            profile->unk1C != NULL ||
+            profile->unk28 != NULL) {
+            OPEN_DISPS(play->state.gfxCtx);
+
+            gDPPipeSync(POLY_XLU_DISP++);
+            gDPLoadTLUT_pal16(POLY_XLU_DISP++, 15, profile->unk24);
+
+            CLOSE_DISPS(play->state.gfxCtx);
+        }
+    }
+}
+
+/* GameCube aMR_LoadTexture; original N64 behavior. */
+void func_80946A2C_jp(FurnitureActorProfile* profile, Game_Play* play) {
+    if (profile->unk20 != NULL) {
+        if (profile->unk10 != NULL ||
+            profile->unk14 != NULL ||
+            profile->unk28 != NULL) {
+            OPEN_DISPS(play->state.gfxCtx);
+
+            gDPPipeSync(POLY_OPA_DISP++);
+            gDPLoadTextureBlockS(
+                POLY_OPA_DISP++, profile->unk20,
+                G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+                G_TX_MIRROR | G_TX_WRAP,
+                G_TX_MIRROR | G_TX_WRAP,
+                7, 7, G_TX_NOLOD, G_TX_NOLOD);
+
+            CLOSE_DISPS(play->state.gfxCtx);
+        }
+
+        if (profile->unk18 != NULL ||
+            profile->unk1C != NULL ||
+            profile->unk28 != NULL) {
+            OPEN_DISPS(play->state.gfxCtx);
+
+            gDPPipeSync(POLY_XLU_DISP++);
+            gDPLoadTextureBlockS(
+                POLY_XLU_DISP++, profile->unk20,
+                G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+                G_TX_MIRROR | G_TX_WRAP,
+                G_TX_MIRROR | G_TX_WRAP,
+                7, 7, G_TX_NOLOD, G_TX_NOLOD);
+
+            CLOSE_DISPS(play->state.gfxCtx);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80946C58_jp.s")
 

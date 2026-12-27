@@ -248,6 +248,57 @@ void aBGY_actor_init(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00874_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00918_jp.s")
+/* GameCube aBGY_actor_draw_after; original N64 behavior. */
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+
+extern Gfx* D_80A00D3C_jp[];
+
+s32 func_80A00918_jp(
+    Game_Play* play, SkeletonInfoR* skeleton, s32 joint,
+    Gfx** dlist, u8* displayFlag, void* arg,
+    s_xyz* rotation, xyz_t* translation) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    s32 time = common_data.time.nowSec;
+    s32 winter;
+
+    if (joint == 7) {
+        Mtx* matrix = _Matrix_to_Mtx_new(gfx);
+
+        if (matrix != NULL) {
+            s32 object =
+                common_data.clip.structureClip->getObjectSegment(0x18);
+            u16* palette =
+                common_data.clip.structureClip->getPalSegment(0x41);
+            winter = common_data.time.season == 3;
+
+            _texture_z_light_fog_prim_shadow(gfx);
+
+            OPEN_SHADOW_DISP(gfx);
+
+            gSPSegment(__shadow_gfx++, 8, palette);
+            gSPSegment(__shadow_gfx++, 6, object);
+            gDPPipeSync(__shadow_gfx++);
+
+            if (time >= 0xFD20 || time < 0x4650) {
+                gDPSetPrimColor(
+                    __shadow_gfx++, 0, 120, 255, 255, 150, 0);
+            } else {
+                gDPSetPrimColor(
+                    __shadow_gfx++, 0, 0, 0, 0, 0, 0);
+            }
+
+            gSPMatrix(__shadow_gfx++, matrix,
+                      G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+            gSPDisplayList(__shadow_gfx++, D_80A00D3C_jp[winter]);
+
+            CLOSE_SHADOW_DISP(gfx);
+        }
+    }
+
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/aBGY_actor_draw.s")
