@@ -52,13 +52,17 @@ typedef struct EffectLightData {
     s32 shadow_flag;
 } EffectLightData;
 
+typedef void (*EffectInitProc)(xyz_t, s32, s16, Game_Play*,
+                               u16, s16, s16);
+typedef void (*EffectMoveProc)(EffectInstance*, Game_Play*);
+
 typedef struct EffectProgramInfo {
     void* buffer;
     s16 name;
     s16 unk_06;
-    void (*init_proc)(void);
+    EffectInitProc init_proc;
     void (*ct_proc)(void);
-    void (*move_proc)(void);
+    EffectMoveProc move_proc;
     void (*draw_proc)(void);
     s16 end_frame;
     s16 child;
@@ -95,6 +99,28 @@ extern xyz_t D_80A1A824_jp, D_80A1A854_jp;
 
 void func_80A189F0_jp(void);
 
+#include "gfx.h"
+#include "code_variables.h"
+
+typedef struct EffectTextureRange {
+    u32 start;
+    u32 end;
+} EffectTextureRange;
+
+extern EffectTextureRange D_80A1A43C_jp[];
+extern u8 D_80A1A7B4_jp[];
+
+
+extern s32 B_80A1A930_jp;
+extern EffectInstance B_80A1AABC_jp[80];
+
+void func_80A18A8C_jp(s16 name);
+s32 func_80A18D50_jp(EffectInstance*, Game_Play*, s16);
+u32 func_80A1902C_jp(s16 name);
+void* func_80A1906C_jp(s16 name);
+
+s32 func_80A1802C_jp(s32);
+void func_80A17EAC_jp(s16);
 #if 0
 ActorProfile Effect_Control_Profile = {
     /* */ ACTOR_EFFECT_CONTROL,
@@ -235,7 +261,41 @@ s32 func_80A17DF0_jp(xyz_t pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18170_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A181B8_jp.s")
+/* eEC_Name2EffectMake: native clip creation entry, with native resource loading. */
+void func_80A181B8_jp(s32 name, xyz_t pos, s32 prio,
+                      s16 angle, Game_Play* play, u16 item_name,
+                      s16 arg0, s16 arg1) {
+    s32 idx;
+
+    if (name >= 0 && name < 0x6F) {
+        if (D_80A1A7B4_jp[name] == 0) {
+            idx = func_80A1802C_jp(name);
+
+            if (idx != -1) {
+                B_80A1A8E8_jp.programs[idx].init_proc(
+                    pos, prio, angle, play, item_name, arg0, arg1);
+            }
+        } else if (D_80A1A7B4_jp[name] == 1) {
+            s32 i;
+            u8* active_flags = B_80A1C63C_jp;
+            EffectInstance* effect = B_80A1AABC_jp;
+
+            for (i = 0; i < 80; i++, active_flags++, effect++) {
+                if (*active_flags && effect->name == name &&
+                    effect->item_name == item_name) {
+                    return;
+                }
+            }
+
+            idx = func_80A1802C_jp(name);
+
+            if (idx != -1) {
+                B_80A1A8E8_jp.programs[idx].init_proc(
+                    pos, prio, angle, play, item_name, arg0, arg1);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18344_jp.s")
 
@@ -297,19 +357,92 @@ void eEC_actor_dt(Actor* thisx, Game_Play* play) {
     func_80A18940_jp(play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18A8C_jp.s")
+void func_80A18A8C_jp(s16 name) {
+    s32 count = B_80A1A930_jp;
+    s32 i;
+    u8* active_flags = B_80A1C63C_jp;
+    EffectInstance* effects = B_80A1AABC_jp;
+
+    for (i = 0; i < 80; i++) {
+        if (active_flags[i] &&
+            D_80A1A43C_jp[effects[i].name].start ==
+                D_80A1A43C_jp[name].start) {
+            return;
+        }
+    }
+
+    for (i = 0; i < count; i++) {
+        if (B_80A1A8E8_jp.textures[i].segment ==
+            D_80A1A43C_jp[name].start) {
+            B_80A1A8E8_jp.textures[i].name = -1;
+            B_80A1A8E8_jp.textures[i].pending = 0;
+            B_80A1A8E8_jp.textures[i].segment = 0;
+            return;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/eEC_actor_draw.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18D50_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18E68_jp.s")
+/* eEC_AllEffectMove: update native effects and release expired resources. */
+void func_80A18E68_jp(Actor* thisx, Game_Play* play) {
+    s32 i;
+    u8* active_flags = B_80A1C63C_jp;
+    EffectInstance* effect = B_80A1AABC_jp;
+
+    for (i = 0; i < 80; i++, active_flags++, effect++) {
+        if (*active_flags) {
+            void* buffer = func_80A1906C_jp(effect->name);
+            u32 offset = func_80A1902C_jp(effect->name);
+            s16 idx = effect->prog_idx;
+
+            if (buffer != NULL) {
+                uintptr_t base = (uintptr_t)buffer - offset;
+
+                SegmentBaseAddress[6] = base + 0x80000000;
+                {
+                    GraphicsContext* gfxCtx = play->state.gfxCtx;
+                    gSPSegment(gfxCtx->polyXlu.p++, 6, base);
+                }
+            }
+
+            if (idx != -1) {
+                B_80A1A8E8_jp.programs[idx].move_proc(effect, play);
+            }
+
+            effect->timer--;
+
+            if (effect->timer <= 0 ||
+                func_80A18D50_jp(effect, play, idx) == 1) {
+                *active_flags = 0;
+                effect->timer = 0;
+                effect->unk_0A = 0;
+                func_80A18A8C_jp(effect->name);
+                func_80A17EAC_jp(effect->name);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/eEC_actor_move.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A1902C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A1906C_jp.s")
+void* func_80A1906C_jp(s16 name) {
+    s32 count = B_80A1A930_jp;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        if (B_80A1A8E8_jp.textures[i].segment ==
+            D_80A1A43C_jp[name].start) {
+            return B_80A1A8E8_jp.textures[i].buffer;
+        }
+    }
+
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A19170_jp.s")
 
