@@ -1,3 +1,8 @@
+/* Established GameCube role names; retain original native linker symbols. */
+#define aSOG_get_water_attribute_position func_8092E148_jp
+#define aSOG_get_fall_attribute_position func_8092E240_jp
+#define aSOG_gyoei_make func_8092EBC0_jp
+
 #include "global.h"
 #include "m_common_data.h"
 #include "m_field_info.h"
@@ -6,6 +11,38 @@
 #include "overlays/actors/ovl_Set_Manager/ac_set_manager.h"
 
 #include "overlays/managers/spawn_manager.h"
+
+#include "overlays/gamestates/ovl_play/m_play.h"
+
+extern u32 func_800725C4_jp(xyz_t);
+extern u32 func_80070D28_jp(xyz_t, s8*);
+extern s32 func_8007620C_jp(u32);
+
+extern void mFI_BkandUtNum2Wpos(
+    xyz_t*, s32, s32, s32, s32);
+
+extern u8 B_809303E0_jp[];
+
+typedef struct FishSpawnInit {
+    /* 0x00 */ s32 type;
+    /* 0x04 */ xyz_t position;
+    /* 0x10 */ s32 extraData;
+    /* 0x14 */ Game_Play* play;
+} FishSpawnInit;
+
+typedef struct FishSpawnClip {
+    /* 0x00 */ s32 (*make)(FishSpawnInit*);
+} FishSpawnClip;
+
+typedef char FishSpawnInitSizeCheck[
+    (sizeof(FishSpawnInit) == 0x18) ? 1 : -1];
+
+void aSOG_get_water_attribute_position(xyz_t* pos);
+void aSOG_get_fall_attribute_position(xyz_t* pos);
+s32 func_8092E470_jp(
+    SpawnInfo* info, s32* block, s32 count, Game_Play* play);
+s32 aSOG_gyoei_make(
+    SpawnData* data, s32* block, Game_Play* play);
 
 extern SpawnList D_80930200_jp[][4], D_809303A0_jp[];
 extern s32 func_8092E920_jp(s32);
@@ -99,9 +136,50 @@ void func_8092E0FC_jp(Set_Manager* manager, SpawnInfo* dst, u8* count, s32 month
     func_8092DE38_jp(manager, dst, count, month - 1, period);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E148_jp.s")
+void aSOG_get_water_attribute_position(xyz_t* pos) {
+    s32 x;
+    s32 z;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E240_jp.s")
+    for (x = 0; x < 40; x++) {
+        for (z = 0; z < 40; z++) {
+            s32 attribute;
+            xyz_t unitPos;
+
+            /* Original attribute lookup only consumes X/Z. */
+            unitPos.x = pos->x + (f32)x;
+            unitPos.z = pos->z + (f32)z;
+
+            attribute = func_800725C4_jp(unitPos);
+            if (func_8007620C_jp(attribute)) {
+                pos->x = unitPos.x;
+                pos->z = unitPos.z;
+                return;
+            }
+        }
+    }
+
+    pos->x += 20.0f;
+    pos->z += 20.0f;
+}
+
+void aSOG_get_fall_attribute_position(xyz_t* pos) {
+    s32 attribute;
+    xyz_t unitPos;
+
+    /* Preserve the native sequential additions and unused Y. */
+    unitPos.x = pos->x + 20.0f;
+    unitPos.z = pos->z + 20.0f + (f32)20.0;
+
+    attribute = func_80070D28_jp(unitPos, NULL);
+
+    if (func_8007620C_jp(attribute)) {
+        pos->x = unitPos.x;
+        pos->z = unitPos.z;
+    } else {
+        pos->x += 20.0f;
+        pos->z += 20.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E2F8_jp.s")
 
@@ -118,7 +196,34 @@ s32 func_8092E3B4_jp(u8 area, s32* block) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E470_jp.s")
+/* Native weighted selection differs from the later GameCube algorithm. */
+s32 func_8092E470_jp(SpawnInfo* info, s32* block,
+                     s32 count, Game_Play* play) {
+    s32 index = 0;
+    s32 i;
+    u8 selected;
+    u8 weight;
+    s32 result = 0;
+
+    for (i = 0; i < count; i++, info++) {
+        if (func_8092E3B4_jp(info->area, block)) {
+            weight = info->weight;
+
+            while (weight != 0) {
+                if (index == 100) {
+                    break;
+                }
+
+                B_809303E0_jp[index++] = i;
+                weight--;
+            }
+        }
+    }
+
+    selected = play->unk_1EA0 % index;
+    result = B_809303E0_jp[selected];
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E564_jp.s")
 
@@ -156,6 +261,37 @@ s32 func_8092EA18_jp(Set_Manager* manager, s32 month, s32 day, s32 hour) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092EA9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092EBC0_jp.s")
+s32 aSOG_gyoei_make(SpawnData* data, s32* block,
+                     Game_Play* play) {
+    s32 result = FALSE;
+
+    if (data->shouldSpawn == TRUE &&
+        ((FishSpawnClip*)common_data.clip.unk_0A8)->make != NULL) {
+        FishSpawnInit init;
+        xyz_t pos;
+
+        mFI_BkandUtNum2Wpos(&pos, block[0], block[1],
+                            data->unitX, data->unitZ);
+
+        init.type = data->type;
+
+        if (init.type != 0x13) {
+            func_8092E148_jp(&pos);
+        } else {
+            func_8092E240_jp(&pos);
+        }
+
+        init.position = pos;
+        init.extraData = data->extraData;
+        init.play = play;
+
+        result =
+            ((FishSpawnClip*)common_data.clip.unk_0A8)->make(&init);
+
+        data->shouldSpawn = FALSE;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092ECAC_jp.s")
