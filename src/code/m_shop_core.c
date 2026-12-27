@@ -29,6 +29,14 @@ void func_800C1C38_jp(void);
 void func_800C1D5C_jp(void);
 s32 func_800C16F0_jp(void);
 extern ShopPriority D_8010DC7C_jp[6];
+extern u8* D_8010DC1C_jp[4];
+extern u16 D_8010DC2C_jp[4][2];
+s32 func_800C2D2C_jp(void);
+s32 func_800C2D8C_jp(void);
+s32 func_800C0490_jp(u16, s32, s32, Game*);
+s32 func_800C165C_jp(void);
+void mSP_MakeRandomGoodsList(Game*, s32*, u16*);
+void func_800C0AAC_jp(s8*, u8*, s32);
 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0490_jp.s")
@@ -53,15 +61,97 @@ s32 func_800C05E0_jp(u16 item) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/mSP_MakeRandomGoodsList.s")
+void mSP_MakeRandomGoodsList(Game* game, s32* count, u16* goods) {
+    s32 level = func_800C165C_jp();
+    u8* config = D_8010DC1C_jp[level];
+    ShopNativeData* shop = &SHOP_NATIVE;
+    u16 rare;
+    if (config[3] != 0) {
+        mSP_SelectRandomItem_New(game, &rare, 1, NULL, 0, 0, 2);
+    } else {
+        rare = EMPTY_NO;
+    }
+    SHOP_NATIVE.rareItem = rare;
+    mSP_SelectRandomItem_New(game, goods + *count, config[2], NULL, 0, 0, 8);
+    mSP_SetSeasonFTR(goods + *count, config[2]);
+    *count += config[2];
+    if (func_800C2D2C_jp()) {
+        ((s8*)shop->unk_ED68)[0] += (s8)config[0];
+    } else {
+        mSP_SelectRandomItem_New(game, goods + *count, config[0], NULL, 0, 1, 8);
+        *count += config[0];
+    }
+    mSP_SelectRandomItem_New(game, goods + *count, config[1], NULL, 0, 2, 8);
+    *count += config[1];
+    mSP_SelectRandomItem_New(game, goods + *count, config[4], NULL, 0, 3, 8);
+    *count += config[4];
+    mSP_SelectRandomItem_New(game, goods + *count, config[5], NULL, 0, 4, 8);
+    *count += config[5];
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C088C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C092C_jp.s")
+/* GameCube mSP_SelectTool; original N64 tool and umbrella stock. */
+void func_800C092C_jp(u16* goods, s32* count, s32 toolCount, s32 level) {
+    s32 added = 0;
+    u32 sales = SHOP_NATIVE.shopSales;
+    f32 toolMax;
+    if (level > 0) {
+        toolMax = 4.0f;
+    } else if (sales < 3000) {
+        toolMax = 1.0f;
+    } else if (sales < 8000) {
+        toolMax = 2.0f;
+    } else if (sales < 12000) {
+        toolMax = 3.0f;
+    } else {
+        toolMax = 4.0f;
+    }
+    if (toolCount > (s32)toolMax) {
+        toolCount = (s32)toolMax;
+    }
+    while (added < toolCount) {
+        s32 index = (s32)(fqrand() * toolMax);
+        u16 item = D_8010DC2C_jp[index][1];
+        if (!mSP_GoodsExistAlready(goods, *count, item)) {
+            goods[*count] = item;
+            added++;
+            (*count)++;
+        }
+    }
+    mSP_RandomUmbSelect(goods + *count, 1);
+    (*count)++;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0AAC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0BA0_jp.s")
+/* GameCube mSP_MakeGoodsList; native seasonal stock. */
+void func_800C0BA0_jp(Game* game) {
+    u16* items = SHOP_NATIVE.shopItems;
+    ShopNativeData* shop = &SHOP_NATIVE;
+    s32 count = 0;
+    s32 level = func_800C165C_jp();
+    u8* config = D_8010DC1C_jp[level];
+    s32 toolCount = config[9];
+    s32 plantCount = config[10];
+    if (!func_800C2D8C_jp()) {
+        if (func_800C2D2C_jp()) {
+            ((s8*)shop->unk_ED68)[0] = 0;
+        }
+        mSP_MakeRandomGoodsList(game, &count, items);
+        if (func_800C2D2C_jp()) {
+            ((s8*)shop->unk_ED68)[0] += (s8)toolCount;
+            ((s8*)shop->unk_ED68)[0] += (s8)plantCount;
+            ((s8*)shop->unk_ED68)[0] += (s8)config[8];
+            if (level == 3) {
+                ((s8*)shop->unk_ED68)[0]++;
+            }
+        } else {
+            func_800C092C_jp(items, &count, toolCount, level & 3);
+            func_800C0AAC_jp((s8*)shop->unk_ED68, config, plantCount);
+        }
+    }
+}
 
 /* GameCube mSP_MakeLotteryList; original three-prize selection. */
 void func_800C0CB4_jp(Game* game) {
@@ -120,7 +210,24 @@ void func_800C0DA0_jp(void) {
     shop->shopExchangeTime = snapshot;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0DEC_jp.s")
+/* GameCube mSP_SearchRareFurniture; native furniture range. */
+s32 func_800C0DEC_jp(u16* goods, s32 count, Game* game) {
+    s32 i = 0;
+    if (count > 0) {
+        u16* item = goods;
+        do {
+            if (*item >= 0x1000 && *item < 0x1ECC) {
+                s32 category = func_800C05E0_jp(*item);
+                if (category != -1 && func_800C0490_jp(*item, 0, 2, game)) {
+                    return *item;
+                }
+            }
+            i++;
+            item++;
+        } while (i != count);
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0E98_jp.s")
 
