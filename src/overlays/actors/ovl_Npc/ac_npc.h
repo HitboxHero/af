@@ -89,7 +89,8 @@ typedef struct Npc {
     /* 0x814 */ u32 greetingDemoFlagsSave;
     /* 0x818 */ u8 appearFlag;
     /* 0x819 */ u8 appearRotation;
-    /* 0x81A */ UNK_TYPE1 unk_81A[2];
+    /* 0x81A */ u8 pitfallFlag;
+    /* 0x81B */ UNK_TYPE1 unk_81B;
     /* 0x81C */ u32 actorStateSave;
     /* 0x820 */ UNK_TYPE1 unk_820[0xC];
     /* 0x82C */ s8* friendship;
