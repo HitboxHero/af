@@ -465,7 +465,32 @@ void func_8005FF04_jp(Game_Play* play, f32 end, s32 force) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FF3C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FFCC_jp.s")
+/* GameCube: Camera2_Get_PosBlockRatio. */
+void func_8005FFCC_jp(Game_Play* play, xyz_t* pos, f32* x_ratio, f32* z_ratio) {
+    f32 x0, x1, z1, z0;
+    f32 x_center, z_center, x_r, z_l;
+    *z_ratio = 0.0f;
+    *x_ratio = 0.0f;
+    func_8005FD48_jp(play, &x0, &x1, &z0, &z1);
+    x_center = (x0 + x1) * 0.5f;
+    z_center = (z0 + z1) * 0.5f;
+    x_r = x_center - x1;
+    z_l = z_center - z0;
+    if (!IS_ZERO(x_r)) {
+        *x_ratio = (pos->x - x_center) / x_r;
+    } else {
+        *x_ratio = 0.0f;
+    }
+    if (*x_ratio > 1.0f) *x_ratio = 1.0f;
+    if (*x_ratio < -1.0f) *x_ratio = -1.0f;
+    if (!IS_ZERO(z_l)) {
+        *z_ratio = (pos->z - z_center) / z_l;
+    } else {
+        *z_ratio = 0.0f;
+    }
+    if (*z_ratio > 1.0f) *z_ratio = 1.0f;
+    if (*z_ratio < -1.0f) *z_ratio = -1.0f;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060154_jp.s")
 

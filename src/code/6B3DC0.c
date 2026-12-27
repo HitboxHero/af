@@ -282,7 +282,18 @@ f32 func_80091104_jp(s32 unused, f32 a, f32 b, f32 c, f32 scale) {
     return (a - b) - c + 16.0f * scale;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009113C_jp.s")
+#include "m_rcp.h"
+extern void func_8009069C_jp(Gfx**, s32, s32*, s32*, s32*, s32*);
+void func_8009113C_jp(GraphicsContext* gfxCtx, Gfx** gfx, s32 code,
+                     s32 xl, s32 yl, s32 xh, s32 yh, s32 dsdx, s32 dtdy) {
+    Gfx* p = *gfx;
+    s32 s, t, u, v;
+    func_8009069C_jp(&p, code, &s, &t, &u, &v);
+    s <<= 5;
+    t <<= 5;
+    p = gfx_gSPTextureRectangle1(p, xl, yl, xh, yh, 0, s, t, dsdx, dtdy);
+    *gfx = p;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800911E8_jp.s")
 
@@ -363,7 +374,25 @@ void func_800915D8_jp(FontChar* ch, u8* str, s32 size, u8 flags, xy_t* pos, xy_t
     rgba_t_move(&ch->color, color);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009167C_jp.s")
+void func_8009167C_jp(FontChar* ch, GraphicsContext* gfxCtx, Gfx** gfx) {
+    s32 xl, yl, xh, yh, dsdx, dtdy;
+    f32 offset;
+    s32 width, code;
+    f32 scaledWidth;
+    code = *ch->str;
+    offset = -ch->lineOffset;
+    yl = (s32)((ch->totalScale.y * offset - offset + ch->pos.y) * 4.0f);
+    offset = 16.0f - ch->lineOffset;
+    yh = (s32)((ch->totalScale.y * offset - offset + ch->pos.y + 16.0f) * 4.0f);
+    xl = (s32)(ch->pos.x * 4.0f);
+    width = func_8009028C_jp(code, ch->flags & 1);
+    scaledWidth = width * ch->totalScale.x;
+    xh = (s32)((ch->pos.x + scaledWidth) * 4.0f);
+    ch->width = scaledWidth;
+    dsdx = (s32)(ch->totalInvScale.x * 1024.0f);
+    dtdy = (s32)(ch->totalInvScale.y * 1024.0f);
+    func_8009113C_jp(gfxCtx, gfx, code, xl, yl, xh, yh, dsdx, dtdy);
+}
 
 void mFontChar_gppDrawPoly(FontChar* ch,
                       GraphicsContext* gfxCtx, Gfx** gfx) {

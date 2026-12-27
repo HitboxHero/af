@@ -101,7 +101,18 @@ void func_80A23010_jp(NpcPlacementPosition* player) {
     aSNMgr_renewal_player_now_block(player);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23044_jp.s")
+extern s32 D_80A25560_jp[2];
+extern f32 D_FLT_80A25568_jp[2], D_FLT_80A25570_jp[2];
+void aSNMgr_renewal_set_scope(f32 edge[2][2], s32* block) {
+    s32 i, j;
+    f32 center;
+    for (i = 0; i < 2; i++) {
+        center = (f32)(block[i] * D_80A25560_jp[i]) + D_FLT_80A25568_jp[i];
+        for (j = 0; j < 2; j++) {
+            edge[i][j] = D_FLT_80A25570_jp[j] + center;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A230D0_jp.s")
 
