@@ -357,7 +357,25 @@ void mCL_paper_draw(CatalogItem* item, Menu* menu,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7D58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A7EAC_jp.s")
+extern Gfx D_C001260[];
+
+void func_808A7EAC_jp(
+    CatalogItem* item, Menu* menu UNUSED, GraphicsContext* gfx) {
+    OPEN_POLY_OPA_DISP(gfx);
+
+    Matrix_RotateZ(
+        (s16)(cos_s(item->timer * 1092) * 4096.0f),
+        1);
+
+    gSPMatrix(
+        __polyOpa++,
+        _Matrix_to_Mtx_new(gfx),
+        G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    gSPDisplayList(__polyOpa++, D_C001260);
+
+    CLOSE_POLY_OPA_DISP(gfx);
+}
 
 /* GameCube mCL_item_draw; original N64 behavior. */
 extern Gfx D_C0011C0[];

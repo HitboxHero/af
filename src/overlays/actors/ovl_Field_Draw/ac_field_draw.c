@@ -1,6 +1,10 @@
+#define aFD_SetBeachColorOpaSegment func_80934C38_jp
 #include "ac_field_draw.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_field_info.h"
+#include "m_field_loaded_block.h"
+#include "m_rcp.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void Bg_Draw_Actor_ct(Actor* thisx, Game_Play* game_play);
@@ -19,7 +23,7 @@ void func_809347E0_jp(Actor* thisx, Game_Play* play);
 void func_80934B44_jp(Game* game);
 void func_80934B68_jp(void* data, Game* game);
 Gfx* func_80934BB0_jp(u8 r, u8 g, u8 b, u8 a, Game* game);
-void func_80934C38_jp(Actor* thisx, Game_Play* play, s32 bx, s32 bz);
+void aFD_SetBeachColorOpaSegment(Actor* thisx, Game_Play* play, s32 bx, s32 bz);
 void func_80934CE8_jp(Actor* thisx, Game_Play* play, s32 bx, s32 bz);
 void func_80934E2C_jp(Gfx* dl, Actor* thisx, Game_Play* play);
 void func_80934E5C_jp(Gfx* dl, Actor* thisx, Game_Play* play);
@@ -48,7 +52,24 @@ void func_809347E0_jp(Actor* thisx, Game_Play* play) {
     thisx->world.pos.z = player->world.pos.z;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/Bg_Draw_Actor_ct.s")
+extern void func_809356A8_jp(Actor*, Game_Play*);
+void Bg_Draw_Actor_ct(Actor* thisx, Game_Play* play) {
+    Field_Draw* field = (Field_Draw*)thisx;
+    FieldDrawBlock* block = field->blocks;
+    FieldLoadedBlock* loadedBlocks = func_80088CBC_jp();
+    FieldLoadedBlock* loaded;
+    s32 i;
+    func_809347E0_jp(thisx, play);
+    loaded = loadedBlocks;
+    for (i = 0; i < 4; i++, loaded++, block++) {
+        block->blockX = loaded->blockX;
+        block->blockZ = loaded->blockZ;
+        mFI_BkNum2WposXZ(&block->pos.x, &block->pos.z, block->blockX, block->blockZ);
+        block->pos.y = func_80089114_jp(block->blockX, block->blockZ);
+        block->loadedData = loaded->loadedData;
+    }
+    func_809356A8_jp(thisx, play);
+}
 
 void Bg_Draw_Actor_dt(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 }
@@ -78,7 +99,23 @@ Gfx* func_80934BB0_jp(u8 r, u8 g, u8 b, u8 a, Game* game) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934C38_jp.s")
+// aFD_SetBeachColorOpaSegment (native opaque and translucent buffers).
+void aFD_SetBeachColorOpaSegment(Actor* thisx, Game_Play* play, s32 bx, s32 bz) {
+    Field_Draw* field = (Field_Draw*)thisx;
+    Game* game = &play->state;
+    if (mFI_BkNum2BlockKind(bx, bz) & 0x800) {
+        Gfx* dl = func_80934BB0_jp(field->marine.envColor.r, field->marine.envColor.g,
+            field->marine.envColor.b, field->marine.envColor.a, game);
+        if (dl != NULL) {
+            _texture_z_light_fog_prim(game->gfxCtx);
+            _texture_z_light_fog_prim_xlu(game->gfxCtx);
+            OPEN_DISPS(game->gfxCtx);
+            gSPSegment(POLY_OPA_DISP++, 12, dl);
+            gSPSegment(POLY_XLU_DISP++, 12, dl);
+            CLOSE_DISPS(game->gfxCtx);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934CE8_jp.s")
 

@@ -1,3 +1,6 @@
+#define aSM_Naked2Cloth func_8095A158_jp
+#define aSM_Change2NakedManekin func_8095A024_jp
+#define aSM_SearchManekinPlace func_80959674_jp
 #define aSM_ManekinCt func_809597B4_jp
 #include "ac_shop_manekin.h"
 #include "m_actor_dlftbls.h"
@@ -29,8 +32,8 @@ void func_809599B0_jp(Actor* thisx);
 void func_80959A04_jp(Actor* thisx);
 void func_80959B64_jp(Actor* thisx, s32 clear);
 void Shop_Manekin_Actor_ct(Actor* thisx, Game_Play* play);
-void func_8095A024_jp(s32 ux, s32 uz);
-void func_8095A158_jp(s32 ux, s32 uz);
+void aSM_Change2NakedManekin(s32 ux, s32 uz);
+void aSM_Naked2Cloth(s32 ux, s32 uz);
 
 #if 0
 ActorProfile Shop_Manekin_Profile = {
@@ -64,7 +67,25 @@ s32 func_809592B0_jp(xyz_t pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_80959434_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_80959674_jp.s")
+// aSM_SearchManekinPlace
+void aSM_SearchManekinPlace(s32* ux, s32* uz, u16* item, s32 idx, s32 bx, s32 bz) {
+    u16* fg = mFI_BkNumtoUtFGTop(bx, bz);
+    s32 count = 0;
+    s32 i;
+    *ux = 0;
+    *uz = 0;
+    for (i = 0; i < 256; i++) {
+        if ((fg[i] >= 0x2400 && fg[i] < 0x2500) || fg[i] == 0x1F35) {
+            if (count == idx) {
+                *ux = i % 16;
+                *uz = i / 16;
+                *item = fg[i];
+                return;
+            }
+            count++;
+        }
+    }
+}
 
 void aSM_ManekinCt(Actor* thisx) {
     Shop_Manekin* shop = (Shop_Manekin*)thisx;
@@ -72,7 +93,7 @@ void aSM_ManekinCt(Actor* thisx) {
     s32 bz = shop->blockZ;
     extern s16 D_8095A2C4_jp;
     extern f32 D_8095A2B4_jp[4];
-    extern void func_80959674_jp(s32*, s32*, u16*, s32, s32, s32);
+    extern void aSM_SearchManekinPlace(s32*, s32*, u16*, s32, s32, s32);
     if (shop->entries != NULL) {
         ManekinEntry* entry = shop->entries;
         s32 count = shop->count;
@@ -83,7 +104,7 @@ void aSM_ManekinCt(Actor* thisx) {
             entry->naked = FALSE;
             entry->tex = NULL;
             entry->pal = NULL;
-            func_80959674_jp(ux, uz, &entry->item, i, bx, bz);
+            aSM_SearchManekinPlace(ux, uz, &entry->item, i, bx, bz);
             if (entry->item == 0x1F35) {
                 entry->item = 0x2400;
                 entry->naked = TRUE;
@@ -160,8 +181,8 @@ void func_80959B64_jp(Actor* thisx, s32 clear) {
         common_data.clip.unk_060 = clip;
         clip->actor = thisx;
         clip->unk_4 = func_80959F34_jp;
-        clip->changeToNaked = func_8095A024_jp;
-        clip->changeToCloth = func_8095A158_jp;
+        clip->changeToNaked = aSM_Change2NakedManekin;
+        clip->changeToCloth = aSM_Naked2Cloth;
     }
 }
 
@@ -239,6 +260,48 @@ void func_80959F34_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_8095A024_jp.s")
+// aSM_Change2NakedManekin
+void aSM_Change2NakedManekin(s32 ux, s32 uz) {
+    Clip_unk_060* clip = common_data.clip.unk_060;
+    ux %= 16;
+    uz %= 16;
+    if (clip != NULL) {
+        Actor* actor = clip->actor;
+        if (actor != NULL) {
+            Shop_Manekin* shop = (Shop_Manekin*)actor;
+            ManekinEntry* entry = shop->entries;
+            s32 count = shop->count;
+            s32 i;
+            for (i = 0; i < count; i++) {
+                if (ux == entry->unitX && uz == entry->unitZ) {
+                    entry->naked = TRUE;
+                    return;
+                }
+                entry++;
+            }
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Manekin/ac_shop_manekin/func_8095A158_jp.s")
+// aSM_Naked2Cloth
+void aSM_Naked2Cloth(s32 ux, s32 uz) {
+    Clip_unk_060* clip = common_data.clip.unk_060;
+    ux %= 16;
+    uz %= 16;
+    if (clip != NULL) {
+        Actor* actor = clip->actor;
+        if (actor != NULL) {
+            Shop_Manekin* shop = (Shop_Manekin*)actor;
+            ManekinEntry* entry = shop->entries;
+            s32 count = shop->count;
+            s32 i;
+            for (i = 0; i < count; i++) {
+                if (ux == entry->unitX && uz == entry->unitZ) {
+                    entry->naked = FALSE;
+                    return;
+                }
+                entry++;
+            }
+        }
+    }
+}

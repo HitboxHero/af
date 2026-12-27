@@ -1,5 +1,6 @@
 #include "global.h"
 #include "m_field_info.h"
+#include "m_field_loaded_block.h"
 #include "m_lib.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 extern s32 func_80072990_jp(xyz_t wpos);
@@ -59,12 +60,6 @@ typedef struct FieldLoadRequest {
     RomOffset romStart;
     s32 romSize;
 } FieldLoadRequest;
-
-typedef struct FieldLoadedBlock {
-    s32 blockX;
-    s32 blockZ;
-    void* loadedData;
-} FieldLoadedBlock;
 
 typedef struct FieldBlockAreaInfo {
     s32 initialized;

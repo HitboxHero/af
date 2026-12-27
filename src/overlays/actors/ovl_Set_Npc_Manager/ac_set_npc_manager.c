@@ -114,7 +114,15 @@ void aSNMgr_renewal_set_scope(f32 edge[2][2], s32* block) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A230D0_jp.s")
+extern f32 D_FLT_80A25578_jp[2];
+void aSNMgr_renewal_guest_scope(f32 guest[2][2], f32 scope[2][2]) {
+    s32 i, j;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 2; j++) {
+            guest[i][j] = scope[i][j] + D_FLT_80A25578_jp[j];
+        }
+    }
+}
 
 s32 aSNMgr_check_in(f32 position, f32* edges) {
     s32 inScope = FALSE;

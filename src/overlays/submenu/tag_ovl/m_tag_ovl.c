@@ -510,7 +510,29 @@ void func_80872580_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
     sAdo_SysTrgStart(0x435);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808725C8_jp.s")
+extern void func_800B1FAC_jp(
+    u16 item, s32 mode, s32 present, s32 surface);
+
+void func_808725C8_jp(
+    Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
+    TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+    s32 index = func_8086F910_jp(tag);
+    Mail_c* mail = &common_data.privateInfo->mail[index];
+
+    mail->content.font = 0;
+    mMl_copy_mail(&submenu->mail, mail);
+    mMl_clear_mail(mail);
+
+    submenu->unk_DF = index;
+    submenu->unk_E0 = 0x2500;
+    submenu->unk_DD = 7;
+
+    func_800B1FAC_jp(
+        submenu->unk_E0, submenu->unk_DD, 0, 1);
+
+    func_80871760_jp(
+        submenu, (struct_mSM_move_chg_base_arg0*)menu, 1);
+}
 
 void func_80872684_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
     func_808717BC_jp(s, m, -1, 2, -1);

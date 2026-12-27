@@ -16,12 +16,16 @@ typedef struct FieldDrawBlock {
     s32 blockX, blockZ;
     void* loadedData;
 } FieldDrawBlock;
+typedef struct FieldMarineInfo {
+    s32 scrollY, scrollY2;
+    Color_RGBA8 envColor;
+    s32 frame;
+} FieldMarineInfo;
+
 typedef struct Field_Draw {
     /* 0x000 */ Actor actor;
     /* 0x174 */ FieldDrawBlock blocks[4];
-    /* 0x1D4 */ s32 scrollY, scrollY2;
-    /* 0x1DC */ Color_RGBA8 envColor;
-    u8 unk_1E0[4];
+    /* 0x1D4 */ FieldMarineInfo marine;
 } Field_Draw; // size = 0x1E4
 
 #endif

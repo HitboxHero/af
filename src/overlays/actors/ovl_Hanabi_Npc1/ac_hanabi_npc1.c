@@ -153,7 +153,40 @@ void func_809DDB00_jp(Hanabi_Npc1* actor) {
     sAdo_OngenPos((s32)actor, actor->clap_sound, &actor->actor.world.pos);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Hanabi_Npc1/ac_hanabi_npc1/func_809DDB30_jp.s")
+extern void (*D_809DE180_jp[])(Hanabi_Npc1*);
+extern s32 D_809DE190_jp[];
+extern f32 D_FLT_809DE1A0_jp[];
+extern u8 D_809DE1B0_jp[];
+
+void func_809DD954_jp(Hanabi_Npc1* actor, s32 action);
+
+void func_809DDB30_jp(Hanabi_Npc1* actor, s32 action) {
+    actor->step = 0;
+    actor->action = action;
+    actor->action_proc = D_809DE180_jp[action];
+
+    actor->animation_timer =
+        D_809DE190_jp[action] +
+        (s32)(fqrand() * D_FLT_809DE1A0_jp[action]);
+
+    func_809DD954_jp(actor, action);
+
+    switch (action) {
+        case 3:
+            actor->demo_flg = 0x137;
+            break;
+
+        case 2:
+            actor->clap_sound =
+                D_809DE1B0_jp[(s32)(fqrand() * 4.0f)];
+            actor->demo_flg = 0x37;
+            break;
+
+        default:
+            actor->demo_flg = 0x37;
+            break;
+    }
+}
 
 void func_809DDC20_jp(Hanabi_Npc1* actor, Game_Play* game_play) {
     actor->act_obj = 1;
