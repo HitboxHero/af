@@ -29,7 +29,9 @@ typedef struct Ev_Designer {
     /* 0x7FD */ u8 hide_request;
     /* 0x7FE */ u8 unk_7FE[0xAE];
     /* 0x8AC */ s32 palActorIgnoreTimer;
-    /* 0x8B0 */ u8 unk_8B0[0x6C];
+    /* 0x8B0 */ u8 unk_8B0[0x2C];
+    /* 0x8DC */ s16 movementAngle;
+    /* 0x8DE */ u8 unk_8DE[0x3E];
     /* 0x91C */ ActorFunc talk_request;
     /* 0x920 */ u8 unk_920[0x10];
     /* 0x930 */ s32 melody;

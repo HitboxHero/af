@@ -55,6 +55,10 @@ extern void func_809E18FC_jp(Actor*, Game_Play*);
 
 extern f32 D_FLT_809E297C_jp[2];
 
+extern s16 D_809E29C8_jp[2][7];
+/* Established GameCube roles; original native linker symbols. */
+#define aCD1_schedule_init_proc func_809E2534_jp
+
 #if 0
 ActorProfile Countdown_Npc1_Profile = {
     /* */ ACTOR_COUNTDOWN_NPC1,
@@ -295,7 +299,41 @@ void func_809E2504_jp(Actor* thisx, Game_Play* game_play, s32 type) {
     D_809E29C0_jp[type](thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2534_jp.s")
+void aCD1_schedule_init_proc(Actor* thisx, Game_Play* game_play) {
+    Countdown_Npc1* actor = (Countdown_Npc1*)thisx;
+    Actor* actorx = thisx;
+    s32 event_idx;
+
+    actor->think_proc = func_809E2504_jp;
+    actor->hide_request = FALSE;
+    actor->palActorIgnoreTimer = -1;
+    actorx->colStatus.mass = 0xFE;
+
+    event_idx = actorx->fgName - 0xD045;
+    actor->event_idx = event_idx;
+    actor->term = -1;
+
+    func_809E22A4_jp(actor);
+
+    {
+        s16 angle;
+
+        if ((event_idx & 1) == 0) {
+            angle = (s16)(s32)(fqrand() * 65536.0f);
+        } else {
+            s32 pool_idx = mFI_GetPuleIdx();
+
+            angle = D_809E29C8_jp[(event_idx & 2) >> 1][pool_idx];
+        }
+
+        actorx->shape.rot.y = angle;
+        actorx->world.rot.y = angle;
+        actor->move_angle = angle;
+        actor->base_angle = angle;
+    }
+
+    common_data.clip.unk_040->unk_110(thisx, game_play, 8, 0);
+}
 
 void func_809E2644_jp(Actor* thisx, Game_Play* game_play) {
     if (!common_data.clip.unk_040->unk_110(thisx, game_play, -1, 1)) {

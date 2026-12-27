@@ -65,6 +65,22 @@ void func_809DBFA0_jp(Ev_Designer* actor, Game_Play* game_play);
 void func_809DC00C_jp(Ev_Designer* actor, Game_Play* game_play);
 void func_809DC0A8_jp(Actor* thisx, Game_Play* game_play);
 
+#include "m_controller.h"
+#include "overlays/actors/ovl_HandOverItem/ac_handOverItem.h"
+extern s32 func_800B5620_jp(f32);
+extern s32 D_809DC200_jp[3], D_809DC20C_jp[3];
+/* Native event-specific save view, beginning at EventSaveInfo + 0xC. */
+typedef struct DesignerEventRecord {
+    PersonalID_c pids[3];
+    s32 used;
+    u16 gifted_cloths[3];
+} DesignerEventRecord;
+#define DESIGNER_EVENT_RECORD ((DesignerEventRecord*)&common_data.save.eventSaveInfo.unk00[0xC])
+/* Established GameCube roles; original native linker symbols. */
+#define aEDSN_game_end_wait func_809DBC18_jp
+#define aEDSN_check_result_talk_proc func_809DB448_jp
+#define aEDSN_demo_end_wait_talk_proc func_809DB648_jp
+
 #if 0
 ActorProfile Ev_Designer_Profile = {
     /* */ ACTOR_EV_DESIGNER,
@@ -166,7 +182,48 @@ s32 func_809DB25C_jp(Ev_Designer* guest, s32 index) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DB390_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DB448_jp.s")
+void aEDSN_check_result_talk_proc(Ev_Designer* actor, Game_Play* game_play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    chase_angle(&actor->actor.shape.rot.y,
+                actor->actor.yawTowardsPlayer, 0x800);
+
+    if (func_8009E908_jp(window) == TRUE) {
+        DesignerEventRecord* record = DESIGNER_EVENT_RECORD;
+        s32* event_area = actor->event_area;
+        u16 present = 0;
+        s32 result = event_area[1];
+
+        switch (result) {
+            case 0:
+                mSP_SelectRandomItem_New(NULL, &present, 1,
+                                        record->gifted_cloths,
+                                        record->used, 2, 3);
+                break;
+
+            case 1:
+                mSP_SelectRandomItem_New(NULL, &present, 1,
+                                        record->gifted_cloths,
+                                        record->used, 2, 0);
+                break;
+
+            case 2:
+                mEv_set_status(0x3F, 0x40);
+                mDemo_Set_talk_change_player(TRUE);
+                break;
+        }
+
+        actor->item = present;
+        func_8007D25C_jp(0xC0000000);
+        actor->movementAngle = actor->actor.yawTowardsPlayer;
+
+        func_8009DBA4_jp(
+            window,
+            func_809DB25C_jp(actor, D_809DC200_jp[result]));
+
+        func_809DB76C_jp(actor, D_809DC20C_jp[result]);
+    }
+}
 
 void func_809DB5AC_jp(Ev_Designer* actor, Game_Play* game_play) {
     if (mDemo_Get_OrderValue(4, 1) == 2) {
@@ -179,7 +236,30 @@ void func_809DB5AC_jp(Ev_Designer* actor, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DB648_jp.s")
+void aEDSN_demo_end_wait_talk_proc(Ev_Designer* actor, Game_Play* game_play) {
+    chase_angle(&actor->actor.shape.rot.y,
+                actor->actor.yawTowardsPlayer, 0x800);
+
+    if (func_809DB1D8_jp() == -1) {
+        MessageWindow* window = mMsg_Get_base_window_p();
+
+        if (func_8009D274_jp(window) == TRUE &&
+            common_data.clip.handoverClip->master == NULL) {
+            DesignerEventRecord* record = DESIGNER_EVENT_RECORD;
+            s32 idx = record->used;
+
+            mPr_CopyPersonalID(&record->pids[idx],
+                               &common_data.privateInfo->playerId);
+
+            record->gifted_cloths[idx] = actor->item;
+            record->used++;
+
+            func_8009D620_jp(mMsg_Get_base_window_p());
+            mDemo_Set_talk_change_player(TRUE);
+            func_809DB76C_jp(actor, 5);
+        }
+    }
+}
 
 void func_809DB73C_jp(Ev_Designer* guest, Game_Play* play) {
     chase_angle((s16*)((char*)guest + 0xDE), *(s16*)((char*)guest + 0xB6), 0x800);
@@ -233,7 +313,40 @@ s32 func_809DBA54_jp(Ev_Designer* actor, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DBB84_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DBC18_jp.s")
+void aEDSN_game_end_wait(Ev_Designer* actor, Game_Play* game_play) {
+    f32 speed = actor->wait_counter;
+    s32* event_area = actor->event_area;
+
+    if (chkTrigger(0x8000)) {
+        event_area[0]++;
+        speed += 0.4f;
+        if (speed > 3.0f) {
+            speed = 3.0f;
+        }
+    } else {
+        speed -= 0.1f;
+        if (speed < 0.0f) {
+            speed = 0.0f;
+        }
+    }
+
+    actor->wait_counter = speed;
+    func_800B5620_jp(speed);
+
+    actor->timer--;
+    if (actor->timer <= 0) {
+        event_area[1] = 2;
+        func_809DBF10_jp(actor, game_play, 4);
+    } else if (event_area[0] >= 100) {
+        s32 result = actor->timer > 180 ? 0 : 1;
+        event_area[1] = result;
+        func_809DBF10_jp(actor, game_play, 4);
+    }
+
+    if (actor->act_step == 0xFF && actor->act_index == 3) {
+        func_809DB014_jp(actor, 1, 0, 2, 1, 0, 0);
+    }
+}
 
 void func_809DBD7C_jp(Ev_Designer* actor, Game_Play* game_play) {
     actor->think_action(actor, game_play);

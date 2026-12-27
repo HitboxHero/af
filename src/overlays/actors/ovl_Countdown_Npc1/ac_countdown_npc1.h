@@ -56,7 +56,8 @@ typedef struct Countdown_Npc1 {
     /* 0x944 */ s32 term;
     /* 0x948 */ s32 timer;
     /* 0x94C */ s32 event_idx;
-    /* 0x950 */ u8 unk_950[0x4];
+    /* 0x950 */ s16 base_angle;
+    /* 0x952 */ u8 unk_952[2];
 } Countdown_Npc1; // size = 0x954
 
 #endif
