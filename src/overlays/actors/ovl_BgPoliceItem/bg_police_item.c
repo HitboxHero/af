@@ -1,3 +1,6 @@
+#include "code_variables.h"
+#include "m_common_data.h"
+#include "unknown_structs.h"
 #include "bg_police_item.h"
 #include "m_lib.h"
 #include "gfx.h"
@@ -6,7 +9,7 @@
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
-
+#include "m_name_table.h"
 void bPI_actor_move(Actor* thisx, Game_Play* game_play);
 void bPI_actor_draw(Actor* thisx, Game_Play* game_play);
 void func_808EB854_jp(BgPoliceDrawTable* table, BgPoliceBlock* block, u16* starts);
@@ -35,7 +38,34 @@ ActorProfile BgPoliceItem_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/func_808EB720_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/func_808EB854_jp.s")
+
+extern void func_808EB720_jp(u16*, BgPoliceDrawPos**, u16*,
+                             s32, BgPoliceBlock*, s32);
+
+void func_808EB854_jp(BgPoliceDrawTable* table,
+                      BgPoliceBlock* block, u16* starts) {
+    BgPoliceDrawPos* output = table->positions + 1;
+    u16* fg = block->items;
+    u16 item;
+    u16 count = 1;
+    s32 i;
+
+    Matrix_push();
+
+    for (i = 0; i < 0x100; i++, fg++) {
+        if (*fg >= 0xF10A && *fg < 0xF12A) {
+            item = common_data.save.policeKeepItems[*fg - 0xF10A];
+
+            if (item != 0) {
+                func_808EB720_jp(
+                    starts, &output, &count,
+                    mNT_get_itemTableNo(item) - 1, block, i);
+            }
+        }
+    }
+
+    Matrix_pull();
+}
 
 void func_808EB954_jp(BgPoliceItem* this, BgPoliceDrawTable* table, BgPoliceBlock* block) {
     BgPoliceDrawPos* pos = table->positions;

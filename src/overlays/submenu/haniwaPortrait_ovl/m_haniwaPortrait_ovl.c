@@ -1,3 +1,8 @@
+#include "m_rcp.h"
+#include "code_variables.h"
+#include "m_common_data.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
 #include "global.h"
 #include "m_submenu.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
@@ -5,7 +10,7 @@
 #include "PreRender.h"
 #include "sys_matrix.h"
 #include "gfx.h"
-
+#include "overlays/gamestates/ovl_play/m_play.h"
 typedef struct HaniwaPortraitOverlay {
     /* 0x00 */ SkeletonInfoR keyframe;
     /* 0x70 */ s_xyz keyframeWork[8];
@@ -47,7 +52,61 @@ void func_8087CCC4_jp(Submenu* submenu) {
     cKF_SkeletonInfo_R_play(&submenu->unk_2C->haniwaPortrait->keyframe);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl/func_8087CD10_jp.s")
+
+extern u8 D_60019F0[];
+extern u16 D_60019D0[];
+
+void func_8087CD10_jp(Submenu* submenu,
+                      struct_8085E9B0_unk_10088* menu,
+                      Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    Mtx* matrix = GRAPH_ALLOC_NO_ALIGN(
+        gfx, sizeof(Mtx) *
+        submenu->unk_2C->haniwaPortrait->keyframe.skeleton->unk01);
+
+    if (matrix != NULL) {
+        _texture_z_light_fog_prim(play->state.gfxCtx);
+
+        SegmentBaseAddress[6] =
+            (uintptr_t)submenu->unk_2C->unk_10000.haniwaPortraitBank -
+            K0BASE;
+
+        OPEN_DISPS(gfx);
+
+        gSPSegment(POLY_OPA_DISP++, 6,
+                   submenu->unk_2C->unk_10000.haniwaPortraitBank);
+
+        Matrix_scale(0.01f, 0.01f, 0.01f, 0);
+
+        gDPPipeSync(POLY_OPA_DISP++);
+        gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(gfx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        gDPLoadTextureBlockS(
+            POLY_OPA_DISP++, D_60019F0,
+            G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+            G_TX_MIRROR | G_TX_WRAP,
+            G_TX_MIRROR | G_TX_WRAP,
+            7, 7, G_TX_NOLOD, G_TX_NOLOD);
+
+        gDPLoadTLUT_pal16(POLY_OPA_DISP++, 15, D_60019D0);
+        gDPSetTextureLUT(POLY_OPA_DISP++, G_TT_RGBA16);
+
+        if (menu->unk_38 == 0) {
+            gDPSetPrimColor(POLY_OPA_DISP++, 0, 128,
+                            255, 255, 255, 255);
+        } else {
+            gDPSetPrimColor(POLY_OPA_DISP++, 0, 128,
+                            255, 255, 255, 255);
+        }
+
+        CLOSE_DISPS(gfx);
+
+        cKF_Si3_draw_R_SV(
+            play, &submenu->unk_2C->haniwaPortrait->keyframe,
+            matrix, NULL, NULL, NULL);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl/func_8087D03C_jp.s")
 

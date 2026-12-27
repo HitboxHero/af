@@ -1,15 +1,13 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
 #include "ac_kamakura.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
-
-#define aKKR_check_player func_80A055EC_jp
-
-void aKKR_actor_ct(Actor* thisx, Game_Play* game_play);
-void aKKR_actor_dt(Actor* thisx, Game_Play* game_play);
-void aKKR_actor_init(Actor* thisx, Game_Play* game_play);
-void aKKR_actor_draw(Actor* thisx, Game_Play* game_play);
-
 #include "m_common_data.h"
 #include "m_field_info.h"
 #include "m_player_lib.h"
@@ -19,13 +17,20 @@ void aKKR_actor_draw(Actor* thisx, Game_Play* game_play);
 #include "m_demo.h"
 #include "m_collision_bg.h"
 #include "macros.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
+#include "overlays/actors/player_actor/m_player.h"
+#define aKKR_check_player func_80A055EC_jp
+
+void aKKR_actor_ct(Actor* thisx, Game_Play* game_play);
+void aKKR_actor_dt(Actor* thisx, Game_Play* game_play);
+void aKKR_actor_init(Actor* thisx, Game_Play* game_play);
+void aKKR_actor_draw(Actor* thisx, Game_Play* game_play);
+
 
 extern mCoBG_unkStruct2* D_80A05C10_jp[2];
 extern f32 D_FLT_80A05C18_jp[3];
 extern f32 D_FLT_80A05C24_jp[3];
 
-#include "overlays/actors/ovl_Structure/ac_structure.h"
-#include "overlays/actors/player_actor/m_player.h"
 extern void func_80A0510C_jp(Actor*, s32), func_80A052F4_jp(Actor*, s32);
 extern ActorFunc D_80A05C30_jp[];
 extern DoorData D_80A05BBC_jp;
@@ -161,4 +166,60 @@ void aKKR_actor_init(Actor* thisx, Game_Play* play) {
     thisx->update = func_80A05780_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Kamakura/ac_kamakura/aKKR_actor_draw.s")
+extern Gfx kamakura_DL_model[];
+extern Gfx obj_w_kamakura_window_model[];
+extern ShadowData D_80A05BA8_jp;
+
+void aKKR_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    s32 time = common_data.time.nowSec;
+    s32 object = common_data.clip.structureClip->getObjectSegment(0x1A);
+    u16* palette = common_data.clip.structureClip->getPalSegment(0x43);
+    Mtx* matrix = _Matrix_to_Mtx_new(gfx);
+
+    if (matrix != NULL) {
+        _texture_z_light_fog_prim_npc(gfx);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPMatrix(__polyOpa++, matrix,
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPSegment(__polyOpa++, 8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__polyOpa++, 6, object);
+        gDPPipeSync(__polyOpa++);
+
+        if (time >= 0x5460 && time < 0xFD20) {
+            gDPSetEnvColor(__polyOpa++, 0, 0, 0, 0);
+        } else {
+            gDPSetEnvColor(__polyOpa++, 255, 255, 150, 120);
+        }
+
+        gSPDisplayList(__polyOpa++, kamakura_DL_model);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+
+        _texture_z_light_fog_prim_shadow(gfx);
+
+        OPEN_SHADOW_DISP(gfx);
+
+        gSPMatrix(__shadow_gfx++, matrix,
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPSegment(__shadow_gfx++, 8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__shadow_gfx++, 6, object);
+        gDPPipeSync(__shadow_gfx++);
+
+        if (time >= 0x5460 && time < 0xFD20) {
+            gDPSetPrimColor(__shadow_gfx++, 0, 0, 0, 0, 0, 0);
+        } else {
+            gDPSetPrimColor(__shadow_gfx++, 0, 120, 255, 255, 150, 0);
+        }
+
+        gSPDisplayList(__shadow_gfx++, obj_w_kamakura_window_model);
+
+        CLOSE_SHADOW_DISP(gfx);
+
+        common_data.clip.unk_074->unk_04(play, &D_80A05BA8_jp, 0x1A);
+    }
+}

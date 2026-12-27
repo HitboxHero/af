@@ -1,3 +1,9 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "m_common_data.h"
+#include "unknown_structs.h"
 #include "global.h"
 #include "m_collision_bg.h"
 #include "sys_math.h"
@@ -7,7 +13,6 @@
 #include "m_field_info.h"
 #include "m_name_table.h"
 #include "m_lib.h"
-
 s32 func_8007620C_jp(u32);
 
 #define mCoBG_GetHoleNumber_ClData func_80072610_jp
@@ -3556,7 +3561,45 @@ s32 mCoBG_CheckAttribute_BallRolling(s16* angle, xyz_t* pos) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800731A8_jp.s")
+f32 func_800731A8_jp(const xyz_t* pos,
+                     const xyz_t* startPos,
+                     const xyz_t* endPos) {
+    f32 cross[2];
+    f32 end[2];
+    f32 start[2];
+    f32 point[2];
+
+    end[0] = endPos->x;
+    end[1] = endPos->z;
+    start[0] = startPos->x;
+    start[1] = startPos->z;
+    point[0] = pos->x;
+    point[1] = pos->z;
+
+    if (func_80067F50_jp(cross, end, start, point)) {
+        f32 dx = end[0] - start[0];
+        f32 dz = end[1] - start[1];
+        f32 distance = sqrtf(SQ(dx) + SQ(dz));
+        f32 crossX = cross[0] - start[0];
+        f32 crossZ = cross[1] - start[1];
+        f32 crossDistance = sqrtf(SQ(crossX) + SQ(crossZ));
+        f32 rate;
+
+        if (!(fabsf(distance) < 0.008f)) {
+            rate = crossDistance / distance;
+        } else {
+            rate = -1.0f;
+        }
+
+        if (!mCoBG_RangeCheckLinePoint(start, end, cross)) {
+            rate = -1.0f;
+        }
+
+        return rate;
+    }
+
+    return 1.0f;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_CheckBallRollingArea.s")
 

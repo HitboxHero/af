@@ -1,3 +1,4 @@
+#include "evw_anime.h"
 #include "gfx.h"
 #include "m_rcp.h"
 #include "sys_matrix.h"
@@ -8,15 +9,14 @@
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 #include "sys_math_atan.h"
-
+#include "m_common_data.h"
+#include "m_lib.h"
 void aGYO_KAGE_actor_ct(Actor* thisx, Game_Play* game_play);
 void aGYO_KAGE_actor_dt(Actor* thisx, Game_Play* game_play);
 void aGYO_KAGE_actor_move(Actor* thisx, Game_Play* game_play);
 void aGYO_KAGE_actor_draw(Actor* thisx, Game_Play* game_play);
 
-#include "m_common_data.h"
 
-#include "m_lib.h"
 extern s16 func_80A81AD0_jp(Actor*);
 void func_80A81F90_jp(Actor* thisx);
 void func_80A81B0C_jp(Actor* thisx, Game_Play* play, s16 arg);
@@ -93,7 +93,45 @@ void func_80A81B0C_jp(Actor* thisx, Game_Play* play, s16 arg) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A81BF4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/aGYO_KAGE_actor_ct.s")
+extern f32 D_FLT_80A824A0_jp[];
+extern u32 func_800725C4_jp(xyz_t);
+extern s32 func_8007620C_jp(u32);
+
+void aGYO_KAGE_actor_ct(Actor* thisx, Game_Play* play) {
+    Gyo_Kage* fish = (Gyo_Kage*)thisx;
+    xyz_t* pos;
+    f32 scale;
+
+    thisx->isDrawn = TRUE;
+    thisx->shape.drawShadow = FALSE;
+    fish->bankIndex = -1;
+    fish->gyoei = NULL;
+
+    scale = D_FLT_80A824A0_jp[thisx->params] * 0.02f;
+    thisx->scale.x = scale;
+    thisx->scale.y = scale;
+    thisx->scale.z = scale;
+
+    thisx->speed = 2.0f;
+    thisx->shape.rot.y = thisx->world.rot.y;
+    fish->timer = 50;
+    fish->animeFrame = 19;
+    fish->exists = TRUE;
+    fish->turnFlag = FALSE;
+
+    pos = &thisx->world.pos;
+
+    if (func_8007620C_jp(func_800725C4_jp(*pos))) {
+        thisx->world.pos.y =
+            mCoBG_GetWaterHeight_File(
+                *pos, "../ac_gyo_kage.c", 0x13E) - 8.0f;
+    }
+
+    fish->gyoei = (Gyoei*)Actor_info_name_search(
+        &play->actorInfo, 0x6B, ACTOR_PART_7);
+
+    func_80A81A6C_jp(thisx, play);
+}
 
 void aGYO_KAGE_actor_dt(Actor* thisx, Game_Play* play) {
     Gyo_Kage* fish = (Gyo_Kage*)thisx;
