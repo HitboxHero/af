@@ -63,9 +63,35 @@ s32 func_8095A3B0_jp(s32 shop_idx, s32 raffle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Indoor/ac_shop_indoor/func_8095A3F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Indoor/ac_shop_indoor/func_8095A514_jp.s")
+void func_8095A514_jp(Actor* thisx, s16 textureIdx, s16 bank) {
+    s32 i;
+    void** vramPtr = ((Shop_Indoor*)thisx)->floor_data;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Indoor/ac_shop_indoor/func_8095A62C_jp.s")
+    if (bank == 2) {
+        for (i = 0; i < 2; i++) {
+            if (vramPtr[i] != NULL) {
+                DmaMgr_RequestSyncDebug(vramPtr[i], (RomOffset)D_17A1000 + (textureIdx * ((size_t)0x2020)), ((size_t)0x2020), "../ac_shop_indoor.c", 355);
+            }
+        }
+    } else if (vramPtr[bank] != NULL) {
+        DmaMgr_RequestSyncDebug(vramPtr[bank], (RomOffset)D_17A1000 + (textureIdx * ((size_t)0x2020)), ((size_t)0x2020), "../ac_shop_indoor.c", 363);
+    }
+}
+
+void func_8095A62C_jp(Actor* thisx, s16 textureIdx, s16 bank) {
+    s32 i;
+    void** vramPtr = ((Shop_Indoor*)thisx)->wall_data;
+
+    if (bank == 2) {
+        for (i = 0; i < 2; i++) {
+            if (vramPtr[i] != NULL) {
+                DmaMgr_RequestSyncDebug(vramPtr[i], (RomOffset)D_182A000 + (textureIdx * ((size_t)0x1020)), ((size_t)0x1020), "../ac_shop_indoor.c", 391);
+            }
+        }
+    } else if (vramPtr[bank] != NULL) {
+        DmaMgr_RequestSyncDebug(vramPtr[bank], (RomOffset)D_182A000 + (textureIdx * ((size_t)0x1020)), ((size_t)0x1020), "../ac_shop_indoor.c", 399);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Indoor/ac_shop_indoor/func_8095A744_jp.s")
 

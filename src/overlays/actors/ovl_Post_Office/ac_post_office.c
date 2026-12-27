@@ -192,7 +192,29 @@ s32 aPOFF_check_open(Actor* thisx, Game_Play* play) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/func_80A0878C_jp.s")
+extern mCoBG_unkStruct2* D_80A0916C_jp[];
+extern f32 D_80A09184_jp[4], D_FLT_80A09174_jp[4];
+void func_80A0878C_jp(Actor* thisx, s32 heightTableIndex) {
+    s32 i;
+    xyz_t pos;
+    s32 j;
+    mCoBG_unkStruct2* offsetTable;
+
+    offsetTable = D_80A0916C_jp[heightTableIndex];
+
+    for (i = 0; i < 4; i++) {
+        pos.z = D_80A09184_jp[i] + thisx->home.pos.z;
+
+        for (j = 0; j < 4; j++) {
+            if (i * 4 + j != 0 && i * 4 + j != 3 && i * 4 + j != 12 && i * 4 + j != 15) {
+                pos.x = thisx->home.pos.x + D_FLT_80A09174_jp[j];
+                mCoBG_SetPluss5PointOffset_file(pos, *offsetTable, "../ac_post_office_move.c_inc", 300);
+            }
+
+            offsetTable++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/func_80A0890C_jp.s")
 

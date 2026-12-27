@@ -146,7 +146,7 @@ s32 aNSC_get_msg_no(s32);
 void aNSC_set_player_angle(void);
 s32 aNSC_message_ctrl(Npc_Depart_Master*,Game_Play*);
 void aNSC_set_talk_info_request_Q_start_wait(Actor*);
-void aNSC_set_talk_info_goodbye_wait(Npc_Depart_Master*);
+void aNSC_set_talk_info_goodbye_wait(Actor*);
 void aNSC_sell_answer0_init(Npc_Depart_Master*,Game_Play*);
 void aNSC_sell_item_init(Npc_Depart_Master*,Game_Play*);
 void aNSC_setupAction(Npc_Depart_Master*,Game_Play*,s32);
@@ -1318,12 +1318,24 @@ void aNSC_turn(Npc_Depart_Master* self, Game_Play* play) {
     }
 }
 
-void aNSC_set_talk_info_goodbye_wait(Npc_Depart_Master* self) {
+void aNSC_set_talk_info_goodbye_wait(Actor* self) {
     mDemo_Set_msg_num(aNSC_get_msg_no(0x23));
     mDemo_Set_camera(0x1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AD65C_jp.s")
+void func_809AD65C_jp(Npc_Depart_Master* self, Game_Play* play) {
+    Actor* actor = &self->actor;
+    if (mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE) {
+        if (!mDemo_Check_ListenAble()) {
+            if (chase_angle(&actor->shape.rot.y, self->playerAngle, 0x800) == TRUE) {
+                aNSC_Set_ListenAble(self);
+                aNSC_setupAction(self, play, 0x29);
+            }
+        }
+    } else {
+        mDemo_Request(DEMO_TYPE_SPEAK, actor, aNSC_set_talk_info_goodbye_wait);
+    }
+}
 
 void aNSC_say_goodbye(Npc_Depart_Master* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Depart_Master*, Game_Play*, s32);

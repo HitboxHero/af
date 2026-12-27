@@ -1035,7 +1035,31 @@ void aNSC_receive_check(Npc_Shop_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CCE4C_jp.s")
+#define aNSC_msg_win_open_wait2 func_809CCE4C_jp
+extern s32 D_809CE770_jp[3], D_809CE77C_jp[3];
+void aNSC_msg_win_open_wait2(Npc_Shop_Master* self, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (mMsg_Check_not_series_main_wait(window) == TRUE) {
+        Submenu* submenu = &play->submenu;
+        u16 item = submenu->unk_E0;
+        s32 action;
+
+        if (item == 0) {
+            action = 0;
+        } else {
+            action = submenu->unk_DF != 0 ? 2 : 1;
+            aNSC_set_item_name_str(item, 1);
+            self->orderItem = item;
+        }
+
+        aNSC_ChangeMsgData(window, self,
+                           aNSC_get_msg_no(D_809CE770_jp[action]));
+        func_8009E9C0_jp(window);
+        aNSC_setupAction(self, play, D_809CE77C_jp[action]);
+    }
+}
+
 
 #define aNSC_order_check func_809CCF28_jp
 
@@ -1244,12 +1268,24 @@ void aNSC_turn(Npc_Shop_Master* self, Game_Play* play) {
     }
 }
 
-void aNSC_set_talk_info_goodbye_wait(Npc_Shop_Master* self) {
+void aNSC_set_talk_info_goodbye_wait(Actor* self) {
     mDemo_Set_msg_num(aNSC_get_msg_no(0x23));
     mDemo_Set_camera(0x1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Master/ac_npc_shop_master/func_809CD7E8_jp.s")
+void func_809CD7E8_jp(Npc_Shop_Master* self, Game_Play* play) {
+    Actor* actor = &self->actor;
+    if (mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE) {
+        if (!mDemo_Check_ListenAble()) {
+            if (chase_angle(&actor->shape.rot.y, self->playerAngle, 0x800) == TRUE) {
+                aNSC_Set_ListenAble(self);
+                aNSC_setupAction(self, play, 0x29);
+            }
+        }
+    } else {
+        mDemo_Request(DEMO_TYPE_SPEAK, actor, aNSC_set_talk_info_goodbye_wait);
+    }
+}
 
 void aNSC_say_goodbye(Npc_Shop_Master* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Shop_Master*, Game_Play*, s32);

@@ -1226,7 +1226,45 @@ void func_809397E8_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939884_jp.s")
+void func_80939884_jp(My_Room* room, Game_Play* play) {
+    s32 choice = mChoice_Get_ChoseNum(
+        mChoice_Get_base_window_p());
+
+    if (choice != -1) {
+        switch (choice) {
+            case 0:
+                if (mSM_check_open_inventory_itemlist(10, 0)
+                    == FALSE) {
+                    room->interactionState = 26;
+
+                    func_8009DBA4_jp(
+                        mMsg_Get_base_window_p(), 0x10BD);
+
+                    func_8009E9F8_jp(
+                        mMsg_Get_base_window_p());
+                } else {
+                    room->interactionState = 23;
+
+                    func_8009E9A4_jp(
+                        mMsg_Get_base_window_p());
+
+                    func_8009E9F8_jp(
+                        mMsg_Get_base_window_p());
+                }
+                break;
+
+            default:
+                room->interactionState = 26;
+
+                func_8009E9A4_jp(
+                    mMsg_Get_base_window_p());
+
+                func_8009E9F8_jp(
+                    mMsg_Get_base_window_p());
+                break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939960_jp.s")
 

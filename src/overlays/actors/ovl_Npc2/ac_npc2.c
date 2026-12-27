@@ -3812,7 +3812,34 @@ void aNPC_set_start_pos(Actor* actor) {
     ((NpcActionView*)actor)->movementAngle = angle;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F8C0_jp.s")
+void func_8099F8C0_jp(NpcActionView* npc, int type) {
+    NpsSchedule* schedule = &npc->fallbackSchedule;
+    switch (type) {
+        case 1:
+            func_8099F348_jp(npc);
+            break;
+        case 2:
+            schedule->currentType = 3;
+            npc->schedule = schedule;
+            npc->scheduleType = 3;
+            break;
+        case 3:
+            schedule->currentType = 1;
+            npc->schedule = schedule;
+            npc->scheduleType = 1;
+            break;
+        case 4:
+            schedule->currentType = 5;
+            npc->schedule = schedule;
+            npc->scheduleType = 5;
+            break;
+        default:
+            schedule->currentType = 3;
+            npc->schedule = schedule;
+            npc->scheduleType = 3;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099F964_jp.s")
 

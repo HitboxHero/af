@@ -143,7 +143,16 @@ void func_80A983B4_jp(void) {
     mPr_SetFreePossessionItem(common_data.privateInfo, item, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Dozaemon/ac_ev_dozaemon/func_80A98444_jp.s")
+void func_80A98444_jp(Ev_Dozaemon* actor, Game_Play* play) {
+    if (!mDemo_Check(7, &actor->actor) && !mDemo_Check(8, &actor->actor)) {
+        s32 waiting = mPlib_get_player_actor_main_index(play) == 0x49;
+        if (waiting == FALSE) {
+            func_800B2C3C_jp(play, FALSE, NULL);
+        } else {
+            func_80A985D4_jp(actor, 0);
+        }
+    }
+}
 
 void func_80A984C0_jp(Ev_Dozaemon* actor, Game_Play* game_play) {
     if (func_8009E908_jp(mMsg_Get_base_window_p())) func_80A98274_jp(actor);

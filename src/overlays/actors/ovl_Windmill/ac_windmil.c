@@ -52,7 +52,27 @@ void aWIN_actor_dt(Actor* thisx, Game_Play* play) {
     cKF_SkeletonInfo_R_dt(&windmill->skeletonInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Windmill/ac_windmil/func_80A9C554_jp.s")
+#include "m_collision_bg.h"
+extern mCoBG_unkStruct2* D_80A9CC08_jp[];
+extern f32 D_FLT_80A9CC1C_jp[3], D_FLT_80A9CC10_jp[3];
+void func_80A9C554_jp(Actor* thisx, s32 heightTableIndex) {
+    s32 i;
+    mCoBG_unkStruct2* offsetTable = D_80A9CC08_jp[heightTableIndex];
+    xyz_t pos;
+
+    for (i = 0; i < 3; i++) {
+        pos.z = D_FLT_80A9CC1C_jp[i] + thisx->home.pos.z;
+        pos.x = D_FLT_80A9CC10_jp[0] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(pos, *offsetTable, "../ac_windmill_move.c_inc", 85);
+        offsetTable++;
+        pos.x = D_FLT_80A9CC10_jp[1] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(pos, *offsetTable, "../ac_windmill_move.c_inc", 89);
+        offsetTable++;
+        pos.x = D_FLT_80A9CC10_jp[2] + thisx->home.pos.x;
+        mCoBG_SetPluss5PointOffset_file(pos, *offsetTable, "../ac_windmill_move.c_inc", 93);
+        offsetTable++;
+    }
+}
 
 void func_80A9C754_jp(Actor* thisx, Game_Play* play) {
     StructureActor* windmill = (StructureActor*)thisx;

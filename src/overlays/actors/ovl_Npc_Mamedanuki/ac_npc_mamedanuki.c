@@ -907,7 +907,32 @@ void aNSC_receive_check(Npc_Mamedanuki* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B8E60_jp.s")
+extern void func_8009E9C0_jp(MessageWindow*);
+#define aNSC_msg_win_open_wait2 func_809B8E60_jp
+extern s32 D_809BD158_jp[3], D_809BD164_jp[3];
+void aNSC_msg_win_open_wait2(Npc_Mamedanuki* self, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (mMsg_Check_not_series_main_wait(window) == TRUE) {
+        Submenu* submenu = &play->submenu;
+        u16 item = submenu->unk_E0;
+        s32 action;
+
+        if (item == 0) {
+            action = 0;
+        } else {
+            action = submenu->unk_DF != 0 ? 2 : 1;
+            aNSC_set_item_name_str(item, 1);
+            self->orderItem = item;
+        }
+
+        aNSC_ChangeMsgData(window, self,
+                           aNSC_get_msg_no(D_809BD158_jp[action]));
+        func_8009E9C0_jp(window);
+        aNSC_setupAction(self, play, D_809BD164_jp[action]);
+    }
+}
+
 
 void aNSC_order_check(Npc_Mamedanuki* self, Game_Play* play) {
     extern u32 func_800C0194_jp(u16);

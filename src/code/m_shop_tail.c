@@ -140,7 +140,25 @@ void mSP_RandomHaniwaSelect(u16* list, s32 count) {
 typedef char ShopEventStart_offset[(offsetof(ShopNativeData, shopEventStartTime) == 0xEDB0) ? 1 : -1];
 typedef char ShopEventItems_offset[(offsetof(ShopNativeData, shopEventItems) == 0xEDC0) ? 1 : -1];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_tail/func_800C284C_jp.s")
+void func_800C284C_jp(u16* list, s32 count) {
+    s32 i;
+    for (i = 0; i < count; i++) {
+        list[i] = EMPTY_NO;
+    }
+    for (i = 0; i < count; i++) {
+        s32 set = FALSE;
+        while (!set) {
+            u16 item = 0x2A00 + (s32)(fqrand() * 52.0f);
+            if (mSP_GoodsExistAlready(list, count, item) == FALSE) {
+                list[i] = item;
+                set = TRUE;
+            } else if (count > 52) {
+                list[i] = item;
+                set = TRUE;
+            }
+        }
+    }
+}
 
 void mSP_RandomUmbSelect(u16* list, s32 count) {
     s32 i;

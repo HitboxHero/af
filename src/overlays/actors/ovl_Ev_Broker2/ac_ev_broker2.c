@@ -357,7 +357,20 @@ void func_809D91A4_jp(Ev_Broker2* broker, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D9210_jp.s")
+void func_809D9210_jp(Ev_Broker2* broker, Game_Play* play) {
+    if (func_809D8C28_jp(broker, play) != TRUE) {
+        if (get_player_actor_withoutCheck(play) != NULL) {
+            s32 diff;
+            s16 angle = broker->player_angle;
+            chase_angle(&broker->actor.shape.rot.y, angle, 0x800);
+            broker->actor.world.rot.y = broker->actor.shape.rot.y;
+            diff = angle - broker->actor.shape.rot.y;
+            if ((diff >= 0 ? diff : -diff) <= 0x4000) {
+                func_809D9810_jp(broker, 0);
+            }
+        }
+    }
+}
 
 void func_809D92A4_jp(Ev_Broker2* broker, Game_Play* game_play) {
     if (!mDemo_Check(8, &broker->actor) && !mDemo_Check(7, &broker->actor)) func_809D9810_jp(broker, 0);
