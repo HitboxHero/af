@@ -39,6 +39,15 @@ void mSP_MakeRandomGoodsList(Game*, s32*, u16*);
 void func_800C0AAC_jp(s8*, u8*, s32);
 
 
+#include "m_event.h"
+#include "m_handbill.h"
+#include "m_item_name.h"
+#include "m_mail.h"
+#include "6DA460.h"
+
+extern s32 func_80094C10_jp(s32);
+extern s32 D_8010DC3C_jp[4][2];
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0490_jp.s")
 
 /* Native shop-priority category. */
@@ -229,7 +238,58 @@ s32 func_800C0DEC_jp(u16* goods, s32 count, Game* game) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C0E98_jp.s")
+/* GameCube counterpart: mSP_ShopItsumoChirashi */
+void func_800C0E98_jp(s32 houseNo, s32 shopLevel,
+                      u16 item, s32 type, s32 sendProc) {
+    char itemName[10];
+    s32 headerBackStart;
+    Mail_c leaflet;
+    MailContent* content = &leaflet.content;
+    s32 playerNo;
+    s32 freeIndex;
+    s32 typeIndex;
+
+    if (common_data.save.homes[houseNo].ownerID.landId != 0xFFFF) {
+        freeIndex = mMl_chk_mail_free_space(
+            common_data.save.homes[houseNo].mailbox, 10);
+
+        playerNo = func_80094C10_jp(houseNo) & 3;
+        if (func_800816C0_jp(playerNo) != TRUE) {
+            mIN_copy_name_str(itemName, item);
+            mHandbill_Set_free_str(7, itemName, 10);
+
+            mMl_clear_mail(&leaflet);
+
+            typeIndex = type & 1;
+            mHandbill_Load_HandbillFromRom(
+                content->header,
+                &headerBackStart,
+                content->footer,
+                content->body,
+                D_8010DC3C_jp[shopLevel][typeIndex]);
+
+            content->font = 0;
+            content->headerBackStart = headerBackStart;
+            content->mailType = 2;
+            content->paperType = 0x37;
+
+            if (sendProc == 0) {
+                mPO_receipt_proc(&leaflet, 1);
+            } else if (freeIndex >= 0) {
+                mPr_CopyPersonalID(
+                    &leaflet.header.recipient.personalID,
+                    &common_data.save.saveFilePrivateInfo[
+                        func_80094C10_jp(houseNo) & 3].playerId);
+
+                leaflet.header.recipient.type = 0;
+
+                mMl_copy_mail(
+                    &common_data.save.homes[houseNo].mailbox[freeIndex],
+                    &leaflet);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C1070_jp.s")
 

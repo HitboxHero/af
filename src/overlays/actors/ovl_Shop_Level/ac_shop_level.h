@@ -12,7 +12,8 @@ typedef void (*Shop_LevelActionFunc)(struct Shop_Level*, struct Game_Play*);
 
 typedef struct Shop_Level {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x8];
+    /* 0x174 */ s32 bx;
+    s32 bz;
 } Shop_Level; // size = 0x17C
 
 #endif

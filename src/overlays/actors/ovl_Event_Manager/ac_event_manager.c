@@ -134,6 +134,19 @@ typedef struct EventManagerFactors {
 } EventManagerFactors;
 extern EventManagerFactors D_809622CC_jp;
 extern s32 B_809623D4_jp;
+#include "6B3DC0.h"
+#include "m_item_name.h"
+
+typedef struct CountText { char count[1]; } CountText;
+extern CountText D_80961C00_jp;
+
+typedef struct EventShopHandbill {
+    u8 unk_00[0xC];
+    lbRTC_time_c startTime;
+    lbRTC_time_c endTime;
+    u16 items[5];
+} EventShopHandbill;
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095B8B0_jp.s")
 
 void func_8095B96C_jp(Game_Play* game_play UNUSED, Event_Manager* manager) {
@@ -152,7 +165,39 @@ void func_8095B96C_jp(Game_Play* game_play UNUSED, Event_Manager* manager) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095B9CC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095BA60_jp.s")
+/* GameCube counterpart: aEvMgr_actor_set_shop_handbill_str (native string capacities) */
+void func_8095BA60_jp(EventShopHandbill* event,
+                      s32 saleItemCount) {
+    u16* items = event->items;
+    lbRTC_time_c* start = &event->startTime;
+    s32 monthLen;
+    CountText itemCount = D_80961C00_jp;
+    char month[4];
+    char day[4];
+    char hour[6];
+    char itemName[10];
+    s32 dayLen;
+    s32 hourLen;
+    s32 i;
+    s32 count = saleItemCount;
+
+    mFont_UnintToString(itemCount.count, saleItemCount, 1, 1, 0);
+    mHandbill_Set_free_str(0, itemCount.count, 1);
+
+    for (i = 0; i < count; i++) {
+        mIN_copy_name_str(itemName, items[i]);
+        mHandbill_Set_free_str(i + 7, itemName, 10);
+    }
+
+    monthLen = mString_Load_MonthStringFromRom(month, start->month);
+    mHandbill_Set_free_str(17, month, monthLen);
+
+    dayLen = mString_Load_DayStringFromRom(day, start->day);
+    mHandbill_Set_free_str(18, day, dayLen);
+
+    hourLen = mString_Load_HourStringFromRom(hour, start->hour);
+    mHandbill_Set_free_str(19, hour, hourLen);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095BB80_jp.s")
 

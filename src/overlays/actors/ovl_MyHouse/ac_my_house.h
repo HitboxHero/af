@@ -21,7 +21,8 @@ typedef struct MyHouse {
     u8 unk_2A4[0xC];
     s32 request_type, player_idx, house_type, structure_pal, structure_type;
     s32 light_override;
-    u8 unk_2C8[8];
+    f32 doorX;
+    f32 doorZ;
     f32 door_direction;
     u8 unk_2D4[4];
 } MyHouse; // size = 0x2D8

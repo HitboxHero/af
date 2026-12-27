@@ -63,6 +63,15 @@ ActorProfile MyHouse_Profile = {
 };
 #endif
 
+#include "m_controller.h"
+
+extern f32 D_FLT_80A074F8_jp[2];
+extern u16 D_80A07500_jp[2];
+extern u16 D_80A07504_jp[2];
+
+s32 func_80A063B4_jp(MyHouse*, Game_Play*);
+s32 func_80A064E0_jp(MyHouse*, Game_Play*);
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A05D50_jp.s")
 
 void func_80A05F88_jp(Actor* thisx, Game_Play* play) {
@@ -121,7 +130,41 @@ void aMHS_goto_next_pl_scene(Game_Play* play, Actor* thisx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A06284_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A063B4_jp.s")
+/* GameCube counterpart: aMHS_check_player_sub */
+s32 func_80A063B4_jp(MyHouse* house, Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+    s32 direct = house->player_idx & 1;
+    s32 result = FALSE;
+    f32 dx;
+    f32 dz;
+
+    if (player == NULL) {
+        return FALSE;
+    }
+
+    dx = player->actor.world.pos.x - house->doorX;
+    dz = player->actor.world.pos.z - house->doorZ;
+
+    if (dx * dx + dz * dz < 1600.0f &&
+        D_FLT_80A074F8_jp[direct] * dx + dz < 40.0f) {
+        u16 angle = player->actor.shape.rot.y;
+
+        if (angle > D_80A07500_jp[direct] &&
+            angle < D_80A07504_jp[direct]) {
+            if (chkTrigger(0x8000) == FALSE) {
+                return FALSE;
+            }
+
+            if (common_data.unk_10A68) {
+                common_data.unk_10A69[0] = 1;
+            } else {
+                result = TRUE;
+            }
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A064E0_jp.s")
 
@@ -138,7 +181,44 @@ void func_80A0668C_jp(Actor* thisx) {
     mBGMPsComp_make_ps_wipe(0x28A);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A066B4_jp.s")
+/* GameCube counterpart: aMHS_check_player */
+s32 func_80A066B4_jp(Actor* thisx, Game_Play* play) {
+    MyHouse* house = (MyHouse*)thisx;
+    s32 introState;
+
+    if (house->door_direction != 0.0f) {
+        if (house->door_direction == 3.0f) {
+            if (mDemo_Check(6, thisx)) {
+                return 1;
+            }
+
+            mDemo_Request(6, thisx, func_80A0668C_jp);
+            return 0;
+        } else {
+            return 4;
+        }
+    }
+
+    introState = func_80A064E0_jp(house, play);
+    if (introState != 2) {
+        if (introState == 1) {
+            if (mDemo_Check(6, thisx)) {
+                return 1;
+            } else {
+                mDemo_Request(6, thisx, func_80A0664C_jp);
+                return 0;
+            }
+        } else {
+            if (mDemo_Check(3, thisx)) {
+                return 1;
+            } else if (func_80A063B4_jp(house, play)) {
+                mDemo_Request(3, thisx, func_80A0664C_jp);
+            }
+        }
+    }
+
+    return 0;
+}
 
 extern s8 D_80A07510_jp[];
 
