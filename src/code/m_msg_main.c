@@ -225,7 +225,28 @@ s32 mMsg_Check_main_hide(UNK_PTR arg0) {
     return mMsg_Check_main_index(arg0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009D308_jp.s")
+/* Set the current speaker and center the original six-character nameplate. */
+void mMsg_Set_client_actor_p(MessageWindow* window, Actor* actor, s32 showName) {
+    if (actor != NULL) {
+        f32 width;
+        f32 offset;
+        char name[10];
+        s32 len;
+
+        window->speaker = actor;
+        window->showSpeakerName = showName;
+        mNpc_GetNpcWorldName(name, (Npc*)actor);
+        len = mMsg_Get_Length_String(name, 6);
+        width = mFont_GetStringWidth(name, len, FALSE);
+        offset = (72.0f - width) * 0.5f;
+        window->nameplateX = 61.0f + offset;
+        window->nameplateY = 64.0f;
+        window->speakerNameLength = len;
+    } else {
+        window->speaker = NULL;
+        window->showSpeakerName = FALSE;
+    }
+}
 
 s32 func_8009D3B4_jp(void) {
     return func_8009D210_jp(mMsg_Get_base_window_p(), 0, 9);

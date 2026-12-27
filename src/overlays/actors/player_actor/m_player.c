@@ -5870,7 +5870,22 @@ s32 Player_actor_Request_Demo_Outdoor(Actor* actor) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4A18_jp.s")
+extern void func_808C494C_jp(Game*, s32);
+
+/* Advance the outdoor demo only after its request has been accepted. */
+void func_808C4A18_jp(Actor* actor, Game* game) {
+    if (Player_actor_Request_Demo_Outdoor(actor)) {
+        f32 frame;
+        s32 animEnd = Player_actor_CulcAnimation_Outdoor(actor, &frame);
+        s32 end = Player_actor_Movement_Outdoor(actor, animEnd);
+        Player_actor_Reinput_force_position_angle(actor, game);
+        Player_actor_recover_lean_angle(actor);
+        func_808B36F4_jp(actor);
+        Player_actor_ObjCheck_Outdoor(actor, game);
+        func_808BF410_jp(actor, game);
+        func_808C494C_jp(game, end);
+    }
+}
 
 s32 Player_actor_request_main_invade(Game* game, s32 priority) {
     if (func_808B8874_jp(game, 18, priority)) {

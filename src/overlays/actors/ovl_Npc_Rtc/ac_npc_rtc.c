@@ -197,7 +197,17 @@ void func_80AAAACC_jp(Actor* thisx, Game_Play* play) {
     mDemo_Request(8, thisx, func_80AAAA84_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rtc/ac_npc_rtc/func_80AAAB00_jp.s")
+s32 func_80AAAB00_jp(Npc_Rtc* npc, Game_Play* play) {
+    mDemo_Set_ListenAble();
+    if (common_data.saveValidationFailed == 0) {
+        func_80AAAA64_jp(npc, 1);
+    } else {
+        func_80AAAA64_jp(npc, 0);
+    }
+    npc->talkRequest = (ActorFunc)none_proc1;
+    func_8009EA04_jp(mMsg_Get_base_window_p());
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rtc/ac_npc_rtc/func_80AAAB78_jp.s")
 

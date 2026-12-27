@@ -999,7 +999,11 @@ void mCoBG_GetNormTriangle(xyz_t* norm, s_xyz* ground_angle, mCoBG_unkStructUnio
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80069354_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800694DC_jp.s")
+/* Evaluate the ground plane at the unit-relative horizontal coordinates. */
+f32 func_800694DC_jp(xyz_t* normal, mCoBG_UnitInfo_c* unit) {
+    f32 distance = -(normal->y * (unit->collision->data.center * 10.0f));
+    return (normal->x * unit->unit_pos[0] + unit->unit_pos[1] * normal->z + distance) / -normal->y;
+}
 
 void mCoBG_GetSpeedByWpos(f32* delta, Actor* actor) {
     delta[0] = actor->world.pos.x - actor->prevPos.x;

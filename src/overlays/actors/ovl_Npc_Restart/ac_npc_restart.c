@@ -126,7 +126,16 @@ void func_80AAC6B4_jp(Npc_Restart* npc, Game_Play* play, s32 idx) {
     D_80AACA54_jp[idx](npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC6E4_jp.s")
+void func_80AAC6E4_jp(Npc_Restart* npc, Game_Play* play) {
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 1: npc->thinkIndex = 2; break;
+            case 0: npc->thinkIndex = 1; break;
+        }
+        func_80AAC860_jp(npc, 1);
+        Actor_info_save_actor(play);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC76C_jp.s")
 

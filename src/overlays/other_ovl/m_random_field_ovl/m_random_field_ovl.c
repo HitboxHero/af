@@ -363,7 +363,18 @@ void func_80924148_jp(FieldMakeCombination* table,
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924384_jp.s")
+/* GameCube mRF_CopyBlockBaseHeightData: copy the two-bit acre height. */
+
+#define mRF_CopyBlockBaseHeightData func_80924384_jp
+void mRF_CopyBlockBaseHeightData(FieldMakeCombination* combi, u8* height) {
+    s32 i;
+
+    for (i = 0; i < 56; i++) {
+        combi->height = *height;
+        combi++;
+        height++;
+    }
+}
 
 /* GameCube mRF_MakeBaseLandformStep2 */
 void func_80924404_jp(u8* cliffBlocks, u8* riverBlocks) {

@@ -1792,7 +1792,27 @@ void aMR_GetFtrShapeCenter(xyz_t* center, RoomFurnitureEntry* entry) {
     center->z = (p[0].z + p[2].z) * 0.5f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C188_jp.s")
+/* Derive four dust-effect positions from the furniture footprint and center. */
+#define aMR_GetDust4Position func_8093C188_jp
+void aMR_GetDust4Position(xyz_t* p0, xyz_t* p1, xyz_t* p2, xyz_t* p3,
+                       xyz_t* center, RoomFurnitureEntry* entry) {
+    xyz_t a, b, c, d;
+
+    aMR_GetFtrShapeCenter(center, entry);
+    aMR_GetFtrShape4Position(&a, &b, &c, &d, entry);
+    p0->x = center->x + (a.x - center->x) * 0.6f;
+    p0->y = a.y;
+    p0->z = center->z + (a.z - center->z) + 3.5f;
+    p1->x = center->x + (b.x - center->x) * 0.6f;
+    p1->y = b.y;
+    p1->z = center->z + (b.z - center->z) + 3.5f;
+    p2->x = center->x + (c.x - center->x) * 0.6f;
+    p2->y = c.y;
+    p2->z = center->z + (c.z - center->z) + 3.5f;
+    p3->x = center->x + (d.x - center->x) * 0.6f;
+    p3->y = d.y;
+    p3->z = center->z + (d.z - center->z) + 3.5f;
+}
 
 s16 aMR_GetDustAngle(xyz_t* vec) {
     if (vec->x > 0.0f) {
