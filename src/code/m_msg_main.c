@@ -820,7 +820,29 @@ void func_8009EB44_jp(char* dst, const char* src, s32 len) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009EBB0_jp.s")
+extern char D_80107B70_jp[6];
+extern u8 D_80107B75_jp;
+/* GameCube mMsg_Set_PlayerNameColor; native six-character name limit. */
+#define mMsg_Set_PlayerNameColor func_8009EBB0_jp
+s32 mMsg_Set_PlayerNameColor(char* data, s32* cursor, s32 len) {
+    PrivateInfo* player = common_data.privateInfo;
+    char* name = player->playerId.playerName;
+    s32 nameLen = mMsg_Get_Length_String(name, PLAYER_NAME_LEN);
+    s32 padding;
+    s32 result;
+    s32 index = *cursor;
+    s32 commandLen = func_800903A8_jp(data, *cursor);
+    if (nameLen > 0) {
+        padding = func_8009DC2C_jp((u8*)data, *cursor + commandLen, len, 0x90);
+        D_80107B75_jp = nameLen + padding;
+        result = func_8009EA2C_jp(data, index + 6, index, len, 0);
+        func_8009EB44_jp(data + index, D_80107B70_jp, 6);
+        *cursor += 6;
+    } else {
+        result = len;
+    }
+    return result;
+}
 
 s32 mMsg_CopyPlayerName(char* data, s32 idx, s32 len) {
     s32 commandLen = func_800903A8_jp(data, idx);
@@ -1454,7 +1476,22 @@ s32 func_800A0A04_jp(MessageWindow* window, s32* cursor) {
     return 2;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0A60_jp.s")
+s32 mMsg_Main_Cursol_SetNextMessage_ControlCursol(MessageWindow* window, s32* cursor, s32 index) {
+    u16 next;
+    u8* data = (u8*)(window->messageData + 1);
+    s32 choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+    next = data[*cursor + 2] << 8;
+    next = (0xFF & data[*cursor + 3]) | next;
+    if (index == 0xFF || index == choice) {
+        if (next != 0xFFFF) {
+            func_8009DBA4_jp(window, next);
+        } else {
+            func_8009E9A4_jp(window);
+        }
+    }
+    *cursor += func_8009DC04_jp(window, *cursor);
+    return FALSE;
+}
 
 s32 func_800A0B14_jp(MessageWindow* window, s32* cursor) {
     return func_800A0A60_jp(window, cursor, 0xFF);

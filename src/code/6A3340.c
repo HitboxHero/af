@@ -1,4 +1,5 @@
 #include "global.h"
+#include "m_demo.h"
 #include "m_event.h"
 #include "m_common_data.h"
 #include "game.h"
@@ -15,7 +16,22 @@ extern s32 B_80139F70_jp[10];
 #define event_keep_flags ((u32*)common_data.unk_107B8) /* native event bitset begins at 0x107B8 */
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8007F6A0_jp.s")
+void func_8007F6A0_jp(s32* blockX, s32* blockZ) {
+    s32 scene = common_data.doorData.nextSceneId;
+
+    if (scene == 0) {
+        *blockX = 3;
+        *blockZ = 2;
+
+        if (common_data.clip.demo_clip != NULL &&
+            common_data.clip.demo_clip->type == 2) {
+            *blockZ = 1;
+        }
+    } else if (scene == 8) {
+        *blockX = common_data.doorData.exitPos.x / 640;
+        *blockZ = common_data.doorData.exitPos.z / 640;
+    }
+}
 extern s32 D_80104FB0_jp;
 extern void func_8007F6A0_jp(s32*, s32*);
 extern void func_8007E60C_jp(void);

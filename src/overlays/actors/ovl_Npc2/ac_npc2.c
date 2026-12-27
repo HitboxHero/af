@@ -3522,7 +3522,32 @@ void aNPC_think_into_room_main_proc(NpcActionView* npc, Game_Play* play UNUSED) 
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099EAF8_jp.s")
+void func_8099EAF8_jp(NpcActionView* npc, Game_Play* play UNUSED) {
+    u16 arg_data[6];
+
+    bzero(arg_data, sizeof(arg_data));
+
+    npc->forceCallFlag = 0;
+    npc->actor.colStatus.mass = 0xFE;
+    npc->actor.shape.rot.y = -0x8000;
+    npc->actor.world.rot.y = -0x8000;
+
+    npc->actor.world.pos.x = 160.0f;
+    npc->actor.world.pos.y = 40.0f;
+    npc->actor.world.pos.z = 360.0f;
+
+    aNPC_set_hide_request(npc, 0);
+    func_8099C670_jp(0xFFFF);
+
+    npc->animal->isHome = TRUE;
+    npc->demoFlags = 0x13B7;
+
+    func_80997EA4_jp(&npc->actor, 0x40B);
+
+    arg_data[2] = 160;
+    arg_data[3] = 300;
+    aNPC_set_request_act(npc, 4, 1, 3, (u8*)arg_data);
+}
 
 void aNPC_think_into_room_proc(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2E24_jp[index](npc, play);

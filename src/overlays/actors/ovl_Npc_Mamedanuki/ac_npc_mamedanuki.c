@@ -697,7 +697,39 @@ void aNSC_message_ctrl_talk_request_fukubiki_day(Npc_Mamedanuki* self, Player* p
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B8168_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B837C_jp.s")
+extern s32 D_809BA130_jp;
+extern Npc_Mamedanuki* B_809BD350_jp[];
+
+extern s32 func_809B8168_jp(
+    Npc_Mamedanuki*, Game_Play*, Player*, s32);
+
+s32 func_809B837C_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+    s32 result = FALSE;
+
+    if (player != NULL &&
+        SHOP_DESIGN_CLIP != NULL) {
+        u16 item = player->itemInFront;
+        if (item == 0x4081) {
+            s32 action = 0x29;
+
+            if (self == B_809BD350_jp[D_809BA130_jp]) {
+                action = 0x28;
+            } else {
+                action = 0x29;
+            }
+
+            aNSC_setupAction(self, play, action);
+            result = TRUE;
+        } else if (common_data.shop_status == 3) {
+            result = func_809B8168_jp(self, play, player, TRUE);
+        } else {
+            result = func_809B8168_jp(self, play, player, FALSE);
+        }
+    }
+
+    return result;
+}
 
 /* GameCube aNSC_set_talk_info_start_wait. */
 void aNSC_set_talk_info_start_wait(Actor* actor) {

@@ -262,7 +262,36 @@ void aBRS_actor_init(Actor* thisx, Game_Play* play) {
     thisx->update = func_809FF3EC_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF59C_jp.s")
+s32 func_809FF59C_jp(
+    Game_Play* play, SkeletonInfoR* skeleton UNUSED,
+    s32 joint, Gfx** dlist, u8* displayFlag UNUSED,
+    void* arg, s_xyz* rotation UNUSED,
+    xyz_t* translation UNUSED) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* shop = (StructureActor*)arg;
+    s32 time = common_data.time.nowSec;
+
+    if (joint == 1) {
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gDPPipeSync(__polyOpa++);
+
+        if ((time >= 0xFD20 || time < 0x4650) &&
+            shop->unk_2B4 != 0) {
+            gDPSetPrimColor(__polyOpa++, 0, 120,
+                            255, 255, 150, 0);
+        } else {
+            gDPSetPrimColor(__polyOpa++, 0, 0,
+                            0, 0, 0, 0);
+        }
+
+        CLOSE_POLY_OPA_DISP(gfx);
+    } else if (joint == 5) {
+        *dlist = NULL;
+    }
+
+    return TRUE;
+}
 
 /* Native shop window shadow and time-of-day predicate; original N64 behavior. */
 extern Gfx* D_809FFA34_jp[];

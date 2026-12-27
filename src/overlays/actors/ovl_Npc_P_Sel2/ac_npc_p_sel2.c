@@ -195,7 +195,23 @@ s32 func_809BED64_jp(Npc_P_Sel2* self, s32 choice) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BEDE4_jp.s")
+void func_809BEDE4_jp(void) {
+    if ((u8)common_data.unk_10A3B[0] != 0) {
+        lbRTC_time_c elapsed;
+        lbRTC_time_c adjusted;
+
+        lbRTC_GetTime(&elapsed);
+
+        func_809BEB34_jp(
+            &elapsed,
+            (const lbRTC_time_c*)common_data.unk_10A8C);
+
+        adjusted = common_data.newlySetTime;
+        lbRTC_Add_Date(&adjusted, &elapsed);
+        lbRTC_SetTime(&adjusted);
+        lbRTC_GetTime(&common_data.time.rtcTime);
+    }
+}
 
 s32 func_809BEE64_jp(void) {
     extern u8 D_809C0C30_jp[];

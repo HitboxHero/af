@@ -5921,7 +5921,42 @@ void Player_actor_main_Wade(Actor* actor, Game* game) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3FE0_jp.s")
+typedef struct PlayerWadeSnowballRequestNative {
+    Actor* target;
+    xyz_t position;
+    void* label;
+} PlayerWadeSnowballRequestNative;
+
+typedef char PlayerWadeSnowballRequestLabelCheck[
+    (offsetof(PlayerWadeSnowballRequestNative, label) == 0x10)
+        ? 1 : -1];
+
+s32 func_808C3FE0_jp(Game* game, Actor* target,
+                     xyz_t* position, s32 priority) {
+    Game_Play* play = (Game_Play*)game;
+    s32 current = get_player_actor_withoutCheck(play)->nowMainIndex;
+
+    if (current == 100) {
+        Player* player =
+            get_player_actor_withoutCheck(play);
+        Player_MainPushSnowball* state =
+            (Player_MainPushSnowball*)&player->mainIndexData;
+
+        if (func_808B8874_jp(game, 102, priority)) {
+            PlayerWadeSnowballRequestNative* request =
+                (PlayerWadeSnowballRequestNative*)player->unk_0D58;
+
+            request->target = target;
+            request->position = *position;
+            request->label = state->label;
+
+            func_808B3334_jp(play, 102, priority);
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4098_jp.s")
 
@@ -6265,7 +6300,42 @@ s32 func_808C4CA0_jp(Game* game) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4CF4_jp.s")
+typedef struct PlayerHoldRequestNative {
+    s32 furnitureIndex;
+    s16 angle;
+    xyz_t pos;
+    f32 morphSpeed;
+    s32 flags;
+} PlayerHoldRequestNative;
+
+typedef char PlayerHoldRequestPositionCheck[
+    (offsetof(PlayerHoldRequestNative, pos) == 8) ? 1 : -1];
+
+typedef char PlayerHoldRequestFlagsCheck[
+    (offsetof(PlayerHoldRequestNative, flags) == 0x18) ? 1 : -1];
+
+s32 func_808C4CF4_jp(Game* game, s32 furnitureIndex,
+                     s32 index, const xyz_t* pos,
+                     f32 morphSpeed, s32 flags, s32 priority) {
+    if (func_808B8874_jp(game, 19, priority) &&
+        func_808C4CA0_jp(game)) {
+        Player* player =
+            get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerHoldRequestNative* request =
+            (PlayerHoldRequestNative*)player->unk_0D58;
+
+        request->furnitureIndex = furnitureIndex;
+        request->angle = func_808B5348_jp(index);
+        request->pos = *pos;
+        request->morphSpeed = morphSpeed;
+        request->flags = flags;
+
+        func_808B3334_jp((Game_Play*)game, 19, priority);
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C4DB4_jp.s")
 
@@ -7662,7 +7732,25 @@ void Player_actor_setup_main_Pickup_exchange(Actor* actor, Game* game) {
     func_808B3BD0_jp(player, (Game_Play*)game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C9288_jp.s")
+void func_808C9288_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Player_MainPickupExchange* state =
+        (Player_MainPickupExchange*)&player->mainIndexData;
+
+    if (state->submenuFlag == FALSE &&
+        common_data.clip.unk_074 != NULL &&
+        common_data.clip.unk_074->playerDropEntry != NULL) {
+        u16 item = state->item;
+        Player_MainPickupExchange* current = state;
+        s32 utX;
+        s32 utZ;
+
+        if (mFI_Wpos2UtNum(&utX, &utZ, current->target)) {
+            common_data.clip.unk_074->playerDropEntry(
+                (Game_Play*)game, item, utX, utZ, 0);
+        }
+    }
+}
 
 void Player_actor_Movement_Pickup_exchange(Actor* actor) {
     func_808B3C10_jp(actor, 0.55f);

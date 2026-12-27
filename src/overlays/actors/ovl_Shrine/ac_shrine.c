@@ -1,4 +1,5 @@
 #include "gfx.h"
+#include "color.h"
 #include "m_rcp.h"
 #include "sys_matrix.h"
 #include "m_lib.h"
@@ -206,7 +207,41 @@ void aSHR_actor_init(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AD14_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AED8_jp.s")
+
+extern Color_RGBA8 D_80A0B290_jp;
+
+s32 func_80A0AED8_jp(
+    Game_Play* play, SkeletonInfoR* skeleton UNUSED,
+    s32 joint, Gfx** dlist, u8* displayFlag UNUSED,
+    void* arg UNUSED, s_xyz* rotation UNUSED,
+    xyz_t* translation UNUSED) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    s32 time = common_data.time.nowSec;
+    Color_RGBA8 color;
+
+    OPEN_POLY_OPA_DISP(gfx);
+
+    if (joint == 0) {
+        *dlist = NULL;
+    } else if (joint == 6) {
+        color = D_80A0B290_jp;
+
+        if (time >= 0x5460 && time < 0xFD20) {
+            color.r = 0;
+            color.g = 0;
+            color.b = 0;
+            color.a = 0;
+        }
+
+        gDPPipeSync(__polyOpa++);
+        gDPSetEnvColor(__polyOpa++,
+                       color.r, color.g, color.b, color.a);
+    }
+
+    CLOSE_POLY_OPA_DISP(gfx);
+
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AF98_jp.s")
 
