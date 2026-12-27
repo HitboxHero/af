@@ -12,6 +12,10 @@
 #include "m_common_data.h"
 #include "m_field_info.h"
 #include "m_demo.h"
+#include "m_player_lib.h"
+#include "macros.h"
+
+#define aSHR_talk_check func_80A0A61C_jp
 #include "audio.h"
 #include "code_variables.h"
 #include "m_time.h"
@@ -29,7 +33,7 @@ enum {
 extern ShrineClip B_80A0B2D0_jp;
 extern ActorFunc D_80A0B260_jp[];
 extern BaseAnimationR* D_80A0B270_jp[];
-extern s32 func_80A0A61C_jp(Actor*, Game_Play*);
+extern s32 aSHR_talk_check(Actor*, Game_Play*);
 s32 func_80A0A1F0_jp(s32 value);
 void aSHR_actor_dt(Actor* thisx, Game_Play* play);
 void func_80A0A3F8_jp(void);
@@ -130,7 +134,18 @@ void func_80A0A498_jp(Actor* thisx, s32 tableIdx) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0A61C_jp.s")
+s32 aSHR_talk_check(Actor* thisx, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    Shrine* shrine = (Shrine*)thisx;
+    s32 result = FALSE;
+    if (!shrine->talkDisabled && mDemo_Get_talk_actor() == NULL && player != NULL) {
+        s16 angle = search_position_angleY(&thisx->world.pos, &player->world.pos);
+        if (ABS(angle - thisx->shape.rot.y) < 0x1000) {
+            result = TRUE;
+        }
+    }
+    return result;
+}
 
 // Configure the original shrine talk message, camera and window color.
 void func_80A0A6CC_jp(Actor* thisx) {
@@ -151,7 +166,7 @@ void func_80A0A730_jp(Actor* thisx, Game_Play* play) {
     if (mDemo_Check(7, thisx) == TRUE) {
         mDemo_Set_ListenAble();
         func_80A0AB44_jp(thisx, SHRINE_ACTION_TALK);
-    } else if (func_80A0A61C_jp(thisx, play)) {
+    } else if (aSHR_talk_check(thisx, play)) {
         mDemo_Request(7, thisx, func_80A0A6CC_jp);
     }
 }

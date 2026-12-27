@@ -1,4 +1,7 @@
 #include "m_police_box.h"
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
 
 /* Established GameCube role names, original native linker symbols. */
 #define aBGY_check_player2 func_80A0024C_jp
@@ -14,6 +17,16 @@
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 #define aBGY_rewrite_out_data func_80A00190_jp
+#define aBGY_open_wait func_80A004A4_jp
+#define aBGY_setup_action func_80A00634_jp
+#define aBGY_actor_move func_80A006F0_jp
+#define aBGY_actor_draw_before func_80A00874_jp
+#define aBGY_actor_draw_after func_80A00918_jp
+#define aBGY_open_check func_80A00378_jp
+#define aBGY_set_talk_info_close_wait func_80A003A4_jp
+#define aBGY_close_wait func_80A00400_jp
+#define aBGY_close_door func_80A005CC_jp
+#define aBGY_open_door func_80A00600_jp
 
 void aBGY_actor_ct(Actor* thisx, Game_Play* game_play);
 void aBGY_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -47,14 +60,14 @@ void aBGY_actor_dt(Actor* thisx, Game_Play* play);
 void aBGY_rewrite_out_data(Actor* thisx, Game_Play* play);
 s32 aBGY_check_player2(Game_Play* play);
 s32 aBGY_check_player(Actor* thisx, Game_Play* play);
-s32 func_80A00378_jp(void);
-void func_80A003A4_jp(Actor* thisx);
-void func_80A00400_jp(Actor* thisx, Game_Play* play);
-void func_80A004A4_jp(Actor* thisx, Game_Play* play);
-void func_80A005CC_jp(Actor* thisx, Game_Play* play);
-void func_80A00600_jp(Actor* thisx, Game_Play* play);
-void func_80A00634_jp(Actor* thisx, s32 action);
-void func_80A006F0_jp(Actor* thisx, Game_Play* play);
+s32 aBGY_open_check(void);
+void aBGY_set_talk_info_close_wait(Actor* thisx);
+void aBGY_close_wait(Actor* thisx, Game_Play* play);
+void aBGY_open_wait(Actor* thisx, Game_Play* play);
+void aBGY_close_door(Actor* thisx, Game_Play* play);
+void aBGY_open_door(Actor* thisx, Game_Play* play);
+void aBGY_setup_action(Buggy* buggy, s32 action);
+void aBGY_actor_move(Actor* thisx, Game_Play* play);
 void aBGY_actor_init(Actor* thisx, Game_Play* play);
 
 #include "m_collision_bg.h"
@@ -77,7 +90,32 @@ ActorProfile Buggy_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/aBGY_actor_ct.s")
+extern void aBGY_set_bgOffset(Actor*, s32);
+extern BaseSkeletonR* D_80A00C78_jp[];
+extern void func_8007D578_jp(void);
+void aBGY_actor_ct(Actor* thisx, Game_Play* game) {
+    Game_Play* play = game;
+    Buggy* buggy = (Buggy*)thisx;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 winter = common_data.time.season == 3;
+    s32 action;
+    s32 x, z;
+    SkeletonInfoR* skeleton = &buggy->keyframe;
+    SegmentBaseAddress[6] = (uintptr_t)common_data.clip.structureClip->getObjectSegment(0x18) - K0BASE;
+    cKF_SkeletonInfo_R_ct(skeleton, D_80A00C78_jp[winter], NULL, buggy->joints, buggy->morph);
+    aBGY_set_bgOffset(thisx, 1);
+    func_809FFDA8_jp(thisx, TRUE);
+    func_8007D578_jp();
+    x = (s32)thisx->world.pos.x;
+    z = (s32)(thisx->world.pos.z + 100.0f);
+    action = BUGGY_ACTION_WAIT;
+    if ((s32)player->world.pos.x == x && (s32)player->world.pos.z == z) {
+        action = BUGGY_ACTION_OPEN_WAIT;
+    }
+    aBGY_setup_action((Buggy*)thisx, action);
+    thisx->unk_144 = 80.0f;
+    cKF_SkeletonInfo_R_play(skeleton);
+}
 
 void aBGY_actor_dt(Actor* thisx, Game_Play* play) {
     common_data.clip.structureClip->removeInstanceProc(common_data.clip.structureClip->objectSegmentTable, 8, 0x18, thisx);
@@ -204,13 +242,13 @@ s32 aBGY_check_player(Actor* thisx, Game_Play* play) {
 }
 
 // Return the original event-open state for the fortune teller tent.
-s32 func_80A00378_jp(void) {
+s32 aBGY_open_check(void) {
     if (func_8007D318_jp(5)) return 2;
     return 1;
 }
 
 // Configure the original closed-tent dialogue.
-void func_80A003A4_jp(Actor* thisx) {
+void aBGY_set_talk_info_close_wait(Actor* thisx) {
     Color_RGBA8 color;
     mDemo_Set_msg_num(0x7D5);
     mDemo_Set_talk_display_name(0);
@@ -222,14 +260,14 @@ void func_80A003A4_jp(Actor* thisx) {
     mDemo_Set_talk_window_color(&color);
 }
 
-void func_80A00400_jp(Actor* thisx, Game_Play* play) {
+void aBGY_close_wait(Actor* thisx, Game_Play* play) {
     if (mDemo_Check(7, thisx) == TRUE) {
         return;
     }
 
-    if (func_80A00378_jp() == 2) {
+    if (aBGY_open_check() == 2) {
         if (aBGY_check_player(thisx, play)) {
-            func_80A00634_jp(thisx, 3);
+            aBGY_setup_action((Buggy*)thisx, 3);
         }
     } else {
         s32 angle = thisx->yawTowardsPlayer;
@@ -241,38 +279,95 @@ void func_80A00400_jp(Actor* thisx, Game_Play* play) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A004A4_jp.s")
+// aBGY_open_wait
+void aBGY_open_wait(Actor* thisx, Game_Play* play) {
+    Game_Play* game = play;
+    xyz_t pos;
+    Actor* actor = thisx;
+    if (get_player_actor_withoutCheck((Game_Play*)gamePT)->unk_122C((Game_Play*)gamePT) == thisx) {
+        aBGY_rewrite_out_data(thisx, play);
+        goto_other_scene(play, &D_80A00C80_jp, TRUE);
+    } else if (!func_800B5F18_jp(play)) {
+        if (!aBGY_check_player(thisx, play) || aBGY_open_check() != 2) {
+            aBGY_setup_action((Buggy*)thisx, BUGGY_ACTION_CLOSE_DOOR);
+        } else if (aBGY_check_player(thisx, play) == 2 && aBGY_check_player2(play)) {
+            pos.x = thisx->world.pos.x;
+            pos.y = ((Actor*)get_player_actor_withoutCheck(play))->world.pos.y;
+            pos.z = thisx->world.pos.z + 64.0f;
+            mPlib_request_main_door_type1(game, &pos, -0x8000, 1, actor);
+        }
+    }
+}
 
 // Wait for the closing animation, then return to closed waiting.
-void func_80A005CC_jp(Actor* thisx, Game_Play* play) {
-    if (((Buggy*)thisx)->keyframe_state == 1) func_80A00634_jp(thisx, BUGGY_ACTION_WAIT);
+void aBGY_close_door(Actor* thisx, Game_Play* play) {
+    if (((Buggy*)thisx)->keyframe_state == 1) aBGY_setup_action((Buggy*)thisx, BUGGY_ACTION_WAIT);
 }
 
 // Wait for the opening animation, then return to open waiting.
-void func_80A00600_jp(Actor* thisx, Game_Play* play) {
-    if (((Buggy*)thisx)->keyframe_state == 1) func_80A00634_jp(thisx, BUGGY_ACTION_OPEN_WAIT);
+void aBGY_open_door(Actor* thisx, Game_Play* play) {
+    if (((Buggy*)thisx)->keyframe_state == 1) aBGY_setup_action((Buggy*)thisx, BUGGY_ACTION_OPEN_WAIT);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00634_jp.s")
+// aBGY_setup_action
+void aBGY_setup_action(Buggy* buggy, s32 action) {
+    s32 winter = common_data.time.season == 3;
+    cKF_SkeletonInfo_R_init(&buggy->keyframe, buggy->keyframe.skeleton,
+        D_80A00D04_jp[winter], D_FLT_80A00D0C_jp[action],
+        D_FLT_80A00D1C_jp[action], D_FLT_80A00D0C_jp[action], D_FLT_80A00D2C_jp[action],
+        0.0f, ANIMATION_STOP, NULL);
+    buggy->action_proc = D_80A00CF4_jp[action];
+    buggy->action = action;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A006F0_jp.s")
+// aBGY_actor_move
+void aBGY_actor_move(Actor* thisx, Game_Play* game) {
+    Game_Play* play = game;
+    Buggy* buggy = (Buggy*)thisx;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 bx, bz, plBx, plBz;
+    mFI_Wpos2BlockNum(&bx, &bz, thisx->world.pos);
+    mFI_Wpos2BlockNum(&plBx, &plBz, player->world.pos);
+    if (!mDemo_Check(1, player) && !mDemo_Check(5, player) && (bx != plBx || bz != plBz)) {
+        Actor_delete(thisx);
+    } else {
+        SegmentBaseAddress[6] = (uintptr_t)common_data.clip.structureClip->getObjectSegment(0x18) - K0BASE;
+        buggy->keyframe_state = cKF_SkeletonInfo_R_play(&buggy->keyframe);
+        buggy->action_proc(thisx, play);
+    }
+}
 
 void aBGY_actor_init(Actor* thisx, Game_Play* play) {
     mFI_SetFG_common(0xF0F1, thisx->home.pos, FALSE);
-    func_80A006F0_jp(thisx, play);
-    thisx->update = func_80A006F0_jp;
+    aBGY_actor_move(thisx, play);
+    thisx->update = aBGY_actor_move;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/func_80A00874_jp.s")
+// aBGY_actor_draw_before
+s32 aBGY_actor_draw_before(Game_Play* play, SkeletonInfoR* skeleton UNUSED, s32 joint, Gfx** dlist,
+                     u8* displayFlag UNUSED, void* arg UNUSED, s_xyz* rotation UNUSED, xyz_t* translation UNUSED) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    s32 time = common_data.time.nowSec;
+    if (joint == 1) {
+        OPEN_POLY_OPA_DISP(gfx);
+        gDPPipeSync(__polyOpa++);
+        if (time >= 0xFD20 || time < 0x4650) {
+            gDPSetPrimColor(__polyOpa++, 0, 120, 255, 255, 150, 0);
+        } else {
+            gDPSetPrimColor(__polyOpa++, 0, 0, 0, 0, 0, 0);
+        }
+        CLOSE_POLY_OPA_DISP(gfx);
+    } else if (joint == 7) {
+        *dlist = NULL;
+    }
+    return TRUE;
+}
 
 /* GameCube aBGY_actor_draw_after; original N64 behavior. */
-#include "gfx.h"
-#include "m_rcp.h"
-#include "sys_matrix.h"
 
 extern Gfx* D_80A00D3C_jp[];
 
-s32 func_80A00918_jp(
+s32 aBGY_actor_draw_after(
     Game_Play* play, SkeletonInfoR* skeleton, s32 joint,
     Gfx** dlist, u8* displayFlag, void* arg,
     s_xyz* rotation, xyz_t* translation) {
@@ -318,4 +413,29 @@ s32 func_80A00918_jp(
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Buggy/ac_buggy/aBGY_actor_draw.s")
+extern ShadowData D_80A00C64_jp;
+void aBGY_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    Buggy* buggy = (Buggy*)thisx;
+    SkeletonInfoR* skeleton = &buggy->keyframe;
+    Mtx* matrix;
+    u8 count = skeleton->skeleton->unk01;
+    matrix = GRAPH_ALLOC_NO_ALIGN(gfx, sizeof(Mtx) * count);
+    if (matrix != NULL) {
+        s32 object = common_data.clip.structureClip->getObjectSegment(0x18);
+        u16* palette = common_data.clip.structureClip->getPalSegment(0x41);
+        _texture_z_light_fog_prim(gfx);
+        OPEN_POLY_OPA_DISP(gfx);
+        gSPSegment(__polyOpa++, 8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__polyOpa++, 6, object);
+        CLOSE_POLY_OPA_DISP(gfx);
+        _texture_z_light_fog_prim_xlu(gfx);
+        OPEN_POLY_XLU_DISP(gfx);
+        gSPSegment(__polyXlu++, 8, palette);
+        gSPSegment(__polyXlu++, 6, object);
+        CLOSE_POLY_XLU_DISP(gfx);
+        cKF_Si3_draw_R_SV(play, skeleton, matrix, aBGY_actor_draw_before, aBGY_actor_draw_after, thisx);
+        common_data.clip.unk_074->unk_04(play, &D_80A00C64_jp, 0x18);
+    }
+}

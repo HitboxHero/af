@@ -1,4 +1,9 @@
 #include "ac_station.h"
+#include "code_variables.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
+#include "gfx.h"
+#include "m_rcp.h"
+#include "libc/stddef.h"
 
 /* GameCube role names, original native linker symbols. */
 #define aSTM_chk_train_local func_80A0F20C_jp
@@ -78,7 +83,32 @@ ActorProfile Station_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/aSTA_actor_ct.s")
+/* The original table starts at D_80A0FF80; shadow entries follow the skeleton, animation and wait pointer ranges. */
+typedef struct StationNativeTables {
+    BaseSkeletonR* skeletons[3][2];
+    BaseAnimationR* animations[3][2];
+    ActorFunc waitProc;
+    ShadowData* shadows[3];
+} StationNativeTables;
+extern StationNativeTables D_80A0FF80_jp;
+typedef char StationNativeShadowsOffsetCheck[(offsetof(StationNativeTables, shadows) == 0x34) ? 1 : -1];
+void aSTA_actor_ct(Actor* thisx, Game_Play* play UNUSED) {
+    Station* station = (Station*)thisx;
+    s32 winter = common_data.time.season == 3;
+    s32 color = common_data.save.stationType;
+    SkeletonInfoR* skeleton = &station->keyframe;
+    station->station_type = color / 5;
+    station->structure_type = station->station_type + 0xD;
+    station->structure_pal = color + 0x2A;
+    SegmentBaseAddress[6] = (uintptr_t)common_data.clip.structureClip->getObjectSegment((s16)station->structure_type) - K0BASE;
+    cKF_SkeletonInfo_R_ct(skeleton, D_80A0FF80_jp.skeletons[station->station_type][winter], NULL, station->work, station->morph);
+    func_80A0EE2C_jp(station, 0);
+    thisx->world.pos.x += -20.0f;
+    thisx->world.pos.z = thisx->world.pos.z;
+    thisx->uncullZoneScale = 520.0f;
+    station->keyframe_state = cKF_SkeletonInfo_R_play(skeleton);
+    func_80A0F108_jp();
+}
 
 void aSTA_actor_dt(Actor* thisx, Game_Play* play) {
     Station* station = (Station*)thisx;
@@ -125,7 +155,24 @@ s32 func_80A0EF58_jp(Game_Play* play, SkeletonInfoR* keyframe, s32 joint, Gfx** 
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/aSTA_actor_draw.s")
+void aSTA_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    Station* station = (Station*)thisx;
+    SkeletonInfoR* skeleton = &station->keyframe;
+    Mtx* matrix = GRAPH_ALLOC_NO_ALIGN(gfx, sizeof(Mtx) * skeleton->skeleton->unk01);
+    if (matrix != NULL) {
+        s32 object = common_data.clip.structureClip->getObjectSegment((s16)station->structure_type);
+        u16* palette = common_data.clip.structureClip->getPalSegment((s16)station->structure_pal);
+        _texture_z_light_fog_prim_npc(gfx);
+        OPEN_POLY_OPA_DISP(gfx);
+        gSPSegment(__polyOpa++, 8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__polyOpa++, 6, object);
+        CLOSE_POLY_OPA_DISP(gfx);
+        cKF_Si3_draw_R_SV(play, skeleton, matrix, func_80A0EF58_jp, NULL, thisx);
+        common_data.clip.unk_074->unk_04(play, D_80A0FF80_jp.shadows[station->structure_type - 0xD], station->structure_type);
+    }
+}
 
 void func_80A0F108_jp(void) {
     B_80A10050_jp.changeTalkProc = func_80A0FE60_jp;

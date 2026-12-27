@@ -11,6 +11,8 @@
 #include "sys_math.h"
 #include "m_lib.h"
 
+#define mCL_set_dl func_808A917C_jp
+#define mCL_catalog_ovl_init func_808A93A8_jp
 #define mCL_carpet_init func_808A694C_jp
 #define mCL_wall_init func_808A6854_jp
 #define mCL_catalog_ovl_move func_808A7118_jp
@@ -59,7 +61,7 @@ typedef char CatalogOverlay_pointer_offset[(offsetof(struct_8085E9B0, catalog) =
 
 void mCL_catalog_ovl_move(Submenu*);
 void func_808A9298_jp(Submenu*, struct Game_Play*);
-void func_808A917C_jp(Submenu*, struct_8085E9B0_unk_10088*, struct Game_Play*);
+void mCL_set_dl(Submenu*, struct_8085E9B0_unk_10088*, struct Game_Play*);
 
 
 /* Resolve native furniture object DMA range. */
@@ -418,13 +420,35 @@ void func_808A7F84_jp(
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A8DFC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A917C_jp.s")
+extern void func_808A835C_jp(Submenu*, Menu*, Game_Play*, GraphicsContext*, s32, s32);
+extern void func_808A8DFC_jp(Submenu*, Menu*, GraphicsContext*);
+
+// mCL_set_dl
+void mCL_set_dl(Submenu* submenu, Menu* menu, Game_Play* play) {
+    CatalogOverlay* catalog = submenu->unk_2C->catalog;
+    u8* pageOrder = catalog->pageOrder + 8;
+    GraphicsContext* gfx = play->state.gfxCtx;
+    s32 flag;
+    s32 i;
+    for (i = 8; i >= 0; i--) {
+        if (i == 0 || *pageOrder == catalog->pageNo ||
+            (catalog->pageTimer != 0 && i == 1 && pageOrder[-1] == catalog->pageNo)) {
+            flag = TRUE;
+        } else {
+            flag = FALSE;
+        }
+        func_808A835C_jp(submenu, menu, play, gfx, *pageOrder, flag);
+        pageOrder--;
+    }
+    func_808A8DFC_jp(submenu, menu, gfx);
+    submenu->unk_2C->unk_10670.unk_14(submenu, play, SUBMENU_PROGRAM_CATALOG);
+}
 
 /* GameCube mCL_catalog_ovl_draw */
 void func_808A9298_jp(Submenu* submenu, struct Game_Play* play) {
     struct_8085E9B0_unk_10088* menu = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_CATALOG];
     menu->unk_10(submenu, play);
-    func_808A917C_jp(submenu, menu, play);
+    mCL_set_dl(submenu, menu, play);
 }
 
 void mCL_catalog_ovl_set_proc(Submenu* submenu) {
@@ -446,7 +470,35 @@ s32 func_808A931C_jp(u32* bits, s32 index) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A93A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/mCL_catalog_ovl_construct.s")
+extern struct_func_8085D43C_jp_arg2 D_808AF990_jp;
+extern CatalogOverlay B_808AFA10_jp;
+extern void mCL_catalog_ovl_init(Submenu*);
+void mCL_catalog_ovl_construct(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    if (overlay->catalog == NULL) {
+        u8* object;
+        u8* program;
+        s32 i;
+        submenu->unk_2C->unk_106CC(submenu, &overlay->unk_10088[SUBMENU_PROGRAM_CATALOG].resources, &D_808AF990_jp);
+        overlay->catalog = &B_808AFA10_jp;
+        PreRender_init(&overlay->catalog->render);
+        PreRender_setup_savebuf(&overlay->catalog->render, 128, 128,
+            overlay->unk_00000, overlay->unk_00000 + 0x8000, NULL);
+        overlay->catalog->itemDataIndex = 0;
+        object = overlay->unk_10000.unk_00;
+        program = submenu->linkedAllocEnd;
+        for (i = 0; i < 2; i++) {
+            overlay->catalog->itemData[i].programBank = program;
+            program += 0x2000;
+            overlay->catalog->itemData[i].objectBank = object;
+            object += 0x2400;
+        }
+        overlay->unk_10000.unk_00 = object;
+        submenu->linkedAllocEnd = program;
+    }
+    mCL_catalog_ovl_init(submenu);
+    mCL_catalog_ovl_set_proc(submenu);
+}
 
 /* Native catalog state is statically allocated, not freed. */
 void mCL_catalog_ovl_destruct(Submenu* submenu) {
