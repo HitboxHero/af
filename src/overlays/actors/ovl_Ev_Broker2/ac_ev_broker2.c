@@ -1,3 +1,5 @@
+#define aEBR2_actor_move func_809D9858_jp
+#define aEBR2_decide_next_move_act func_809D87BC_jp
 #include "ac_ev_broker2.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -62,7 +64,7 @@ void func_809D8738_jp(Ev_Broker2* broker);
 void func_809D8764_jp(Ev_Broker2* broker);
 u8 func_809D8790_jp(xyz_t pos);
 u8 func_809D87A8_jp(u8 target, u8 start);
-s32 func_809D87BC_jp(Ev_Broker2* broker, Game_Play* game_play);
+s32 aEBR2_decide_next_move_act(Ev_Broker2* broker, Game_Play* game_play);
 void func_809D88C8_jp(Ev_Broker2* broker, Game_Play* game_play);
 void func_809D8958_jp(Ev_Broker2* broker, Game_Play* game_play);
 void func_809D8A1C_jp(Ev_Broker2* broker, Actor* player);
@@ -89,7 +91,7 @@ void func_809D96F8_jp(Ev_Broker2* broker, Game_Play* game_play);
 void func_809D97AC_jp(Ev_Broker2* broker);
 void func_809D97E0_jp(Ev_Broker2* broker, s32 action);
 void func_809D9810_jp(Ev_Broker2* broker, s32 action);
-void func_809D9858_jp(Ev_Broker2* broker, Game_Play* game_play);
+void aEBR2_actor_move(Actor* thisx, Game_Play* game_play);
 void func_809D98FC_jp(Actor* thisx, Game_Play* game_play);
 
 #if 0
@@ -230,7 +232,43 @@ u8 func_809D87A8_jp(u8 target, u8 start) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D87BC_jp.s")
+// aEBR2_decide_next_move_act
+s32 aEBR2_decide_next_move_act(Ev_Broker2* broker, Game_Play* play) {
+    if (broker->collider.base.prop.ocFlags1 & 2) {
+        return 0;
+    } else {
+        Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+        if (player == NULL) {
+            return broker->action;
+        } else {
+            f32 dist = broker->actor.xzDistToPlayer;
+            if (dist < 60.0f) {
+                return 0;
+            }
+            {
+                u8 playerZone = broker->player_zone;
+                u8 curZone = broker->cur_zone;
+                if (playerZone != curZone) {
+                    if (broker->action != 2 && broker->action != 4) {
+                        broker->next_zone = func_809D87A8_jp(playerZone, curZone);
+                    }
+                    if (dist < 90.0f) {
+                        return 2;
+                    } else {
+                        return 4;
+                    }
+                } else {
+                    broker->next_zone = curZone;
+                    if (dist < 90.0f) {
+                        return 1;
+                    } else {
+                        return 3;
+                    }
+                }
+            }
+        }
+    }
+}
 
 void func_809D88C8_jp(Ev_Broker2* broker, Game_Play* game_play) {
     if (get_player_actor_withoutCheck(game_play) != NULL) {
@@ -319,7 +357,7 @@ void func_809D8FAC_jp(s32 cost) {
 
 void func_809D8FF4_jp(Ev_Broker2* broker, Game_Play* game_play) {
     if (func_809D8C28_jp(broker, game_play) != 1) {
-        s32 action = func_809D87BC_jp(broker, game_play);
+        s32 action = aEBR2_decide_next_move_act(broker, game_play);
         if (action != broker->action) func_809D9810_jp(broker, action);
         else func_809D88C8_jp(broker, game_play);
     }
@@ -327,7 +365,7 @@ void func_809D8FF4_jp(Ev_Broker2* broker, Game_Play* game_play) {
 
 void func_809D9060_jp(Ev_Broker2* broker, Game_Play* game_play) {
     if (func_809D8C28_jp(broker, game_play) != 1) {
-        s32 action = func_809D87BC_jp(broker, game_play);
+        s32 action = aEBR2_decide_next_move_act(broker, game_play);
         if (action != broker->action) func_809D9810_jp(broker, action);
         else func_809D88C8_jp(broker, game_play);
     }
@@ -335,7 +373,7 @@ void func_809D9060_jp(Ev_Broker2* broker, Game_Play* game_play) {
 
 void func_809D90CC_jp(Ev_Broker2* broker, Game_Play* game_play) {
     if (func_809D8C28_jp(broker, game_play) != 1) {
-        s32 action = func_809D87BC_jp(broker, game_play);
+        s32 action = aEBR2_decide_next_move_act(broker, game_play);
         if (action != broker->action) func_809D9810_jp(broker, action);
         else func_809D8958_jp(broker, game_play);
     }
@@ -343,7 +381,7 @@ void func_809D90CC_jp(Ev_Broker2* broker, Game_Play* game_play) {
 
 void func_809D9138_jp(Ev_Broker2* broker, Game_Play* game_play) {
     if (func_809D8C28_jp(broker, game_play) != 1) {
-        s32 action = func_809D87BC_jp(broker, game_play);
+        s32 action = aEBR2_decide_next_move_act(broker, game_play);
         if (action != broker->action) func_809D9810_jp(broker, action);
         else func_809D88C8_jp(broker, game_play);
     }
@@ -351,7 +389,7 @@ void func_809D9138_jp(Ev_Broker2* broker, Game_Play* game_play) {
 
 void func_809D91A4_jp(Ev_Broker2* broker, Game_Play* game_play) {
     if (func_809D8C28_jp(broker, game_play) != 1) {
-        s32 action = func_809D87BC_jp(broker, game_play);
+        s32 action = aEBR2_decide_next_move_act(broker, game_play);
         if (action != broker->action) func_809D9810_jp(broker, action);
         else func_809D8958_jp(broker, game_play);
     }
@@ -452,7 +490,19 @@ void func_809D9810_jp(Ev_Broker2* broker, s32 action) {
     func_809D8440_jp(broker, action);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D9858_jp.s")
+// aEBR2_actor_move
+void aEBR2_actor_move(Actor* thisx, Game_Play* game) {
+    Ev_Broker2* broker = (Ev_Broker2*)thisx;
+    Game_Play* play = game;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    common_data.clip.unk_040->unk_D4(thisx, game);
+    func_809D8404_jp(thisx);
+    func_809D8A1C_jp(broker, player);
+    func_809D8A98_jp(broker);
+    func_809D84A8_jp(thisx);
+    broker->action_proc(broker, play);
+    common_data.clip.unk_040->unk_D8(thisx, game);
+}
 
 void func_809D98FC_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_E4(thisx, game_play);

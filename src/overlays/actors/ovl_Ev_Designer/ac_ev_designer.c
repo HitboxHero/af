@@ -29,6 +29,7 @@ extern s32 func_8009D274_jp(MessageWindow*);
 extern void func_8009D4F0_jp(MessageWindow*), func_8009D620_jp(MessageWindow*), func_8009E9E8_jp(MessageWindow*), func_8009E9F8_jp(MessageWindow*);
 extern struct_809AEFA4 D_809DC104_jp;
 extern Ev_DesignerActionFunc D_809DC218_jp[], D_809DC2A0_jp[], D_809DC2A8_jp[];
+extern s32 func_800B5678_jp(void);
 extern void func_800B2244_jp(Actor*), func_800B2284_jp(void), func_800B55D0_jp(void);
 extern void func_80081E48_jp(s32);
 extern s32* func_800808E0_jp(s32,s32), *func_800807E0_jp(s32,s32);
@@ -77,6 +78,8 @@ typedef struct DesignerEventRecord {
 } DesignerEventRecord;
 #define DESIGNER_EVENT_RECORD ((DesignerEventRecord*)&common_data.save.eventSaveInfo.unk00[0xC])
 /* Established GameCube roles; original native linker symbols. */
+#define aEDSN_close_umb_end_wait_talk_proc func_809DB390_jp
+#define aEDSN_inventory_check_talk_proc func_809DB284_jp
 #define aEDSN_game_end_wait func_809DBC18_jp
 #define aEDSN_check_result_talk_proc func_809DB448_jp
 #define aEDSN_demo_end_wait_talk_proc func_809DB648_jp
@@ -178,9 +181,49 @@ s32 func_809DB25C_jp(Ev_Designer* guest, s32 index) {
     return D_809DC1F8_jp[*(u8*)((char*)guest + 0x946)][index];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DB284_jp.s")
+// aEDSN_inventory_check_talk_proc
+void aEDSN_inventory_check_talk_proc(Ev_Designer* actor, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    if (func_8009E908_jp(window) == TRUE && order != 0) {
+        s32 talkIndex = 5;
+        if (mPr_GetPossessionItemIdx(common_data.privateInfo, 0) != -1) {
+            s32 messageIndex = 19;
+            if (func_800B5678_jp() && (mPlib_get_player_actor_main_index(play) == 0x40) != FALSE) {
+                messageIndex = 26;
+                talkIndex = 1;
+            } else {
+                mDemo_Set_talk_change_player(FALSE);
+            }
+            mDemo_Set_talk_return_demo_wait(TRUE);
+            func_8009DBA4_jp(window, func_809DB25C_jp(actor, messageIndex));
+            mDemo_KeepCamera(8);
+        } else {
+            actor->next_think = 0;
+        }
+        func_809DB76C_jp(actor, talkIndex);
+        mDemo_Set_OrderValue(4, 9, 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DB390_jp.s")
+// aEDSN_close_umb_end_wait_talk_proc
+void aEDSN_close_umb_end_wait_talk_proc(Ev_Designer* actor, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    Game_Play* game = play;
+    if (func_8009E908_jp(window) == TRUE) {
+        func_8009E9E8_jp(window);
+        if ((mPlib_get_player_actor_main_index(game) == 0x40) != FALSE) {
+            if (func_800B5678_jp()) {
+                Actor* talkActor = mDemo_Get_talk_actor();
+                mPlib_request_main_talk_type1(play, talkActor, mDemo_Get_talk_turn(), TRUE);
+            } else {
+                func_8009E9F8_jp(window);
+                mDemo_Set_talk_change_player(FALSE);
+                func_809DB76C_jp(actor, 5);
+            }
+        }
+    }
+}
 
 void aEDSN_check_result_talk_proc(Ev_Designer* actor, Game_Play* game_play) {
     MessageWindow* window = mMsg_Get_base_window_p();
@@ -328,7 +371,19 @@ void func_809DBAD0_jp(Ev_Designer* actor, Game_Play* game_play) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Designer/ac_ev_designer/func_809DBB84_jp.s")
+extern s32 func_800B28B0_jp(Game_Play*, const xyz_t*, const xyz_t*, s16, Actor*);
+void func_809DBB84_jp(Ev_Designer* actor, Game_Play* play) {
+    if ((mPlib_get_player_actor_main_index(play) == 0x52) == FALSE) {
+        Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+        Actor* tent = Actor_info_fgName_search(&play->actorInfo, 0x5828, 0);
+        if (tent != NULL) {
+            func_800B28B0_jp(play, &tent->world.pos, &player->world.pos,
+                             player->shape.rot.y, &actor->actor);
+        }
+    } else {
+        func_809DBF10_jp(actor, play, 2);
+    }
+}
 
 void aEDSN_game_end_wait(Ev_Designer* actor, Game_Play* game_play) {
     f32 speed = actor->wait_counter;

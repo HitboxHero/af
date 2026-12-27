@@ -1,3 +1,8 @@
+#define mTG_set_trade_cond func_80871DB4_jp
+#define mTG_priceset_proc func_80873278_jp
+#define mTG_catch_item_from_table func_808718E0_jp
+#define mTG_move_cursol_between_table_inventory_upper func_80874C8C_jp
+#define mTG_move_cursol_between_table_inventory_right func_80874B1C_jp
 #include "global.h"
 #include "m_submenu.h"
 #include "m_lib.h"
@@ -17,7 +22,7 @@ s32 func_80072340_jp(xyz_t);
 s32 func_800721E4_jp(xyz_t);
 void func_8086F4AC_jp(Submenu*, s32, s32);
 void func_808717BC_jp(Submenu*, struct_8085E9B0_unk_10088*, s32, s32, s32);
-void func_80871DB4_jp(Submenu*, struct_8085E9B0_unk_10088*, s32, s32);
+void mTG_set_trade_cond(Submenu*, struct_8085E9B0_unk_10088*, s32, u16);
 s32 func_80871A60_jp(Submenu*, u16);
 
 s32 func_8086FA88_jp(char**, s32);
@@ -45,6 +50,18 @@ s32 func_8086FA88_jp(char**, s32);
 #define mTG_select_tag_decide_cpmail_title func_80875C60_jp
 
 #define mTG_select_tag_decide_catalog func_80875DB0_jp
+
+typedef struct NativeHaniwaTagState {
+    u8 unk_00[0x1C];
+    s32 price;
+    u8 unk_20[0xC];
+    void (*messageProc)(Submenu*, TagInfo*, s32);
+} NativeHaniwaTagState;
+typedef char HaniwaTagPriceCheck[(offsetof(NativeHaniwaTagState, price) == 0x1C) ? 1 : -1];
+typedef char HaniwaTagCallbackCheck[(offsetof(NativeHaniwaTagState, messageProc) == 0x2C) ? 1 : -1];
+#define TAG_HANIWA_OVERLAY(s) (*(NativeHaniwaTagState**)((s)->unk_2C->unk_106EC + 4))
+#define TAG_HANIWA_PRICE(s) (TAG_HANIWA_OVERLAY(s)->price)
+#define TAG_HANIWA_MESSAGE(s) (TAG_HANIWA_OVERLAY(s)->messageProc)
 
 typedef struct TagTableData {
     s16 colCount;
@@ -81,7 +98,7 @@ extern void func_80877FF4_jp(Submenu*, Menu*, Game_Play*, GraphicsContext*, TagI
 
 extern f32 D_FLT_80879250_jp[][2];
 s32 func_80875610_jp(Submenu*, u16, s32);
-void func_808718E0_jp(Submenu*, Mail_c*, u16*, s32, s32, s32);
+void mTG_catch_item_from_table(Submenu*, Mail_c*, u16*, s32, s32, s32);
 void func_80871570_jp(Submenu*, Menu*, s32);
 typedef struct TagListView {
     u8 unk_000[0x153];
@@ -413,7 +430,46 @@ void func_80871760_jp(Submenu* s, struct_mSM_move_chg_base_arg0* m, s32 playSoun
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871894_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808718E0_jp.s")
+void func_80871894_jp(Submenu*);
+
+void mTG_catch_item_from_table(Submenu* submenu, Mail_c* mail,
+                      u16* item, s32 condition,
+                      s32 table, s32 index) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+
+    if (table == 3) {
+        hand->waitTimer = 8;
+        submenu->unk_2C->unk_10000.changePlayerMainAnimeIdx = 1;
+    } else {
+        hand->nextAction = 2;
+        hand->holdTable = table;
+        hand->holdIndex = index;
+
+        if (table == 9) {
+            hand->unk_2EB = submenu->unk_2C->cpMail->page;
+        } else {
+            hand->unk_2EB = 0;
+        }
+
+        if (mail != NULL) {
+            mMl_copy_mail(&hand->mail, mail);
+            mMl_clear_mail(mail);
+        } else {
+            hand->item = *item;
+            hand->itemCondition = condition;
+
+            if (table == 0) {
+                mPr_SetPossessionItem(
+                    common_data.privateInfo, index, 0, 0);
+            } else {
+                *item = 0;
+            }
+        }
+    }
+
+    func_8086F4AC_jp(submenu, 0, 0);
+    func_80871894_jp(submenu);
+}
 
 /* GameCube mTG_itemNo_to_amount; native item IDs. */
 s32 func_808719FC_jp(u16 item) {
@@ -475,7 +531,19 @@ void mTG_get_unit_front_player(xyz_t* dst, const xyz_t* src, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871CF8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871DB4_jp.s")
+void mTG_set_trade_cond(Submenu* submenu, Menu* menu,
+                      s32 condition, u16 extra) {
+    TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+
+    common_data.save.homes[menu->unk_3C]
+        .haniwa.items[tag->col].exchangeType = condition;
+    common_data.save.homes[menu->unk_3C]
+        .haniwa.items[tag->col].extraData = extra;
+
+    func_8086F4AC_jp(submenu, 0, 0);
+    sAdo_SysTrgStart(0x33);
+    TAG_HANIWA_MESSAGE(submenu)(submenu, tag, 3);
+}
 
 void mTG_present_open_proc(Submenu* submenu, Menu* menu) {
     TagInfo* tag = &submenu->unk_2C->tag->tags[0];
@@ -618,7 +686,7 @@ void func_80872DEC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
 }
 
 void func_80872E60_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
-    func_80871DB4_jp(s, m, 0, 0);
+    mTG_set_trade_cond(s, m, 0, 0);
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80872E84_jp.s")
@@ -634,7 +702,17 @@ void func_808731EC_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873278_jp.s")
+void mTG_priceset_proc(Submenu* submenu, Menu* menu) {
+    TagOverlay* overlay = submenu->unk_2C->tag;
+    TagInfo* tag = &overlay->tags[0];
+    TagInfo* selected = &overlay->tags[overlay->selectedTag];
+
+    func_80870A1C_jp(submenu, menu, selected, 0x27);
+    TAG_HANIWA_PRICE(submenu) =
+        common_data.save.homes[menu->unk_3C]
+            .haniwa.items[tag->col].extraData;
+    sAdo_SysTrgStart(0x33);
+}
 
 void mTG_present_proc(Submenu* submenu, Menu* menu) {
     TagInfo* tag = &submenu->unk_2C->tag->tags[0];
@@ -644,12 +722,12 @@ void mTG_present_proc(Submenu* submenu, Menu* menu) {
     if (self == FALSE && mPr_GetPossessionItemIdx(common_data.privateInfo, 0) == -1) {
         func_80871570_jp(submenu, menu, 1);
     } else {
-        func_808718E0_jp(submenu, NULL, &mail->present, self ? 0 : 1, 1, index);
+        mTG_catch_item_from_table(submenu, NULL, &mail->present, self ? 0 : 1, 1, index);
     }
 }
 
 void func_80873428_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
-    func_80871DB4_jp(s, m, 1, 0);
+    mTG_set_trade_cond(s, m, 1, 0);
 }
 
 void func_8087344C_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu) {
@@ -930,9 +1008,101 @@ s32 mTG_move_cursol_between_table_inventory_left(Submenu* submenu, TagInfo* tag)
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874B1C_jp.s")
+s32 mTG_move_cursol_between_table_inventory_right(Submenu* submenu, TagInfo* tag) {
+    if (tag->table == 2) {
+        tag->table = 1;
+        tag->row = 1;
+        return TRUE;
+    } else if (tag->table == 0) {
+        if (func_808747D0_jp(submenu, 1)) {
+            tag->table = 1;
+            tag->col = 0;
+            tag->row += 2;
+            return TRUE;
+        }
+    } else if (tag->table == 1) {
+        if (func_80871708_jp(submenu) == TRUE) {
+            tag->table = 8;
+            tag->col = 0;
+            tag->row = (tag->row + 1) >> 1;
+            return TRUE;
+        }
+    } else if (tag->table == 7) {
+        tag->table = 8;
+        tag->col = 0;
+        if (tag->row > 2) {
+            tag->row = 2;
+        }
+        return TRUE;
+    } else if (tag->table == 3) {
+        if (func_808747D0_jp(submenu, 2)) {
+            tag->table = 2;
+            return TRUE;
+        }
+    } else if (tag->table == 8) {
+        if (submenu->unk_2C->inventory->pageOrder[0] != 1) {
+            tag->table = 7;
+        } else if (tag->row == 0) {
+            tag->table = 3;
+        } else {
+            tag->table = 0;
+            tag->row--;
+        }
+        submenu->unk_2C->hand->moveFlag = 3;
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874C8C_jp.s")
+s32 mTG_move_cursol_between_table_inventory_upper(Submenu* submenu, TagInfo* tag) {
+    if (tag->table == 4) {
+        tag->table = 0;
+        tag->col = 4;
+        tag->row = 2;
+        return TRUE;
+    } else if (tag->table == 0) {
+        HandOverlay* hand = submenu->unk_2C->hand;
+        s32 category = (hand->item & 0xF00) >> 8;
+
+        if (((hand->item & 0xF000) >> 12) == 2 &&
+            hand->itemCondition == 0) {
+            if (category == 1) {
+                tag->table = 2;
+                tag->col = 0;
+                tag->row = 0;
+                return TRUE;
+            } else if (func_80874770_jp(hand->item)) {
+                tag->table = 3;
+                tag->col = 0;
+                tag->row = 0;
+                return TRUE;
+            }
+        }
+
+        if (tag->col < 2) {
+            if (func_808747D0_jp(submenu, 3)) {
+                tag->table = 3;
+                tag->col = 0;
+                tag->row = 0;
+                return TRUE;
+            }
+        } else {
+            if (func_808747D0_jp(submenu, 2)) {
+                tag->table = 2;
+                tag->col = 0;
+                tag->row = 0;
+                return TRUE;
+            }
+        }
+    } else if (tag->table == 2) {
+        if (func_808747D0_jp(submenu, 3)) {
+            tag->table = 3;
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 /* GameCube mTG_move_cursol_between_table_inventory_lower. */
 s32 func_80874E08_jp(Submenu* submenu, TagInfo* tag) {
@@ -1058,8 +1228,8 @@ s32 mTG_move_cursol_between_table_catalog(Submenu* submenu, TagInfo* tag, u32 tr
 
 s32 mTG_move_cursol_between_table_inventory_left(Submenu*, TagInfo*);
 s32 func_80874E08_jp(Submenu*, TagInfo*);
-s32 func_80874C8C_jp(Submenu*, TagInfo*);
-s32 func_80874B1C_jp(Submenu*, TagInfo*);
+s32 mTG_move_cursol_between_table_inventory_upper(Submenu*, TagInfo*);
+s32 mTG_move_cursol_between_table_inventory_right(Submenu*, TagInfo*);
 
 s32 func_808753A4_jp(Submenu* submenu, TagInfo* tag, struct_8085E9B0_unk_10088* menu, s32 flags) {
     if (menu->unk_38 == 0 || menu->unk_38 == 13) {
@@ -1068,9 +1238,9 @@ s32 func_808753A4_jp(Submenu* submenu, TagInfo* tag, struct_8085E9B0_unk_10088* 
         } else if (flags & 4) {
             return func_80874E08_jp(submenu, tag);
         } else if (flags & 8) {
-            return func_80874C8C_jp(submenu, tag);
+            return mTG_move_cursol_between_table_inventory_upper(submenu, tag);
         } else {
-            return func_80874B1C_jp(submenu, tag);
+            return mTG_move_cursol_between_table_inventory_right(submenu, tag);
         }
     }
     return FALSE;

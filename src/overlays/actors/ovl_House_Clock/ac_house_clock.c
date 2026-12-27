@@ -204,4 +204,19 @@ void House_Clock_Actor_draw(Actor* thisx,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A9140C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/House_Clock_Actor_move.s")
+extern void func_80A9140C_jp(
+    Actor* thisx, Game_Play* game_play);
+
+void House_Clock_Actor_move(
+    Actor* thisx, Game_Play* game_play) {
+    s16 clockIndex = ((House_Clock*)thisx)->clock.clockIndex;
+    uintptr_t offset = func_80A90CE0_jp(clockIndex);
+    uintptr_t object =
+        (uintptr_t)((House_Clock*)thisx)->clock.bank - offset;
+    SkeletonInfoR* keyframe = &((House_Clock*)thisx)->clock.keyframe;
+
+    SegmentBaseAddress[6] = object - 0x80000000U;
+    cKF_SkeletonInfo_R_play(keyframe);
+    keyframe->frameControl.speed = 1.0f;
+    func_80A9140C_jp(thisx, game_play);
+}

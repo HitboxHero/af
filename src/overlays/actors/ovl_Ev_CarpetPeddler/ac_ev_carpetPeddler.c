@@ -1,3 +1,5 @@
+#define aECPD_check_possession func_809D9DA8_jp
+#define aECPD_menu_close_wait func_809DA404_jp
 #include "ac_ev_carpetPeddler.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -27,7 +29,7 @@ typedef struct CarpetHandover { u8 pad[0xC]; u8 request_mode; u8 pad2; u16 item;
 #define HANDOVER (*(CarpetHandover**)&common_data.clip.unk_084[4])
 void aECPD_actor_ct(Actor* thisx, Game_Play* game_play);
 void aECPD_actor_dt(Actor* thisx, Game_Play* game_play);
-s32 func_809D9DA8_jp(void);
+s32 aECPD_check_possession(void);
 s32 func_809D9F10_jp(s32);
 s32 func_809D9FD8_jp(s32);
 void func_809DA0C0_jp(s32 price);
@@ -37,7 +39,7 @@ void func_809DA1BC_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play);
 void func_809DA24C_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play);
 void func_809DA340_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play);
 void func_809DA3B4_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play);
-void func_809DA404_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play);
+void aECPD_menu_close_wait(Ev_CarpetPeddler* peddler, Game_Play* game_play);
 void func_809DA59C_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play);
 void func_809DA5DC_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play);
 void func_809DA704_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play);
@@ -98,7 +100,18 @@ void aECPD_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_CarpetPeddler/ac_ev_carpetPeddler/func_809D9DA8_jp.s")
+// aECPD_check_possession
+s32 aECPD_check_possession(void) {
+    u16* pocket = common_data.privateInfo->inventory.pockets;
+    s32 i;
+    for (i = 0; i < 15; i++) {
+        if (((*pocket & 0xF000) >> 12) == 2 && ((*pocket & 0xF00) >> 8) == 6) {
+            return TRUE;
+        }
+        pocket++;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_CarpetPeddler/ac_ev_carpetPeddler/func_809D9F10_jp.s")
 
@@ -160,7 +173,7 @@ void func_809DA24C_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play) {
         s32 next = -1;
         switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
         case 0:
-            if (!func_809D9DA8_jp()) next = 1;
+            if (!aECPD_check_possession()) next = 1;
             else if (!func_809D9F10_jp(peddler->price)) next = 2;
             else next = 3;
             break;
@@ -187,7 +200,22 @@ void func_809DA3B4_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play) {
     if (func_8009D274_jp(mMsg_Get_base_window_p()) == 1) peddler->setup_action(peddler, game_play, 7);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_CarpetPeddler/ac_ev_carpetPeddler/func_809DA404_jp.s")
+// aECPD_menu_close_wait
+void aECPD_menu_close_wait(Ev_CarpetPeddler* peddler, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (play->submenu.unk_DC == FALSE) {
+        u16 item = play->submenu.unk_E0;
+        if (item == 0) {
+            peddler->next_action = 0;
+            func_8009DBA4_jp(window, 0x490);
+            peddler->setup_action(peddler, play, 1);
+            func_8009E9F8_jp(window);
+        } else {
+            peddler->next_action = 8;
+            peddler->setup_action(peddler, play, 2);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_CarpetPeddler/ac_ev_carpetPeddler/func_809DA4A4_jp.s")
 
