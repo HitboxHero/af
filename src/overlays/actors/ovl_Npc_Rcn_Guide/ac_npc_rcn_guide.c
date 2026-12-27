@@ -89,7 +89,13 @@ s32 func_809C6D10_jp(Npc_Rcn_Guide* actor, u8 prio, u8 action, u8 type, u16 obj,
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C6DAC_jp.s")
+extern s32 func_80094C10_jp(s32);
+void func_809C6DAC_jp(s32 house) {
+    s32 player;
+    MessageWindow* msg = mMsg_Get_base_window_p();
+    player = func_80094C10_jp(house);
+    mMsg_Set_free_str(msg, 0, common_data.save.saveFilePrivateInfo[player].playerId.playerName, PLAYER_NAME_LEN);
+}
 
 void func_809C6E18_jp(Npc_Rcn_Guide* guide) {
     char str;
@@ -386,9 +392,9 @@ void func_809C7904_jp(Npc_Rcn_Guide* guide, Game_Play* game_play UNUSED) {
 }
 
 void func_809C7970_jp(Npc_Rcn_Guide* guide UNUSED, Game_Play* game_play UNUSED) {
-    extern void func_809C6DAC_jp(void*);
+    extern void func_809C6DAC_jp(s32);
     u8* actor = *(u8**)(*(u8**)((u8*)&common_data + 0x100AC));
-    func_809C6DAC_jp(*(void**)(actor + 0x194));
+    func_809C6DAC_jp(*(s32*)(actor + 0x194));
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C79A4_jp.s")

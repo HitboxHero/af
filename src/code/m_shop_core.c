@@ -299,7 +299,17 @@ void func_800C0E98_jp(s32 houseNo, s32 shopLevel,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C1498_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_shop_core/func_800C15A8_jp.s")
+s32 func_800C15A8_jp(void) {
+    PersonalID_c* id = SHOP_NATIVE.visitorIds;
+    s32 result = 0;
+    s32 i;
+    for (i = 0; i < 10; i++, id++) {
+        if (!mPr_NullCheckPersonalID(id)) {
+            result++;
+        }
+    }
+    return result;
+}
 
 /* GameCube mSP_SetNewVisitor */
 s32 func_800C1610_jp(void) {

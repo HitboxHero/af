@@ -1102,7 +1102,40 @@ void func_80063A34_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063B1C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063B8C_jp.s")
+
+
+void func_80063B8C_jp(Game_Play* play, const s_xyz* goal,
+                     s32 morphCounter) {
+    NativeCamera2* camera = CAMERA(play);
+    s_xyz* angle = &camera->direction;
+    s_xyz* velocity = &camera->directionVelocity;
+    s_xyz last;
+    f32 t;
+
+    if (morphCounter == 0) {
+        angle->x = goal->x;
+        angle->y = goal->y;
+        angle->z = goal->z;
+        velocity->x = 0;
+        velocity->y = 0;
+        velocity->z = 0;
+    } else {
+        last = *angle;
+        t = 1.0f / (f32)morphCounter;
+
+        cKF_SkeletonInfo_subRotInterpolation(
+            t, &angle->x, last.x, goal->x);
+        cKF_SkeletonInfo_subRotInterpolation(
+            t, &angle->y, last.y, goal->y);
+        cKF_SkeletonInfo_subRotInterpolation(
+            t, &angle->z, last.z, goal->z);
+
+        velocity->z = angle->x - last.x;
+        velocity->y = angle->y - last.y;
+        velocity->z = angle->z - last.z;
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063CA0_jp.s")
 

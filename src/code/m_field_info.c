@@ -2347,7 +2347,13 @@ void func_8008E5F4_jp(xyz_t playerPos) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_PrintNowBGNum.s")
+#include "libu64/gfxprint.h"
+extern s32 D_80106A64_jp;
+void mFI_PrintNowBGNum(gfxprint* print) {
+    gfxprint_color(print, 200, 200, 250, 255);
+    gfxprint_locate8x8(print, 3, 7);
+    gfxprint_printf(print, "%d", D_80106A64_jp);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_PrintFgAttr.s")
 

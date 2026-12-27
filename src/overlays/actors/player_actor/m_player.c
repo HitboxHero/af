@@ -1966,7 +1966,19 @@ u16 func_808BA0B0_jp(Actor* actor, s32* utX, s32* utZ, xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_check_little_shake_tree.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_check_shake_tree_timer.s")
+void Player_actor_check_shake_tree_timer(Actor* actor) {
+    Player* player = (Player*)actor;
+    f32* timer = (f32*)((u8*)player + 0x1150);
+    s32 i;
+    for (i = 0; i < 3; i++, timer++) {
+        if (*timer > 0.0f) {
+            *timer -= 1.0f;
+            if (*timer < 0.0f) {
+                *timer = 0.0f;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BA7BC_jp.s")
 

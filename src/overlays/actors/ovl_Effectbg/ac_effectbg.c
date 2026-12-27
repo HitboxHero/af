@@ -54,7 +54,21 @@ void func_80A1D760_jp(EffectbgEntry* entry, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1D770_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/Effectbg_actor_move.s")
+extern EffectbgEntry* B_80A1EB70_jp;
+extern u8* B_80A1EB74_jp;
+extern void func_80A1D770_jp(EffectbgEntry*, Game_Play*);
+void Effectbg_actor_move(Actor* thisx, Game_Play* play) {
+    u8* segment = B_80A1EB74_jp;
+    EffectbgEntry* entry;
+    s32 i;
+    SegmentBaseAddress[6] = (uintptr_t)segment - K0BASE;
+    entry = B_80A1EB70_jp;
+    for (i = 0; i < 3; i++, entry++) {
+        if (entry->flags & 1) {
+            func_80A1D770_jp(entry, play);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1DC64_jp.s")
 

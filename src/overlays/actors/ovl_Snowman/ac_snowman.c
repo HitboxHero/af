@@ -498,7 +498,37 @@ void aSMAN_set_talk_info_normal_init(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971644_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971780_jp.s")
+s32 func_80971780_jp(Snowman* self, Game_Play* play) {
+    extern void func_800BC830_jp(xyz_t);
+    Actor* actor = &self->actor;
+
+    if ((self->stateFlags & 0x40) == 0) {
+        if (mDemo_Check(8, actor) == TRUE) {
+            if (!mDemo_Check_ListenAble()) {
+                mDemo_Set_ListenAble();
+                mDemo_Set_camera(1);
+                mPlib_Set_able_hand_all_item_in_demo(FALSE);
+            }
+        } else {
+            self->stateFlags |= 0x40;
+        }
+    } else if (!mRlib_PSnowman_NormalTalk(
+                   actor, play, &self->impactSpeed,
+                   aSMAN_set_talk_info_normal_init)) {
+        Snowman* parent = (Snowman*)actor->parent;
+
+        self->stateFlags |= 4;
+        self->stateFlags |= 0x80;
+        parent->stateFlags |= 0x80;
+        aSMAN_MakeBreakEffect(self, play);
+        func_800BC830_jp(actor->world.pos);
+        Actor_delete(actor);
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
 
 void aSMAN_process_combine_body_init(Snowman* snowman) {
     Actor* actor = &snowman->actor;
