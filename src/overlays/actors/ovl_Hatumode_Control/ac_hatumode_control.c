@@ -1,3 +1,4 @@
+#include "macros.h"
 #include "ac_hatumode_control.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -332,7 +333,22 @@ s32 func_80A8E348_jp(Game_Play* game_play, s32 index) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Hatumode_Control/ac_hatumode_control/func_80A8E3F8_jp.s")
+s32 func_80A8E3F8_jp(Actor* thisx) {
+    Hatumode_Npc0* npc = (Hatumode_Npc0*)thisx;
+
+    if (npc->step == 0xFF || npc->action_idx == 0) {
+        s16 angle = thisx->yawTowardsPlayer - thisx->shape.rot.y;
+        u8 action = 3;
+
+        if (ABS(angle) < 0x3000) {
+            action = 0;
+        }
+
+        func_80A8DE30_jp(npc, 4, action, 2, 1, 0, 0);
+    }
+
+    return FALSE;
+}
 
 void func_80A8E480_jp(Hatumode_Npc0* actor) {
     switch (mNpc_GetNpcLooks(&actor->actor)) {

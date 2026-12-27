@@ -1,3 +1,4 @@
+#include "6C97F0.h"
 #include "ac_npc_restart.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -137,9 +138,37 @@ void func_80AAC6E4_jp(Npc_Restart* npc, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC76C_jp.s")
+extern void func_8009E9E8_jp(MessageWindow*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC7EC_jp.s")
+void func_80AAC76C_jp(Npc_Restart* npc, Game_Play* play) {
+    if (mDemo_Get_OrderValue(4, 9) != 0) {
+        func_800A65C4_jp();
+
+        if (npc->thinkIndex == 1) {
+            common_data.save.unk_0F88A[8] = 0;
+        }
+
+        mDemo_Set_OrderValue(4, 9, 0);
+        func_8009E9E8_jp(mMsg_Get_base_window_p());
+        func_80AAC860_jp(npc, 2);
+    }
+}
+
+void func_80AAC7EC_jp(Npc_Restart* npc, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    s32 door = FALSE;
+
+    if (npc->thinkIndex == 2) {
+        door = TRUE;
+    } else {
+        door = FALSE;
+    }
+
+    if (func_800965F4_jp(1, 1, door) == TRUE) {
+        func_80AAC860_jp(npc, 3);
+        func_8009E9F8_jp(window);
+    }
+}
 
 void func_80AAC860_jp(Npc_Restart* npc, s32 idx) {
     npc->talkIndex = idx;

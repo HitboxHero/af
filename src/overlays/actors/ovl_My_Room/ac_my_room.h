@@ -74,7 +74,8 @@ typedef struct My_Room {
     /* 0x4B0 */ u8 unk_4B0[0x10];
     /* 0x4C0 */ s32 unallocatedBankCount;
     /* 0x4C4 */ s32 allocatedBankCount;
-    /* 0x4C8 */ u8 unk_4C8[0x6];
+    /* 0x4C8 */ s32 pendingGokiShock;
+    /* 0x4CC */ u8 unk_4CC[2];
     s16 forceOpenDemoFlag;
     /* 0x4D0 */ void* roomBuffer;
     /* 0x4D4 */ u8 unk_4D4[4];

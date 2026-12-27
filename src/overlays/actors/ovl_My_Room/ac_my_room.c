@@ -13,6 +13,7 @@
 #include "m_submenu.h"
 #include "m_lib.h"
 #include "m_field_info.h"
+#include "m_player_lib.h"
 #include "sys_math.h"
 #include "code_variables.h"
 #include "gfx.h"
@@ -1550,7 +1551,26 @@ s32 aMR_MakeIndoorGoki(const xyz_t* pos, s16 arg, s16 yaw, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093AD18_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093AFA4_jp.s")
+extern s32 func_800B2B08_jp(Game_Play*, f32, s16, s32);
+
+void func_8093AFA4_jp(My_Room* room, Game_Play* play) {
+    s8 shocked = common_data.gokiShockedFlag;
+    u8 fieldType = common_data.unk_10001;
+
+    if (room->pendingGokiShock) {
+        if (shocked == FALSE && fieldType == 1) {
+            if ((mPlib_get_player_actor_main_index(
+                     (Game_Play*)gamePT) == 0x61) == FALSE) {
+                func_800B2B08_jp((Game_Play*)gamePT,
+                                 10.0f, -0x8000, 0);
+                return;
+            }
+
+            common_data.gokiShockedFlag = TRUE;
+            room->pendingGokiShock = FALSE;
+        }
+    }
+}
 
 void func_8093B044_jp(My_Room* room, Game_Play* play) {
 }

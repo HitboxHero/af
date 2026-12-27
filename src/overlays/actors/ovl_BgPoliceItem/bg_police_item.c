@@ -1,3 +1,6 @@
+#include "overlays/actors/player_actor/m_player.h"
+#include "m_player_lib.h"
+#include "m_field_item_table.h"
 #include "code_variables.h"
 #include "m_common_data.h"
 #include "unknown_structs.h"
@@ -91,7 +94,18 @@ void func_808EB954_jp(BgPoliceItem* this, BgPoliceDrawTable* table, BgPoliceBloc
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/func_808EBA24_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/func_808EBA8C_jp.s")
+extern void func_808EBA24_jp(BgPoliceItem* item);
+
+void func_808EBA8C_jp(BgPoliceItem* item, Game_Play* play) {
+    Player* player = get_player_actor_withoutCheck(play);
+
+    if (player != NULL) {
+        func_8008B1A0_jp((mFIItemTable*)&item->blockCount,
+                         player->actor.world.pos,
+                         "../bg_police_item_move.c_inc", 182);
+    }
+    func_808EBA24_jp(item);
+}
 
 void bPI_actor_move(Actor* thisx, Game_Play* play) {
     if (func_8008B200_jp() == TRUE || func_8008B300_jp() == TRUE) {

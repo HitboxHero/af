@@ -145,9 +145,45 @@ s32 func_80A74D9C_jp(Actor* thisx, Game_Play* game_play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A74DDC_jp.s")
+s32 func_80A74DDC_jp(Actor* thisx, Game_Play* game_play) {
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
+    Game_Play* play = game_play;
+    s32 ret = FALSE;
+    actor->talkProc(actor, play);
+    if (!mDemo_Check(8, thisx) && !mDemo_Check(7, thisx)) {
+        func_80A75CDC_jp(actor, play, actor->nextThink);
+        ret = TRUE;
+    }
+    if (cKF_FrameControl_stop_proc(&actor->frame) == TRUE && actor->animationIndex == actor->talkAnimation) {
+        s32 anim;
+        AnimationMode mode = ANIMATION_STOP;
+        switch (actor->talkAnimation) {
+            default: anim = 0xEB; break;
+            case 0x68:
+                anim = 0x66;
+                mode = ANIMATION_REPEAT;
+                actor->turnStep = 0x800;
+                actor->turnTarget = thisx->yawTowardsPlayer;
+                break;
+            case 0x67: anim = 0x68; break;
+        }
+        if (anim != 0xEB) {
+            actor->talkAnimation = anim;
+            common_data.clip.unk_040->animation_init_proc(thisx, anim, 1);
+            actor->frame.mode = mode;
+        }
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc1/ac_tokyoso_npc1/func_80A74EEC_jp.s")
+void func_80A74EEC_jp(Tokyoso_Npc1* actor, Game_Play* play, s16 step) {
+    Actor* thisx = &actor->actor;
+    u16* event = (u16*)mEv_get_save_area(0xA, 8);
+    thisx->speed = 0.0f;
+    func_80A75CDC_jp(actor, play, step + 0xD);
+    actor->raceFlags &= ~1;
+    event[1] |= 0x2000 << ((thisx->fgName - 0xD02D) & 1);
+}
 
 s32 func_80A74F84_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     u16* event = (u16*)mEv_get_save_area(0xA, 8);

@@ -203,7 +203,38 @@ void aGYO_ballcheck(xyz_t* pos, f32 radius, s16 type) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B920_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5BA40_jp.s")
+typedef struct GyoeiClipNative {
+    s32 (*make)(void*);
+    void (*destroy)(ObjectExchangeBank*);
+    void (*update)(GyoeiCtrl*, Game_Play*);
+    void (*ballCheck)(xyz_t*, f32, s16);
+    void (*hitCheck)(xyz_t*, s16);
+} GyoeiClipNative;
+
+extern void func_80A5B04C_jp(Gyoei*, Game_Play*);
+
+s32 func_80A5BA40_jp(Gyoei* actor, Game_Play* play) {
+    common_data.clip.unk_0A8 =
+        zelda_malloc(sizeof(GyoeiClipNative));
+
+    if (common_data.clip.unk_0A8 != NULL) {
+        ((GyoeiClipNative*)common_data.clip.unk_0A8)->make =
+            func_80A5B7C8_jp;
+        ((GyoeiClipNative*)common_data.clip.unk_0A8)->destroy =
+            func_80A5B238_jp;
+        ((GyoeiClipNative*)common_data.clip.unk_0A8)->update =
+            func_80A5B440_jp;
+        ((GyoeiClipNative*)common_data.clip.unk_0A8)->ballCheck =
+            aGYO_ballcheck;
+        ((GyoeiClipNative*)common_data.clip.unk_0A8)->hitCheck =
+            func_80A5B920_jp;
+
+        func_80A5B04C_jp(actor, play);
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 void func_80A5BADC_jp(void) {
     zelda_free(common_data.clip.unk_0A8);

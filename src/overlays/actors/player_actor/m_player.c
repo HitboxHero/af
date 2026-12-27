@@ -1822,7 +1822,26 @@ s32 Player_actor_cancel_request_change_proc_index(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8928_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8948_jp.s")
+typedef struct PlayerStoneClipView {
+    u8 unk_00[0x2C];
+    s32 (*tenCoinEntryEx)(xyz_t*, s16);
+} PlayerStoneClipView;
+
+s32 func_808B8948_jp(Actor* actor, xyz_t* target) {
+    u16* fg = mFI_GetUnitFG(*target);
+
+    if (fg != NULL &&
+        (((*fg >= 0x6A && *fg < 0x6F) || *fg == 0x6F) != FALSE) &&
+        common_data.clip.unk_074 != NULL &&
+        ((PlayerStoneClipView*)common_data.clip.unk_074)
+            ->tenCoinEntryEx != NULL) {
+        ((PlayerStoneClipView*)common_data.clip.unk_074)
+            ->tenCoinEntryEx(target, actor->shape.rot.y);
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B89F8_jp.s")
 
@@ -3092,7 +3111,27 @@ s8 Player_actor_Get_ItemKind_fromScene(void) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_Get_ItemKind.s")
+s8 Player_actor_Get_ItemKind(Actor* actor, s32 kind) {
+    Player* player = (Player*)actor;
+    s32 able = func_808B63EC_jp(kind);
+    s8 sceneKind = Player_actor_Get_ItemKind_fromScene();
+
+    if ((s8)player->unk_0E64 != FALSE) {
+        return -1;
+    } else if ((s8)player->ableHandAllItemInDemo != FALSE) {
+        return sceneKind;
+    } else {
+        if (able == 0) {
+            return sceneKind;
+        } else if (able == 1) {
+            if ((sceneKind >= 2 && sceneKind < 0x22) != FALSE) {
+                return sceneKind;
+            }
+        }
+    }
+
+    return -1;
+}
 
 s32 mPlib_Get_BasicPlayerAnimeIndex_fromItemKind(s32 kind) {
     if (Player_ITEM_IS_VALID(kind)) {

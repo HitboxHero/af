@@ -252,7 +252,15 @@ void aSNMgr_set_npc_event(Animal_c* animal, NpcList* entry, NpcPlacementEvent* s
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23D88_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23F30_jp.s")
+void aSNMgr_get_event_name(u16* name, NpcPlacementEvent* event, s32 index) {
+    s32 slot = -1;
+    if (event->type != 0x46 && event->type != 0xE) {
+        if (event->mapIndex != -1) {
+            slot = aSNMgr_get_event_npc_idx(event->animalIndices, event->count, index);
+        }
+        mEvMN_GetEventNpcName(name, event->type, index, slot);
+    }
+}
 
 void aSNMgr_reset_event_npc_pos(NpcList* list, NpcPlacementEvent* event) {
     u8* indices = event->animalIndices;
