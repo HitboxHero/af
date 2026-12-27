@@ -172,7 +172,38 @@ s32 aSNMgr_check_move_npc_schedule(const u8* state, Animal_c* animal) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23364_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A233F0_jp.s")
+s32 func_80A233F0_jp(NpcWalkInfo* info,
+                     NpcPlacementPosition* player,
+                     s32 bx, s32 bz, s32 jointEvent,
+                     s32 eventType) {
+    s32 playerBX = player->nextBlockX;
+    s32 playerBZ = player->nextBlockZ;
+    s32 result = FALSE;
+
+    if (info != NULL) {
+        if (jointEvent == TRUE) {
+            if (bx == playerBX && bz == playerBZ) {
+                info->appearInfo.status = 0;
+                result = TRUE;
+            }
+        } else {
+            switch (info->status) {
+                case 1:
+                case 2:
+                case 3:
+                    if (bx == playerBX && bz == playerBZ) {
+                        info->appearInfo.status = 0;
+                        result = TRUE;
+                    }
+                    break;
+            }
+        }
+    } else if (bx == playerBX && bz == playerBZ) {
+        result = TRUE;
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23488_jp.s")
 
@@ -324,7 +355,35 @@ s32 aSNMgr_set_make_npc(NpcPlacementEntry* entry, u16 name, s32 bx, s32 bz,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A241C4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A242E0_jp.s")
+void func_80A242E0_jp(u8* toBlock, xyz_t pos,
+                      u8 goalBX, u8 goalBZ) {
+    s32 bx;
+    s32 bz;
+    s32 diff[2];
+    s32 index = 0;
+
+    if (mFI_Wpos2BlockNum(&bx, &bz, pos) == TRUE) {
+        if (toBlock[0] == 0 && toBlock[1] == 0) {
+            toBlock[0] = bx;
+            toBlock[1] = bz;
+        }
+
+        if (bx == toBlock[0] && bz == toBlock[1]) {
+            diff[0] = goalBX - bx;
+            diff[1] = goalBZ - bz;
+
+            if (ABS(diff[0]) < ABS(diff[1])) {
+                index = 1;
+            }
+
+            if (diff[index] > 0) {
+                toBlock[index]++;
+            } else {
+                toBlock[index]--;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A24418_jp.s")
 

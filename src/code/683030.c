@@ -577,7 +577,33 @@ void func_80060918_jp(Game_Play* play, xyz_t* center, f32 dist, s_xyz* dir, s32 
     func_8005F6E0_jp(play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_CheckCullingMode.s")
+s32 Camera2_CheckCullingMode(void) {
+    Game_Play* play = (Game_Play*)gamePT;
+    NativeCamera2* camera = CAMERA(play);
+    s32 index = camera->nowMainIndex;
+    if (index == 3) {
+        if (camera->mainData.talk.cullTimer >= 7.5f) {
+            return TRUE;
+        }
+    } else if (index == 5) {
+        if (camera->mainData.item.cullTimer >= 3.0f) {
+            return TRUE;
+        }
+    } else if (index == 7) {
+        if (camera->mainData.door.morphCounter < 35) {
+            return TRUE;
+        }
+    } else if (index == 9) {
+        if (camera->mainData.custTalk.cullTimer >= 7.5f) {
+            return TRUE;
+        }
+    } else if (index == 8) {
+        if (camera->mainData.simple.mode == 1 && camera->mainData.simple.cullTimer >= 3.0f) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060A6C_jp.s")
 

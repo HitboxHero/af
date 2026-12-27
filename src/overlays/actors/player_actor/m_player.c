@@ -1311,7 +1311,21 @@ void Player_actor_Birth_TradingItem(Actor* actor, u16 item, s32 mode, s32 presen
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B59C0_jp.s")
+void func_808B59C0_jp(Player* player, Game_Play* play) {
+    s32 index0 = player->unk_0DB8[0];
+    s32 index1 = player->unk_0DB8[1];
+    u8* segment0 =
+        play->objectExchangeBank.status[index0].segment;
+    u8* segment1 =
+        play->objectExchangeBank.status[index1].segment;
+
+    player->unk_0DDC[0] = -1;
+    player->unk_0DDC[1] = -1;
+    player->unk_0DE4[0] = -1;
+    player->unk_0DE4[1] = -1;
+    player->unk_0DBC[0] = segment0;
+    player->unk_0DBC[1] = segment1;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B5A10_jp.s")
 

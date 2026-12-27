@@ -160,7 +160,7 @@ typedef struct Player {
     /* 0x0DAC */ UNK_TYPE unk_0DAC;
     /* 0x0DB0 */ UNK_TYPE unk_0DB0;
     /* 0x0DB4 */ s32 partTableIndex;
-    /* 0x0DB8 */ u8 unk_0DB8[4];
+    /* 0x0DB8 */ s16 unk_0DB8[2];
     /* 0x0DBC */ u8* unk_0DBC[2];
     /* 0x0DC4 */ UNK_TYPE1 unk_0DC4[0x18];
     /* 0x0DDC */ UNK_TYPE unk_0DDC[2];

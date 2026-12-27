@@ -348,7 +348,16 @@ s32 func_809BF528_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF690_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF7D4_jp.s")
+extern s32 func_80095BC4_jp(s32, s32, s32, s32);
+extern s32* D_809C0CB4_jp[4];
+
+s32 func_809BF7D4_jp(Npc_P_Sel2* self, Game_Play* play) {
+    s32 index = self->talkIndex - 22;
+    s32* args = D_809C0CB4_jp[index];
+
+    return func_80095BC4_jp(args[0], args[1], args[2],
+                            self->selectedSlot);
+}
 
 void func_809BF824_jp(Npc_P_Sel2* self, Game_Play* play) {
     extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);

@@ -260,6 +260,26 @@ void aAL_actor_dt(Actor* thisx, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/aAL_actor_move.s")
+extern void func_80AA0478_jp(Animal_Logo*, Game_Play*);
+extern void func_80AA0A6C_jp(Animal_Logo*);
+
+void aAL_actor_move(Actor* thisx, Game_Play* game_play) {
+    Animal_Logo* self = (Animal_Logo*)thisx;
+
+    lbRTC_Sampling();
+
+    if (common_data.unk_10AB0 != 0) {
+        func_80AA0478_jp(self, game_play);
+    }
+
+    if (self->unk_2FC[0x20] == 0 ||
+        self->unk_2FC[0x21] == 0 ||
+        self->unk_2FC[0x22] == 0 ||
+        self->unk_2FC[0x23] == 0 ||
+        self->unk_2FC[0x24] == 0 ||
+        self->unk_2FC[0x25] == 0) {
+        func_80AA0A6C_jp(self);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/aAL_actor_draw.s")

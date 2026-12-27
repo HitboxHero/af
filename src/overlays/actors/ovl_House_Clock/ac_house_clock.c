@@ -166,7 +166,25 @@ s32 func_80A9101C_jp(Game_Play* play UNUSED,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A912A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/House_Clock_Actor_draw.s")
+extern void func_80A912A8_jp(Actor*, Game_Play*);
+
+void House_Clock_Actor_draw(Actor* thisx,
+                            Game_Play* game_play) {
+    House_Clock* clock = (House_Clock*)thisx;
+    uintptr_t offset = func_80A90CE0_jp(clock->clockIndex);
+    uintptr_t object = (uintptr_t)clock->bank - offset;
+
+    SegmentBaseAddress[6] = object - 0x80000000U;
+
+    OPEN_DISPS(game_play->state.gfxCtx);
+
+    gSPSegment(POLY_OPA_DISP++, 6, object);
+
+    CLOSE_DISPS(game_play->state.gfxCtx);
+
+    func_80A90F80_jp(thisx, game_play);
+    func_80A912A8_jp(thisx, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A9140C_jp.s")
 
