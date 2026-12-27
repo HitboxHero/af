@@ -91,6 +91,8 @@ void func_80AB36A4_jp(u16*, s32, s32, s32, s32, s32, s32);
 void func_80AB3774_jp(u16*, u16*, s32, s32);
 typedef s32 (*GrowthCancelProc)(u16);
 extern GrowthCancelProc D_80AB52B4_jp[10];
+extern u8 B_80AB5380_jp[30];
+extern void func_800C2718_jp(u16*, s32);
 extern s8 D_80AB51D0_jp[10][4];
 
 /* GameCube mAGrw_ClearGrowInfo */
@@ -767,17 +769,198 @@ void mAGrw_GetDepositAbleFlatNum(u8* candidates, u8* flat,
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3A74_jp.s")
+/* GameCube counterpart: mAGrw_SetShineGroundBlock (native writes the glowing tile directly) */
+void func_80AB3A74_jp(u16* items,
+                      mCoBG_unkStructUnion* col,
+                      u8 flatNum, u16* cancel) {
+    s32 selected = (s32)(fqrand() * flatNum);
+    s32 z;
+    s32 x;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3BF4_jp.s")
+    for (z = 0; z < 16; z++) {
+        for (x = 0; x < 16; x++) {
+            if (((*cancel >> x) & 1) != 1 &&
+                *items == EMPTY_NO &&
+                func_80072880_jp(col->data.unitAttribute)) {
+                if (col->data.center == col->data.top_left &&
+                    col->data.center == col->data.bot_left &&
+                    col->data.center == col->data.bot_right &&
+                    col->data.center == col->data.top_right &&
+                    func_800728B4_jp(col) != TRUE) {
+                    if (selected == 0) {
+                        *items = 0x5C;
+                        z = 16;
+                        break;
+                    } else {
+                        selected--;
+                    }
+                }
+            }
+
+            items++;
+            col++;
+        }
+
+        cancel++;
+    }
+}
+
+/* GameCube counterpart: mAGrw_SetShineGround_com (native single flat-count family) */
+void func_80AB3BF4_jp(u8* blockFlatCandidates,
+                      u8* flatNum, u16* cancel) {
+    s32 selectedBlock;
+    Foreground* block;
+    s32 i;
+
+    if (*blockFlatCandidates > 0) {
+        selectedBlock =
+            (s32)(*blockFlatCandidates * fqrand());
+
+        block = common_data.save.foreground[0];
+
+        for (i = 0; i < 30; i++) {
+            if (*flatNum > 0) {
+                if (selectedBlock == 0) {
+                    s32 bx = i % 5 + 1;
+                    s32 bz = i / 5 + 1;
+
+                    func_80AB3A74_jp(
+                        block->items[0],
+                        mFI_GetBkNum2ColTop(bx, bz),
+                        *flatNum, cancel);
+
+                    (*flatNum)--;
+
+                    if (*flatNum <= 0) {
+                        (*blockFlatCandidates)--;
+                    }
+
+                    break;
+                } else {
+                    selectedBlock--;
+                }
+            }
+
+            flatNum++;
+            block++;
+            cancel += 16;
+        }
+    }
+}
 
 void func_80AB3D30_jp(u16* items, u16 item, u32* collision, u16* selected, u16* mask, u8 count) {
     func_800A3CF0_jp(items, item, collision, selected, mask, count);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3D64_jp.s")
+/* GameCube counterpart: mAGrw_SetHaniwa */
+void func_80AB3D64_jp(u8* blockCandidates,
+                      u8* candidateNum,
+                      u16* cancel) {
+    u16 haniwas[3];
+    u8* candidateStart = candidateNum;
+    u16* cancelStart = cancel;
+    s32 selectedBlock;
+    s32 bz;
+    s32 bx;
+    s32 i;
+    s32 block;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3F20_jp.s")
+    func_800C2718_jp(haniwas, 3);
+
+    for (i = 0; i < 3; i++) {
+        candidateNum = candidateStart;
+        cancel = cancelStart;
+
+        if (*blockCandidates <= 0) {
+            break;
+        }
+
+        selectedBlock =
+            (s32)(*blockCandidates * fqrand());
+
+        for (block = 0; block < 30; block++) {
+            if (*candidateNum > 0) {
+                if (selectedBlock <= 0) {
+                    bx = block % 5;
+                    bz = block / 5;
+
+                    func_80AB3D30_jp(
+                        common_data.save.foreground[bz][bx]
+                            .items[0],
+                        haniwas[i],
+                        (u32*)mFI_GetBkNum2ColTop(
+                            bx + 1, bz + 1),
+                        common_data.save.deposit[block],
+                        cancel,
+                        *candidateNum);
+
+                    if (*blockCandidates > 1) {
+                        (*blockCandidates)--;
+                        *candidateNum = 0;
+                    }
+
+                    break;
+                } else {
+                    selectedBlock--;
+                }
+            }
+
+            candidateNum++;
+            cancel += 16;
+        }
+    }
+}
+
+/* GameCube counterpart: mAGrw_SetDigItem (native single glowing tile) */
+void func_80AB3F20_jp(s32* depositHaniwa,
+                      u16* cancel) {
+    Foreground* block = common_data.save.foreground[0];
+    u8 blockCandidates = 0;
+    u8 blockFlatCandidates = 0;
+    u8* candidateNum = B_80AB5360_jp;
+    u8* flatNum = B_80AB5380_jp;
+    u16* cancelStart = cancel;
+    s32 bz;
+    s32 bx;
+
+    bzero(B_80AB5360_jp, 30);
+    bzero(B_80AB5380_jp, 30);
+
+    for (bz = 0; bz < 6; bz++) {
+        for (bx = 0; bx < 5; bx++) {
+            if (mFI_CheckBlockKind_OR(
+                    bx + 1, bz + 1, 0x18025) == FALSE) {
+                mAGrw_GetDepositAbleFlatNum(
+                    candidateNum, flatNum,
+                    block->items[0],
+                    mFI_GetBkNum2ColTop(bx + 1, bz + 1),
+                    cancel);
+
+                if (*candidateNum > 0) {
+                    blockCandidates++;
+                }
+
+                if (*flatNum > 0) {
+                    blockFlatCandidates++;
+                }
+            }
+
+            candidateNum++;
+            flatNum++;
+            block++;
+            cancel += 16;
+        }
+    }
+
+    func_80AB3BF4_jp(&blockFlatCandidates,
+                     B_80AB5380_jp, cancelStart);
+
+    if (*depositHaniwa == TRUE) {
+        func_80AB3D64_jp(&blockCandidates,
+                         B_80AB5360_jp, cancelStart);
+        *depositHaniwa = FALSE;
+    }
+}
 
 void func_80AB40A8_jp(u16* items, s32 count) {
     for (; count != 0; count--, items++) {
@@ -785,7 +968,51 @@ void func_80AB40A8_jp(u16* items, s32 count) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB40F0_jp.s")
+/* GameCube counterpart: mAGrw_SpoilAllPossession */
+void func_80AB40F0_jp(s32 spoilKabu) {
+    PrivateInfo* priv;
+    Haniwa_Item_c* haniwaItem;
+    s32 i;
+    s32 j;
+
+    /* Native room item storage is still represented by unk_038; see m_field_make.c. */
+    if (spoilKabu == TRUE) {
+        priv = common_data.save.saveFilePrivateInfo;
+
+        for (i = 0; i < 4; i++) {
+            func_80AB40A8_jp(
+                priv->inventory.pockets, 15);
+            priv++;
+        }
+
+        if (common_data.playerNumber == 4) {
+            func_80AB40A8_jp(
+                common_data.privateInfo->inventory.pockets,
+                15);
+        }
+
+        for (i = 0; i < 4; i++) {
+            func_80AB40A8_jp(
+                (u16*)&common_data.save.homes[i]
+                    .unk_038[0],
+                256);
+
+            func_80AB40A8_jp(
+                (u16*)&common_data.save.homes[i]
+                    .unk_038[0x200],
+                256);
+
+            haniwaItem =
+                common_data.save.homes[i].haniwa.items;
+
+            for (j = 0; j < 4; j++) {
+                func_80AB1334_jp(
+                    &haniwaItem->item, NULL);
+                haniwaItem++;
+            }
+        }
+    }
+}
 
 s32 mAGrw_CheckClearDumpDay(lbRTC_time_c* growTime,
                      lbRTC_time_c* nowTime) {
