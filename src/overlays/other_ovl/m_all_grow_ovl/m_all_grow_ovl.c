@@ -621,7 +621,21 @@ void func_80AB2CE8_jp(Foreground* fgBlock) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2D6C_jp.s")
+/* GameCube mAGrw_SetCarp, preserving native 5-by-6 foreground. */
+void func_80AB2D6C_jp(lbRTC_time_c* time) {
+    s32 state = func_80AB218C_jp(time);
+    Foreground* fg = common_data.save.foreground[0];
+    CarpInfo info;
+    if (state == 1 || state == 2) {
+        if (state == 1) {
+            bzero(&info, sizeof(info));
+            func_80AB2314_jp(&info, fg);
+            func_80AB2C6C_jp(&info, fg);
+        } else {
+            func_80AB2CE8_jp(fg);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2DE4_jp.s")
 

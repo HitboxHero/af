@@ -660,7 +660,37 @@ extern void func_808D3384_jp(Actor*, Game*, s32);
 typedef char PlayerGetScoopScaleCheck[(offsetof(PlayerGetScoopState, scale) == 0x10) ? 1 : -1];
 typedef char PlayerGetScoopSubmenuCheck[(offsetof(PlayerGetScoopState, submenuFlag) == 0x20) ? 1 : -1];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B34E8_jp.s")
+/* GameCube Player_actor_SetupShadow. */
+extern s8 D_808DDF60_jp[];
+
+void func_808B34E8_jp(Actor* actor) {
+    Player* player = (Player*)actor;
+    s32 idx = player->nowMainIndex;
+
+    if ((idx >= 0 && idx < 0x69) != FALSE) {
+        switch (D_808DDF60_jp[idx]) {
+            case 2:
+                actor->shape.drawShadow = TRUE;
+                Player_actor_Set_force_shadow_position_fromAnimePosition(player);
+                break;
+
+            case 1:
+                actor->shape.drawShadow = TRUE;
+                Player_actor_Set_force_shadow_position_fromWorldPosition(actor);
+                break;
+
+            case 3:
+                actor->shape.drawShadow = FALSE;
+                break;
+
+            default:
+                actor->shape.drawShadow = TRUE;
+                mActorShadow_UnSetForceShadowPos(actor);
+                break;
+        }
+    }
+}
+
 
 void Player_actor_SetupSpeedF(Player* player) {
     extern s8 D_808DDFCC_jp[];
@@ -1680,7 +1710,26 @@ void func_808B846C_jp(Actor* actor, s32 animIndex, f32 morphSpeed, s32* animInde
     func_808B83B4_jp(actor, animIndex, itemAnimIndex, 1.0f, morphSpeed, -1.0f, animIndexOut, partTableIndexOut);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B84DC_jp.s")
+/* GameCube Player_actor_SetupItem_Base2. */
+extern s32 func_808BDF6C_jp(s32 kind, s32 anim);
+extern void func_808BDDB4_jp(Player*, s32, s32, f32, f32, f32, s32);
+
+void func_808B84DC_jp(Actor* actor, s32 itemKind, s32 animIndex,
+                      s32 itemMainIndex, f32 morphSpeed,
+                      f32 startFrame, s32 mode) {
+    Player* player = (Player*)actor;
+    s32 requestedKind =
+        Player_actor_Get_ItemKind(actor, player->requestedMainIndex);
+
+    if (itemKind == requestedKind &&
+        func_808BDF6C_jp(itemKind, animIndex) != FALSE) {
+        func_808BDDB4_jp(player, itemKind, animIndex, 1.0f,
+                         morphSpeed, startFrame, mode);
+        player->unk_0CFC = itemMainIndex;
+        player->itemKind = itemKind;
+    }
+}
+
 
 void func_808B856C_jp(Actor* actor, s32 animIndex, f32 rodSpeed, f32 morphSpeed, s32* animIndexOut,
                       s32* partTableIndexOut) {
@@ -2007,7 +2056,38 @@ u16 func_808BA0B0_jp(Actor* actor, s32* utX, s32* utZ, xyz_t* pos) {
     return EMPTY_NO;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BA13C_jp.s")
+/* GameCube Player_actor_Check_able_shake_tree_table. */
+s32 func_808BA13C_jp(Actor* actor, s32 treeUtX, s32 treeUtZ,
+                      s32 littleFlag, f32 time) {
+    if (treeUtX < 0 || treeUtZ < 0) {
+        return FALSE;
+    } else {
+        Player* player = (Player*)actor;
+        f32* timer = (f32*)((u8*)player + 0x1150);
+        s32* utX = (s32*)((u8*)player + 0x115C);
+        s32* utZ = (s32*)((u8*)player + 0x1168);
+        s32 i;
+
+        for (i = 0; i < 3; i++) {
+            if (treeUtX == *utX && treeUtZ == *utZ) {
+                if (littleFlag != FALSE) {
+                    return FALSE;
+                }
+
+                if (*timer > time) {
+                    return FALSE;
+                }
+            }
+
+            timer++;
+            utX++;
+            utZ++;
+        }
+    }
+
+    return TRUE;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BA1DC_jp.s")
 
@@ -2029,7 +2109,33 @@ void Player_actor_check_shake_tree_timer(Actor* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BA7BC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BA88C_jp.s")
+/* GameCube Player_actor_Get_tree_shaken_table_index. */
+s32 func_808BA88C_jp(Actor* actor, const xyz_t* pos) {
+    s32 treeUtX;
+    s32 treeUtZ;
+
+    if (mFI_Wpos2UtNum(&treeUtX, &treeUtZ, *pos)) {
+        Player* player = (Player*)actor;
+        f32* timer = (f32*)((u8*)player + 0x1150);
+        s32* utX = (s32*)((u8*)player + 0x115C);
+        s32* utZ = (s32*)((u8*)player + 0x1168);
+        s32 i;
+
+        for (i = 0; i < 3; i++) {
+            if (*timer > 0.0f &&
+                treeUtX == *utX && treeUtZ == *utZ) {
+                return i;
+            }
+
+            timer++;
+            utX++;
+            utZ++;
+        }
+    }
+
+    return -1;
+}
+
 
 typedef struct PlayerPitfallView {
     u8 unk_0000[0x1180];
@@ -14256,7 +14362,39 @@ void func_808DD18C_jp(Actor* actor) {
     mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DD1F8_jp.s")
+/* GameCube Player_actor_MessageControl_Fail_emu. */
+s32 func_808DD1F8_jp(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainFailEmu* state =
+        (Player_MainFailEmu*)&player->mainIndexData;
+    f32* timer = &state->timer;
+    s32* mode = &state->msgMode;
+
+    if (*timer < 21.0f) {
+        (*timer) += 1.0f;
+        return FALSE;
+    }
+
+    switch (*mode) {
+        case 0:
+            if (mDemo_Check(9, actor) == FALSE) {
+                mDemo_Request(9, actor, func_808DD18C_jp);
+            } else {
+                *mode = 1;
+            }
+            return FALSE;
+
+        case 1:
+            if (mDemo_Check(9, actor) == FALSE) {
+                *mode = 2;
+            }
+            return FALSE;
+
+        default:
+            return TRUE;
+    }
+}
+
 
 void Player_actor_request_proc_index_fromFail_emu(Actor* actor, Game* game, s32 end) {
     if (end) {

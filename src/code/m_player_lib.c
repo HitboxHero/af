@@ -845,11 +845,50 @@ s32 mPlib_strength_request_main_index_priority(Game_Play* play, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B314C_jp.s")
+/* GameCube mPlib_strength_request_main_wade_priority. */
+s32 func_800B314C_jp(Game_Play* play) {
+    s32 current = mPlib_get_player_actor_main_index(play) == 0xF;
+    s32 requested;
+    if (current != FALSE) {
+        return TRUE;
+    }
+    requested = mPlib_get_player_actor_request_main_index(play) == 0xF;
+    if (requested != FALSE) {
+        mPlib_strength_request_main_index_priority(play, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B31B4_jp.s")
+/* GameCube mPlib_strength_request_main_demo_wade_priority. */
+s32 func_800B31B4_jp(Game_Play* play) {
+    s32 current = mPlib_get_player_actor_main_index(play) == 0x4F;
+    s32 requested;
+    if (current != FALSE) {
+        return TRUE;
+    }
+    requested = mPlib_get_player_actor_request_main_index(play) == 0x4F;
+    if (requested != FALSE) {
+        mPlib_strength_request_main_index_priority(play, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B321C_jp.s")
+/* GameCube mPlib_strength_request_main_wade_snowball_priority. */
+s32 func_800B321C_jp(Game_Play* play) {
+    s32 current = mPlib_get_player_actor_main_index(play) == 0x66;
+    s32 requested;
+    if (current != FALSE) {
+        return TRUE;
+    }
+    requested = mPlib_get_player_actor_request_main_index(play) == 0x66;
+    if (requested != FALSE) {
+        mPlib_strength_request_main_index_priority(play, NATIVE_PLAYER_REQUEST_PRIORITY_19);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/mPlib_strength_request_main_door_priority.s")
 
@@ -1120,7 +1159,19 @@ void mPlib_SetData2_controller_data_for_title_demo(u16 item) {
     B_8014399C_jp = item;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B5AB8_jp.s")
+extern s8 D_8010C538_jp[];
+
+/* GameCube mPlib_Check_CorrectPlayerPos_forEvent. */
+s32 func_800B5AB8_jp(void) {
+    if (PLAYER_EXISTS) {
+        s32 index = CURRENT_PLAYER->nowMainIndex;
+        s32 valid = index >= 0 && index < 0x69;
+        if (valid != FALSE) {
+            return D_8010C538_jp[index];
+        }
+    }
+    return FALSE;
+}
 
 s32 mPlib_Check_UKI_COMEBACK_STATUS(void) {
     if (PLAYER_EXISTS) {

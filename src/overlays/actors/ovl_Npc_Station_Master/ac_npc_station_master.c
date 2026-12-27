@@ -147,7 +147,23 @@ void func_809D46CC_jp(Npc_Station_Master* actor, u8 sound) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4738_jp.s")
+/* GameCube aSTM_look_player. */
+void func_809D4738_jp(Npc_Station_Master* actor, Game_Play* play) {
+    if (actor->actionStep == 0xFF) {
+        s16 diff = actor->actor.yawTowardsPlayer -
+                   actor->actor.shape.rot.y;
+        u8 action = 4;
+
+        if ((diff >= 0 ? diff : -diff) < 0x3000) {
+            action = 0;
+        } else {
+            actor->demoFlags |= 0x800;
+        }
+
+        func_809D4320_jp(actor, 4, action, 2, 1, 0, 0);
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D47C4_jp.s")
 

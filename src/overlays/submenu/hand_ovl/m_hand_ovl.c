@@ -138,7 +138,22 @@ void func_8087B5D4_jp(Submenu* submenu) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087B608_jp.s")
+/* Native hand completion dispatch. */
+void func_8087B608_jp(Submenu* submenu) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+
+    if (hand->keyframeState == 1) {
+        if (tag->table != 10) {
+            func_8087B07C_jp(submenu);
+        } else {
+            hand->nextAction = HAND_ACTION_POINT;
+            hand->moveFlag = TRUE;
+        }
+    } else if (hand->returnFlag != 0 && tag->table == 10) {
+        func_8087B07C_jp(submenu);
+    }
+}
 
 /* GameCube mHD_hand_ovl_move */
 void func_8087B698_jp(Submenu* submenu) {

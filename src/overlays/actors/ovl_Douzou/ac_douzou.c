@@ -192,7 +192,32 @@ void func_80AA6304_jp(Actor* thisx, s32 height) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA63E4_jp.s")
+/* Native statue-owner dialogue, preserving the original six-character name substitution. */
+void func_80AA63E4_jp(Actor* actor) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+    char name[10];
+    Color_RGBA8 color;
+    s32 playerNo = func_80094C10_jp(((Douzou*)actor)->statueIdx);
+
+    if (mLd_PlayerManKindCheckNo(playerNo) == FALSE &&
+        mPr_GetPlayerName(name, playerNo)) {
+        mMsg_Set_free_str(window, 0, name, 6);
+    }
+
+    mDemo_Set_talk_turn(FALSE);
+    mDemo_Set_msg_num(0x136B);
+    mDemo_Set_talk_display_name(FALSE);
+    mDemo_Set_camera(TRUE);
+    mPlib_Set_able_hand_all_item_in_demo(TRUE);
+    mDemo_Set_ListenAble();
+
+    color.r = 185;
+    color.g = 60;
+    color.b = 40;
+    color.a = 255;
+    mDemo_Set_talk_window_color(&color);
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Douzou/ac_douzou/func_80AA64A4_jp.s")
 
