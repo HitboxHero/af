@@ -290,10 +290,10 @@ void aNSC_request_show_camera(Game_Play* play, s32 type) {
     func_80064178_jp(play, &D_809A9C58_jp[idx][type], &D_809A9C88_jp[idx][type]);
 }
 
-void aNSC_Set_ListenAble(void) {
-    extern void func_8009D1A8_jp(void);
+void aNSC_Set_ListenAble(Npc_Conv_Master* self) {
+    extern void func_8009D1A8_jp(Actor*);
 
-    func_8009D1A8_jp();
+    func_8009D1A8_jp(&self->actor);
     mDemo_Set_ListenAble();
 }
 
@@ -837,12 +837,23 @@ void aNSC_check_roof_col_order2(Npc_Conv_Master* self, Game_Play* play) {
     }
 }
 
-void aNSC_set_talk_info_request_Q_start_wait(Npc_Conv_Master* self) {
+void aNSC_set_talk_info_request_Q_start_wait(Actor* actor) {
     mDemo_Set_msg_num(aNSC_get_msg_no(0x17));
     mDemo_Set_talk_turn(0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A7B30_jp.s")
+/* GameCube aNSC_request_Q_start_wait. */
+void func_809A7B30_jp(Npc_Conv_Master* self, Game_Play* play) {
+    Actor* actor = &self->actor;
+    if (mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) {
+        if (!mDemo_Check_ListenAble()) {
+            aNSC_Set_ListenAble(self);
+            aNSC_setupAction(self, play, 7);
+        }
+    } else {
+        mDemo_Request(DEMO_TYPE_TALK, actor, aNSC_set_talk_info_request_Q_start_wait);
+    }
+}
 
 void aNSC_request_Q_answer_wait(
     Npc_Conv_Master* self, Game_Play* play) {
@@ -1212,7 +1223,17 @@ void aNSC_show_item_check(Npc_Conv_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8AD4_jp.s")
+/* GameCube aNSC_chg_cloth_start_wait; original native change request. */
+void func_809A8AD4_jp(Npc_Conv_Master* self, Game_Play* play) {
+    extern s32 func_800B2B60_jp(Game_Play*, u16, s32);
+    s32 changing = mPlib_get_player_actor_main_index(play) == 0x63;
+
+    if (changing != FALSE) {
+        aNSC_setupAction(self, play, 0x21);
+    } else {
+        func_800B2B60_jp(play, self->changeCloth, TRUE);
+    }
+}
 
 #define aNSC_chg_cloth_end_wait func_809A8B3C_jp
 

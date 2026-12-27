@@ -135,7 +135,7 @@ extern s32 func_8009D274_jp(MessageWindow*);
 u8 aNDM_get_next_zone(u8,u8);
 void aNDM_search_player(Npc_Depart_Master*,Game_Play*);
 void aNDM_search_player2(Npc_Depart_Master*,Game_Play*);
-void aNSC_Set_ListenAble(void);
+void aNSC_Set_ListenAble(Npc_Depart_Master*);
 void aNSC_set_sell_camera(Npc_Depart_Master*,Game_Play*);
 void aNSC_set_value_str(u32,s32);
 void aNSC_set_item_name_str(u16,s32);
@@ -145,7 +145,7 @@ s32 aNSC_decide_next_move_act(Npc_Depart_Master*,Game_Play*);
 s32 aNSC_get_msg_no(s32);
 void aNSC_set_player_angle(void);
 s32 aNSC_message_ctrl(Npc_Depart_Master*,Game_Play*);
-void aNSC_set_talk_info_request_Q_start_wait(Npc_Depart_Master*);
+void aNSC_set_talk_info_request_Q_start_wait(Actor*);
 void aNSC_set_talk_info_goodbye_wait(Npc_Depart_Master*);
 void aNSC_sell_answer0_init(Npc_Depart_Master*,Game_Play*);
 void aNSC_sell_item_init(Npc_Depart_Master*,Game_Play*);
@@ -324,10 +324,10 @@ void aNSC_request_show_camera(Game_Play* play, s32 type) {
     func_80064178_jp(play, &D_809AE54C_jp[idx][type], &D_809AE57C_jp[idx][type]);
 }
 
-void aNSC_Set_ListenAble(void) {
-    extern void func_8009D1A8_jp(void);
+void aNSC_Set_ListenAble(Npc_Depart_Master* self) {
+    extern void func_8009D1A8_jp(Actor*);
 
-    func_8009D1A8_jp();
+    func_8009D1A8_jp(&self->actor);
     mDemo_Set_ListenAble();
 }
 
@@ -871,12 +871,23 @@ void aNSC_check_roof_col_order2(Npc_Depart_Master* self, Game_Play* play) {
     }
 }
 
-void aNSC_set_talk_info_request_Q_start_wait(Npc_Depart_Master* self) {
+void aNSC_set_talk_info_request_Q_start_wait(Actor* actor) {
     mDemo_Set_msg_num(aNSC_get_msg_no(0x17));
     mDemo_Set_talk_turn(0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AC450_jp.s")
+/* GameCube aNSC_request_Q_start_wait. */
+void func_809AC450_jp(Npc_Depart_Master* self, Game_Play* play) {
+    Actor* actor = &self->actor;
+    if (mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) {
+        if (!mDemo_Check_ListenAble()) {
+            aNSC_Set_ListenAble(self);
+            aNSC_setupAction(self, play, 7);
+        }
+    } else {
+        mDemo_Request(DEMO_TYPE_TALK, actor, aNSC_set_talk_info_request_Q_start_wait);
+    }
+}
 
 void aNSC_request_Q_answer_wait(
     Npc_Depart_Master* self, Game_Play* play) {
@@ -1246,7 +1257,17 @@ void aNSC_show_item_check(Npc_Depart_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AD3F4_jp.s")
+/* GameCube aNSC_chg_cloth_start_wait; original native change request. */
+void func_809AD3F4_jp(Npc_Depart_Master* self, Game_Play* play) {
+    extern s32 func_800B2B60_jp(Game_Play*, u16, s32);
+    s32 changing = mPlib_get_player_actor_main_index(play) == 0x63;
+
+    if (changing != FALSE) {
+        aNSC_setupAction(self, play, 0x21);
+    } else {
+        func_800B2B60_jp(play, self->changeCloth, TRUE);
+    }
+}
 
 #define aNSC_chg_cloth_end_wait func_809AD45C_jp
 
