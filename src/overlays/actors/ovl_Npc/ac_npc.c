@@ -3630,7 +3630,33 @@ void aNPC_think_demo_allways(Npc* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097CDE8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097CFB0_jp.s")
+/* GameCube friendship check family; native null-pointer initialization and thresholds. */
+extern s32 func_8097CD50_jp(Npc*);
+extern s32 func_8097CDE8_jp(Npc*, Game_Play*);
+extern void func_8097F3A8_jp(Npc*);
+
+s32 func_8097CFB0_jp(Npc* npc, Game_Play* play) {
+    s8* friendship = npc->friendship;
+    s32 result = FALSE;
+
+    npc->demoFlags &= ~0x2000;
+
+    if (friendship == NULL) {
+        if (((npc->actor.fgName & 0xF000) >> 12) == 14) {
+            func_8097F3A8_jp(npc);
+        }
+    } else {
+        s32 level = *friendship + npc->overFriendship;
+
+        if (level < 0) {
+            result = func_8097CD50_jp(npc);
+        } else if (level > 128) {
+            result = func_8097CDE8_jp(npc, play);
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D048_jp.s")
 
@@ -3701,7 +3727,23 @@ s32 aNPC_think_go_home_check_entrance(Npc* npc, Game_Play* play) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DDBC_jp.s")
+/* GameCube aNPC_think_go_home_next_act. */
+void func_8097DDBC_jp(Npc* npc, Game_Play* play) {
+    if (npc->entranceFlag) {
+        if (npc->actionStep == 0xFF &&
+            aNPC_think_go_home_check_entrance(
+                npc, play) == FALSE) {
+            if (npc->actionIndex == 1) {
+                npc->thinkEnd = TRUE;
+            } else {
+                func_8097DBD0_jp(npc);
+            }
+        }
+    } else if (npc->actionStep == 0xFF &&
+               npc->actionIndex != 1) {
+        func_8097DBD0_jp(npc);
+    }
+}
 
 void aNPC_think_go_home_main_proc(Npc* npc, Game_Play* play) {
     if (!func_8097D110_jp(npc, play) && !mDemo_Check(8, &npc->actor) && !mDemo_Check(7, &npc->actor)) {

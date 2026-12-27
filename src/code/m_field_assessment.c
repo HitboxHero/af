@@ -137,7 +137,29 @@ s32 mFAs_GetFieldRankbyFGoodBlock(u8 good_block_num) {
     );
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_assessment/func_80084D08_jp.s")
+/* GameCube mFAs_GetFieldRank_Condition; native four special block kinds. */
+s32 func_80084D08_jp(
+    s32* rank, s32* blockX, s32* blockZ) {
+    s32 condition = 3;
+    s32 blockPositions[8];
+
+    *blockX = 0;
+    *blockZ = 0;
+
+    bzero(blockPositions, sizeof(blockPositions));
+    mFI_GetSpecialBlockNum(
+        blockPositions, D_801061E4_jp, 4);
+
+    D_801061A0_jp = func_80084A40_jp(
+        &condition, blockX, blockZ, blockPositions);
+
+    D_801061B4_jp =
+        mFAs_GetFieldRankbyFGoodBlock(D_801061A0_jp);
+
+    *rank = D_801061B4_jp;
+
+    return condition;
+}
 
 void func_80084DA4_jp(void) {
     D_801061A0_jp = func_80084CA4_jp();

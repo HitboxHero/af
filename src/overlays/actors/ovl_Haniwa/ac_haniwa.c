@@ -58,6 +58,15 @@ extern void aHNW_actor_draw(Actor*, Game_Play*);
 #define aHNW_menu_open_wait func_8096B6A4_jp
 #define aHNW_talk_with_guest func_8096B7AC_jp
 
+typedef struct HaniwaAnimationStorage {
+    u8* segment;
+    s_xyz work[8];
+    s_xyz morph[8];
+} HaniwaAnimationStorage;
+
+extern BaseSkeletonR D_60018AC;
+extern BaseAnimationR D_60019B8;
+
 #if 0
 ActorProfile Haniwa_Profile = {
     /* */ ACTOR_HANIWA,
@@ -131,7 +140,27 @@ void func_8096AE88_jp(Haniwa_c* haniwa) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096AFE8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B0DC_jp.s")
+/* Refresh cached skeleton and animation when the N64 object bank relocates. */
+void func_8096B0DC_jp(Haniwa* haniwa, Game_Play* play) {
+    HaniwaAnimationStorage* storage =
+        (HaniwaAnimationStorage*)haniwa->unk_210;
+
+    u8* segment =
+        play->objectExchangeBank
+            .status[haniwa->actor.unk_026].segment;
+
+    if (segment != storage->segment) {
+        SkeletonInfoR* kf = &haniwa->keyframe;
+
+        kf->skeleton =
+            Lib_SegmentedToVirtual(&D_60018AC);
+
+        kf->animation =
+            Lib_SegmentedToVirtual(&D_60019B8);
+
+        storage->segment = segment;
+    }
+}
 
 void func_8096B168_jp(Haniwa* haniwa, Game_Play* play) {
     if (haniwa->actor.xzDistToPlayer < 80.0f) {

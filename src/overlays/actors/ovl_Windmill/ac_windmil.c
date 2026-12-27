@@ -16,6 +16,10 @@ extern void func_80A9C554_jp(Actor*, s32);
 void func_80A9C754_jp(Actor* thisx, Game_Play* play);
 void func_80A9C81C_jp(Actor* thisx, Game_Play* play);
 
+#include "code_variables.h"
+
+
+
 #if 0
 ActorProfile Windmill_Profile = {
     /* */ ACTOR_WINDMILL,
@@ -52,7 +56,20 @@ void func_80A9C754_jp(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Windmill/ac_windmil/func_80A9C77C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Windmill/ac_windmil/func_80A9C81C_jp.s")
+/* Native structure segment setup and update dispatch. */
+void func_80A9C81C_jp(Actor* thisx, Game_Play* play) {
+    StructureActor* windmill = (StructureActor*)thisx;
+
+    SegmentBaseAddress[6] =
+        (u32)common_data.clip.structureClip
+            ->getObjectSegment(STRUCTURE_TYPE_WINDMILL)
+        + 0x80000000U;
+
+    windmill->unk_174 =
+        cKF_SkeletonInfo_R_play(&windmill->skeletonInfo);
+
+    ((ActorFunc)windmill->process)(thisx, play);
+}
 
 void aWIN_actor_init(Actor* thisx, Game_Play* play) {
     StructureActor* windmill = (StructureActor*)thisx;

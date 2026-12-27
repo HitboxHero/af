@@ -53,7 +53,30 @@ ActorProfile Garagara_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Garagara/ac_garagara/func_80A85880_jp.s")
+/* GameCube aGRBL_make; native velocity constants and signed angle conversion. */
+void func_80A85880_jp(
+    const xyz_t* srcPos, GaragaraBall* ball,
+    const xyz_t* pos, s32 type) {
+    bzero(ball, sizeof(GaragaraBall));
+
+    ball->pos = *pos;
+    ball->old_pos = *pos;
+    ball->type = type;
+    ball->status = 1;
+    ball->src_pos = *srcPos;
+
+    ball->old_on_ground = FALSE;
+    ball->on_ground = FALSE;
+    ball->hit_wall = FALSE;
+    ball->hit_wall_angle = 0;
+
+    ball->vel_y = -0.3f - fqrand() * 0.2f;
+    ball->acc_y = -0.3f;
+    ball->max_vel_y = -2.0f;
+    ball->vel_xz = fqrand() * 0.2f + 0.45f;
+    ball->angle = 0x4000;
+    ball->angle += (s16)(fqrand() * 4096.0f - 2048.0f);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Garagara/ac_garagara/func_80A859B4_jp.s")
 
@@ -90,7 +113,23 @@ void func_80A85C70_jp(GaragaraBall* ball, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Garagara/ac_garagara/func_80A85CC0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Garagara/ac_garagara/func_80A85E00_jp.s")
+/* GameCube aGRGR_AnimeCt; native segmented resource pointers. */
+void func_80A85E00_jp(
+    BaseSkeletonR* skel, BaseAnimationR* anim,
+    SkeletonInfoR* kf, s_xyz* work,
+    s_xyz* morph, f32 speed) {
+    cKF_SkeletonInfo_R_ct(
+        kf,
+        Lib_SegmentedToVirtual(skel),
+        Lib_SegmentedToVirtual(anim),
+        work, morph);
+
+    cKF_SkeletonInfo_R_init_standard_stop(
+        kf, Lib_SegmentedToVirtual(anim), NULL);
+
+    kf->frameControl.speed = speed;
+    cKF_SkeletonInfo_R_play(kf);
+}
 
 s32 func_80A85E80_jp(Actor* thisx, s16 status) {
     Garagara* g = (Garagara*)thisx;

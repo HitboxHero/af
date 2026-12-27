@@ -1389,7 +1389,32 @@ s32 func_8008B598_jp(s32 blockX, s32 blockZ, u16 minItem, u16 maxItem) {
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008B66C_jp.s")
+/* GameCube mFI_GetItemNumOnBlockInField; retain native OR bounds test. */
+s32 func_8008B66C_jp(
+    s32 blockX, s32 blockZ, u16 minItem, u16 maxItem) {
+    u16* fg = NULL;
+    s32 count = 0;
+    s32 i;
+
+    if ((blockX > 0 && blockX <= FG_BLOCK_X_NUM) ||
+        (blockZ > 0 && blockZ <= FG_BLOCK_Z_NUM)) {
+        fg = common_data.save
+                 .foreground[blockZ - 1][blockX - 1]
+                 .items[0];
+    }
+
+    if (fg != NULL) {
+        for (i = 0; i < UT_TOTAL_NUM; i++) {
+            if (fg[0] >= minItem && fg[0] <= maxItem) {
+                count++;
+            }
+
+            fg++;
+        }
+    }
+
+    return count;
+}
 
 s32 mFI_GetItemNumInBlock(u16 item, u16* fg) {
     s32 count = 0;
