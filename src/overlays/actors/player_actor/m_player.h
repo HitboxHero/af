@@ -129,6 +129,7 @@ typedef union Player_MainIndexData {
     f32 swingNetTimer;
     s32 putawayNetExchangeFlag;
     f32 stungBeeTimer;
+    s32 stopNetState;
     u8 forceAlignment[72];
 } Player_MainIndexData;
 

@@ -181,7 +181,30 @@ void func_80A65714_jp(Actor* thisx, f32 height, f32 velocity, f32 gravity) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65BA8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65C84_jp.s")
+s32 func_80A65C84_jp(Uki* uki, Game_Play* play) {
+    xyz_t* pos;
+    u8 changed = FALSE;
+
+    if (uki->command == 8) {
+        changed = TRUE;
+        uki->action = 10;
+    } else if (uki->command == 7) {
+        changed = TRUE;
+        pos = &uki->actor.world.pos;
+        uki->frameTimer = 26;
+        uki->actor.speed = 0.0f;
+        uki->actor.velocity.x = 0.0f;
+        uki->actor.velocity.z = 0.0f;
+        aUKI_parabola_init(uki, pos, &uki->rightHandPos,
+                           uki->frameTimer, 1);
+        uki->status = 6;
+        func_80A64EF0_jp(uki, play, 1);
+        sAdo_OngenTrgStart(0x10C, pos);
+        uki->action = 10;
+    }
+
+    return changed;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65D48_jp.s")
 

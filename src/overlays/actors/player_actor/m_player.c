@@ -9069,7 +9069,16 @@ s32 Player_actor_request_main_stop_net(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CD2D0_jp.s")
+void func_808CD2D0_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+
+    func_808B84DC_jp(actor, 1, 7, 4, -5.0f, -1.0f, 0);
+    player->mainIndexData.stopNetState = 0;
+    player->skeletonInfo0.frameControl.speed = 0.0f;
+    player->skeletonInfo1.frameControl.speed = 0.0f;
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_AMI_HIT(actor);
+}
 
 void Player_actor_Movement_Stop_net(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
@@ -12925,7 +12934,16 @@ void Player_actor_CulcAnimation_Tired(Actor* actor, f32* frame) {
     func_808B488C_jp(actor, frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D7E44_jp.s")
+void Player_actor_SetEffect_Tired(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+
+    if (func_808B5844_jp(&player->skeletonInfo0.frameControl, 10.0f)) {
+        Player_actor_sound_araiiki(actor);
+        common_data.clip.unk_090->unk_00(
+            1, ((PlayerDrawWashView*)actor)->feelPosition,
+            2, actor->shape.rot.y, game, 0xFFFF, 0, 0);
+    }
+}
 
 void Player_actor_SearchAnimation_Tired(Actor* actor, Game* game, f32 frame) {
     if (!func_808B5698_jp(actor, frame)) {
@@ -14285,7 +14303,18 @@ s32 Player_actor_CulcAnimation_Change_cloth(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC294_jp.s")
+void func_808DC294_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    s32 animIndex = player->unk_0DAC;
+
+    if (animIndex == 0x49 &&
+        func_808B5844_jp(&player->skeletonInfo0.frameControl, 8.0f)) {
+        Player_actor_sound_wear(actor);
+        common_data.clip.unk_090->unk_00(
+            0x56, ((PlayerDrawWashView*)actor)->feelPosition,
+            2, actor->shape.rot.y, game, 0xFFFF, 0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC344_jp.s")
 

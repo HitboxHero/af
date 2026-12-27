@@ -1,3 +1,6 @@
+#define mAGrw_SetAroundBlockInfo func_80AB0810_jp
+#define mAGrw_GetGrassMax func_80AB4754_jp
+#define mAGrw_CancelOn func_80AB31E0_jp
 #include "global.h"
 #include "m_common_data.h"
 #include "m_name_table.h"
@@ -86,7 +89,7 @@ void func_80AB2510_jp(CarpInfo*, Foreground*);
 void func_80AB2958_jp(CarpInfo*, Foreground*, s32);
 void func_80AB2C6C_jp(CarpInfo*, Foreground*);
 void func_80AB2CE8_jp(Foreground*);
-void func_80AB31E0_jp(u16*, s32, s32);
+void mAGrw_CancelOn(u16*, s32, s32);
 void func_80AB36A4_jp(u16*, s32, s32, s32, s32, s32, s32);
 void func_80AB3774_jp(u16*, u16*, s32, s32);
 typedef s32 (*GrowthCancelProc)(u16);
@@ -141,7 +144,22 @@ extern xyz_t D_80AB530C_jp, D_80AB5318_jp, D_80AB5324_jp, D_80AB5330_jp;
 #define mAGrw_GetChangeAbleGrass func_80AB47D8_jp
 #define mAGrw_PutGrassBlock func_80AB4988_jp
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0810_jp.s")
+void mAGrw_SetAroundBlockInfo(GrowInfo* info, s32 bx, s32 bz) {
+    func_80AB07F4_jp(info);
+    if (bx > 0) {
+        info->around[2] = &common_data.save.foreground[bz][bx - 1];
+    }
+    if (bx < 4) {
+        info->around[3] = &common_data.save.foreground[bz][bx + 1];
+    }
+    if (bz > 0) {
+        info->around[0] = &common_data.save.foreground[bz - 1][bx];
+    }
+    if (bz < 5) {
+        /* Preserve the original south-neighbor indexing, also present on GameCube. */
+        info->around[1] = &common_data.save.foreground[bz + 1][bz];
+    }
+}
 
 /* GameCube mAGrw_get_pastDays */
 u8 func_80AB08EC_jp(lbRTC_time_c* now, lbRTC_time_c* lastGrowTime) {
@@ -380,7 +398,24 @@ void func_80AB1680_jp(u8 honeycombRecord) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB16F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1800_jp.s")
+void func_80AB1800_jp(Foreground* fg, u8* counts, u8* remaining) {
+    s32 idx = (s32)((f32)*remaining * fqrand());
+    s32 i;
+
+    for (i = 0; i < 30; i++, fg++, counts++) {
+        if (*counts > 0) {
+            if (idx <= 0) {
+                mAGrw_ChangeItemBlock2(fg->items[0], 0x69, *counts);
+                (*counts)--;
+                if (*counts == 0) {
+                    (*remaining)--;
+                }
+                break;
+            }
+            idx--;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB18D0_jp.s")
 
@@ -641,7 +676,22 @@ void func_80AB2D6C_jp(lbRTC_time_c* time) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2FD8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB31E0_jp.s")
+void mAGrw_CancelOn(u16* cancel, s32 x, s32 z) {
+    if (x < 0) return;
+    if (x >= 80) return;
+    if (z < 0) return;
+    if (z >= 96) return;
+
+    {
+        s32 bx = x / 16;
+        s32 bz = z / 16;
+        s32 utX = x % 16;
+        s32 utZ = z % 16;
+        cancel += (bx + bz * 5) * 16;
+        cancel += utZ;
+        *cancel |= 1 << utX;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB327C_jp.s")
 
@@ -722,7 +772,7 @@ void func_80AB36A4_jp(u16* cancel, s32 baseX, s32 baseZ, s32 startX, s32 endX, s
     s32 x;
     for (z = startZ; z <= endZ; z++) {
         for (x = startX; x <= endX; x++) {
-            func_80AB31E0_jp(cancel, baseX + x, baseZ + z);
+            mAGrw_CancelOn(cancel, baseX + x, baseZ + z);
         }
     }
 }
@@ -1188,7 +1238,19 @@ void mAGrw_SetItemDump(DumpGrowInfo* dump) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB4754_jp.s")
+s32 mAGrw_GetGrassMax(lbRTC_time_c* now, lbRTC_time_c* grow) {
+    s32 days;
+    if (lbRTC_IsOverTime(grow, now) == 1) {
+        days = lbRTC_GetIntervalDays(grow, now);
+    } else {
+        days = lbRTC_GetIntervalDays(now, grow);
+    }
+    days++;
+    if (days > 1 && now->hour < 6) {
+        days--;
+    }
+    return days * 5;
+}
 
 u8 mAGrw_GetChangeAbleGrass(u16* items, mCoBG_unkStructUnion* col,
                      u16* cancel, s32 bx, s32 bz) {
