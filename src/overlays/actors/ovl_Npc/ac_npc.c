@@ -2827,7 +2827,19 @@ void aNPC_act_greeting_wait(Npc* npc, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097A290_jp.s")
+/* GameCube aNPC_act_greeting. */
+void func_8097A290_jp(Npc* npc, Game_Play* play) {
+    if (npc->mainAnimationState == 1) {
+        if (npc->greetingFlag == 3) {
+            func_80975980_jp(&npc->actor, 0x11C);
+            npc->clothChangeStep = 0;
+            aNPC_act_greeting_chg_step(npc, 7);
+        } else {
+            aNPC_setup_greeting_end(npc);
+        }
+    }
+}
+
 
 void aNPC_act_greeting_chg_cloth(Npc* npc, Game_Play* play) {
     func_8097B854_jp(npc, play);

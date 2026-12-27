@@ -10,6 +10,9 @@
 #include "sys_math3d.h"
 #include "683030.h"
 
+#include "gfx.h"
+#include "code_variables.h"
+#include "m_player_lib.h"
 void eEC_actor_ct(Actor* thisx, Game_Play* game_play);
 void eEC_actor_dt(Actor* thisx, Game_Play* game_play);
 void eEC_actor_move(Actor* thisx, Game_Play* game_play);
@@ -99,8 +102,8 @@ extern xyz_t D_80A1A824_jp, D_80A1A854_jp;
 
 void func_80A189F0_jp(void);
 
-#include "gfx.h"
-#include "code_variables.h"
+
+
 
 typedef struct EffectTextureRange {
     u32 start;
@@ -426,7 +429,21 @@ void func_80A18E68_jp(Actor* thisx, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/eEC_actor_move.s")
+
+
+extern void func_80A19254_jp(void);
+extern void func_80A178FC_jp(Game_Play*);
+
+void eEC_actor_move(Actor* thisx, Game_Play* game_play) {
+    Game_Play* play = game_play;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+
+    func_80A19254_jp();
+    func_80A178FC_jp(play);
+    func_80A18E68_jp(thisx, play);
+    thisx->world.pos = player->world.pos;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A1902C_jp.s")
 

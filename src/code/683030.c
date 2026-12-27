@@ -296,11 +296,23 @@ void func_80063D10_jp(Game_Play*);
 
 extern s32 func_800615D4_jp(void*, xyz_t*);
 extern s32 func_800617F8_jp(void*, xyz_t*);
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F390_jp.s")
+void func_8005F390_jp(s16* current, s16 target, f32 factor) {
+    s16 delta = target - *current;
+    *current += (s16)(delta * factor);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F3DC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005F4E4_jp.s")
+/* GameCube Camera2_InDoorCheck. */
+s32 func_8005F4E4_jp(void) {
+    u16 field = mFI_GetFieldId();
+    if (FI_GET_TYPE(field) == FI_TO_FIELD_ID(FI_FIELDTYPE_NPC_ROOM, 0) ||
+        FI_GET_TYPE(field) == FI_TO_FIELD_ID(FI_FIELDTYPE_ROOM, 0) ||
+        FI_GET_TYPE(field) == FI_TO_FIELD_ID(FI_FIELDTYPE_PLAYER_ROOM, 0)) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 func_8005F528_jp(Game_Play* play) {
     if ((func_800B5D34_jp() == TRUE && CAMERA(play)->indoorDistanceAdditionIdx == 0) ||
@@ -1104,7 +1116,15 @@ void func_80063A34_jp(Game_Play* play) {
     func_8006052C_jp(play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/Camera2_main_Simple_AngleDistStd.s")
+extern const s_xyz D_801028D4_jp;
+void func_80060154_jp(Game_Play*, f32*, s_xyz*);
+void Camera2_main_Simple_AngleDistStd(Game_Play* play, s_xyz* angle, f32* dist) {
+    *angle = D_801028D4_jp;
+    *dist = 620.0f;
+    if (func_8005F4E4_jp() == FALSE && (CAMERA(play)->flags & 1) == 0) {
+        func_80060154_jp(play, dist, angle);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063B1C_jp.s")
 

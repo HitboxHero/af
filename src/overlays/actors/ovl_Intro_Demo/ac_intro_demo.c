@@ -112,7 +112,18 @@ void func_80952C8C_jp(Intro_Demo* intro, Game_Play* play) {
     if(intro->speaking==0){if(mDemo_Check(8,station_master)==1)intro->speaking=1;}else if(!mDemo_Check(8,station_master))func_80953580_jp(intro,play,4);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_80952D04_jp.s")
+void func_80952D04_jp(Intro_Demo* intro, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+
+    if (player != NULL) {
+        if (player->world.pos.z >= 840.0f) {
+            func_80953580_jp(intro, play, 5);
+        } else {
+            func_800B35E4_jp(2220.0f, 840.0f, 2.5f);
+        }
+    }
+}
+
 
 void func_80952D70_jp(Intro_Demo* intro, Game_Play* play) {
     Actor* player=(Actor*)get_player_actor_withoutCheck(play);

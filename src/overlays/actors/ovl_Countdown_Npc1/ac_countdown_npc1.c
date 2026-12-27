@@ -1,8 +1,5 @@
 #include "ac_countdown_npc1.h"
 
-/* Established GameCube role names, original native linker symbols. */
-#define aCD1_check_moveRange func_809E1960_jp
-#define aCD1_revise_moveRange func_809E1A3C_jp
 #include "m_field_info.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -16,6 +13,12 @@
 #include "unknown_structs.h"
 #include "libc64/qrand.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+#include "overlays/actors/ovl_Npc/ac_npc.h"
+#include "overlays/actors/ovl_Tools/ac_tools.h"
+
+/* Established GameCube role names, original native linker symbols. */
+#define aCD1_check_moveRange func_809E1960_jp
+#define aCD1_revise_moveRange func_809E1A3C_jp
 
 void aCD1_actor_ct(Actor* thisx, Game_Play* game_play);
 void aCD1_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -109,7 +112,19 @@ void func_809E18E0_jp(Countdown_Npc1* actor) {
     actor->act_type = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E18FC_jp.s")
+void func_809E18FC_jp(Actor* thisx, Game_Play* game_play) {
+    Npc* actor = (Npc*)thisx;
+
+    if (actor->rightHandActor == NULL) {
+        ToolActor* tool = common_data.clip.toolClip->aTOL_birth_proc(
+            TOOL_CRACKER, 3, (ToolActor*)thisx, game_play, -1, NULL);
+
+        if (tool != NULL) {
+            actor->rightHandActor = &tool->actor;
+        }
+    }
+}
+
 
 s32 aCD1_check_moveRange(Actor* thisx, xyz_t* pos) {
     f32 dx = thisx->home.pos.x - pos->x;
@@ -274,7 +289,32 @@ void aCD1_fire(Countdown_Npc1* actor) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1E4C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E1E9C_jp.s")
+/* GameCube aCD1_set_spd_info. */
+void func_809E1E9C_jp(Countdown_Npc1* actor, s32 action) {
+    Npc* npc = (Npc*)actor;
+
+    switch (action) {
+        case 1:
+            npc->maxSpeed = 3.0f;
+            npc->acceleration = 0.3f;
+            npc->deceleration = 0.3f;
+            break;
+
+        case 9:
+            npc->maxSpeed = 1.0f;
+            npc->acceleration = 0.1f;
+            npc->deceleration = 0.1f;
+            break;
+
+        default:
+            npc->actor.speed = 0.0f;
+            npc->maxSpeed = 0.0f;
+            npc->acceleration = 0.0f;
+            npc->deceleration = 0.0f;
+            break;
+    }
+}
+
 
 void func_809E1F10_jp(Countdown_Npc1* actor, s32 action) {
     actor->step = 0;

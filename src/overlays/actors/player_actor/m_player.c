@@ -3241,7 +3241,18 @@ void Player_actor_Item_net_CulcJointAngle_dummy_net_slip(Actor* actor) {
     Player_actor_Item_net_CulcJointAngle_dummy_net_common(actor, &D_808DF61C_jp, &D_808DF61C_jp, &D_808DF61C_jp, &D_808DF61C_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE5D0_jp.s")
+/* GameCube Player_actor_Item_net_CulcJointAngle_dummy_net_swing. */
+void func_808BE5D0_jp(Actor* actor) {
+    Player* player = (Player*)actor;
+
+    f32 frame = player->skeletonInfo0.frameControl.currentFrame;
+    if (5.0f <= frame) {
+        Player_actor_Item_net_CulcJointAngle_dummy_net_zero(actor);
+    } else {
+        Player_actor_Item_net_CulcJointAngle_dummy_net_ready(actor);
+    }
+}
+
 
 void Player_actor_Item_net_CulcJointAngle_dummy_net(Actor* actor) {
     extern void (*D_808DF628_jp[])(Actor*);
@@ -6070,7 +6081,22 @@ void Player_actor_ObjCheck_Outdoor(Actor* actor, Game* game) {
     func_808B4E34_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C494C_jp.s")
+/* GameCube Player_actor_request_proc_index_fromOutdoor. */
+extern s32 func_808DCBA4_jp(Game*, s32);
+
+void func_808C494C_jp(Game* game, s32 end) {
+    if (end != 0) {
+        if (common_data.paymentType != 0) {
+            if (func_808DCBA4_jp(game, 44)) {
+                return;
+            }
+        } else {
+            Player_actor_request_main_return_outdoor_all(
+                game, 7, 3.0f, 0.0f, 45);
+        }
+    }
+}
+
 
 void Player_actor_Demo_Outdoor_Demo_ct(Actor* actor) {
 

@@ -694,7 +694,21 @@ void func_80873968_jp(u16 item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/D_808742A8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874328_jp.s")
+/* GameCube mTG_check_trans_mail. */
+typedef struct NativeMailboxTagState {
+    u8 openFlag;
+    u8 unk1;
+    u8 displayFlag;
+} NativeMailboxTagState;
+#define MAILBOX_TAG_STATE(submenu) (*(NativeMailboxTagState**)((submenu)->unk_2C->unk_106EC))
+s32 func_80874184_jp(Submenu*, Menu*, TagInfo*);
+s32 func_80874328_jp(Submenu* submenu, Menu* menu, TagInfo* tag) {
+    if (mMl_count_use_mail_space(common_data.nowHome->mailbox, HOME_MAILBOX_SIZE)) {
+        return func_80874184_jp(submenu, menu, tag);
+    }
+    MAILBOX_TAG_STATE(submenu)->openFlag = FALSE;
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874394_jp.s")
 
@@ -1114,7 +1128,17 @@ s32 mTG_select_tag_decide_catalog(Submenu* submenu,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80876558_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80876A94_jp.s")
+/* GameCube mTG_move_base_mailbox (native two-state variant). */
+void func_80876558_jp(Submenu*, Menu*, TagInfo*);
+void func_80876A94_jp(Submenu* submenu, Menu* menu, TagInfo* tag) {
+    NativeMailboxTagState* state = MAILBOX_TAG_STATE(submenu);
+    if (state->openFlag == 1 && func_80874328_jp(submenu, menu, tag)) {
+        state->displayFlag = TRUE;
+    } else {
+        func_80876558_jp(submenu, menu, tag);
+        state->displayFlag = FALSE;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80876B18_jp.s")
 

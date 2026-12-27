@@ -84,7 +84,43 @@ void func_809D43E8_jp(void) {
     data[0xA41] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4400_jp.s")
+typedef struct StationTalkData {
+    s32 message;
+    u8 action;
+    u8 camera;
+    u8 unk_06[2];
+} StationTalkData;
+
+/* Same native clip layout as ac_station.c. */
+typedef struct StationClip {
+    s32 (*changeTalkProc)(Npc_Station_Master*, s32);
+} StationClip;
+
+void func_809D4400_jp(Actor* actorx) {
+    extern StationTalkData D_809D54C0_jp[];
+    Npc_Station_Master* actor = (Npc_Station_Master*)actorx;
+    StationTalkData* data = &D_809D54C0_jp[actor->talkIndex];
+
+    if (common_data.clip.stationClip != NULL) {
+        common_data.clip.stationClip->changeTalkProc(actor, data->action);
+    } else {
+        /* Native table stores none_proc1; caller ignores its s32 return. */
+        actor->talkProc = (Npc_Station_MasterActionFunc)none_proc1;
+    }
+
+    mDemo_Set_msg_num(data->message);
+    mDemo_Set_talk_turn(TRUE);
+    mDemo_Set_camera(data->camera);
+    mDemo_Set_talk_return_demo_wait(TRUE);
+
+    if (actor->talkIndex == 2) {
+        if (actor->melody != 0) {
+            actor->melodySave = actor->melody;
+        }
+        actor->melody = 0;
+    }
+}
+
 
 void func_809D44BC_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     extern void func_809D4400_jp(Actor*);
@@ -92,25 +128,15 @@ void func_809D44BC_jp(Actor* thisx, Game_Play* game_play UNUSED) {
 }
 
 void func_809D44F0_jp(Actor* actorx) {
-    typedef struct {
-        s32 message;
-        u8 action;
-        u8 camera;
-        u8 unk_06[2];
-    } StationTalkData;
-    typedef struct {
-        s32 (*changeTalkProc)(Npc_Station_Master*, s32);
-    } StationTalkClip;
     extern StationTalkData D_809D54D8_jp[];
     Npc_Station_Master* actor = (Npc_Station_Master*)actorx;
     StationTalkData* data = &D_809D54D8_jp[actor->talkIndex];
 
     if (common_data.clip.stationClip != NULL) {
-        ((StationTalkClip*)common_data.clip.stationClip)
-            ->changeTalkProc(actor, data->action);
+        common_data.clip.stationClip->changeTalkProc(actor, data->action);
     } else {
-        actor->talkProc =
-            (Npc_Station_MasterActionFunc)none_proc1;
+        /* Native table stores none_proc1; caller ignores its s32 return. */
+        actor->talkProc = (Npc_Station_MasterActionFunc)none_proc1;
     }
 
     mDemo_Set_msg_num(data->message);
@@ -135,7 +161,30 @@ s32 func_809D45A4_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Station_Master/ac_npc_station_master/func_809D4618_jp.s")
+/* GameCube aSTM_talk_end_chk. */
+s32 func_809D4618_jp(Actor* thisx, Game_Play* game_play) {
+    Npc_Station_Master* actor = (Npc_Station_Master*)thisx;
+    Game_Play* play = game_play;
+    s32 ret = FALSE;
+
+    actor->talkProc(actor, play);
+    if (!mDemo_Check(8, thisx) && !mDemo_Check(7, thisx)) {
+        switch (actor->nextThink) {
+            case 8:
+            case 9:
+                func_809D43E8_jp();
+                break;
+        }
+        func_809D52B0_jp(actor, play, actor->nextThink);
+        if (actor->melodySave != 0) {
+            actor->melody = actor->melodySave;
+            actor->melodySave = 0;
+        }
+        ret = TRUE;
+    }
+    return ret;
+}
+
 
 void func_809D46CC_jp(Npc_Station_Master* actor, u8 sound) {
     if (actor->sound != sound) {

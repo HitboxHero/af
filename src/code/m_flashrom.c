@@ -468,17 +468,49 @@ s32 func_8008F7C8_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008F8A0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008F938_jp.s")
+s32 func_8008F938_jp(void) {
+    return func_8008F8A0_jp(&common_data.save, D_80106A90_jp * 0x200);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008F968_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FA28_jp.s")
+/* Native asynchronous flash-write control block. */
+typedef struct FlashAsyncWriteState {
+    s32 state;
+    s32 page;
+    u8* current;
+    u8* base;
+    s32 unk_10;
+    s32 writeRetries;
+    s32 readRetries;
+    s32 allocRetries;
+} FlashAsyncWriteState;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FA50_jp.s")
+typedef char FlashAsyncWriteStateSizeCheck[(sizeof(FlashAsyncWriteState) == 0x20) ? 1 : -1];
+extern FlashAsyncWriteState B_8013A398_jp;
+void func_8008FA28_jp(FlashAsyncWriteState* state) {
+    state->state = 0;
+    state->page = 0;
+    state->current = NULL;
+    state->base = NULL;
+    state->unk_10 = 0;
+    state->writeRetries = 0;
+    state->readRetries = 0;
+    state->allocRetries = 0;
+}
+
+void func_8008FA50_jp(void) {
+    func_8008FA28_jp(&B_8013A398_jp);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FA74_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FAB4_jp.s")
+s32 func_8008FA74_jp(void);
+s32 func_8008FAB4_jp(void) {
+    sFRm_AwaitResult();
+    func_8008FA74_jp();
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FAE0_jp.s")
 
@@ -494,6 +526,24 @@ s32 func_8008F7C8_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_8008FF60_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_80090044_jp.s")
+extern s32 (*D_80106ACC_jp[])(FlashAsyncWriteState*);
+s32 func_80090044_jp(void) {
+    s32 state = B_8013A398_jp.state;
+    s32 ret = -1;
+    if (sFRm_IsInit()) {
+        ret = D_80106ACC_jp[state](&B_8013A398_jp);
+    } else {
+        func_8008ECC8_jp(0);
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_flashrom/func_800900B0_jp.s")
+extern const char RO_STR_80116F28_jp[];
+/* GameCube mFRm_PrintSavedDebug. */
+void func_800900B0_jp(gfxprint* printer) {
+    if ((u8)common_data.save.unk_0F8AC == 1) {
+        gfxprint_color(printer, 50, 250, 100, 255);
+        gfxprint_locate8x8(printer, 29, 3);
+        gfxprint_printf(printer, RO_STR_80116F28_jp);
+    }
+}

@@ -266,7 +266,20 @@ s32 func_809E53E4_jp(Ev_KabuPeddler* peddler, Game_Play* play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_KabuPeddler/ac_ev_kabuPeddler/func_809E5460_jp.s")
+/* GameCube aEKPD_talk_end_chk. */
+s32 func_809E5460_jp(Actor* thisx, Game_Play* game_play) {
+    Ev_KabuPeddler* peddler = (Ev_KabuPeddler*)thisx;
+    Game_Play* play = game_play;
+    s32 ret = FALSE;
+
+    peddler->talkActionFunc(peddler, play);
+    if (mDemo_Check(7, thisx) == FALSE) {
+        mEv_set_status(0x1F, 0x40);
+        ret = TRUE;
+    }
+    return ret;
+}
+
 
 s32 func_809E54BC_jp(Actor* actor, Game_Play* play) {
     return common_data.clip.unk_040->unk_D0(actor, play);

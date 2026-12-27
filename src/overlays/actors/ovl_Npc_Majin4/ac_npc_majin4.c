@@ -125,7 +125,21 @@ s32 aMJN4_talk_init(Actor* thisx, Game_Play* play) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B5C80_jp.s")
+/* GameCube aMJN4_talk_end_chk. */
+s32 func_809B5C80_jp(Actor* thisx, Game_Play* game_play) {
+    Npc_Majin4* actor = (Npc_Majin4*)thisx;
+    Game_Play* play = game_play;
+    s32 ret = FALSE;
+
+    actor->talkProc(actor, play);
+    if (!mDemo_Check(8, thisx) && !mDemo_Check(7, thisx)) {
+        actor->melody = 0;
+        func_809B6210_jp(actor, play, actor->nextThink);
+        ret = TRUE;
+    }
+    return ret;
+}
+
 
 void func_809B5D00_jp(Npc_Majin4* actor) {
     actor->requestPriority = 1;

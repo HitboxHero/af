@@ -1,5 +1,8 @@
 #include "6BA500.h"
 #include "m_common_data.h"
+#include "overlays/gamestates/ovl_play/m_play.h"
+#include "m_scene.h"
+#include "m_player_lib.h"
 
 void func_80096860_jp(void) {
     lbRTC_time_c* updateTime = SAVE_GET_POINTER(kabuUpdateTime);
@@ -38,4 +41,20 @@ void Kabu_manager(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6BA500/func_80096BF0_jp.s")
+s32 func_80096BF0_jp(Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 ret = FALSE;
+    DoorData door;
+    if (player != NULL && play->unk_1EE3 == 0) {
+        door.nextSceneId = common_data.save.sceneNo;
+        door.exitOrientation = 0;
+        door.exitType = 0;
+        door.params = 0;
+        door.exitPos.x = (s16)player->world.pos.x;
+        door.exitPos.y = (s16)player->world.pos.y;
+        door.exitPos.z = (s16)player->world.pos.z;
+        door.fgName = 0;
+        ret = goto_other_scene(play, &door, FALSE);
+    }
+    return ret;
+}

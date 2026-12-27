@@ -241,7 +241,24 @@ s32 func_80A988AC_jp(Ev_Dozaemon* actor, Game_Play* game_play) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Dozaemon/ac_ev_dozaemon/func_80A988EC_jp.s")
+/* GameCube aEDZ_talk_end_chk. */
+s32 func_80A988EC_jp(Ev_Dozaemon* actor, Game_Play* game_play) {
+    Actor* thisx = &actor->actor;
+    Game_Play* play = game_play;
+    s32 ret = FALSE;
+
+    actor->talk_proc(actor, play);
+    if (!mDemo_Check(8, thisx) && !mDemo_Check(7, thisx)) {
+        func_80A98B74_jp(actor, play, actor->next_think);
+        if (actor->melody_backup != 0) {
+            actor->melody = actor->melody_backup;
+            actor->melody_backup = 0;
+        }
+        ret = TRUE;
+    }
+    return ret;
+}
+
 
 
 void func_80A9897C_jp(Ev_Dozaemon* actor, Game_Play* play) {

@@ -169,7 +169,26 @@ s32 aNSPM_check_safe_zone(Npc_Super_Master* self, Actor* player);
 
 extern s32 D_809D3A44_jp[3];
 extern s32 D_809D3A50_jp[3];
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Super_Master/ac_npc_super_master/aNSPM_actor_ct.s")
+void aNSPM_actor_ct(Actor* actor, Game_Play* play) {
+    extern struct struct_809AEFA4 D_809D3084_jp;
+    Npc_Super_Master* self = (Npc_Super_Master*)actor;
+    s32 action;
+
+    common_data.clip.unk_040->unk_C0(actor, play, &D_809D3084_jp);
+    self->mainMorphCounter = 0.0f;
+    self->offeredItem = 0;
+    self->hideFlag = FALSE;
+    self->countdown = -1;
+    actor->shape.drawShadow = TRUE;
+    if (common_data.doorData.fgName == 0xFFFF) {
+        self->melody = 0;
+        action = 0x22;
+    } else {
+        action = 0;
+    }
+    aNSC_setupAction(self, play, action);
+}
+
 
 void aNSPM_actor_save(Actor* actor, Game_Play* play) {
     common_data.clip.unk_040->unk_C8(actor, play);
