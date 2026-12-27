@@ -168,7 +168,30 @@ void func_809C71B4_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     mDemo_Request(8, thisx, func_809C7110_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C71E8_jp.s")
+typedef struct GuideDemoConfig {
+    s32 message;
+    u8 talkTurn;
+    u8 camera;
+    u8 useState;
+    u8 unk_07;
+    Npc_Rcn_GuideActionFunc proc;
+} GuideDemoConfig;
+extern GuideDemoConfig D_809C7CA8_jp[];
+
+void func_809C71E8_jp(Actor* thisx) {
+    Npc_Rcn_Guide* guide = (Npc_Rcn_Guide*)thisx;
+    GuideDemoConfig* config = &D_809C7CA8_jp[guide->demoState];
+    mDemo_Set_msg_num(config->message);
+    mDemo_Set_talk_turn(config->talkTurn);
+    mDemo_Set_camera(config->camera);
+    guide->unk_94C = 0;
+    guide->talkProc = config->proc;
+    if (config->useState == 1) {
+        *(s32*)((u8*)guide + 0x930) = guide->unk_94E[0];
+    } else {
+        *(s32*)((u8*)guide + 0x930) = 0;
+    }
+}
 
 void func_809C7274_jp(Actor* thisx, Game_Play* game_play UNUSED) {
     extern void func_809C71E8_jp(Actor*);

@@ -732,7 +732,19 @@ void func_80AB3774_jp(u16* cancel, u16* items, s32 baseX, s32 baseZ) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3884_jp.s")
+/* GameCube mAGrw_SetCancelUtInfo. */
+void func_80AB3884_jp(u16* cancel) {
+    Foreground* fg = &SAVE_GET(foreground[0][0]);
+    s32 x;
+    s32 z;
+    bzero(cancel, FG_BLOCK_X_NUM * FG_BLOCK_Z_NUM * UT_Z_NUM * sizeof(u16));
+    for (z = 0; z < 96; z += UT_Z_NUM) {
+        for (x = 0; x < 80; x += UT_X_NUM) {
+            func_80AB3774_jp(cancel, fg->items[0], x, z);
+            fg++;
+        }
+    }
+}
 
 void mAGrw_GetDepositAbleFlatNum(u8* candidates, u8* flat,
                       u16* items, mCoBG_unkStructUnion* col,

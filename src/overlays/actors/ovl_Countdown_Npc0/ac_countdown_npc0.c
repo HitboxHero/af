@@ -255,7 +255,27 @@ void func_809E138C_jp(Actor* thisx, Game_Play* game_play) {
     mDemo_Request(8, thisx, func_809E1310_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc0/ac_countdown_npc0/func_809E13C0_jp.s")
+void func_809E13C0_jp(Actor* thisx) {
+    Countdown_Npc0* actor = (Countdown_Npc0*)thisx;
+    s32 looks = mNpc_GetNpcLooks(thisx);
+    s32 msg = (s32)(fqrand() * 3.0f);
+    msg += D_809E1638_jp[looks];
+
+    switch (actor->term) {
+        case 5:
+        case 6:
+            msg += 17;
+            break;
+
+        default:
+            msg += actor->term * 4;
+            break;
+    }
+
+    mDemo_Set_msg_num(msg);
+    func_809E12AC_jp();
+}
+
 
 void func_809E1450_jp(Actor* thisx, Game_Play* game_play) {
     mDemo_Request(7, thisx, func_809E13C0_jp);

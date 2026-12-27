@@ -1621,7 +1621,31 @@ s32 func_808B8204_jp(Actor* actor, Actor* target, xyz_t* position) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_SetFootMark_for_settle_main.s")
 // clang-format on
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B83B4_jp.s")
+extern s32 func_808BD668_jp(s32);
+extern s32 func_808BD690_jp(s32);
+
+void func_808B83B4_jp(Actor* actor, s32 animIndex,
+                     s32 itemAnimIndex, f32 itemSpeed,
+                     f32 morphSpeed, f32 startFrame,
+                     s32* animIndexOut, s32* partTableIndexOut) {
+    Player* player = (Player*)actor;
+    s32 itemKind =
+        Player_actor_Get_ItemKind(actor, player->requestedMainIndex);
+
+    func_808BDDB4_jp(player, itemKind, itemAnimIndex,
+                     itemSpeed, morphSpeed, startFrame, TRUE);
+
+    if (itemKind >= 0) {
+        *animIndexOut = func_808BD668_jp(itemKind);
+    } else {
+        *animIndexOut = animIndex;
+    }
+
+    player->unk_0CFC = func_808BD690_jp(itemKind);
+    player->itemKind = itemKind;
+    *partTableIndexOut = func_808B5B38_jp(*animIndexOut);
+}
+
 
 void func_808B846C_jp(Actor* actor, s32 animIndex, f32 morphSpeed, s32* animIndexOut, s32* partTableIndexOut) {
     extern s32 mPlib_Get_BasicItemAnimeIndex_fromItemKind(s32 itemKind);
@@ -5085,7 +5109,12 @@ s32 Player_actor_Get_PlayerAnimeIndex_fromItemKind_Tumble(s32 kind) {
     return 0x21;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2D74_jp.s")
+void func_808C2D74_jp(Actor* actor, Game* game, s16 arg) {
+    common_data.clip.unk_090->unk_00(
+        0x35, actor->world.pos, 2, actor->world.rot.y,
+        game, 0xFFFF, actor->colCheck.colResult.unk5, arg);
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2E10_jp.s")
 
@@ -5224,7 +5253,16 @@ void Player_actor_setup_main_Turn_dash(Actor* actor, Game* game) {
     Player_actor_setup_main_Turn_dash_common(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C3630_jp.s")
+void func_808C3630_jp(Actor* actor, Game* game) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+
+    common_data.clip.unk_090->unk_00(
+        0x2D, player->rightFootPosition, 2, actor->world.rot.y,
+        game, 0xFFFF, actor->colCheck.colResult.unk5, 0);
+
+    actor->world.rot.y = actor->shape.rot.y;
+}
+
 
 s32 Player_actor_Movement_Turn_dash(Actor* actor) {
     return func_808B3C10_jp(actor, 0.6f);
@@ -6971,7 +7009,28 @@ void Player_actor_main_Standup_bed(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromStandup_bed(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C7C98_jp.s")
+typedef struct PlayerPickupNativeRequest {
+    s32 slot;
+    u16 item;
+    xyz_t targetPos;
+    xyz_t itemPos;
+} PlayerPickupNativeRequest;
+
+/* GameCube Player_actor_request_main_pickup; native request ends at itemPos. */
+s32 func_808C7C98_jp(Game* game, u16 item, const xyz_t* target, const xyz_t* pos, s32 slot) {
+    extern s32 func_808B87FC_jp(s32);
+    if (func_808B87FC_jp(0x1E) == FALSE) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerPickupNativeRequest* request = (PlayerPickupNativeRequest*)player->unk_0D58;
+        request->slot = slot;
+        request->item = item;
+        request->targetPos = *target;
+        request->itemPos = *pos;
+        func_808B3334_jp((Game_Play*)game, 0x1E, 8);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C7D3C_jp.s")
 
@@ -7038,7 +7097,21 @@ void Player_actor_main_Pickup(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPickup(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C8218_jp.s")
+/* GameCube Player_actor_request_main_pickup_jump; N64 has no knife-and-fork flag. */
+s32 func_808C8218_jp(Game* game, s32 slot, u16 item, const xyz_t* pos, s32 furnitureFlag) {
+    extern s32 func_808B87FC_jp(s32);
+    if (func_808B87FC_jp(0x1F) == FALSE) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerPickupJumpNativeRequest* request = (PlayerPickupJumpNativeRequest*)player->unk_0D58;
+        request->slot = slot;
+        request->item = item;
+        request->furnitureFlag = furnitureFlag;
+        request->itemPos = *pos;
+        func_808B3334_jp((Game_Play*)game, 0x1F, 8);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_setup_main_Pickup_jump(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -7171,7 +7244,20 @@ void Player_actor_main_Pickup_jump(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromPickup_jump(actor, game, end);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C89DC_jp.s")
+/* GameCube Player_actor_request_main_pickup_furniture. */
+s32 func_808C89DC_jp(Game* game, s32 slot, u16 item, const xyz_t* pos) {
+    extern s32 func_808B87FC_jp(s32);
+    if (func_808B87FC_jp(0x20) == FALSE) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerPickupJumpNativeRequest* request = (PlayerPickupJumpNativeRequest*)player->unk_0D58;
+        request->slot = slot;
+        request->item = item;
+        request->itemPos = *pos;
+        func_808B3334_jp((Game_Play*)game, 0x20, 8);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C8A64_jp.s")
 
@@ -7325,7 +7411,24 @@ void Player_actor_BGcheck_Pickup_exchange(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C93B4_jp.s")
+void func_808C93B4_jp(Actor* actor UNUSED) {
+    s32 message;
+    Color_RGBA8 color;
+
+    message = common_data.unk_10001 == 0 ? 0x17B2 : 0x17B3;
+    mDemo_Set_msg_num(message);
+    mDemo_Set_talk_display_name(0);
+    mDemo_Set_ListenAble();
+
+    color.r = 255;
+    color.g = 255;
+    color.b = 20;
+    color.a = 255;
+
+    mDemo_Set_talk_window_color(&color);
+    mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C943C_jp.s")
 
@@ -8100,7 +8203,14 @@ s32 Player_actor_request_main_slip_net(Game* game, s32 priority) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CB39C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CB4A4_jp.s")
+void func_808CB4A4_jp(Actor* actor, Game* game) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+
+    common_data.clip.unk_090->unk_00(
+        0x43, player->rightFootPosition, 2, actor->world.rot.y,
+        game, 0xFFFF, actor->colCheck.colResult.unk5, 0);
+}
+
 
 void Player_actor_settle_main_Slip_net(Actor* actor, Game* game) {
     Player_actor_Set_FootMark(actor, game);
@@ -10384,7 +10494,16 @@ void Player_actor_ChangeAnimation_FromDemoOrder_Talk(
                      &((Player_MainTalk*)&player->mainIndexData)->feelType);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D391C_jp.s")
+void func_808D391C_jp(Actor* actor, Game* game, s32 order) {
+    if (order > 0) {
+        if (order == 0xFD) {
+            common_data.clip.unk_090->unk_00(
+                0x68, ((PlayerDrawWashView*)actor)->feelPosition,
+                2, actor->shape.rot.y, game, 0xFFFF, 0, 0);
+        }
+    }
+}
+
 
 void Player_actor_SetEffect_FromDemoOrder_Talk(
     Actor* actor, Game* game, s32 order) {
@@ -10750,7 +10869,23 @@ void Player_actor_ObjCheck_Give(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D49F0_jp.s")
+void func_808D49F0_jp(Actor* actor, Game* game, s32 end) {
+    Player* player = (Player*)actor;
+
+    if (end) {
+        PlayerReceiveRequest* state =
+            (PlayerReceiveRequest*)&player->mainIndexData;
+        Actor* talkActor = state->talkActor;
+        s32 turnFlag = state->turnFlag;
+        s32 prevMainIndex = state->prevMainIndex;
+
+        func_808B3648_jp(actor);
+        func_808D4B00_jp(game, talkActor, turnFlag,
+                         prevMainIndex, state->item,
+                         state->surfaceFlag, 19);
+    }
+}
+
 
 void Player_actor_main_Give(Actor* actor, Game* game) {
     s32 end;
@@ -10853,7 +10988,31 @@ void Player_actor_Set_item_matrix_set_Give_wait(Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D4D68_jp.s")
+void func_808D4D68_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+
+    if (Player_actor_Check_ItemParent(actor) == FALSE) {
+        Player_MainGiveWait* state =
+            (Player_MainGiveWait*)&player->mainIndexData;
+        s32 retMainIndex = state->prevMainIndex;
+
+        func_808B3648_jp(actor);
+
+        if (retMainIndex != 64) {
+            if (Player_actor_request_main_demo_wait_all(
+                    game, FALSE, 0, 19)) {
+                return;
+            }
+        } else {
+            Actor* talkActor = state->talkActor;
+            s32 turnFlag = state->turnFlag;
+
+            func_808D34C0_jp(game, talkActor, turnFlag,
+                             -12.0f, FALSE, 19);
+        }
+    }
+}
+
 
 void Player_actor_main_Give_wait(Actor* actor, Game* game) {
     Player_actor_Movement_Give_wait(actor);
@@ -11629,7 +11788,23 @@ void Player_actor_BGcheck_Demo_walk(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D6298_jp.s")
+void func_808D6298_jp(Actor* actor, Game* game, s32 end) {
+    if (end) {
+        func_800B3730_jp(TRUE);
+
+        if (func_800B370C_jp() == FALSE) {
+            if (Player_actor_request_main_demo_wait_all(
+                    game, FALSE, 0, 19)) {
+                if (Player_actor_Get_DemoOrder() == 1) {
+                    Player_actor_Set_DemoOrder(0);
+                }
+            }
+        }
+    } else {
+        func_808B81B4_jp(actor);
+    }
+}
+
 
 void Player_actor_main_Demo_walk(Actor* actor, Game* game) {
     f32 speed;
@@ -12664,7 +12839,20 @@ void Player_actor_request_main_mail_land_from_submenu(Actor* actor, Game* game) 
     Player_actor_request_main_mail_land_all(game, 31);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D9758_jp.s")
+extern void func_808B4B6C_jp(Actor*, Game*, s32, s32,
+                            f32, f32, s32, s32);
+
+void func_808D9758_jp(Actor* actor, Game* game) {
+    s32 anim1Index;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0x54, -5.0f,
+                     &anim1Index, &partTableIndex);
+    func_808B4B6C_jp(actor, game, 0x54, anim1Index,
+                     1.0f, -5.0f, 0, partTableIndex);
+    func_808B3BD0_jp((Player*)actor, (Game_Play*)game);
+}
+
 
 void Player_actor_Movement_Mail_land(Actor* actor) {
     func_808B3C10_jp(actor, 0.55f);
@@ -13162,7 +13350,19 @@ void Player_actor_main_Notice_bee(Actor* actor, Game* game) {
     Player_actor_request_proc_index_fromNotice_bee(actor, game, end, Player_actor_MessageControl_Notice_bee(actor));
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DB1F0_jp.s")
+/* GameCube Player_actor_request_main_remove_grass. */
+s32 func_808DB1F0_jp(Game* game, const xyz_t* target, const xyz_t* grass) {
+    extern s32 func_808B87FC_jp(s32);
+    if (func_808B87FC_jp(0x60) == FALSE) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)game);
+        PlayerGrassState* request = (PlayerGrassState*)player->unk_0D58;
+        request->targetPos = *target;
+        request->grassPos = *grass;
+        func_808B3334_jp((Game_Play*)game, 0x60, 8);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void Player_actor_setup_main_Remove_grass(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -13504,7 +13704,25 @@ void Player_actor_setup_main_Change_cloth(Actor* actor, Game* game) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DC1E8_jp.s")
+void func_808DC1E8_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    s32 animIndex = player->unk_0DAC;
+
+    if (animIndex != 0x49) {
+        func_808B3D28_jp(actor, FALSE);
+    } else {
+        Game_Play* play = (Game_Play*)game;
+        Camera2* camera = &play->camera;
+        s_xyz* direction = (s_xyz*)&camera->unk18[0x20];
+        s16 target = direction->y + (u16)0x8000;
+
+        add_calc_short_angle2(&actor->shape.rot.y, target,
+                              0.5f, 5000, 100);
+        actor->world.rot.y = actor->shape.rot.y;
+        func_808B3D28_jp(actor, FALSE);
+    }
+}
+
 
 s32 Player_actor_CulcAnimation_Change_cloth(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);

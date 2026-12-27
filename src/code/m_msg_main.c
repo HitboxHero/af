@@ -996,7 +996,19 @@ s32 mMsg_CopyCountryName(char* data, s32 idx, s32 len) {
     return newLen;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/mMsg_CopyRamdomNumber2.s")
+s32 mMsg_CopyRamdomNumber2(char* data, s32 idx, s32 len) {
+    s32 commandLen = func_800903A8_jp(data, idx);
+    u16 number = get_random_timer(0, 100) % 100;
+    char str[2];
+    s32 textLen = mFont_UnintToString(str, number, 2, TRUE, FALSE);
+    s32 newLen =
+        func_8009EA2C_jp(data, idx + textLen,
+                         idx + commandLen, len, FALSE);
+
+    func_8009EB44_jp(data + idx, str, textLen);
+    return newLen;
+}
+
 
 s32 mMsg_CopyItem(MessageWindow* window, s32 slot, char* data, s32 idx, s32 len) {
     if (slot < 0 || slot >= 5) {

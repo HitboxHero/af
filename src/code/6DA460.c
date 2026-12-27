@@ -49,7 +49,18 @@ s32 func_80094C10_jp(s32);
 s32 func_8007ECD4_jp(void);
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DA460/func_800B67C0_jp.s")
+/* GameCube mPO_keep_contents. */
+s32 func_800B67C0_jp(Mail_c* mail) {
+    s32 freeIndex;
+    s32 result = FALSE;
+    freeIndex = mMl_chk_mail_free_space(SAVE_GET(postOfficeMail), POST_MAIL_COUNT);
+    if (freeIndex >= 0) {
+        mMl_copy_mail(&SAVE_GET(postOfficeMail[freeIndex]), mail);
+        mMl_clear_mail(mail);
+        result = TRUE;
+    }
+    return result;
+}
 
 /* mPO_count_mail */
 s32 func_800B6838_jp(s32 houseNo) {
