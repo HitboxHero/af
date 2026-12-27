@@ -1,3 +1,9 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "unknown_structs.h"
+#include "evw_anime.h"
 #include "ac_fallSESW.h"
 #include "overlays/actors/ovl_Structure/ac_structure.h"
 #include "m_actor_dlftbls.h"
@@ -48,4 +54,42 @@ void aFLEW_actor_move(Actor* thisx, Game_Play* game_play) {
     sAdo_OngenPos((s32)thisx, 12, &pos);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_FallSESW/ac_fallSESW/aFLEW_actor_draw.s")
+/* GC east/west waterfall renderer; original N64 behavior. */
+extern MtxF D_80A036F4_jp;
+extern EvwAnimeData obj_fallSE_evw_anime[];
+extern Gfx obj_fallSESW_model[];
+
+void aFLEW_actor_draw(Actor* thisx, Game_Play* play) {
+    Game* game = &play->state;
+    GraphicsContext* gfx = game->gfxCtx;
+
+    _texture_z_light_fog_prim_xlu(gfx);
+
+    if (thisx->fgName == 0x580F) {
+        Matrix_mult(&D_80A036F4_jp, 1);
+    }
+
+    OPEN_POLY_XLU_DISP(gfx);
+
+    gSPMatrix(__polyXlu++, _Matrix_to_Mtx_new(gfx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    SegmentBaseAddress[6] =
+        (uintptr_t)common_data.clip.structureClip->getObjectSegment(
+            0x14) - K0BASE;
+
+    gSPSegment(
+        __polyXlu++, 6,
+        common_data.clip.structureClip->getObjectSegment(0x14));
+
+    CLOSE_POLY_XLU_DISP(gfx);
+
+    Evw_Anime_Set(game,
+                  Lib_SegmentedToVirtual(obj_fallSE_evw_anime));
+
+    OPEN_POLY_XLU_DISP(gfx);
+
+    gSPDisplayList(__polyXlu++, obj_fallSESW_model);
+
+    CLOSE_POLY_XLU_DISP(gfx);
+}

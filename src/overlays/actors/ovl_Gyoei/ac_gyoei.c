@@ -1,3 +1,8 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "unknown_structs.h"
 #include "ac_gyoei.h"
 
 /* Established GameCube role names, original native linker symbols. */
@@ -319,6 +324,65 @@ s32 aGYO_anime_frame(GyoeiCtrl* ctrl) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5BED4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5C234_jp.s")
+/* Native fish shadow renderer; original N64 behavior. */
+extern void* D_80A5C908_jp[];
+extern u8 D_80A5C918_jp[][2];
+extern u8 D_80A5C940_jp[];
+extern Gfx D_60061F8[];
+
+void func_80A5C234_jp(GraphicsContext* graph,
+                      GyoeiCtrl* ctrl, Game* game) {
+    s32 tex0;
+    s32 tex1;
+    s16 angleX = ctrl->actor.shape.rot.x;
+    s16 angleY = ctrl->actor.shape.rot.y + 0x8000;
+
+    tex0 = D_80A5C918_jp[ctrl->timer][0];
+    tex1 = D_80A5C918_jp[ctrl->timer][1];
+
+    if (ctrl->fish_flags & 0x100) {
+        s32 alpha = (*(s32*)&ctrl->unk_214[0] - 10) * 6;
+
+        if (alpha <= 0) {
+            alpha = 0;
+        }
+
+        *(s32*)&ctrl->unk_240[0] = alpha;
+    }
+
+    Matrix_translate(ctrl->actor.world.pos.x,
+                     ctrl->actor.world.pos.y,
+                     ctrl->actor.world.pos.z, 0);
+
+    Matrix_RotateX(angleX, 1);
+    Matrix_RotateY(angleY, 1);
+
+    Matrix_scale(ctrl->actor.scale.x * 0.4f,
+                 ctrl->actor.scale.y,
+                 ctrl->actor.scale.z, 1);
+
+    SegmentBaseAddress[6] = (uintptr_t)ctrl->segment - K0BASE;
+
+    OPEN_DISPS(graph);
+
+    gSPSegment(POLY_XLU_DISP++, 6, ctrl->segment);
+
+    gSPMatrix(POLY_XLU_DISP++, _Matrix_to_Mtx_new(graph),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    gSPSegment(POLY_XLU_DISP++, 8,
+               Lib_SegmentedToVirtual(D_80A5C908_jp[tex0]));
+
+    gSPSegment(POLY_XLU_DISP++, 9,
+               Lib_SegmentedToVirtual(D_80A5C908_jp[tex1]));
+
+    gDPSetPrimColor(POLY_XLU_DISP++, 0,
+                    D_80A5C940_jp[ctrl->timer],
+                    0, 0, 0, *(s32*)&ctrl->unk_240[0]);
+
+    gSPDisplayList(POLY_XLU_DISP++, D_60061F8);
+
+    CLOSE_DISPS(graph);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/aGYO_actor_draw.s")

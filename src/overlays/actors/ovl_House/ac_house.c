@@ -1,3 +1,6 @@
+#include "gfx.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
 #include "m_police_box.h"
 
 /* Established GameCube role names, original native linker symbols. */
@@ -406,4 +409,45 @@ s32 aHUS_actor_draw_after(Game_Play* play,
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/aHUS_actor_draw.s")
+/* GC villager house renderer; original N64 behavior. */
+extern ShadowData* D_80A04D00_jp[];
+
+void aHUS_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* house = (StructureActor*)thisx;
+    SkeletonInfoR* skeleton = &house->skeletonInfo;
+    Mtx* matrix;
+    s32 object;
+    u16* palette;
+    u8 count = skeleton->skeleton->unk01;
+
+    matrix = GRAPH_ALLOC_NO_ALIGN(gfx, count * sizeof(Mtx));
+
+    if (matrix != NULL) {
+        object = common_data.clip.structureClip->getObjectSegment(
+            (s16)house->structureType);
+
+        palette = common_data.clip.structureClip->getPalSegment(
+            (s16)house->structurePalette);
+
+        _texture_z_light_fog_prim_npc(gfx);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPSegment(__polyOpa++, 8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__polyOpa++, 6, object);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+
+        cKF_Si3_draw_R_SV(play, skeleton, matrix,
+                          aHUS_actor_draw_before,
+                          aHUS_actor_draw_after, thisx);
+
+        Matrix_translate(0.0f, 60.0f, 0.0f, 1);
+
+        common_data.clip.unk_074->unk_04(
+            play, D_80A04D00_jp[house->structureType],
+            house->structureType);
+    }
+}

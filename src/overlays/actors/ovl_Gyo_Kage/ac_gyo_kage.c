@@ -1,3 +1,8 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "unknown_structs.h"
 #include "ac_gyo_kage.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -120,4 +125,66 @@ void func_80A8200C_jp(Actor* thisx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/aGYO_KAGE_actor_move.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/aGYO_KAGE_actor_draw.s")
+/* Native released fish shadow renderer; original N64 behavior. */
+extern void* D_80A82454_jp[];
+extern u8 D_80A82464_jp[][2];
+extern u8 D_80A8248C_jp[];
+extern Gfx D_60061F8[];
+
+void aGYO_KAGE_actor_draw(Actor* thisx, Game_Play* play) {
+    Gyo_Kage* self = (Gyo_Kage*)thisx;
+    GraphicsContext* graph = play->state.gfxCtx;
+    s32 tex0;
+    s32 tex1;
+    s32 alpha = (self->timer - 10) * 6;
+    s16 angleX = thisx->shape.rot.x;
+    s16 angleY = thisx->shape.rot.y + 0x8000;
+
+    Matrix_push();
+
+    _texture_z_light_fog_prim_xlu(graph);
+
+    tex0 = D_80A82464_jp[self->animeFrame][0];
+    tex1 = D_80A82464_jp[self->animeFrame][1];
+
+    if (alpha <= 0) {
+        alpha = 0;
+    }
+
+    self->alpha = alpha;
+
+    Matrix_translate(thisx->world.pos.x,
+                     thisx->world.pos.y,
+                     thisx->world.pos.z, 0);
+
+    Matrix_RotateX(angleX, 1);
+    Matrix_RotateY(angleY, 1);
+
+    Matrix_scale(thisx->scale.x * 0.4f,
+                 thisx->scale.y, thisx->scale.z, 1);
+
+    SegmentBaseAddress[6] = (uintptr_t)self->segment - K0BASE;
+
+    OPEN_DISPS(graph);
+
+    gSPSegment(POLY_XLU_DISP++, 6, self->segment);
+
+    gSPMatrix(POLY_XLU_DISP++, _Matrix_to_Mtx_new(graph),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    gSPSegment(POLY_XLU_DISP++, 8,
+               Lib_SegmentedToVirtual(D_80A82454_jp[tex0]));
+
+    gSPSegment(POLY_XLU_DISP++, 9,
+               Lib_SegmentedToVirtual(D_80A82454_jp[tex1]));
+
+    gDPSetPrimColor(POLY_XLU_DISP++, 0,
+                    D_80A8248C_jp[self->animeFrame],
+                    0, 0, 0, self->alpha);
+
+    gSPDisplayList(POLY_XLU_DISP++, D_60061F8);
+
+    CLOSE_DISPS(graph);
+
+    Matrix_pull();
+}

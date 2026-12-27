@@ -1,3 +1,9 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
 #include "ac_my_house.h"
 
 /* GameCube role names, original native linker symbols. */
@@ -299,4 +305,59 @@ void func_80A06DF0_jp(Actor* thisx, Game_Play* play) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A07008_jp.s")
 
 // aMHS_actor_draw
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A071A0_jp.s")
+/* Native player house renderer; original N64 behavior. */
+extern ShadowData** D_80A07628_jp[];
+
+s32 func_80A06E64_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**,
+                     u8*, void*, s_xyz*, xyz_t*);
+s32 func_80A07008_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**,
+                     u8*, void*, s_xyz*, xyz_t*);
+
+void func_80A071A0_jp(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* house = (StructureActor*)thisx;
+    SkeletonInfoR* skeleton = &house->skeletonInfo;
+    ShadowData** shadows;
+    Mtx* matrix;
+
+    matrix = GRAPH_ALLOC_NO_ALIGN(
+        gfx, sizeof(Mtx) * skeleton->skeleton->unk01);
+
+    if (matrix != NULL) {
+        _texture_z_light_fog_prim(gfx);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPSegment(
+            __polyOpa++, 8,
+            common_data.clip.structureClip->getPalSegment(
+                (s16)house->unk_2BC));
+
+        SegmentBaseAddress[6] =
+            (uintptr_t)common_data.clip.structureClip->getObjectSegment(
+                (s16)house->unk_2C0) - K0BASE;
+
+        gSPSegment(
+            __polyOpa++, 6,
+            common_data.clip.structureClip->getObjectSegment(
+                (s16)house->unk_2C0));
+
+        CLOSE_POLY_OPA_DISP(gfx);
+
+        cKF_Si3_draw_R_SV(play, skeleton, matrix,
+                          func_80A06E64_jp, func_80A07008_jp,
+                          thisx);
+
+        shadows = D_80A07628_jp[house->unk_2B8];
+
+        Matrix_translate(thisx->world.pos.x,
+                         thisx->world.pos.y,
+                         thisx->world.pos.z, 0);
+
+        Matrix_scale(0.01f, 0.01f, 0.01f, 1);
+
+        common_data.clip.unk_074->unk_04(
+            play, shadows[house->unk_2B4 & 1],
+            house->unk_2C0);
+    }
+}

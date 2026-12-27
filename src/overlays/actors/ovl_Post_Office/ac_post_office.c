@@ -1,3 +1,6 @@
+#include "gfx.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
 #include "ac_post_office.h"
 
 /* GameCube role names, original native linker symbols. */
@@ -346,4 +349,43 @@ s32 aPOFF_actor_draw_after(Game_Play* play,
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Post_Office/ac_post_office/aPOFF_actor_draw.s")
+/* GC post office renderer; original N64 behavior. */
+extern ShadowData D_80A09094_jp;
+
+void aPOFF_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* office = (StructureActor*)thisx;
+    SkeletonInfoR* skeleton = &office->skeletonInfo;
+    Mtx* matrix;
+    s32 object;
+    u16* palette;
+    u8 count = skeleton->skeleton->unk01;
+
+    matrix = GRAPH_ALLOC_NO_ALIGN(gfx, sizeof(Mtx) * count);
+
+    if (matrix != NULL) {
+        object = common_data.clip.structureClip->getObjectSegment(0xC);
+        palette = common_data.clip.structureClip->getPalSegment(0x29);
+
+        if (matrix != NULL) {
+            _texture_z_light_fog_prim(gfx);
+
+            OPEN_POLY_OPA_DISP(gfx);
+
+            gSPSegment(__polyOpa++, 8, palette);
+            SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+            gSPSegment(__polyOpa++, 6, object);
+
+            CLOSE_POLY_OPA_DISP(gfx);
+
+            cKF_Si3_draw_R_SV(play, skeleton, matrix,
+                              aPOFF_actor_draw_before,
+                              aPOFF_actor_draw_after, thisx);
+
+            Matrix_translate(0.0f, 60.0f, 0.0f, 1);
+
+            common_data.clip.unk_074->unk_04(
+                play, &D_80A09094_jp, 0xC);
+        }
+    }
+}

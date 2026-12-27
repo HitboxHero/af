@@ -1,3 +1,9 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
 #include "m_police_box.h"
 
 /* Established GameCube role names, original native linker symbols. */
@@ -245,6 +251,96 @@ void aBRS_actor_init(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF59C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF650_jp.s")
+/* Native shop window shadow and time-of-day predicate; original N64 behavior. */
+extern Gfx* D_809FFA34_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/aBRS_actor_draw.s")
+s32 func_809FF650_jp(
+    Game_Play* play, SkeletonInfoR* skeleton, s32 joint,
+    Gfx** dlist, u8* displayFlag, void* arg,
+    s_xyz* rotation, xyz_t* translation) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* shop = (StructureActor*)arg;
+    s32 time = common_data.time.nowSec;
+    s32 winter;
+
+    if (joint == 5) {
+        Mtx* matrix = _Matrix_to_Mtx_new(gfx);
+
+        if (matrix != NULL) {
+            s32 object =
+                common_data.clip.structureClip->getObjectSegment(0x17);
+            u16* palette =
+                common_data.clip.structureClip->getPalSegment(0x40);
+
+            winter = common_data.time.season == 3;
+
+            _texture_z_light_fog_prim_shadow(gfx);
+
+            OPEN_SHADOW_DISP(gfx);
+
+            gSPSegment(__shadow_gfx++, 8, palette);
+            gSPSegment(__shadow_gfx++, 6, object);
+            gDPPipeSync(__shadow_gfx++);
+
+            if ((time >= 0xFD20 || time < 0x4650) &&
+                shop->unk_2B4 != 0) {
+                gDPSetPrimColor(__shadow_gfx++, 0, 120,
+                                255, 255, 150, 0);
+            } else {
+                gDPSetPrimColor(__shadow_gfx++, 0, 0,
+                                0, 0, 0, 0);
+            }
+
+            gSPMatrix(__shadow_gfx++, matrix,
+                      G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+            gSPDisplayList(__shadow_gfx++, D_809FFA34_jp[winter]);
+
+            CLOSE_SHADOW_DISP(gfx);
+        }
+    }
+
+    return 1;
+}
+
+/* GC black-market shop renderer; original N64 behavior. */
+extern ShadowData D_809FF95C_jp;
+
+s32 func_809FF59C_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**,
+                     u8*, void*, s_xyz*, xyz_t*);
+s32 func_809FF650_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**,
+                     u8*, void*, s_xyz*, xyz_t*);
+
+void aBRS_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* structure = (StructureActor*)thisx;
+    SkeletonInfoR* skeleton = &structure->skeletonInfo;
+    Mtx* matrix;
+    u8 count = skeleton->skeleton->unk01;
+
+    matrix = GRAPH_ALLOC_NO_ALIGN(gfx, sizeof(Mtx) * count);
+
+    if (matrix != NULL) {
+        s32 object =
+            common_data.clip.structureClip->getObjectSegment(0x17);
+        u16* palette =
+            common_data.clip.structureClip->getPalSegment(0x40);
+
+        _texture_z_light_fog_prim(gfx);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPSegment(__polyOpa++, 8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__polyOpa++, 6, object);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+
+        cKF_Si3_draw_R_SV(play, skeleton, matrix,
+                          func_809FF59C_jp, func_809FF650_jp,
+                          thisx);
+
+        common_data.clip.unk_074->unk_04(
+            play, &D_809FF95C_jp, 0x17);
+    }
+}

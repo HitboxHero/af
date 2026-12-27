@@ -1,3 +1,10 @@
+#include "6B3DC0.h"
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
 #include "ac_animal_logo.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -135,7 +142,83 @@ void func_80AA0398_jp(Animal_Logo* logo, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA0C98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA0FA8_jp.s")
+/* Native title two-tile texture overlay; original N64 behavior. */
+extern u8 D_6001D10[];
+extern u8 D_6002110[];
+
+extern s32 D_80AA226C_jp;
+extern s32 D_80AA2270_jp;
+extern s32 D_80AA2274_jp;
+extern s32 D_80AA2278_jp;
+
+void func_80AA0FA8_jp(Animal_Logo* self, Game* game) {
+    GraphicsContext* graph = game->gfxCtx;
+    Gfx* gfx;
+
+    *(s32*)&self->unk_174[0x134] += 63;
+
+    if (*(s32*)&self->unk_174[0x134] >= 255) {
+        *(s32*)&self->unk_174[0x134] = 255;
+
+        if (*(s32*)&self->unk_174[0x138] != 0) {
+            (*(s32*)&self->unk_174[0x138])--;
+        }
+    }
+
+    gfx = graph->font.p;
+
+    gDPPipeSync(gfx++);
+
+    gDPSetPrimColor(gfx++, 0, 255, 40, 40, 45,
+                    *(s32*)&self->unk_174[0x134]);
+
+    gDPSetEnvColor(gfx++, 210, 210, 215, 0);
+
+    gDPSetOtherMode(gfx++, 0x00000CF0, 0x00504245);
+
+    gSPLoadGeometryMode(gfx++, 0);
+
+    gDPSetCombineLERP(
+        gfx++,
+        PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT,
+        PRIMITIVE, 0, TEXEL0, 0,
+        PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT,
+        PRIMITIVE, 0, TEXEL0, 0);
+
+    gDPLoadTextureTile(
+        gfx++, D_6001D10,
+        G_IM_FMT_IA, G_IM_SIZ_8b,
+        64, 16, 0, 0, 64, 16, 0,
+        G_TX_WRAP, G_TX_WRAP,
+        G_TX_NOMASK, G_TX_NOMASK,
+        G_TX_NOLOD, G_TX_NOLOD);
+
+    gfx = gfx_gSPTextureRectangle1(
+        gfx,
+        D_80AA226C_jp << 2,
+        D_80AA2274_jp << 2,
+        (D_80AA226C_jp + 64) << 2,
+        (D_80AA2274_jp + 16) << 2,
+        0, 0, 0, 1024, 1024);
+
+    gDPLoadTextureTile(
+        gfx++, D_6002110,
+        G_IM_FMT_IA, G_IM_SIZ_8b,
+        64, 16, 0, 0, 64, 16, 0,
+        G_TX_WRAP, G_TX_WRAP,
+        G_TX_NOMASK, G_TX_NOMASK,
+        G_TX_NOLOD, G_TX_NOLOD);
+
+    gfx = gfx_gSPTextureRectangle1(
+        gfx,
+        D_80AA2270_jp << 2,
+        D_80AA2278_jp << 2,
+        (D_80AA2270_jp + 64) << 2,
+        (D_80AA2278_jp + 16) << 2,
+        0, 0, 0, 1024, 1024);
+
+    graph->font.p = gfx;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA12A0_jp.s")
 

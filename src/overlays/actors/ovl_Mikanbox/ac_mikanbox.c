@@ -1,3 +1,10 @@
+#include "6B3DC0.h"
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "code_variables.h"
+#include "unknown_structs.h"
+#include "overlays/actors/ovl_Structure/ac_structure.h"
 #include "ac_mikanbox.h"
 #include "libc/stddef.h"
 #include "m_actor_dlftbls.h"
@@ -304,9 +311,74 @@ void func_805b3e58(Actor* thisx, Game_Play* play) {
     thisx->update=func_80AA4A2C_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Mikanbox/ac_mikanbox/func_80AA4AB8_jp.s")
+/* Native copyright geometry renderer; original N64 behavior. */
+extern Gfx obj_e_mikanbox_copyrightT_model2[];
+extern Vtx D_80AA4DA0_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Mikanbox/ac_mikanbox/func_805b4054.s")
+void func_80AA4AB8_jp(Game* game) {
+    GraphicsContext* graph = game->gfxCtx;
+    u8* eventData = mEv_get_save_area(0x21, 10);
+    s32 object;
+
+    if (eventData == NULL || eventData[0xF] == 0) {
+        return;
+    }
+
+    object = common_data.clip.structureClip->getObjectSegment(0x2B);
+
+    mFont_SetMatrix(graph, 1);
+
+    gSPSegment(graph->font.p++, 6, object);
+    gDPPipeSync(graph->font.p++);
+
+    gDPSetPrimColor(graph->font.p++, 0, 128,
+                    255, 255, 255, eventData[0xF]);
+
+    gSPDisplayList(graph->font.p++,
+                   obj_e_mikanbox_copyrightT_model2);
+
+    gSPVertex(graph->font.p++, D_80AA4DA0_jp, 4, 0);
+
+    gSP2Triangles(graph->font.p++,
+                  0, 1, 2, 0,
+                  0, 2, 3, 0);
+
+    mFont_UnSetMatrix(graph, 1);
+}
+
+/* Native Mikanbox renderer; original N64 behavior. */
+extern Gfx obj_e_mikanbox_model[];
+
+void func_80AA4AB8_jp(Game*);
+
+void func_805b4054(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    s32 object =
+        common_data.clip.structureClip->getObjectSegment(0x2B);
+    u16* palette =
+        common_data.clip.structureClip->getPalSegment(0x58);
+    Mtx* matrix = _Matrix_to_Mtx_new(gfx);
+
+    if (matrix != NULL) {
+        _texture_z_light_fog_prim_npc(gfx);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPMatrix(__polyOpa++, matrix,
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        gSPSegment(__polyOpa++, 8, palette);
+
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__polyOpa++, 6, object);
+
+        gSPDisplayList(__polyOpa++, obj_e_mikanbox_model);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+    }
+
+    func_80AA4AB8_jp(&play->state);
+}
 
 void aMIK_actor_save(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 }

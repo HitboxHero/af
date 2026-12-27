@@ -1,3 +1,8 @@
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "m_lib.h"
+#include "unknown_structs.h"
 #include "ac_windmil.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -80,4 +85,44 @@ void aWIN_actor_init(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Windmill/ac_windmil/func_80A9C8FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Windmill/ac_windmil/aWIN_actor_draw.s")
+/* GC windmill renderer; original N64 behavior. */
+extern ShadowData D_80A9CB6C_jp;
+
+s32 func_80A9C8FC_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**,
+                     u8*, void*, s_xyz*, xyz_t*);
+
+void aWIN_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* windmill = (StructureActor*)thisx;
+    SkeletonInfoR* skeleton = &windmill->skeletonInfo;
+    Mtx* matrix;
+    s32 object;
+    u16* palette;
+
+    matrix = GRAPH_ALLOC_NO_ALIGN(
+        gfx, sizeof(Mtx) * skeleton->skeleton->unk01);
+
+    if (matrix != NULL) {
+        object = common_data.clip.structureClip->getObjectSegment(
+            (s16)windmill->structureType);
+
+        palette = common_data.clip.structureClip->getPalSegment(
+            (s16)windmill->structurePalette);
+
+        _texture_z_light_fog_prim(gfx);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPSegment(__polyOpa++, 8, palette);
+        SegmentBaseAddress[6] = (uintptr_t)object - K0BASE;
+        gSPSegment(__polyOpa++, 6, object);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+
+        cKF_Si3_draw_R_SV(play, skeleton, matrix,
+                          func_80A9C8FC_jp, NULL, thisx);
+
+        common_data.clip.unk_074->unk_04(
+            play, &D_80A9CB6C_jp, windmill->structureType);
+    }
+}
