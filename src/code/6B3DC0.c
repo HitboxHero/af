@@ -6,6 +6,12 @@
 #include "sys_matrix.h"
 #include "m_lib.h"
 #include "libc/math.h"
+#include "m_std_dma.h"
+extern u8* D_80106D38_jp[5];
+extern s32 D_80106D64_jp[5];
+extern s32 D_80106D78_jp[5];
+extern s32 D_80106D8C_jp[5];
+RomOffset func_80091EC4_jp(s32);
 
 
 void func_800911E8_jp(GraphicsContext*, Gfx**, s32, xy_t*, xy_t*, s32, s32);
@@ -503,17 +509,76 @@ void func_80091E0C_jp(FontSentence* sentence, Game* game, Gfx** gfx) {
     func_80091DFC_jp(sentence, gfx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091E90_jp.s")
+/* GameCube mFont_Get_MarkTex_p. */
+u8* func_80091E90_jp(s32 markType) {
+    u8* value;
+    if (markType < 0 || markType >= 5 || (value = D_80106D38_jp[markType]) == 0) {
+        return 0;
+    }
+    return value;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091EC4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091F98_jp.s")
+/* Native mark DMA byte count. */
+s32 func_80091F98_jp(s32 markType) {
+    s32 value;
+    if (markType < 0 || markType >= 5 || (value = D_80106D64_jp[markType]) == 0) {
+        return 0;
+    }
+    return value;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80091FCC_jp.s")
+/* GameCube mFont_Get_MarkTex_sizeW. */
+s32 func_80091FCC_jp(s32 markType) {
+    s32 value;
+    if (markType < 0 || markType >= 5 || (value = D_80106D78_jp[markType]) == 0) {
+        return 0;
+    }
+    return value;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80092000_jp.s")
+/* GameCube mFont_Get_MarkTex_sizeH. */
+s32 func_80092000_jp(s32 markType) {
+    s32 value;
+    if (markType < 0 || markType >= 5 || (value = D_80106D8C_jp[markType]) == 0) {
+        return 0;
+    }
+    return value;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80092034_jp.s")
+/* Native mark texture transfer, synchronous when no async buffers supplied. */
+void func_80092034_jp(UNK_PTR req, OSMesgQueue* queue, UNK_PTR msg) {
+    s32 i;
+    if (!func_80090120_jp()) {
+        if (req != NULL && queue != NULL && msg != NULL) {
+            DmaRequest* request = (DmaRequest*)req + 1;
+            OSMesgQueue* mq = queue + 1;
+            OSMesg* message = (OSMesg*)msg + 1;
+            for (i = 0; i < 5; i++) {
+                u8* tex = func_80091E90_jp(i);
+                RomOffset rom = func_80091EC4_jp(i);
+                s32 size = func_80091F98_jp(i);
+                if (tex != NULL && rom != 0 && size != 0) {
+                    osCreateMesgQueue(mq, message, 1);
+                    DmaMgr_RequestAsync(request, tex, rom, size, 0, mq, NULL, "../m_font_mark.c", 279);
+                }
+                request++;
+                mq++;
+                message++;
+            }
+        } else {
+            for (i = 0; i < 5; i++) {
+                u8* tex = func_80091E90_jp(i);
+                RomOffset rom = func_80091EC4_jp(i);
+                s32 size = func_80091F98_jp(i);
+                if (tex != NULL && rom != 0 && size != 0) {
+                    DmaMgr_RequestSyncDebug(tex, rom, size, "../m_font_mark.c", 299);
+                }
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_SetMarkChar.s")
 
