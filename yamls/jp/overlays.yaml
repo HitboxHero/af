@@ -321,7 +321,7 @@
     compress: True
     bss_size: 0x10
     subsegments:
-      - [0x789B60, asm, overlays/submenu/ovl__00789B60/ovl__00789B60]
+      - [0x789B60, c, overlays/submenu/ovl__00789B60/ovl__00789B60]
       - [0x78A4D0, data, overlays/submenu/ovl__00789B60/ovl__00789B60]
       - { start: 0x78A4F0, type: bss, vram: 0x80882850, name: overlays/submenu/ovl__00789B60/ovl__00789B60 }
   - name: ovl__00789B60_reloc
@@ -341,9 +341,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x78A560, asm, overlays/submenu/ovl__0078A560/ovl__0078A560]
+      - [0x78A560, c, overlays/submenu/ovl__0078A560/ovl__0078A560]
       - [0x78AD90, data, overlays/submenu/ovl__0078A560/ovl__0078A560]
-      - [0x78ADB0, rodata, overlays/submenu/ovl__0078A560/ovl__0078A560]
+      - [0x78ADB0, .rodata, overlays/submenu/ovl__0078A560/ovl__0078A560]
   - name: ovl__0078A560_reloc
     type: code
     start: 0x78ADC0
@@ -444,9 +444,9 @@
     compress: True
     bss_size: 0x1A0
     subsegments:
-      - [0x792700, asm, overlays/submenu/ovl__00792700/ovl__00792700]
+      - [0x792700, c, overlays/submenu/ovl__00792700/ovl__00792700]
       - [0x793EB0, data, overlays/submenu/ovl__00792700/ovl__00792700]
-      - [0x794230, rodata, overlays/submenu/ovl__00792700/ovl__00792700]
+      - [0x794230, .rodata, overlays/submenu/ovl__00792700/ovl__00792700]
       - { start: 0x794240, type: bss, vram: 0x8088C8F0, name: overlays/submenu/ovl__00792700/ovl__00792700 }
   - name: ovl__00792700_reloc
     type: code
@@ -506,9 +506,9 @@
     compress: True
     bss_size: 0x80
     subsegments:
-      - [0x797A50, asm, overlays/submenu/ovl__00797A50/ovl__00797A50]
+      - [0x797A50, c, overlays/submenu/ovl__00797A50/ovl__00797A50]
       - [0x7993C0, data, overlays/submenu/ovl__00797A50/ovl__00797A50]
-      - [0x799430, rodata, overlays/submenu/ovl__00797A50/ovl__00797A50]
+      - [0x799430, .rodata, overlays/submenu/ovl__00797A50/ovl__00797A50]
       - { start: 0x799450, type: bss, vram: 0x80895C50, name: overlays/submenu/ovl__00797A50/ovl__00797A50 }
   - name: ovl__00797A50_reloc
     type: code
