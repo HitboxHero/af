@@ -1498,7 +1498,7 @@ label:
     ovl_base.unk_10670.unk_04 = func;
     ovl_base.unk_10670.unk_08 = func;
     ovl_base.unk_10670.unk_0C = func;
-    ovl_base.unk_10670.unk_10 = func;
+    ovl_base.unk_10670.tagMove = func;
     ovl_base.unk_10670.unk_14 = func;
     ovl_base.unk_10670.unk_26 = temp;
 

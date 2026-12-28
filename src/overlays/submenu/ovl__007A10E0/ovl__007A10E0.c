@@ -18,7 +18,17 @@ void func_808A4978_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveMove(submenu, (struct_mSM_move_Move_arg1*)menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A49A8_jp.s")
+/* Native Controller Pak editor play state. */
+void func_808A49A8_jp(Submenu* submenu, MenuInfo* menu) {
+    if (*(s32*)menu->unk_2C == 0) {
+        mSM_open_submenu(submenu, SUBMENU_PROGRAM_18, 0, 0);
+        menu->procStatus = 3;
+        *(s32*)menu->unk_2C = 1;
+        submenu->unk_2C->tag->changeTag(submenu, 12, 0, 0.0f, 0.0f, 0);
+    } else {
+        submenu->unk_2C->unk_10670.tagMove(submenu, menu);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A4A58_jp.s")
 

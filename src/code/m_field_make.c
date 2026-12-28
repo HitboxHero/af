@@ -303,7 +303,24 @@ void mFM_SetCombiTable(FieldMakeCombination* dest, FieldMakeCombination* src, u8
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80086BD0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80086CA4_jp.s")
+/* GameCube mFM_LoadBGCommonTex; native unconditional seasonal transfer. */
+typedef struct NativeFieldTexture {
+    void* data;
+    size_t size;
+} NativeFieldTexture;
+extern NativeFieldTexture D_80106560_jp[];
+extern RomOffset* D_80106794_jp[];
+extern void func_80086BD0_jp(void);
+void func_80086CA4_jp(void) {
+    u32 season = common_data.time.season;
+    RomOffset* rom = D_80106794_jp[season];
+    s32 i;
+    for (i = 0; i < 27; i++) {
+        DmaMgr_RequestSyncDebug(D_80106560_jp[i].data, rom[i], D_80106560_jp[i].size,
+                                "../m_field_make.c", 0xC1F);
+    }
+    func_80086BD0_jp();
+}
 
 /* set_field_type */
 void func_80086D44_jp(void) {

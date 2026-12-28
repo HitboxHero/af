@@ -42,6 +42,12 @@ typedef struct TagOverlay {
     /* 0x11E */ u8 unk_11E[2];
 } TagOverlay; // size = 0x120
 
+typedef struct NativeMailboxTagState {
+    u8 openFlag;
+    u8 unk1;
+    u8 displayFlag;
+} NativeMailboxTagState;
+
 typedef struct TagListView {
     u8 unk_000[0x153];
     s8 entry[0x10];
@@ -51,19 +57,25 @@ typedef struct TagListView {
 } TagListView;
 
 typedef struct TagCPMailView {
-    u8 unk_000[0x6D68];
+    u8 unk_000[2];
+    u8 folderNames[8][10];
+    Mail_c cardMail[160];
+    u8 unk_66D2[0x2E];
+    Mail_c pendingMail[10];
     u8 page;
     u8 unk_6D69[7];
     s16 pageMoveTimer;
     u8 nextPage;
+    u8 pendingChanged;
 } TagCPMailView;
 
 typedef struct NativeHaniwaTagState {
-    s32 unk_00;
+    s32 currentMessage;
     s32 messageType, table, col, timer;
-    u8 unk_14[8];
+    s32 messageCounter;
+    s32 messagePrice;
     s32 price;
-    u8 unk_20[0xC];
+    u8 messageText[0xC];
     void (*messageProc)(struct Submenu*, TagInfo*, s32);
 } NativeHaniwaTagState;
 

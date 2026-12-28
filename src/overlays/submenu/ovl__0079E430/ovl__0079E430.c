@@ -1,3 +1,4 @@
+#include "m_common_data.h"
 #include "m_rcp.h"
 #include "m_lib.h"
 #include "global.h"
@@ -20,7 +21,21 @@ void func_8089AD40_jp(Submenu* submenu, MenuInfo* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089AF38_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089B088_jp.s")
+/* GameCube mCM_move_Wait, retaining native return and item-window states. */
+void func_8089B088_jp(Submenu* submenu, MenuInfo* menu) {
+    TagCPMailView* cp = submenu->unk_2C->cpMail;
+    MenuInfo* next = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_18];
+    if (next->procStatus == 0 && next->nextProc == 4) {
+        if (next->unk_38 == 5 || next->unk_38 == 8) {
+            submenu->unk_DF = 0;
+            cp->pendingChanged = 1;
+            submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 0);
+        } else {
+            submenu->unk_2C->tag->initItemWindow(submenu);
+            menu->procStatus = 1;
+        }
+    }
+}
 
 void func_8089B148_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveEnd(submenu, (struct_mSM_return_func_arg1*)menu);
@@ -83,7 +98,33 @@ void func_8089BCE0_jp(Submenu* submenu) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089BD4C_jp.s")
+/* GameCube mCM_cpmail_ovl_init, native eight folders and twenty letters per folder. */
+void func_8089BD4C_jp(Submenu* submenu, MenuInfo* menu) {
+    TagCPMailView* cp = submenu->unk_2C->cpMail;
+    Mail_c* mail = common_data.privateInfo->mail;
+    Mail_c* playerMail = cp->pendingMail;
+    u8* pageOrder;
+    u8* title;
+    s32 i;
+    for (i = 0; i < mPr_INVENTORY_MAIL_COUNT; i++, playerMail++, mail++) {
+        mMl_copy_mail(playerMail, mail);
+    }
+    pageOrder = &cp->page;
+    for (i = 0; i < 8; i++, pageOrder++) {
+        *pageOrder = i;
+    }
+    playerMail = cp->cardMail;
+    for (i = 0; i < 160; i++, playerMail++) {
+        mMl_clear_mail(playerMail);
+    }
+    title = cp->folderNames[0];
+    for (i = 0; i < 8; i++, title += 10) {
+        mem_clear(title, 10, 0x20);
+    }
+    cp->pendingChanged = 0;
+    submenu->unk_DF = 1;
+    submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 1);
+}
 
 extern struct_func_8085D43C_jp_arg2 D_8089C064_jp;
 extern TagCPMailView B_8089C080_jp;
@@ -101,4 +142,18 @@ void func_8089BE68_jp(Submenu* submenu) {
     func_8089BCE0_jp(submenu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089BF10_jp.s")
+/* GameCube mCM_cpmail_ovl_destruct: restore edited player mail only when flagged. */
+void func_8089BF10_jp(Submenu* submenu) {
+    TagCPMailView* cp = submenu->unk_2C->cpMail;
+    Mail_c* playerMail;
+    Mail_c* mail;
+    s32 i;
+    if (cp->pendingChanged != 0) {
+        playerMail = cp->pendingMail;
+        mail = common_data.privateInfo->mail;
+        for (i = 0; i < mPr_INVENTORY_MAIL_COUNT; i++, playerMail++, mail++) {
+            mMl_copy_mail(mail, playerMail);
+        }
+    }
+    submenu->unk_2C->cpMail = NULL;
+}

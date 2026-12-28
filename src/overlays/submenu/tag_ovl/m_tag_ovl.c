@@ -51,6 +51,10 @@ s32 func_8086FA88_jp(char**, s32);
 
 #define mTG_select_tag_decide_catalog func_80875DB0_jp
 
+typedef char HaniwaTagTextCheck[(offsetof(NativeHaniwaTagState, messageText) == 0x20) ? 1 : -1];
+typedef char HaniwaTagCounterCheck[(offsetof(NativeHaniwaTagState, messageCounter) == 0x14) ? 1 : -1];
+typedef char HaniwaTagMessagePriceCheck[(offsetof(NativeHaniwaTagState, messagePrice) == 0x18) ? 1 : -1];
+typedef char HaniwaTagSizeCheck[(sizeof(NativeHaniwaTagState) == 0x30) ? 1 : -1];
 typedef char HaniwaTagMessageTypeCheck[(offsetof(NativeHaniwaTagState, messageType) == 4) ? 1 : -1];
 typedef char HaniwaTagTableCheck[(offsetof(NativeHaniwaTagState, table) == 8) ? 1 : -1];
 typedef char HaniwaTagTimerCheck[(offsetof(NativeHaniwaTagState, timer) == 0x10) ? 1 : -1];
@@ -106,6 +110,10 @@ extern s32 func_800BB4B0_jp(u8*, u8*);
 
 typedef char TagListCountCheck[(offsetof(TagListView, count) == 0x163) ? 1 : -1];
 typedef char TagListTopCheck[(offsetof(TagListView, top) == 0x165) ? 1 : -1];
+typedef char TagCPMailCardCheck[(offsetof(TagCPMailView, cardMail) == 0x52) ? 1 : -1];
+typedef char TagCPMailPendingCheck[(offsetof(TagCPMailView, pendingMail) == 0x6700) ? 1 : -1];
+typedef char TagCPMailFlagCheck[(offsetof(TagCPMailView, pendingChanged) == 0x6D73) ? 1 : -1];
+typedef char TagCPMailSizeCheck[(sizeof(TagCPMailView) == 0x6D74) ? 1 : -1];
 typedef char TagCPMailPageCheck[(offsetof(TagCPMailView, page) == 0x6D68) ? 1 : -1];
 typedef char TagCPMailPointerCheck[(offsetof(struct_8085E9B0, cpMail) == 0x10714) ? 1 : -1];
 typedef char TagListPointerCheck[(offsetof(struct_8085E9B0, tagList) == 0x1071C) ? 1 : -1];
@@ -851,11 +859,7 @@ void func_80873F38_jp(Submenu* submenu, Menu* menu) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/D_808742A8_jp.s")
 
 /* GameCube mTG_check_trans_mail. */
-typedef struct NativeMailboxTagState {
-    u8 openFlag;
-    u8 unk1;
-    u8 displayFlag;
-} NativeMailboxTagState;
+
 #define MAILBOX_TAG_STATE(submenu) ((submenu)->unk_2C->mailbox)
 s32 func_80874184_jp(Submenu*, Menu*, TagInfo*);
 s32 func_80874328_jp(Submenu* submenu, Menu* menu, TagInfo* tag) {

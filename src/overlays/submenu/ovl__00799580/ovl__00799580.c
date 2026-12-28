@@ -1,3 +1,4 @@
+#include "6B3DC0.h"
 #include "global.h"
 #include "m_submenu.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
@@ -30,7 +31,15 @@ void func_808960AC_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00799580/ovl__00799580/func_80896264_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00799580/ovl__00799580/func_8089646C_jp.s")
+/* GameCube mEE_set_question_character, native text positioning and flags. */
+extern u8 D_808969F4_jp[9];
+
+void func_8089646C_jp(Submenu* submenu, GraphicsContext* graph, Game* game, f32 x, f32 y) {
+    submenu->unk_2C->setCharMatrix(graph);
+    y -= 194.0f;
+    func_80090E98_jp(game, D_808969F4_jp, sizeof(D_808969F4_jp), x + 96.0f, -y,
+                     80, 80, 230, 255, FALSE, FALSE, 1.0f, 1.0f, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00799580/ovl__00799580/func_8089652C_jp.s")
 

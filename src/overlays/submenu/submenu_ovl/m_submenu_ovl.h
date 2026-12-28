@@ -111,7 +111,7 @@ typedef struct struct_8085E9B0_unk_10670 {
     /* 0x04 */ struct_8085E9B0_unk_10670_unk_04 unk_04;
     /* 0x08 */ UNK_FUN_PTR unk_08;
     /* 0x0C */ UNK_FUN_PTR unk_0C;
-    /* 0x10 */ UNK_FUN_PTR unk_10;
+    /* 0x10 */ void (*tagMove)(struct Submenu*, struct struct_8085E9B0_unk_10088*);
     /* 0x14 */ void (*unk_14)(struct Submenu*, struct Game_Play*, s32);
     /* 0x18 */ UNK_TYPE1 unk_18[0x4];
     /* 0x1C */ UNK_TYPE4 unk_1C;

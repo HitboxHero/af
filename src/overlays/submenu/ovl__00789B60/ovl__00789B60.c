@@ -42,10 +42,26 @@ void func_80881F48_jp(Submenu* submenu, MenuInfo* menu) {
         submenu->unk_2C->tag->changeTag(submenu, 5, 0, 0.0f, 0.0f, index);
         *(s32*)menu->unk_2C = 1;
     }
-    submenu->unk_2C->unk_10670.unk_10(submenu, menu);
+    submenu->unk_2C->unk_10670.tagMove(submenu, menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80881FE0_jp.s")
+/* GameCube mMB_move_Wait, native board and receipt transitions. */
+void func_80881FE0_jp(Submenu* submenu, MenuInfo* menu) {
+    MenuInfo* next = &submenu->unk_2C->unk_10088[menu->unk_14];
+    NativeMailboxTagState* mailbox = submenu->unk_2C->mailbox;
+    if (next->procStatus == 0 && next->nextProc == 4) {
+        if (next->unk_00 == SUBMENU_PROGRAM_BOARD) {
+            submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 3);
+        } else if (next->unk_3C == 0) {
+            menu->procStatus = 1;
+            menu->nextProc = 1;
+            mailbox->openFlag = FALSE;
+        } else {
+            submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 2);
+            sAdo_SysTrgStart(5);
+        }
+    }
+}
 
 extern void func_800B21A0_jp(void);
 /* GameCube mMB_move_End; original native behavior retained. */

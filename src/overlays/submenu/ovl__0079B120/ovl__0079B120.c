@@ -1,3 +1,5 @@
+#include "m_private.h"
+#include "m_common_data.h"
 #include "global.h"
 #include "m_submenu.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
@@ -8,7 +10,49 @@
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079B120/ovl__0079B120/func_808979C0_jp.s")
+/* GameCube mRP_money_repay, native denomination table and limits. */
+typedef struct NativeRepayOverlay {
+    u32 money;
+    u32 loan;
+    u32 repayAmount;
+    u32 maxMoney;
+    u32 maxRepay;
+    s32 digits[6];
+    s32 cursorIndex;
+} NativeRepayOverlay;
+
+extern u16 D_80898730_jp[4];
+extern u32 D_80898738_jp[4];
+
+u32 func_808979C0_jp(NativeRepayOverlay* repay) {
+    u16* item;
+    u16* moneyName = D_80898730_jp;
+    u32* moneyAmount = D_80898738_jp;
+    u32 totalMoney = common_data.privateInfo->inventory.wallet;
+    s32 j;
+    s32 i;
+    if (totalMoney >= repay->repayAmount) {
+        return totalMoney - repay->repayAmount;
+    } else {
+        for (i = 0; i < 4; i++) {
+            item = common_data.privateInfo->inventory.pockets;
+            for (j = 0; j < mPr_POCKETS_SLOT_COUNT; j++) {
+                if (mPr_GET_ITEM_COND(common_data.privateInfo->inventory.item_conditions, j) == mPr_ITEM_COND_NORMAL &&
+                    *item == *moneyName) {
+                    totalMoney += *moneyAmount;
+                    mPr_SetPossessionItem(common_data.privateInfo, j, 0, mPr_ITEM_COND_NORMAL);
+                    if (totalMoney >= repay->repayAmount) {
+                        return totalMoney - repay->repayAmount;
+                    }
+                }
+                item++;
+            }
+            moneyName++;
+            moneyAmount++;
+        }
+    }
+    return 0;
+}
 
 void func_80897AE8_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveMove(submenu, (struct_mSM_move_Move_arg1*)menu);
@@ -63,7 +107,41 @@ void func_80898520_jp(Submenu* submenu) {
     control->unk_04 = func_808984CC_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079B120/ovl__0079B120/func_80898550_jp.s")
+/* GameCube mRP_repay_ovl_init, native stored digits. */
+void func_80898550_jp(Submenu* submenu) {
+    MenuInfo* menu = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_7];
+    NativeRepayOverlay* repay = submenu->unk_2C->unk_10700;
+    u16* item = common_data.privateInfo->inventory.pockets;
+    s32 i;
+    submenu->unk_2C->animationFlag = FALSE;
+    menu->procStatus = 0;
+    menu->nextProc = 1;
+    menu->transition = 5;
+    repay->money = common_data.privateInfo->inventory.wallet;
+    for (i = 0; i < mPr_POCKETS_SLOT_COUNT; i++, item++) {
+        if (mPr_GET_ITEM_COND(common_data.privateInfo->inventory.item_conditions, i) == mPr_ITEM_COND_NORMAL) {
+            s32 j;
+            for (j = 0; j < 4; j++) {
+                if (*item == D_80898730_jp[j]) {
+                    repay->money += D_80898738_jp[j];
+                    break;
+                }
+            }
+        }
+    }
+    repay->maxMoney = repay->money;
+    repay->loan = common_data.privateInfo->inventory.loan;
+    repay->repayAmount = 0;
+    if (repay->maxMoney > common_data.privateInfo->inventory.loan) {
+        repay->maxRepay = common_data.privateInfo->inventory.loan;
+    } else {
+        repay->maxRepay = repay->maxMoney;
+    }
+    repay->cursorIndex = 0;
+    for (i = 0; i < 6; i++) {
+        repay->digits[i] = 0;
+    }
+}
 
 extern struct_func_8085D43C_jp_arg2 D_80898798_jp;
 extern u8 B_808987B0_jp[];
