@@ -130,7 +130,7 @@ void aPOL2_talk_end_wait(Npc_Police2* actor, Game_Play* game_play);
 void aPOL2_init_proc(Npc_Police2* actor, s32 action);
 void aPOL2_setupAction(Npc_Police2* actor, s32 action);
 extern void func_809C2A74_jp(Game_Play*, Actor*);
-void func_809C3098_jp(Npc_Police2* actor, Game_Play* game_play);
+void func_809C3098_jp(Actor* actorx, Game_Play* game_play);
 
 #include "m_bgm.h"
 extern void func_8009D1A8_jp(Actor*);
@@ -367,7 +367,29 @@ void aPOL2_set_norm_talk_info_message_ctrl(Actor* thisx) {
     mDemo_Set_msg_num(msg);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police2/ac_npc_police2/func_809C2994_jp.s")
+/* GameCube aPOL2_message_ctrl, retaining the original N64 talk flow. */
+void func_809C2994_jp(Npc_Police2* actor, Game_Play* play) {
+    Actor* playerx = (Actor*)get_player_actor_withoutCheck(play);
+    if (playerx != NULL) {
+        Actor* actorx = &actor->actor;
+        if (actor->action == 0) {
+            mDemo_Request(8, actorx, func_809C28F8_jp);
+        } else {
+            Player* player = (Player*)playerx;
+            u16 rsvItem = player->itemInFront;
+            if (player->pressedAButton == 1 && rsvItem >= 0xF10A && rsvItem < 0xF12A) {
+                s32 idx = rsvItem - 0xF10A;
+                u16 item = common_data.save.policeKeepItems[idx];
+                if (item != 0) {
+                    mDemo_Request(8, actorx, func_809C289C_jp);
+                    actor->item_idx = idx;
+                    return;
+                }
+            }
+            mDemo_Request(7, actorx, aPOL2_set_norm_talk_info_message_ctrl);
+        }
+    }
+}
 
 void aPOL2_player_getout_check(Game_Play* play, Actor* playerx) {
     if (playerx != NULL) {
@@ -510,7 +532,19 @@ void aPOL2_setupAction(Npc_Police2* actor, s32 action) {
     aPOL2_set_animation(actor, action);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police2/ac_npc_police2/func_809C3098_jp.s")
+/* GameCube aPOL2_actor_move. */
+void func_809C3098_jp(Actor* actorx, Game_Play* game_play) {
+    Npc_Police2* actor = (Npc_Police2*)actorx;
+    Game_Play* play = game_play;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    common_data.clip.unk_040->unk_D4(actorx, game_play);
+    aPOL2_BGcheck(actorx);
+    aPOL2_set_zone_data(actor, player);
+    aPOL2_set_player_angl(actor);
+    actor->action_proc(actor, play);
+    aPOL2_player_getout_check(play, player);
+    common_data.clip.unk_040->unk_D8(actorx, game_play);
+}
 
 void func_809C3144_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_E4(thisx, game_play);

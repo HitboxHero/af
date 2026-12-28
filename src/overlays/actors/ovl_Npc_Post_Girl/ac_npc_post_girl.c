@@ -2,6 +2,7 @@
 #include "libc/stddef.h"
 #include "../ovl_HandOverItem/ac_handOverItem.h"
 #include "m_lib.h"
+#include "6B3DC0.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_common_data.h"
@@ -108,7 +109,22 @@ void aPG_set_mail_address(u8* name) {
     mMsg_Set_free_str(mMsg_Get_base_window_p(), 0, name, 6);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C3644_jp.s")
+/* GameCube aPG_set_loan_balance, native N64 decimal formatting. */
+void func_809C3644_jp(void) {
+    char str[6];
+    u32 loan;
+    s32 length;
+    mFont_UnintToString(str, common_data.privateInfo->inventory.loan % 999999, 10, 1, 0);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 2, (u8*)str, 6);
+    loan = common_data.privateInfo->inventory.loan / 1000000;
+    if (loan != 0) {
+        mFont_UnintToString(str, loan, 10, 1, 0);
+        length = 6;
+    } else {
+        length = 0;
+    }
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 1, (u8*)str, length);
+}
 
 void aPG_set_post_status(Npc_Post_Girl* post) {
     extern void func_809C3644_jp(void);
@@ -137,7 +153,15 @@ void aPG_office_space_check(Npc_Post_Girl* post, Game_Play* game_play) {
     post->setupAction(post, game_play, D_809C5048_jp[result]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C37F8_jp.s")
+/* GameCube aPG_check_destination_mailbox. */
+s32 func_809C37F8_jp(s32 idx) {
+    Mail_c* mailbox = common_data.save.homes[idx].mailbox;
+    s32 res = FALSE;
+    if (mMl_chk_mail_free_space(mailbox, HOME_MAILBOX_SIZE) != -1) {
+        res = TRUE;
+    }
+    return res;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C3868_jp.s")
 
@@ -418,7 +442,17 @@ void func_809C43CC_jp(Npc_Post_Girl* post, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C44A0_jp.s")
+void func_809C44A0_jp(Actor* actor, Game_Play* play) {
+    Npc_Post_Girl* post = (Npc_Post_Girl*)actor;
+    s32 nextAction;
+    s32 action;
+    Submenu* submenu = &play->submenu;
+    if (submenu->unk_DC == 0) {
+        func_809C3A54_jp(&nextAction, &action, post);
+        post->nextAction = nextAction;
+        post->setupAction(post, play, action);
+    }
+}
 
 /* Original Controller Pak retry/cancel branch. */
 void func_809C4500_jp(Npc_Post_Girl* post, Game_Play* play) {
@@ -635,7 +669,17 @@ s32 func_809C4F28_jp(Npc_Post_Girl* post, Game_Play* game_play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C4F5C_jp.s")
+/* GameCube aPG_talk_end_chk. */
+s32 func_809C4F5C_jp(Actor* actor, Game_Play* play) {
+    Npc_Post_Girl* post = (Npc_Post_Girl*)actor;
+    Game_Play* gamePlay = play;
+    s32 res = FALSE;
+    post->actionProc(post, gamePlay);
+    if (mDemo_Get_talk_actor() != actor) {
+        res = TRUE;
+    }
+    return res;
+}
 
 void func_809C4FA8_jp(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_D0(thisx, game_play);
