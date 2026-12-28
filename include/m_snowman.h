@@ -14,7 +14,7 @@ typedef struct SnowmanData {
 } SnowmanData; // size = 0x4
 
 typedef struct SnowmanInfo {
-    /* 0x00 */ s32 unk0; //scale
+    /* 0x00 */ SnowmanData data;
     /* 0x04 */ xyz_t position;
 } SnowmanInfo; // size = 0x10
 

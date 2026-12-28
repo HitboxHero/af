@@ -4,6 +4,7 @@
 #include "m_object.h"
 #include "m_common_data.h"
 #include "m_handbill.h"
+#include "m_snowman.h"
 #include "m_malloc.h"
 #include "m_land.h"
 #include "6DA460.h"
@@ -23,6 +24,7 @@ typedef char Snowman_reverse_offset[(offsetof(Snowman, reversePos) == 0x1A4) ? 1
 typedef char Snowman_size_check[(sizeof(Snowman) == 0x1FC) ? 1 : -1];
 
 // Preserve the original linker symbols while using established source names.
+#define aSNOWMAN_Set_PSnowman_info func_8096DDAC_jp
 #define aSMAN_set_speed_relations_norm func_8096FAAC_jp
 #define aSMAN_process_combine_body_init func_80971894_jp
 #define aSMAN_process_player_push_scroll func_80970968_jp
@@ -95,7 +97,18 @@ CollisionCheck_Status_Init aSMAN_StatusData = { 0, 5, 5, 0, 196 };
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_ct.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096DDAC_jp.s")
+void aSNOWMAN_Set_PSnowman_info(Snowman* snowman) {
+    SnowmanInfo info;
+    xyz_t_move(&info.position, &snowman->fgPos);
+    info.data.exists = TRUE;
+    info.data.headSize = snowman->normalizedScale * 255.0f;
+    info.data.bodySize = snowman->bodyScale * 255.0f;
+    info.data.unk3 = snowman->result;
+    mCoBG_SetPlussOffset(snowman->actor.world.pos, 0, 100);
+    if ((snowman->stateFlags & 0x80) == 0) {
+        mSN_regist_snowman_society(&info);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_dt.s")
 

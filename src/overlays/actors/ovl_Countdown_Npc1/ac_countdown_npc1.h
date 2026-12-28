@@ -23,7 +23,8 @@ typedef struct Countdown_Npc1 {
     /* 0x7A8 */ s32 interrupt_flags;
     /* 0x7AC */ u8 unk_7AC[0x14];
     /* 0x7C0 */ Countdown_Npc1ScheduleFunc schedule_proc;
-    /* 0x7C4 */ u8 unk_7C4[0x2];
+    /* 0x7C4 */ u8 actionPriority;
+    /* 0x7C5 */ u8 actionIndex;
     /* 0x7C6 */ u8 step;
     /* 0x7C7 */ u8 unk_7C7[0x2];
     /* 0x7C9 */ u8 act_obj;

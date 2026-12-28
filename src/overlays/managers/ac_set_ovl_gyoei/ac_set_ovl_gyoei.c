@@ -101,7 +101,19 @@ void func_8092DCEC_jp(SpawnInfo* dst, u8* count, s32 monthIndex, s32 day, s32 pe
     for (i = 0; i < n; i++) dst[i] = list->info[i];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092DE38_jp.s")
+extern SpawnList D_809303C0_jp[];
+void func_8092DE38_jp(Set_Manager* manager, SpawnInfo* dst, u8* count, s32 month, s32 period) {
+    SpawnList* list;
+    s32 i;
+    s32 n;
+    if (func_8092DC30_jp(manager) && fqrand() * 100.0f < 75.0f) {
+        list = &D_809303C0_jp[period];
+    } else {
+        list = &D_80930200_jp[month][period];
+    }
+    *count = n = list->count;
+    for (i = 0; i < n; i++) dst[i] = list->info[i];
+}
 
 void func_8092DFC0_jp(SpawnInfo* dst, SpawnInfo* src, s32 count) {
     while (count != 0) {

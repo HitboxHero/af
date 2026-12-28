@@ -368,7 +368,54 @@ void func_809E22A4_jp(Countdown_Npc1* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2328_jp.s")
+extern s32 func_809E2068_jp(Countdown_Npc1*);
+void func_809E2328_jp(Countdown_Npc1* actor, Game_Play* play) {
+    s32 next;
+    (void)play;
+    if (actor->actionIndex == 0x12) {
+        if (actor->term == 4) {
+            if (actor->action != 3 && actor->action != 4 && actor->action != 5) {
+                func_809E1F10_jp(actor, 3);
+            } else {
+                func_809E1F10_jp(actor, actor->action);
+            }
+            actor->move_angle = 0;
+        } else if (actor->step == 0xFF) {
+            if (actor->next_action != -1) {
+                next = actor->next_action;
+            } else {
+                next = func_809E2068_jp(actor);
+                if (actor->term == 5) {
+                    next += 8;
+                }
+            }
+            actor->move_timer = 0;
+            func_809E1F10_jp(actor, next);
+        }
+        actor->next_action = -1;
+        func_809E18E0_jp(actor);
+        func_809E22A4_jp(actor);
+    } else if (actor->step == 0xFF) {
+        if (actor->term == 4) {
+            if (actor->action != 3 && actor->action != 4 && actor->action != 5) {
+                func_809E1F10_jp(actor, 3);
+            } else {
+                func_809E1F10_jp(actor, actor->action);
+            }
+            actor->move_angle = 0;
+        } else {
+            next = func_809E2068_jp(actor);
+            if (actor->term == 5) {
+                next += 8;
+            }
+            actor->move_timer = 0;
+            func_809E1F10_jp(actor, next);
+        }
+        actor->next_action = -1;
+        func_809E18E0_jp(actor);
+        func_809E22A4_jp(actor);
+    }
+}
 
 void func_809E24C4_jp(Countdown_Npc1* actor, Game_Play* game_play) {
     actor->interrupt_flags = 0;
