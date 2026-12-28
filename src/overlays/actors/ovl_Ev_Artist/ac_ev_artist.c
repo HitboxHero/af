@@ -32,6 +32,7 @@ void func_809D6DF8_jp(Ev_Artist* artist, Game_Play* play);
 void func_809D74D8_jp(Actor* thisx, Game_Play* play);
 
 #include "m_event_artist.h"
+#include "6E3240.h"
 
 #if 0
 ActorProfile Ev_Artist_Profile = {
@@ -217,7 +218,23 @@ void func_809D71F8_jp(Ev_Artist* guest, Game_Play* play) {
     func_8009E9F8_jp(window);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Artist/ac_ev_artist/func_809D7234_jp.s")
+#define aEART_demo_start_wait_init func_809D7234_jp
+void aEART_demo_start_wait_init(Ev_Artist* artist, Game_Play* play) {
+    Submenu* submenu = &play->submenu;
+    ArtistGiftRecords* records = (ArtistGiftRecords*)&common_data.save.eventSaveInfo.unk00[0xC];
+    u16 present;
+
+    mSP_SelectRandomItem_New(NULL, &present, 1, records->wallpapers, records->used, 4, 3);
+    artist->present = present;
+    mPr_SetPossessionItem(common_data.privateInfo, submenu->unk_DF, present, 0);
+    if (records->used == ARTIST_GIFT_RECORD_COUNT) {
+        records->used++;
+    } else {
+        mPr_CopyPersonalID(&records->players[records->used], &common_data.privateInfo->playerId);
+        records->wallpapers[records->used] = present;
+        records->used++;
+    }
+}
 
 void func_809D7324_jp(Ev_Artist* guest, Game_Play* play, s32 action) {
     D_809D7578_jp[action](guest, play, action);

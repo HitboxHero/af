@@ -98,7 +98,26 @@ ActorProfile Npc_Police_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police/ac_npc_police/aPOL_actor_ct.s")
+void aPOL_actor_ct(Actor* thisx, Game_Play* play) {
+    extern void mNpc_RenewalSetNpc(Actor* actor);
+    if (mEv_check_status(0x10, 1) == TRUE || mEv_check_status(8, 1) == TRUE) {
+        Actor_delete(thisx);
+        thisx->save = NULL;
+        thisx->dt = NULL;
+        mNpc_RenewalSetNpc(thisx);
+    } else if (common_data.clip.unk_040->unk_BC(thisx, play) == TRUE) {
+        xyz_t* home;
+
+        ((Npc_Police*)thisx)->schedule_proc = aPOL_schedule_proc;
+        common_data.clip.unk_040->unk_C0(thisx, play, &D_809C1DC4_jp);
+        thisx->colStatus.mass = MASS_HEAVY;
+        ((Npc_Police*)thisx)->setup_talk = aPOL_setupAction;
+        ((Npc_Police*)thisx)->first_talk_done = FALSE;
+        home = &thisx->home.pos;
+        mPB_keep_item(*mFI_GetUnitFG(*home));
+        mFI_SetFG_common(0xFFFF, *home, TRUE);
+    }
+}
 
 void aPOL_actor_save(Actor* thisx, Game_Play* game_play) {
     u16* fg;

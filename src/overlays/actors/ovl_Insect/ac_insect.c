@@ -32,7 +32,23 @@ ActorProfile Insect_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/aINS_actor_ct.s")
+void aINS_actor_ct(Actor* thisx, Game_Play* game_play) {
+    extern u8 B_80A11BC0_jp[3][0x1C00];
+    extern Insect* D_80A11690_jp;
+    extern void func_80A109A4_jp(Insect*, Game_Play*);
+    Insect* manager = (Insect*)thisx;
+    InsectSlot* slot = manager->slots;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        slot->bank = B_80A11BC0_jp[i];
+        slot->active = FALSE;
+        slot++;
+    }
+    manager->objectBank = -1;
+    D_80A11690_jp = manager;
+    func_80A109A4_jp(manager, game_play);
+}
 
 void aINS_actor_dt(Actor* thisx, Game_Play* game_play UNUSED) {
     extern void func_80A10A10_jp(void);
@@ -120,7 +136,25 @@ s32 func_80A104F8_jp(s32 special) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A108AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A109A4_jp.s")
+/* Native four-entry insect clip (later GameCube: aINS_init_dma_and_clip_area). */
+typedef struct NativeInsectClip {
+    Clip_unk_07C base;
+    void (*destroy)(InsectSlot*, Game_Play*);
+    s32 (*makeActor)(Game_Play*, s32, xyz_t*);
+} NativeInsectClip;
+typedef char NativeInsectClipSizeCheck[(sizeof(NativeInsectClip) == 0x10) ? 1 : -1];
+
+void func_80A109A4_jp(Insect* manager, Game_Play* play) {
+    extern NativeInsectClip B_80A16FC0_jp;
+    extern s32 func_80A108AC_jp(Clip_unk_07C_unk_0_arg0*, s32);
+
+    common_data.clip.unk_07C = &B_80A16FC0_jp.base;
+    common_data.clip.unk_07C->unk_0 = func_80A108AC_jp;
+    common_data.clip.unk_07C->unk_4 = func_80A103F8_jp;
+    ((NativeInsectClip*)common_data.clip.unk_07C)->destroy = func_80A10494_jp;
+    ((NativeInsectClip*)common_data.clip.unk_07C)->makeActor = aINS_make_actor;
+    func_80A10314_jp(manager, play);
+}
 
 void func_80A10A10_jp(void) {
     common_data.clip.unk_07C = NULL;

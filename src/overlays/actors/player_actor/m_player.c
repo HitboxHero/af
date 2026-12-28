@@ -5250,7 +5250,24 @@ void Player_actor_setup_main_Walk(Actor* actor, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C1678_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C1790_jp.s")
+void Player_actor_SetEffect_Walk(Actor* actor, Game* game,
+                                 f32 leftFrame, f32 rightFrame) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    SkeletonInfoR* skeleton = &player->skeletonInfo0;
+    FrameControl* fc = &skeleton->frameControl;
+
+    if (func_808B5844_jp(fc, leftFrame) != FALSE) {
+        common_data.clip.unk_090->unk_00(
+            0x44, player->leftFootPosition, 2,
+            player->leftFootAngle.y, game, 0xFFFF,
+            actor->colCheck.colResult.unk5, 0);
+    } else if (func_808B5844_jp(fc, rightFrame) != FALSE) {
+        common_data.clip.unk_090->unk_00(
+            0x44, player->rightFootPosition, 2,
+            player->rightFootAngle.y, game, 0xFFFF,
+            actor->colCheck.colResult.unk5, 0);
+    }
+}
 
 void Player_actor_SearchAnimation_Walk(Actor* actor, Game* game, f32 frame) {
     if (!func_808B5698_jp(actor, frame)) {

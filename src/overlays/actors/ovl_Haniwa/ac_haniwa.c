@@ -93,7 +93,23 @@ ClObjPipe_Init AcHaniwaCoInfoData = { { OC1_1 | OC1_TYPE_8 | OC1_TYPE_10 | OC1_T
 CollisionCheck_Status_Init AcHaniwaStatusData = { 0, 0x14, 0x1E, 0, MASS_HEAVY, };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/aHNW_actor_ct.s")
+void aHNW_actor_ct(Actor* thisx, Game_Play* play) {
+    Haniwa* haniwa = (Haniwa*)thisx;
+    ClObjPipe* pipe;
+
+    cKF_SkeletonInfo_R_ct(&haniwa->keyframe, &D_60018AC, NULL,
+                          ((HaniwaAnimationStorage*)haniwa->unk_210)->work,
+                          ((HaniwaAnimationStorage*)haniwa->unk_210)->morph);
+    pipe = &haniwa->collider;
+    ClObjPipe_ct(play, pipe);
+    ClObjPipe_set5(play, pipe, thisx, &AcHaniwaCoInfoData);
+    CollisionCheck_Status_set3(&thisx->colStatus, &AcHaniwaStatusData);
+    ((HaniwaAnimationStorage*)haniwa->unk_210)->segment =
+        play->objectExchangeBank.status[thisx->unk_026].segment;
+    haniwa->anime_no = 2;
+    haniwa->house_idx = thisx->fgName - 0xA004;
+    thisx->unk_144 = 43.0f; /* Talk distance. */
+}
 
 void aHNW_actor_dt(Actor* thisx, Game_Play* play) {
     Haniwa* haniwa = (Haniwa*)thisx;

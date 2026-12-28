@@ -360,7 +360,47 @@ s32 func_809BF528_jp(void) {
     return i;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF584_jp.s")
+/* Established GameCube role; native scene and wipe data are authoritative. */
+#define aNPS2_make_door_data func_809BF584_jp
+void aNPS2_make_door_data(DoorData* door, s32 type, Npc_P_Sel2* self) {
+    typedef struct {
+        s32 scene;
+        u8 orientation;
+        u8 exitType;
+        u16 params;
+        s16 x;
+        s16 z;
+    } DoorTemplate;
+    extern DoorTemplate* D_809C0C60_jp[4];
+    extern s16 D_809C0C70_jp[];
+    extern s16 D_809C0C78_jp[];
+    extern u8 D_809C0C80_jp[];
+    DoorTemplate* data = D_809C0C60_jp[type];
+
+    door->nextSceneId = data->scene;
+    door->exitOrientation = data->orientation;
+    door->exitType = data->exitType;
+    door->params = data->params;
+    door->exitPos.x = data->x;
+    door->exitPos.y = 0;
+    door->exitPos.z = data->z;
+    door->fgName = 0;
+    door->wipeType = 3;
+
+    if (type == 0) {
+        s32 arrange = mHS_get_arrange_idx(self->selectedSlot);
+        door->exitPos.x = D_809C0C70_jp[arrange];
+        door->exitPos.z = D_809C0C78_jp[arrange];
+        door->exitOrientation = D_809C0C80_jp[arrange];
+        door->fgName = 0x5800 + arrange;
+        common_data.unk_1014B = 1;
+    } else if (type == 3) {
+        common_data.unk_1014B = 3;
+    } else {
+        common_data.unk_107B6 = 0x17;
+        common_data.unk_1014B = 4;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809BF690_jp.s")
 
