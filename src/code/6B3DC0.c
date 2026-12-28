@@ -335,7 +335,36 @@ void func_8009113C_jp(GraphicsContext* gfxCtx, Gfx** gfx, s32 code,
     *gfx = p;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_800911E8_jp.s")
+/* GameCube mFont_gppDrawCharPoly; native N64 uses unadjusted quad coordinates. */
+void func_800911E8_jp(GraphicsContext* gfxCtx, Gfx** gfx, s32 code,
+                         xy_t* upperLeft, xy_t* lowerRight, s32 width, s32 height) {
+    Gfx* p = *gfx;
+    Vtx* vertices = GRAPH_ALLOC(gfxCtx, 4 * sizeof(Vtx));
+    s32 s, t, u, v;
+    s32 ulx, uly, lrx, lry;
+    xy_t vert_tl, vert_br;
+
+    func_8009069C_jp(&p, code, &s, &t, &u, &v);
+    vert_tl.x = upperLeft->x - 160.0f;
+    vert_tl.y = -(upperLeft->y - 120.0f);
+    vert_br.x = lowerRight->x - 160.0f;
+    vert_br.y = -(lowerRight->y - 120.0f);
+    ulx = (s32)(vert_tl.x * 16.0f);
+    uly = (s32)(vert_tl.y * 16.0f);
+    lrx = (s32)(vert_br.x * 16.0f);
+    lry = (s32)(vert_br.y * 16.0f);
+    u = (s + width) << 6;
+    v = (t + height) << 6;
+    s <<= 6;
+    t <<= 6;
+    func_80090848_jp(&vertices[0], ulx, uly, s, t);
+    func_80090848_jp(&vertices[1], ulx, lry, s, v);
+    func_80090848_jp(&vertices[2], lrx, lry, u, v);
+    func_80090848_jp(&vertices[3], lrx, uly, u, t);
+    gSPVertex(p++, vertices, 4, 0);
+    gSP2Triangles(p++, 0, 1, 2, 0, 0, 2, 3, 0);
+    *gfx = p;
+}
 
 /* GameCube mFontChar_gppDraw_sentence_restore */
 void func_800913D4_jp(FontChar* ch, FontSentence* sentence, Gfx** gfx) {

@@ -3129,7 +3129,21 @@ void aMR_DrawRegistModel(FurnitureActorProfile* profile,
     CLOSE_DISPS(play->state.gfxCtx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80946E68_jp.s")
+/* GameCube aMR_DrawSkelShape; original N64 behavior. */
+void func_80946E68_jp(FurnitureActor* furniture, FurnitureActorProfile* profile, Game_Play* play) {
+    if (profile->unk28 != NULL) {
+        SkeletonInfoR* keyframe = &furniture->skeletonInfo;
+        s32 frame = play->state.frameCounter & 1;
+        Mtx* mtx = furniture->matrix[frame];
+
+        OPEN_DISPS(play->state.gfxCtx);
+        gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(play->state.gfxCtx), G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+        gSPMatrix(POLY_XLU_DISP++, _Matrix_to_Mtx_new(play->state.gfxCtx), G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+        CLOSE_DISPS(play->state.gfxCtx);
+
+        cKF_Si3_draw_R_SV(play, keyframe, mtx, NULL, NULL, NULL);
+    }
+}
 
 void aMR_DrawUniqueShape(RoomFurnitureEntry* entry,
                       My_Room* room,

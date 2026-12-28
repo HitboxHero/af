@@ -4,6 +4,8 @@
 #include "m_object.h"
 #include "audio.h"
 #include "m_event.h"
+#include "unknown_structs.h"
+#include "m_collision_bg.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aTKN0_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -29,7 +31,37 @@ ActorProfile Tokyoso_Npc0_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc0/ac_tokyoso_npc0/aTKN0_actor_ct.s")
+extern struct_809AEFA4 D_80A748E4_jp;
+extern s32 D_80A74900_jp[];
+void func_80A74848_jp(Tokyoso_Npc0*, Game_Play*, s32);
+
+void aTKN0_actor_ct(Actor* thisx, Game_Play* game_play) {
+    Tokyoso_Npc0* actor = (Tokyoso_Npc0*)thisx;
+    if (common_data.clip.unk_040->unk_BC(thisx, game_play) == TRUE) {
+        actor->scheduleProc = func_80A74848_jp;
+        common_data.clip.unk_040->unk_C0(thisx, game_play, &D_80A748E4_jp);
+        actor->ignoreTimer = -1;
+        {
+            s32 looks = mNpc_GetNpcLooks(thisx);
+            actor->baseMsg = D_80A74900_jp[looks];
+        }
+        actor->changeFlag = FALSE;
+        thisx->unk_140 = 800.0f;
+        {
+            u16* event = (u16*)mEv_get_save_area(0xA, 8);
+            if (event != NULL && event[0] == 3) {
+                event[0] = 0;
+                event[1] = 0;
+            }
+        }
+        actor->headLock = TRUE;
+        actor->collisionCheckKind = 0;
+        thisx->world.pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(thisx->world.pos, 0.0f);
+        thisx->velocity.y = 0.0f;
+        thisx->gravity = 0.0f;
+        thisx->terminalVelocity = 0.0f;
+    }
+}
 
 void aTKN0_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
     mNpc_RenewalSetNpc(thisx);
