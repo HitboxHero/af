@@ -8,6 +8,21 @@
 #include "sys_math_atan.h"
 #include "libc64/math64.h"
 #include "libc/math.h"
+#include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
+
+extern xyz_t D_80102770_jp;
+extern s32 D_80102834_jp[];
+
+extern u16 func_80087D30_jp(s32, s32);
+extern f32 func_80087ED0_jp(void);
+extern f32 func_80088018_jp(void);
+extern s32 mFI_LposInBKtoWpos(xyz_t*, xyz_t, s32, s32);
+
+extern f32 func_8005FB18_jp(Game_Play*);
+extern void func_8005FF3C_jp(Game_Play*, f32, s32);
+extern void func_80060214_jp(Game_Play*, f32*, s_xyz*);
+
 
 /* Native camera mode data. The unknown members remain untyped until the
  * remaining camera setup and update functions have been reconstructed. */
@@ -446,7 +461,40 @@ void func_8005F934_jp(Game_Play* play, const s_xyz* goal, s32 force) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FB18_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FB98_jp.s")
+#define Camera2_GetBorderScale func_8005FB98_jp
+void Camera2_GetBorderScale(Game_Play* play, f32 scale, f32* xMin, f32* xMax, f32* zMin, f32* zMax) {
+    f32 xBound;
+    f32 zBound;
+    s32 bx;
+    s32 bz;
+    xyz_t entrance;
+    f32 size;
+    f32 adjustment;
+
+    mFI_Wpos2BlockNum(&bx, &bz,
+                      get_player_actor_withoutCheck(play)->actor.world.pos);
+
+    mFI_LposInBKtoWpos(&entrance, D_80102770_jp, bx, bz);
+
+    size = func_8005FB18_jp(play);
+    xBound = func_80087ED0_jp() + (entrance.x - size * scale);
+    *xMin = xBound;
+
+    *xMax = func_8005FB18_jp(play) * scale + entrance.x;
+
+    adjustment = func_8005F590_jp();
+    size = func_8005FB18_jp(play);
+
+    zBound = func_80088018_jp() + (entrance.z - (size + adjustment) * scale);
+    *zMax = zBound;
+
+    *zMin = (func_8005FB18_jp(play) + 40.0f) * scale +
+            entrance.z;
+
+    if (func_8005F4E4_jp()) {
+        *zMin += -40.0f;
+    }
+}
 
 /* GameCube Camera2_GetLongBorderScale */
 void func_8005FD10_jp(Game_Play* play, f32* scale) {
@@ -514,7 +562,35 @@ void func_8005FFCC_jp(Game_Play* play, xyz_t* pos, f32* x_ratio, f32* z_ratio) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060214_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800603B4_jp.s")
+#define Camera2_SetPos_fromStartEnd func_800603B4_jp
+void Camera2_SetPos_fromStartEnd(Game_Play* play, f32 nowTime, f32 endTime, xyz_t* start, xyz_t* end) {
+    f32 distance;
+    s_xyz direction;
+    f32 percent = get_percent_forAccelBrake(nowTime, 0.0f, endTime, 0.59999996f, 17.4f);
+    xyz_t* center = &CAMERA(play)->center;
+    xyz_t* velocity = &CAMERA(play)->movementVelocity;
+    f32 remaining = endTime - nowTime;
+    xyz_t previous = *center;
+    xyz_t goal;
+
+    if (percent >= 1.0f) {
+        goal = *end;
+    } else {
+        goal.x = start->x + percent * (end->x - start->x);
+        goal.y = start->y + percent * (end->y - start->y);
+        goal.z = start->z + percent * (end->z - start->z);
+    }
+
+    *center = goal;
+
+    xyz_t_sub(&goal, &previous, velocity);
+
+    func_80060214_jp(play, &distance, &direction);
+    func_8005FF3C_jp(play, distance, FALSE);
+    func_8005F704_jp(play, &direction, (s32)remaining);
+    func_8005F6E0_jp(play);
+    func_8005F9B4_jp(play);
+}
 
 /* GameCube Camera2_setup_main_Base */
 void func_8006052C_jp(Game_Play* play) {
@@ -787,7 +863,27 @@ s32 func_800616C0_jp(Game_Play* play UNUSED, s32 leftX,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800617F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800618E4_jp.s")
+s32 func_800618E4_jp(Game_Play* play) {
+    struct Player* player = get_player_actor_withoutCheck(play);
+    s32 bx;
+    s32 bz;
+    u16 block;
+    s32 i;
+
+    if (mFI_Wpos2BlockNum(&bx, &bz, player->actor.world.pos)) {
+        block = func_80087D30_jp(bx, bz);
+
+        if (block != 0xEA) {
+            for (i = 0; i < 35; i++) {
+                if (block == D_80102834_jp[i]) {
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
 
 s32 func_800619FC_jp(void* context, xyz_t* pos) {
     s32 bx;

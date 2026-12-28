@@ -32,6 +32,9 @@ typedef char MessageWindow_size_check[(sizeof(MessageWindow) == 0x2F0) ? 1 : -1]
 typedef char MessageWindow_center_offset[(offsetof(MessageWindow, centerX) == 0x10) ? 1 : -1];
 typedef char MessageWindow_name_color_offset[(offsetof(MessageWindow, nameWindowColor) == 0x17A) ? 1 : -1];
 typedef char MessageWindow_body_color_offset[(offsetof(MessageWindow, windowColor) == 0x17E) ? 1 : -1];
+typedef char MessageWindow_width_offset[(offsetof(MessageWindow, width) == 0x18) ? 1 : -1];
+typedef char MessageWindow_font_scale_offset[(offsetof(MessageWindow, fontScaleX) == 0x198) ? 1 : -1];
+typedef char MessageWindow_text_lines_offset[(offsetof(MessageWindow, textLines) == 0x1A8) ? 1 : -1];
 #endif
 
 /* Native saved mushroom timestamp, corresponding to the GameCube mMsr_time_c. */
@@ -733,7 +736,76 @@ s32 func_8009E6D4_jp(void) {
     return mMsg_Get_base_window_p()->nowUtter;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_8009E6F8_jp.s")
+extern MessageDataHeader B_80141FF0_jp;
+extern f32 RO_FLT_80117294_jp;
+extern void func_8009E9B4_jp(MessageWindow*);
+extern void func_8009E9D0_jp(MessageWindow*);
+extern void func_8009E9F8_jp(MessageWindow*);
+extern void func_8009FB2C_jp(u8);
+#define mMsg_init func_8009E6F8_jp
+void mMsg_init(struct Game_Play* play UNUSED) {
+    B_80141FF0_jp.active = FALSE;
+    B_80142410_jp.unk_000 = FALSE;
+    B_80142410_jp.currentMessage = 0;
+    B_80142410_jp.unk_008 = 0;
+    B_80142410_jp.messageData = &B_80141FF0_jp;
+    B_80142410_jp.centerX = 160.0f;
+    B_80142410_jp.centerY = RO_FLT_80117294_jp;
+    B_80142410_jp.width = 245.0f;
+    B_80142410_jp.height = 96.0f;
+    B_80142410_jp.speaker = NULL;
+    B_80142410_jp.speakerNameLength = 0;
+    B_80142410_jp.nameplateX = 61.0f;
+    B_80142410_jp.nameplateY = 64.0f;
+    B_80142410_jp.showContinueButton = FALSE;
+    B_80142410_jp.speakerNameColor.r = 0x32;
+    B_80142410_jp.speakerNameColor.g = 0x5A;
+    B_80142410_jp.speakerNameColor.b = 0;
+    B_80142410_jp.speakerNameColor.a = 0xFF;
+    B_80142410_jp.nameWindowColor.r = 0xA0;
+    B_80142410_jp.nameWindowColor.g = 0xD7;
+    B_80142410_jp.nameWindowColor.b = 0x1E;
+    B_80142410_jp.nameWindowColor.a = 0xFF;
+    B_80142410_jp.windowColor.r = 0xEB;
+    B_80142410_jp.windowColor.g = 0xFF;
+    B_80142410_jp.windowColor.b = 0xEB;
+    B_80142410_jp.windowColor.a = 0xFF;
+    func_8009E2D0_jp(&B_80142410_jp);
+    func_8009E338_jp(&B_80142410_jp);
+    B_80142410_jp.continueButtonColor.r = 0;
+    B_80142410_jp.continueButtonColor.g = 0;
+    B_80142410_jp.continueButtonColor.b = 255;
+    B_80142410_jp.continueButtonColor.a = 0;
+    B_80142410_jp.fontScaleX = 1.0f;
+    B_80142410_jp.fontScaleY = 1.0f;
+    B_80142410_jp.unk_1A0 = 196;
+    B_80142410_jp.unk_1A4 = 66;
+    B_80142410_jp.textLines = 4;
+    B_80142410_jp.displayLine = 0;
+    B_80142410_jp.timer = 0.0f;
+    func_8009E374_jp(&B_80142410_jp, 0.0f);
+    B_80142410_jp.continueButtonTimer = 0.0f;
+    B_80142410_jp.startCursor = 0;
+    B_80142410_jp.savedCursor = 0;
+    B_80142410_jp.windowScale = 0.0f;
+    B_80142410_jp.textScale = 1.0f;
+    B_80142410_jp.requestedMainIndex = -1;
+    B_80142410_jp.requestedPriority = 0;
+    B_80142410_jp.mainIndex = 0;
+    B_80142410_jp.drawFlag = 0;
+    B_80142410_jp.advancePending = 0;
+    B_80142410_jp.advanceEnabled = 0;
+    B_80142410_jp.messageId = 0xFFFF;
+    func_8009E9B4_jp(&B_80142410_jp);
+    func_8009E9D0_jp(&B_80142410_jp);
+    func_8009E9F8_jp(&B_80142410_jp);
+    func_8009FA58_jp(0.0f);
+    func_8009FB2C_jp(0);
+    B_80142410_jp.flags &= ~0xC0;
+    B_80142410_jp.freeStringColor[0] = 0;
+    B_80142410_jp.freeStringColor[1] = 0;
+    B_80142410_jp.freeStringColor[2] = 0;
+}
 
 size_t mMsg_Get_Length_String(char* str, s32 len) {
     s32 i;

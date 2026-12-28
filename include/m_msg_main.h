@@ -18,11 +18,13 @@ typedef struct MessageDataHeader {
 
 typedef struct MessageWindow {
     /* 0x000 */ u32 unk_000;
-    /* 0x004 */ UNK_TYPE1 unk_004[8];
+    /* 0x004 */ s32 currentMessage;
+    /* 0x008 */ s32 unk_008;
     /* 0x00C */ MessageDataHeader* messageData;
     /* 0x010 */ f32 centerX;
     /* 0x014 */ f32 centerY;
-    /* 0x018 */ UNK_TYPE1 unk_018[8];
+    /* 0x018 */ f32 width;
+    /* 0x01C */ f32 height;
     /* 0x020 */ struct Actor* speaker;
     /* 0x024 */ s32 showSpeakerName;
     /* 0x028 */ s32 speakerNameLength;
@@ -37,7 +39,12 @@ typedef struct MessageWindow {
     /* 0x17E */ Color_RGBA8 windowColor;
     /* 0x182 */ Color_RGBA8 fontColor[4];
     /* 0x192 */ Color_RGBA8 continueButtonColor;
-    /* 0x196 */ UNK_TYPE1 unk_196[0x16];
+    /* 0x196 */ UNK_TYPE1 unk_196[2];
+    /* 0x198 */ f32 fontScaleX;
+    /* 0x19C */ f32 fontScaleY;
+    /* 0x1A0 */ s32 unk_1A0;
+    /* 0x1A4 */ s32 unk_1A4;
+    /* 0x1A8 */ s32 textLines;
     /* 0x1AC */ s32 displayLine;
     /* 0x1B0 */ Choice choiceWindow;
     /* 0x26C */ UNK_TYPE1 unk_26C[4];
