@@ -18,6 +18,7 @@
 #include "sys_math3d.h"
 #include "m_player_lib.h"
 #include "game.h"
+extern s32 func_800B3A74_jp(void);
 #include "m_player_submenu_request.h"
 typedef struct Player_MainTalk {
     Actor* talkActor;
@@ -4196,10 +4197,10 @@ typedef struct Player_MainWaitBed {
     s32 flags;
 } Player_MainWaitBed;
 
-typedef struct Player_MainFailEmu {
+typedef struct Player_MainMessageTimer {
     f32 timer;
     s32 msgMode;
-} Player_MainFailEmu;
+} Player_MainMessageTimer;
 
 typedef struct Player_MainStrugglePitfall {
     f32 buttonPresses;
@@ -4221,7 +4222,7 @@ typedef struct Player_MainRotateFurnitureNative {
 
 typedef char PlayerRotateFurnitureState_offset[(offsetof(Player_MainRotateFurnitureNative, unk_10) == 0x10) ? 1 : -1];
 typedef char PlayerStrugglePitfallSpeed_offset[(offsetof(Player_MainStrugglePitfall, targetAnimSpeed) == 4) ? 1 : -1];
-typedef char PlayerFailEmuMode_offset[(offsetof(Player_MainFailEmu, msgMode) == 4) ? 1 : -1];
+typedef char PlayerMessageTimerMode_offset[(offsetof(Player_MainMessageTimer, msgMode) == 4) ? 1 : -1];
 
 typedef struct PlayerSnowballView {
     Actor actor;
@@ -7890,7 +7891,56 @@ void func_808C93B4_jp(Actor* actor UNUSED) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C943C_jp.s")
+s32 Player_actor_MessageControl_Pickup_exchange(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Player_MainPickupExchange* state =
+        (Player_MainPickupExchange*)&player->mainIndexData;
+    s32* mode = &state->msgMode;
+
+    switch (*mode) {
+        case 0:
+            if (mDemo_Check(9, actor) == FALSE) {
+                mDemo_Request(9, actor, func_808C93B4_jp);
+            } else {
+                *mode = 1;
+            }
+            return -1;
+
+        case 1: {
+            s32 choice =
+                mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+
+            if (choice == 0) {
+                *mode = 2;
+                state->submenuFlag = TRUE;
+            } else if (choice == 1) {
+                *mode = 3;
+                state->submenuFlag = FALSE;
+            }
+            return -1;
+        }
+
+        case 2:
+            if (mDemo_Check(9, actor) == FALSE) {
+                Game_Play* play = (Game_Play*)game;
+                Submenu* submenu = &play->submenu;
+
+                mSM_open_submenu_new2(
+                    submenu, 1, 13, state->item, 0,
+                    actor->shape.rot.y);
+            }
+            return -1;
+
+        case 3:
+            if (mDemo_Check(9, actor) == FALSE) {
+                return 7;
+            }
+            return -1;
+
+        default:
+            return -1;
+    }
+}
 
 void Player_actor_request_proc_index_fromPickup_exchange(Game* game, s32 index) {
     if (index == 7) {
@@ -8813,7 +8863,32 @@ void Player_actor_BGcheck_Ready_net(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CB93C_jp.s")
+void Player_actor_request_proc_index_fromReady_net(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+
+    if (func_800B3A74_jp()) {
+        if (func_808C1064_jp(game, -5.0f, 0, 34)) {
+            return;
+        }
+    } else {
+        s8 kind = player->itemKind;
+        s8 getKind =
+            Player_actor_Get_ItemKind(actor, player->nowMainIndex);
+
+        if (kind != getKind) {
+            if (func_808C1064_jp(game, 0.0f, 0, 34)) {
+                return;
+            }
+        } else if (!Player_actor_CheckController_forNet(game)) {
+            if (func_808CC108_jp(game, 22)) {
+                return;
+            }
+        } else if (Player_actor_GetController_move_percentX() ||
+                   Player_actor_GetController_move_percentY()) {
+            func_808CBABC_jp(game, 12);
+        }
+    }
+}
 
 void Player_actor_main_Ready_net(Actor* actor, Game* game) {
     Player_actor_Movement_Ready_net(actor);
@@ -8865,7 +8940,46 @@ void Player_actor_BGcheck_Ready_walk_net(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CBF38_jp.s")
+void Player_actor_request_proc_index_fromReady_walk_net(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    f32 speed;
+    f32 percentX;
+    s8 getKind;
+    f32 percentY;
+    s8 kind;
+
+    if (func_800B3A74_jp()) {
+        if (func_808C13F0_jp(game, NULL, -5.0f, 0, 22)) {
+            return;
+        }
+    } else {
+        if (!actor->colCheck.colResult.onGround) {
+            func_808C3888_jp(game, -5.0f, 1, 1);
+        }
+
+        if (!Player_actor_CheckController_forNet(game)) {
+            func_808CC108_jp(game, 22);
+        }
+
+        speed = actor->speed;
+        percentX = Player_actor_GetController_move_percentX();
+        percentY = Player_actor_GetController_move_percentY();
+
+        if (speed == 0.0f &&
+            percentX == 0.0f &&
+            percentY == 0.0f) {
+            func_808CB7E4_jp(game, 13);
+        }
+
+        kind = player->itemKind;
+        getKind =
+            Player_actor_Get_ItemKind(actor, player->nowMainIndex);
+
+        if (kind != getKind) {
+            func_808C13F0_jp(game, NULL, 0.0f, 0, 22);
+        }
+    }
+}
 
 void Player_actor_main_Ready_walk_net(Actor* actor, Game* game) {
     f32 speed, frame;
@@ -14590,6 +14704,7 @@ void Player_actor_BGcheck_Complete_payment(Actor* actor) {
 }
 
 #include "m_msg_main.h"
+extern void func_8009E9F8_jp(MessageWindow*);
 
 extern void func_8009E9E8_jp(MessageWindow*);
 
@@ -14624,7 +14739,45 @@ void func_808DCD9C_jp(Actor* actor) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DCE40_jp.s")
+s32 Player_actor_MessageControl_Complete_payment(Actor* actor, s32 end) {
+    Player* player = (Player*)actor;
+    Player_MainMessageTimer* state =
+        (Player_MainMessageTimer*)&player->mainIndexData;
+    f32* timer = &state->timer;
+    s32* mode = &state->msgMode;
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (*timer < 21.0f) {
+        *timer += 1.0f;
+        return FALSE;
+    }
+
+    switch (*mode) {
+        case 0:
+            if (mDemo_Check(9, actor) == FALSE) {
+                mDemo_Request(9, actor, func_808DCD9C_jp);
+            } else {
+                *mode = 1;
+            }
+            return FALSE;
+
+        case 1:
+            if (end) {
+                func_8009E9F8_jp(window);
+                *mode = 2;
+            }
+            return FALSE;
+
+        case 2:
+            if (mDemo_Check(9, actor) == FALSE) {
+                *mode = 3;
+            }
+            return FALSE;
+
+        default:
+            return TRUE;
+    }
+}
 
 void Player_actor_request_proc_index_fromComplete_payment(Game* game, s32 end) {
     if (end) {
@@ -14655,8 +14808,8 @@ s32 Player_actor_request_main_fail_emu(Game* game, s32 priority) {
 
 void Player_actor_setup_main_Fail_emu(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
-    Player_MainFailEmu* state =
-        (Player_MainFailEmu*)&player->mainIndexData;
+    Player_MainMessageTimer* state =
+        (Player_MainMessageTimer*)&player->mainIndexData;
 
     state->timer = 0.0f;
     state->msgMode = 0;
@@ -14706,8 +14859,8 @@ void func_808DD18C_jp(Actor* actor) {
 /* GameCube Player_actor_MessageControl_Fail_emu. */
 s32 func_808DD1F8_jp(Actor* actor) {
     Player* player = (Player*)actor;
-    Player_MainFailEmu* state =
-        (Player_MainFailEmu*)&player->mainIndexData;
+    Player_MainMessageTimer* state =
+        (Player_MainMessageTimer*)&player->mainIndexData;
     f32* timer = &state->timer;
     s32* mode = &state->msgMode;
 

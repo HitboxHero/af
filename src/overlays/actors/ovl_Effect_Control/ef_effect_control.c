@@ -330,7 +330,19 @@ void func_80A18594_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A186AC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A18794_jp.s")
+void func_80A18794_jp(void) {
+    EffectWork* work = &B_80A1A8E8_jp;
+    s32 count = 0;
+    s32 i;
+    for (i = 0; i < 12; i++) {
+        work->programs[i].buffer = zelda_malloc(0xC00);
+        if (work->programs[i].buffer == NULL) {
+            break;
+        }
+        count++;
+    }
+    work->program_count = count;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A187F8_jp.s")
 

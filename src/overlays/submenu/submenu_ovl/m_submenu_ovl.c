@@ -1365,65 +1365,49 @@ void mSM_tex_move(Submenu* submenu) {
     }
 }
 
-#ifdef NON_EQUIVALENT
-void mSM_return_func(Submenu* submenu, struct_mSM_return_func_arg1* arg1) {
-    struct_8085E9B0_unk_10088* temp_v0;
-    struct_8085E9B0* temp_v1;
-    struct_8085E9B0_unk_10088* othertemp;
-    s32 temp_a2;
+void mSM_return_func(
+    Submenu* submenu,
+    struct_mSM_return_func_arg1* info) {
+    if (info->unk_14 != SUBMENU_PROGRAM_0) {
+        struct_8085E9B0_unk_10088* next =
+            &submenu->unk_2C->unk_10088[info->unk_14];
+        struct_8085E9B0_unk_10088* previous =
+            &submenu->unk_2C->unk_10088[info->unk_08];
 
-    temp_a2 = arg1->unk_14;
-    temp_v1 = submenu->unk_2C;
-    temp_v0 = temp_v1->unk_10088;
-
-    if (temp_a2 != 0) {
-        if (((!temp_a2) && (!temp_a2)) && (!temp_a2)) {}
-
-        othertemp = temp_v0;
-
-        temp_v0 += temp_a2;
-
-        temp_v0->unk_08 = arg1->unk_08;
-        temp_v0->unk_0C = arg1->unk_0C;
-        temp_v0->unk_10 = arg1->unk_10;
-        if (!arg1->unk_14) {}
-
-        othertemp[temp_v0->unk_08].unk_14 = arg1->unk_14;
-
-        arg1->unk_2C = 0;
+        next->unk_08 = info->unk_08;
+        next->unk_0C = info->unk_0C;
+        next->unk_10 = info->unk_10;
+        previous->unk_14 = info->unk_14;
     } else {
-        struct_8085E9B0* temp_v1_2;
-        struct_8085E9B0_unk_10000* temp;
+        struct_8085E9B0_unk_10000* segment =
+            &submenu->unk_2C->unk_10000;
 
-        temp_v1_2 = submenu->unk_2C;
-        temp = &temp_v1_2->unk_10000;
-        submenu->programId = arg1->unk_08;
+        submenu->programId = info->unk_08;
+
         if (submenu->programId == SUBMENU_PROGRAM_0) {
-            while (temp_v1_2->unk_10000.unk_64 != 0) {
-                temp->unk_64--;
-                temp->unk_68[temp->unk_64]->destruct(submenu);
+            while (segment->unk_64 != 0) {
+                segment->unk_64--;
+                segment->unk_68[segment->unk_64]->destruct(submenu);
             }
 
             submenu->moveProcIndex = MSM_MOVE_PROC_END;
             submenu->move = (void*)none_proc1;
-            submenu->unk_08 = arg1->unk_08;
-            submenu->unk_2C->unk_10670.unk_00 = (void*)none_proc1;
-            submenu->unk_2C->unk_10670.unk_04 = (void*)none_proc1;
+            submenu->unk_08 = info->unk_08;
+            submenu->unk_2C->unk_10670.unk_00 =
+                (void*)none_proc1;
+            submenu->unk_2C->unk_10670.unk_04 =
+                (void*)none_proc1;
         } else {
             mSM_set_before_menu_proc(submenu);
         }
-        arg1->unk_2C = 0;
     }
 
-    arg1->unk_08 = SUBMENU_PROGRAM_0;
-    arg1->unk_14 = 0;
-    arg1->unk_04 = 0;
-    arg1->unk_30 = 0;
+    info->unk_2C = 0;
+    info->unk_08 = SUBMENU_PROGRAM_0;
+    info->unk_14 = SUBMENU_PROGRAM_0;
+    info->unk_04 = 0;
+    info->unk_30 = 0;
 }
-#else
-void mSM_return_func(Submenu* submenu, struct_mSM_return_func_arg1* arg1);
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/submenu_ovl/m_submenu_ovl/mSM_return_func.s")
-#endif
 
 s32 mSM_move_menu(f32* arg0, f32* arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     if (((*arg0 - arg3) * arg5) >= 0.0f) {

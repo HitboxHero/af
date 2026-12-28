@@ -1,3 +1,4 @@
+#define aMR_SetSwitchStepData func_80937FB0_jp
 #define aMR_HaniwaSwitchOn func_80937EEC_jp
 #include "ac_my_room.h"
 #include "libc/stddef.h"
@@ -820,7 +821,42 @@ void aMR_HaniwaSwitchOn(My_Room* room, FurnitureActor* furniture) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937FB0_jp.s")
+// aMR_SetSwitchStepData
+extern void func_80936D30_jp(RoomFurnitureEntry*, s16);
+extern void func_80936B7C_jp(RoomFurnitureEntry*, s16);
+void aMR_SetSwitchStepData(RoomFurnitureEntry* entry, s16 placed) {
+    FurnitureActorProfile* profile = B_8094E1F0_jp[entry->name];
+    if (profile != NULL) {
+        if (((u16)profile->unk3E >> 5) & 1) {
+            My_Room* room = common_data.clip.myRoomClip->room;
+            if (room != NULL) {
+                if (placed == TRUE) {
+                    aMR_HaniwaSwitchOn(room, (FurnitureActor*)entry);
+                    func_80936D30_jp(entry, placed);
+                    return;
+                } else {
+                    func_80936B7C_jp(entry, placed);
+                    if (entry->switchState) {
+                        aMR_HaniwaSwitchOn(room, (FurnitureActor*)entry);
+                    }
+                    func_80936D30_jp(entry, placed);
+                    return;
+                }
+            }
+        } else {
+            if (placed == TRUE) {
+                entry->switchState = TRUE;
+                entry->haniwaStep = -1;
+            } else {
+                func_80936B7C_jp(entry, placed);
+                entry->haniwaStep = -1;
+            }
+            return;
+        }
+    }
+    entry->switchState = FALSE;
+    entry->haniwaStep = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809380EC_jp.s")
 
