@@ -304,7 +304,69 @@ void func_80AA0FA8_jp(Animal_Logo* self, Game* game) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA1458_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA19CC_jp.s")
+/* Native title draw fields, verified by original actor-relative loads. */
+typedef struct AnimalLogoDrawView {
+    Actor actor;
+    u8 unk_174[0x2AC - 0x174];
+    s32 unk_2AC;
+    u8 unk_2B0[0x2FC - 0x2B0];
+    void* segment;
+    u8 unk_300[0x31C - 0x300];
+    u8 unk_31C[6];
+    u8 unk_322;
+    u8 unk_323;
+} AnimalLogoDrawView;
+
+void func_80AA0C98_jp(Animal_Logo*, Game*, s32);
+void func_80AA0FA8_jp(Animal_Logo*, Game*);
+void func_80AA12A0_jp(Animal_Logo*, Game*);
+void func_80AA0668_jp(Animal_Logo*, Game*);
+void func_80AA08E4_jp(Game*);
+void func_80AA1458_jp(Animal_Logo*, Game*);
+s32 func_80AA0320_jp(Game_Play*);
+void func_8009040C_jp(GraphicsContext*, s32);
+s32 func_800C90BC_jp(void);
+
+void func_80AA19CC_jp(Animal_Logo* logo, Game* game) {
+    AnimalLogoDrawView* view = (AnimalLogoDrawView*)logo;
+    GraphicsContext* graph = game->gfxCtx;
+    Gfx* gfx;
+
+    mFont_SetMatrix(graph, 1);
+
+    gfx = graph->font.p;
+    gSPSegment(gfx++, 6, view->segment);
+    graph->font.p = gfx;
+
+    func_80AA0C98_jp(logo, game, 0);
+    func_80AA0C98_jp(logo, game, 1);
+    func_80AA0C98_jp(logo, game, 2);
+    func_80AA0C98_jp(logo, game, 3);
+    func_80AA0C98_jp(logo, game, 4);
+    func_80AA0C98_jp(logo, game, 5);
+
+    if (view->unk_31C[0] && view->unk_31C[1] &&
+        view->unk_31C[2] && view->unk_31C[3] &&
+        view->unk_31C[4] && view->unk_31C[5]) {
+        func_80AA0FA8_jp(logo, game);
+        func_80AA12A0_jp(logo, game);
+    }
+
+    func_8009040C_jp(graph, 1);
+    func_80AA0668_jp(logo, game);
+
+    if (common_data.unk_10AB0 == 0) {
+        func_80AA08E4_jp(game);
+    } else if (view->unk_2AC == 0 &&
+               func_80AA0320_jp((Game_Play*)game) == TRUE &&
+               view->unk_323 == 0 &&
+               func_800C90BC_jp()) {
+        func_80AA1458_jp(logo, game);
+    }
+
+    mFont_UnSetMatrix(graph, 1);
+}
+
 
 void func_80AA1B78_jp(void) {
     s32 selected;

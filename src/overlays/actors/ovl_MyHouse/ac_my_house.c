@@ -302,7 +302,66 @@ void func_80A06DF0_jp(Actor* thisx, Game_Play* play) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A06E64_jp.s")
 
 // aMHS_actor_draw_after
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MyHouse/ac_my_house/func_80A07008_jp.s")
+#include "m_kankyo.h"
+#include "sys_matrix.h"
+#include "m_rcp.h"
+
+extern s16 D_80A0760C_jp[];
+extern Gfx* D_80A07610_jp[][2];
+
+s32 func_80A06A58_jp(Actor* thisx);
+
+s32 func_80A07008_jp(Game_Play* play, SkeletonInfoR* skeleton,
+                     s32 joint, Gfx** shape, u8* flags,
+                     void* arg, s_xyz* rotation,
+                     xyz_t* translation) {
+    GraphicsContext* graph = play->state.gfxCtx;
+    StructureActor* house = (StructureActor*)arg;
+
+    if (joint == 11) {
+        s32 winter;
+        Mtx* matrix = _Matrix_to_Mtx_new(graph);
+
+        if (matrix != NULL) {
+            winter = common_data.time.season == 3;
+
+            _texture_z_light_fog_prim_shadow(graph);
+
+            OPEN_SHADOW_DISP(graph);
+
+            gSPSegment(
+                __shadow_gfx++, 8,
+                common_data.clip.structureClip->getPalSegment(
+                    (s16)house->unk_2BC));
+
+            gSPSegment(
+                __shadow_gfx++, 6,
+                common_data.clip.structureClip->getObjectSegment(
+                    (s16)house->unk_2C0));
+
+            if (func_80A06A58_jp((Actor*)arg)) {
+                gDPSetPrimColor(__shadow_gfx++, 0, 120,
+                                255, 255, 150, 0);
+            } else {
+                gDPSetPrimColor(__shadow_gfx++, 0, 0,
+                                0, 0, 0, 0);
+            }
+
+            gSPMatrix(__shadow_gfx++, matrix,
+                      G_MTX_NOPUSH | G_MTX_LOAD |
+                      G_MTX_MODELVIEW);
+
+            gSPDisplayList(
+                __shadow_gfx++,
+                D_80A07610_jp[house->unk_2B8][winter]);
+
+            CLOSE_SHADOW_DISP(graph);
+        }
+    }
+
+    return TRUE;
+}
+
 
 // aMHS_actor_draw
 /* Native player house renderer; original N64 behavior. */

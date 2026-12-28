@@ -158,7 +158,26 @@ void func_80A05760_jp(StructureActor* st, s32 action) {
     st->unk_2B4 = action;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Kamakura/ac_kamakura/func_80A05780_jp.s")
+#include "m_demo.h"
+#include "m_player_lib.h"
+
+void func_80A05780_jp(Actor* thisx, Game_Play* game) {
+    Game_Play* play = game;
+    StructureActor* structure = (StructureActor*)thisx;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 bx, bz;
+    s32 playerBx, playerBz;
+
+    mFI_Wpos2BlockNum(&bx, &bz, thisx->world.pos);
+    mFI_Wpos2BlockNum(&playerBx, &playerBz, player->world.pos);
+
+    if (!mDemo_Check(1, player) && !mDemo_Check(5, player) &&
+        (bx != playerBx || bz != playerBz)) {
+        Actor_delete(thisx);
+    } else {
+        ((ActorFunc)structure->process)(thisx, play);
+    }
+}
 
 void aKKR_actor_init(Actor* thisx, Game_Play* play) {
     mFI_SetFG_common(0xF0F3, thisx->home.pos, 0);
