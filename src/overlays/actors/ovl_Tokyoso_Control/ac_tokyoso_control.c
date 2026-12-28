@@ -40,6 +40,7 @@ extern s16 D_80A78B8C_jp[], D_80A78B94_jp[];
 
 
 // Established sibling names retain native linker symbols.
+#define aTKC_clip_next_run func_80A783AC_jp
 #define aTKC_clip_get_angle func_80A78630_jp
 #define aTKC_clip_run_check func_80A78730_jp
 #define aTKC_clip_top_check func_80A78804_jp
@@ -349,14 +350,43 @@ void func_80A782C4_jp(Tokyoso_Npc1* actor, Game_Play* play) {
     func_80A77C90_jp(actor, 4, 1, 3, 0, actor->targetX, actor->targetZ);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A78304_jp.s")
+void func_80A78304_jp(Actor* thisx, Game_Play* play) {
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+
+    func_80A77EA0_jp(actor, play);
+    event->flags &= ~(0x800 << ((thisx->fgName - 0xD02D) & 1));
+}
 
 void func_80A78374_jp(Actor* thisx, Game_Play* play, u8 type) {
     extern void (*D_80A78B38_jp[])(Actor*, Game_Play*, u8);
     D_80A78B38_jp[type](thisx, play, type);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A783AC_jp.s")
+void aTKC_clip_next_run(Actor* thisx) {
+    Tokyoso_Npc1* actor = (Tokyoso_Npc1*)thisx;
+    s16 angle = aTKC_clip_get_angle(thisx);
+    f32 radius;
+    s32 idx = (thisx->fgName - 0xD02D) & 1;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+    extern f32 fqrand(void);
+
+    angle += (s16)(fqrand() * 4000.0f + 4000.0f);
+    radius = (160.0f + fqrand() * 20.0f) - idx * 35.0f;
+    actor->runSpeed = (4.0f + radius * (1.0f / 90.0f)) - idx * 0.5f;
+    if (aTKC_clip_top_check(thisx)) {
+        actor->runSpeed -= 1.0f;
+    }
+    actor->targetX = event->center[0] + radius * cos_s(angle);
+    actor->targetZ = event->center[1] - radius * sin_s(angle);
+    event->nextAngle[idx] = angle;
+    actor->deceleration = 0.6f;
+    if (event->lap[idx] == 8 && event->nextAngle[idx] > 0) {
+        actor->targetX = (event->center[0] + 220.0f) - idx * 60.0f + (fqrand() * 10.0f - 5.0f);
+        actor->targetZ = (event->center[1] - 130.0f) + idx * 60.0f + (fqrand() * 10.0f - 5.0f);
+    }
+    actor->runTimer = 150;
+}
 
 s16 aTKC_clip_get_angle(Actor* thisx) {
     f32 dx;

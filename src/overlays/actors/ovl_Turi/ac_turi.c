@@ -223,7 +223,49 @@ s32 aTRC_clip_get_msgno(u16 item) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A90124_jp.s")
+#include "6A5B00.h"
+#include "m_npc.h"
+#include "m_land.h"
+#include "m_lib.h"
+
+extern u8 D_80A90854_jp[];
+
+void aTRC_clip_random_topsize(void) {
+    char npcName[6];
+    u16 npcId;
+    AnglerSaveRecord* record = get_fish_save_area();
+    lbRTC_time_c now = common_data.time.rtcTime;
+    s32 size;
+    char* landName;
+
+    if (record != NULL) {
+        if (now.hour < 9) {
+            size = aTRC_clip_fish_rndsize(0);
+        } else if (now.hour < 15) {
+            size = aTRC_clip_fish_rndsize((s32)(fqrand() * 2.0f));
+        } else {
+            size = aTRC_clip_fish_rndsize((s32)(fqrand() * 3.0f));
+        }
+
+        if (size >= record->size) {
+            record->size = size;
+            set_top_of_angler_pID(common_data.privateInfo->playerId);
+            record->playerId.landId = 0xFFFF;
+            record->playerId.playerId = 0xFFFF;
+
+            if (mEvMN_GetJointEventRandomNpc(&npcId) == TRUE) {
+                mNpc_GetNpcWorldNameTableNo(npcName, npcId);
+            } else {
+                mNpc_GetRandomAnimalName(npcName);
+            }
+
+            mem_copy((u8*)record->playerId.playerName, (u8*)npcName, sizeof(npcName));
+            landName = record->playerId.landName;
+            mLd_ClearLandName(landName);
+            mem_copy((u8*)landName, D_80A90854_jp, 5);
+        }
+    }
+}
 
 void aTRC_clip_set_topname(void) {
     MessageWindow* window = mMsg_Get_base_window_p();
@@ -238,7 +280,38 @@ void aTRC_clip_set_topname(void) {
     mMsg_Set_free_str(window, 0, playerId->playerName, PLAYER_NAME_LEN);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A90334_jp.s")
+#include "m_collision_bg.h"
+
+extern mCoBG_unkStruct2* D_80A908DC_jp[];
+extern f32 D_FLT_80A908EC_jp[];
+extern f32 D_80A908F8_jp[];
+
+void aTUR_set_bgOffset(Actor* thisx, s32 idx) {
+    mCoBG_unkStruct2* offset;
+    xyz_t pos;
+    s32 type;
+    s32 i, j;
+
+    offset = D_80A908DC_jp[idx];
+    type = idx & 1;
+    for (i = 0; i < 3; i++) {
+        pos.z = D_80A908F8_jp[i] + thisx->home.pos.z;
+        for (j = 0; j < 3; j++) {
+            if (type == 0) {
+                if (j + i * 3 != 0 && j + i * 3 != 8) {
+                    pos.x = D_FLT_80A908EC_jp[j] + thisx->home.pos.x;
+                    mCoBG_SetPluss5PointOffset_file(pos, *offset, "../ac_turi_move.c_inc", 106);
+                }
+            } else {
+                if (j + i * 3 != 2 && j + i * 3 != 6) {
+                    pos.x = D_FLT_80A908EC_jp[j] + thisx->home.pos.x;
+                    mCoBG_SetPluss5PointOffset_file(pos, *offset, "../ac_turi_move.c_inc", 112);
+                }
+            }
+            offset++;
+        }
+    }
+}
 
 void aTUR_wait(Turi* turi UNUSED, Game_Play* play UNUSED) {
 }
@@ -248,7 +321,26 @@ void aTUR_setup_action(Turi* turi, s32 action) {
     turi->structureActor.unk_2B4 = action; /* Native action index. */
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Turi/ac_turi/func_80A90560_jp.s")
+#include "m_demo.h"
+#include "m_player_lib.h"
+
+void aTUR_actor_move(Actor* thisx, Game_Play* game) {
+    Game_Play* play = game;
+    Turi* turi = (Turi*)thisx;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    s32 bx, bz;
+    s32 playerBx, playerBz;
+
+    mFI_Wpos2BlockNum(&bx, &bz, thisx->world.pos);
+    mFI_Wpos2BlockNum(&playerBx, &playerBz, player->world.pos);
+
+    if (!mDemo_Check(1, player) && !mDemo_Check(5, player) &&
+        (bx != playerBx || bz != playerBz)) {
+        Actor_delete(thisx);
+    } else {
+        ((TuriActionFunc)turi->structureActor.process)(turi, play);
+    }
+}
 
 void aTUR_actor_init(Actor* thisx, Game_Play* play) {
     mFI_SetFG_common(0xF0FD, thisx->home.pos, FALSE);
