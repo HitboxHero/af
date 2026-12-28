@@ -2426,7 +2426,37 @@ s32 func_808BAE38_jp(Actor* actor, u16 item,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_set_ripple.s")
+void Player_actor_set_ripple(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerDrawWashView* draw = (PlayerDrawWashView*)actor;
+
+    if (common_data.clip.unk_090 != NULL) {
+        f32* timer = &player->rippleTimer;
+
+        *timer += 1.0f;
+        if (*timer >= 4.0f) {
+            s16 attr = actor->colCheck.colResult.unk5;
+
+            if (player->rippleFootIndex != 0) {
+                common_data.clip.unk_090->unk_00(
+                    0x61, draw->rightFootPosition, 2,
+                    draw->rightFootAngle.y, game,
+                    0xFFFF, attr, 0);
+
+                player->rippleFootIndex = 0;
+            } else {
+                common_data.clip.unk_090->unk_00(
+                    0x61, draw->leftFootPosition, 2,
+                    draw->leftFootAngle.y, game,
+                    0xFFFF, attr, 0);
+
+                player->rippleFootIndex = 1;
+            }
+
+            *timer = 0.0f;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BB098_jp.s")
 

@@ -218,7 +218,9 @@ typedef struct Player {
     /* 0x114E */ u8 forcePositionAngleFlag;
     /* 0x114F */ u8 unk_114F[0x118C - 0x114F];
     /* 0x118C */ s32 pitfallFlag;
-    /* 0x1190 */ u8 unk_1190[0xC];
+    /* 0x1190 */ f32 rippleTimer;
+    /* 0x1194 */ s8 rippleFootIndex;
+    /* 0x1195 */ u8 unk_1195[7];
     /* 0x119C */ xyz_t demoTargetPosition;
     /* 0x11A8 */ Actor* demoTargetActor;
     /* 0x11AC */ u16 unk_11AC;

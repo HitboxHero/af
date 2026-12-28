@@ -1,3 +1,5 @@
+#include "gfx.h"
+#include "sys_matrix.h"
 #include "global.h"
 #include "m_submenu.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
@@ -106,7 +108,40 @@ void func_80883774_jp(Submenu* submenu) {
     D_808841C0_jp[menu->procStatus](submenu, menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_808837D4_jp.s")
+extern Gfx D_C001C70[];
+extern Gfx D_C001D08[];
+
+void func_808837D4_jp(
+    Submenu* submenu, GraphicsContext* gfx,
+    MenuInfo* menu, f32 x, f32 y) {
+    s32 s;
+    s32 t;
+
+    Matrix_translate(x * 16.0f, y * 16.0f,
+                     140.0f, MTXMODE_NEW);
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_APPLY);
+
+    {
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPSegment(__polyOpa++, 0xC, menu->resources);
+        gSPDisplayList(__polyOpa++, D_C001C70);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx),
+                  G_MTX_NOPUSH | G_MTX_LOAD |
+                  G_MTX_MODELVIEW);
+
+        gDPTileSync(__polyOpa++);
+
+        s = (s32)(-submenu->unk_2C->unk_10670.unk_28 * 2.0f) & 0x7F;
+        t = (s32)(-submenu->unk_2C->unk_10670.unk_2C * 2.0f) & 0x7F;
+
+        gDPSetTileSize(__polyOpa++, G_TX_RENDERTILE,
+                       s, t, s + 124, t + 124);
+        gSPDisplayList(__polyOpa++, D_C001D08);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_80883960_jp.s")
 
