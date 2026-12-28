@@ -1,4 +1,8 @@
 #include "global.h"
+#include "m_cpak.h"
+#include "m_lib.h"
+#include "gfx.h"
+#include "sys_matrix.h"
 #include "m_submenu.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -9,10 +13,50 @@
 
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 
+#ifndef CC_CHECK
+typedef char PakListNamesCheck[(offsetof(TagListView, names) == 0x000) ? 1 : -1];
+typedef char PakListBlockDigitsCheck[(offsetof(TagListView, occupiedBlocks) == 0x120) ? 1 : -1];
+typedef char PakListFreeBlocksCheck[(offsetof(TagListView, freeBlocks) == 0x150) ? 1 : -1];
+typedef char PakListFreeEntriesCheck[(offsetof(TagListView, freeEntries) == 0x164) ? 1 : -1];
+typedef char PakListPulseCheck[(offsetof(TagListView, pulseFrame) == 0x166) ? 1 : -1];
+typedef char PakListPulseAlphaCheck[(offsetof(TagListView, pulseAlpha) == 0x167) ? 1 : -1];
+#endif
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A4780_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A4840_jp.s")
+extern void func_808A4780_jp(u8*, u32);
+
+void func_808A4840_jp(Submenu* submenu) {
+    PakInfo* pak = mCPk_get_pkinfo();
+    TagListView* list = submenu->unk_2C->tagList;
+    OSPfsState* state = pak->unk_94;
+    s32 i;
+    u8 (*blockStr)[3] = list->occupiedBlocks;
+    u8 (*name)[18] = list->names;
+    s8* entry = list->entry;
+
+    for (i = 0; i < 16; i++, state++) {
+        if (state->file_size != 0) {
+            s32 len;
+            func_808A4780_jp(*blockStr, state->file_size);
+            mem_copy(*name, (u8*)state->game_name, 16);
+            len = mMl_strlen((const char*)*name, 16, 0);
+            (*name)[len] = 0x3C;
+            (*name)[len + 1] = state->ext_name[0];
+            blockStr++;
+            name++;
+            *entry++ = i;
+            list->count++;
+        }
+    }
+    if (pak->freeBytes < 0) {
+        func_808A4780_jp(list->freeBlocks, 0);
+    } else {
+        func_808A4780_jp(list->freeBlocks, pak->freeBytes);
+    }
+    list->freeEntries = 16 - list->count;
+}
 
 void func_808A4978_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveMove(submenu, (struct_mSM_move_Move_arg1*)menu);
@@ -54,7 +98,28 @@ void func_808A4C10_jp(Submenu* submenu, MenuInfo* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A4C40_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A4DB0_jp.s")
+extern u8 D_C000000[];
+extern Vtx D_808A5E30_jp[];
+
+/* Draw one character from the native Controller Pak filename atlas. */
+void func_808A4DB0_jp(GraphicsContext* gfxCtx, Gfx** gfx, f32 x, f32 y, s32 code, s32 r, s32 g, s32 b) {
+    s32 s, t;
+    if (code >= 0xA0) {
+        code = 0;
+    }
+    Matrix_translate(x, y, 0.0f, MTXMODE_APPLY);
+    gDPPipeSync((*gfx)++);
+    gDPSetPrimColor((*gfx)++, 0, 255, r, g, b, 255);
+    gSPMatrix((*gfx)++, _Matrix_to_Mtx_new(gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    s = code & 0xFFF0;
+    t = (code & 0xF) << 4;
+    gDPLoadTextureTile_4b((*gfx)++, D_C000000, G_IM_FMT_I, 160, 256,
+                         s, t, s + 15, t + 15, 0,
+                         G_TX_WRAP, G_TX_WRAP, 4, 4, G_TX_NOLOD, G_TX_NOLOD);
+    gSPVertex((*gfx)++, D_808A5E30_jp, 4, 0);
+    gSP2Triangles((*gfx)++, 0, 1, 2, 0, 0, 2, 3, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A5034_jp.s")
 
@@ -80,7 +145,33 @@ void func_808A5C28_jp(Submenu* submenu) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A5C94_jp.s")
+void func_808A5C94_jp(Submenu* submenu, MenuInfo* menu) {
+    TagListView* list = submenu->unk_2C->tagList;
+    u8* blocks = (u8*)&list->occupiedBlocks;
+    u8* names = (u8*)&list->names;
+    u8* freeBlocks = list->freeBlocks;
+    s32 i;
+
+    submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 5);
+
+    list->pulseFrame = 0;
+    list->pulseAlpha = 0;
+    list->top = 0;
+    list->freeEntries = 0;
+    list->count = 0;
+    for (i = 0; i < 16; i++) {
+        list->entry[i] = -1;
+    }
+    for (i = 0; i < (s32)sizeof(list->occupiedBlocks); i++, blocks++) {
+        *blocks = 0;
+    }
+    for (i = 0; i < (s32)sizeof(list->names); i++, names++) {
+        *names = 0;
+    }
+    for (i = 0; i < (s32)sizeof(list->freeBlocks); i++, freeBlocks++) {
+        *freeBlocks = 0;
+    }
+}
 
 extern struct_func_8085D43C_jp_arg2 D_808A5EB0_jp;
 extern TagListView B_808A5EC0_jp;

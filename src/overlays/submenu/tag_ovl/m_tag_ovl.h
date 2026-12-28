@@ -49,11 +49,15 @@ typedef struct NativeMailboxTagState {
 } NativeMailboxTagState;
 
 typedef struct TagListView {
-    u8 unk_000[0x153];
+    u8 names[16][18];
+    u8 occupiedBlocks[16][3];
+    u8 freeBlocks[3];
     s8 entry[0x10];
     u8 count;
-    u8 unk_164;
+    u8 freeEntries;
     u8 top;
+    u8 pulseFrame;
+    u8 pulseAlpha;
 } TagListView;
 
 typedef struct TagCPMailView {
