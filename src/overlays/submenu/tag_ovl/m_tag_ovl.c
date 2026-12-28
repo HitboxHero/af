@@ -1,3 +1,6 @@
+#define mTG_set_tag_win_scale_p func_8086F764_jp
+#define mTG_init_tag_data_select_win_only func_80870334_jp
+#define mTG_select_tag_decide_mail func_80875888_jp
 #define mTG_set_trade_cond func_80871DB4_jp
 #define mTG_priceset_proc func_80873278_jp
 #define mTG_catch_item_from_table func_808718E0_jp
@@ -16,6 +19,7 @@
 #include "m_room_type.h"
 #include "m_home.h"
 #include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
 #include "overlays/submenu/inventory_ovl/m_inventory_ovl.h"
 
 s32 func_80072340_jp(xyz_t);
@@ -196,7 +200,40 @@ void mTG_return_tag_func(Submenu* submenu,
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086F764_jp.s")
+typedef struct TagWindowScale {
+    f32 minimumScale[2];
+    f32 bodyMargin[2];
+    f32 minimumArrowScale;
+    s32 minimumWidth;
+    s32 widthRange;
+    f32 textBase[2];
+    f32 textStep[2];
+    f32 bodyStep[2];
+    f32 bodyBase[2];
+    f32 arrowMargin;
+} TagWindowScale;
+typedef char TagWindowScaleSizeCheck[(sizeof(TagWindowScale) == 0x40) ? 1 : -1];
+typedef char TagWindowScaleWidthCheck[(offsetof(TagWindowScale, minimumWidth) == 0x14) ? 1 : -1];
+typedef char TagWindowScaleArrowMarginCheck[(offsetof(TagWindowScale, arrowMargin) == 0x3C) ? 1 : -1];
+extern TagWindowScale D_8087907C_jp[];
+void mTG_set_tag_win_scale_p(TagInfo* tag, s32 winType, s32 width, s32 height) {
+    TagWindowScale* data = &D_8087907C_jp[winType];
+    s32 i;
+
+    tag->unk_04[0] = (f32)(width - data->minimumWidth) / (f32)data->widthRange;
+    if (height != 0) {
+        tag->unk_04[1] = (f32)(height - 2) / 3.0f;
+    } else {
+        tag->unk_04[1] = tag->unk_04[0];
+    }
+    for (i = 0; i < 2; i++) {
+        tag->bodyScale[i] = data->minimumScale[i] + (1.0f - data->minimumScale[i]) * tag->unk_04[i];
+        tag->arrowScale[i] = data->minimumArrowScale + tag->unk_04[i] * (1.0f - data->minimumArrowScale);
+        tag->textOffset[i] = (data->textBase[i] + data->textStep[i] * tag->unk_04[i]) + data->bodyMargin[i] * tag->bodyScale[i];
+        tag->bodyOffset[i] = (data->bodyBase[i] + data->bodyStep[i] * tag->unk_04[i]) - data->bodyMargin[i] * tag->bodyScale[i];
+    }
+    tag->bodyOffset[1] += tag->arrowScale[1] * 0.5f * data->arrowMargin;
+}
 
 s32 func_8086F910_jp(TagInfo* tag) {
     s32 index = D_80878A00_jp[tag->table].colCount * tag->row + tag->col;
@@ -294,7 +331,47 @@ s32 func_8086FCF4_jp(TagInfo* tag) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8086FD3C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80870334_jp.s")
+extern f32 D_FLT_80879180_jp[][2];
+extern f32 D_FLT_80879198_jp[][2];
+void mTG_init_tag_data_select_win_only(TagInfo* tag, TagSelectData* data) {
+    s32 width, height;
+    s32 edgeFoot;
+    f32* minOffset;
+    f32 excess;
+    f32* distance;
+    s32 edgeRight;
+    s32 idx;
+    f32 dirX, dirY;
+
+    func_8086FB04_jp(tag, data, &width, &height);
+    func_8086F764_jp(tag, 2, width, height);
+    edgeFoot = func_8086FA30_jp(tag);
+    edgeRight = func_8086F9D8_jp(tag, &excess);
+    if (edgeRight) {
+        tag->arrowDir = 1;
+        dirX = 1.0f;
+        if (edgeFoot) {
+            return;
+        } else {
+            idx = 1;
+            dirY = 1.0f;
+        }
+    } else {
+        tag->arrowDir = 2;
+        dirX = -1.0f;
+        if (edgeFoot) {
+            idx = 0;
+            dirY = -1.0f;
+        } else {
+            idx = 2;
+            dirY = 1.0f;
+        }
+    }
+    minOffset = D_FLT_80879180_jp[idx];
+    distance = D_FLT_80879198_jp[idx];
+    tag->bodyOffset[0] = minOffset[0] + distance[0] * tag->unk_04[0] + tag->bodyScale[0] * 68.0f * dirX;
+    tag->bodyOffset[1] = minOffset[1] + distance[1] * tag->unk_04[1] + (68.0f * tag->bodyScale[1] - tag->arrowScale[1] * 6.0f) * dirY;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087047C_jp.s")
 
@@ -837,7 +914,32 @@ void func_80873968_jp(u16 item) {
     func_800B20A8_jp(index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808739B0_jp.s")
+/* Native creature release preserves the requested direction and selected item. */
+extern void func_800B2060_jp(s16 angle, s16 item);
+void func_808739B0_jp(Submenu* submenu, Menu* menu) {
+    s32 index = func_8086F910_jp(&submenu->unk_2C->tag->tags[0]);
+    u16 item = common_data.privateInfo->inventory.pockets[index];
+    Game_Play* play = (Game_Play*)gamePT;
+    Player* player = get_player_actor_withoutCheck(play);
+    s16 angle;
+
+    submenu->unk_DF = index;
+    submenu->unk_E0 = item;
+    if (menu->unk_38 == 13) {
+        mPr_SetPossessionItem(common_data.privateInfo, index, (u16)menu->unk_3C, 0);
+        angle = (s16)menu->unk_44;
+    } else {
+        mPr_SetPossessionItem(common_data.privateInfo, index, 0, 0);
+        angle = player->actor.shape.rot.y;
+    }
+    func_8086F4AC_jp(submenu, 0, 0);
+    func_80871760_jp(submenu, (struct_mSM_move_chg_base_arg0*)menu, TRUE);
+    if (((item & 0xF00) >> 8) == 3) {
+        func_800B2060_jp(angle, item);
+    } else {
+        func_80873968_jp(item);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873ADC_jp.s")
 
@@ -1350,7 +1452,43 @@ s32 mTG_select_tag_decide_item(Submenu* submenu, Menu* menu, TagInfo* tag) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875888_jp.s")
+extern s32 D_8087939C_jp[];
+s32 mTG_select_tag_decide_mail(Submenu* submenu, Menu* menu, TagInfo* tag) {
+    Mail_c* mail = mTG_get_mail_pointer(submenu, NULL);
+    if (mMl_check_not_used_mail(mail) != TRUE) {
+        if (menu->unk_00 == 17 || menu->unk_00 == 11) {
+            if (mail->content.font == 3 || mail->content.font == 0) {
+                return 20;
+            } else {
+                return 19;
+            }
+        }
+        if (menu->unk_38 == 7) {
+            if (mMl_check_send_mail(mail)) {
+                return 30;
+            }
+        } else {
+            s32 flags = 0;
+            s32 ret;
+            if (mail->present != 0) {
+                flags |= 1;
+            }
+            if (!mMl_check_send_mail(mail)) {
+                flags |= 2;
+            }
+            ret = D_8087939C_jp[flags];
+            if (common_data.unk_10001 != 0 || mail->content.font == 3 || mail->content.font == 0) {
+                if (ret == 22) {
+                    ret = 23;
+                } else if (ret == 19) {
+                    ret = 20;
+                }
+            }
+            return ret;
+        }
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808759C8_jp.s")
 
