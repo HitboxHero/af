@@ -67,6 +67,10 @@ SPLIT_BASELINES = (
     ("c820845f91e2a72f0d5ea9ceaf4c687a0836342e", "src/code/m_player_lib.c"),
     ("48b09d9790b058b93dcd94f95f90b34deaea80c7", "src/code/sys_math3d.c"),
     ("17ab16e692d2f20726f276e338b86bdab74ecaf5", "src/code/m_collision_bg.c"),
+    ("3acf1a35b6f50829a3d1eaf11c2cf29dc053756e", "src/overlays/submenu/ovl__00797A50/ovl__00797A50.c"),
+    ("3acf1a35b6f50829a3d1eaf11c2cf29dc053756e", "src/overlays/submenu/ovl__00789B60/ovl__00789B60.c"),
+    ("3acf1a35b6f50829a3d1eaf11c2cf29dc053756e", "src/overlays/submenu/ovl__0078A560/ovl__0078A560.c"),
+    ("3acf1a35b6f50829a3d1eaf11c2cf29dc053756e", "src/overlays/submenu/ovl__00792700/ovl__00792700.c"),
 )
 
 

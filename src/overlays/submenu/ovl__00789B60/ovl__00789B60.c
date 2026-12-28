@@ -1,15 +1,56 @@
 #include "global.h"
+#include "m_common_data.h"
+#include "m_mail.h"
+#include "overlays/submenu/tag_ovl/m_tag_ovl.h"
+#include "m_submenu.h"
+#include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
+#include "overlays/gamestates/ovl_play/m_play.h"
+#include "m_lib.h"
+#include "6B3DC0.h"
+#include "gfx.h"
+#include "audio.h"
+typedef struct_8085E9B0_unk_10088 MenuInfo;
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80881EC0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80881F18_jp.s")
+/* GameCube mMB_get_last_mail_idx; original native behavior retained. */
+s32 func_80881EC0_jp(void) {
+    Mail_c* mail = &common_data.nowHome->mailbox[HOME_MAILBOX_SIZE];
+    s32 i = 10;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80881F48_jp.s")
+    do {
+        i--;
+        mail--;
+        if (mMl_check_not_used_mail(mail) == FALSE) {
+            break;
+        }
+    } while (i != 0);
+    return i;
+}
+
+/* GameCube mMB_move_Move; original native behavior retained. */
+void func_80881F18_jp(Submenu* submenu, MenuInfo* menu) {
+    submenu->unk_2C->moveMove(submenu, (struct_mSM_move_Move_arg1*)menu);
+}
+
+/* GameCube mMB_move_Play; original native behavior retained. */
+void func_80881F48_jp(Submenu* submenu, MenuInfo* menu) {
+    if (*(s32*)menu->unk_2C == 0) {
+        s32 index = func_80881EC0_jp();
+        submenu->unk_2C->tag->changeTag(submenu, 5, 0, 0.0f, 0.0f, index);
+        *(s32*)menu->unk_2C = 1;
+    }
+    submenu->unk_2C->unk_10670.unk_10(submenu, menu);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80881FE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_808820AC_jp.s")
+extern void func_800B21A0_jp(void);
+/* GameCube mMB_move_End; original native behavior retained. */
+void func_808820AC_jp(Submenu* submenu, MenuInfo* menu) {
+    func_800B21A0_jp();
+    submenu->unk_2C->moveEnd(submenu, (struct_mSM_return_func_arg1*)menu);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_808820F4_jp.s")
 
@@ -17,9 +58,30 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80882398_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_808825BC_jp.s")
+void func_80882198_jp(Submenu*, GraphicsContext*, MenuInfo*,
+                      f32, f32);
+void func_80882398_jp(Submenu*, GraphicsContext*, f32, f32);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_8088264C_jp.s")
+/* GameCube mMB_set_dl; original native behavior retained. */
+void func_808825BC_jp(GraphicsContext* gfxCtx, MenuInfo* menu,
+                      Submenu* submenu, Game_Play* game_play) {
+    f32 x = menu->unk_18;
+    f32 y = menu->unk_1C;
+
+    func_80882198_jp(submenu, gfxCtx, menu, x, y);
+    func_80882398_jp(submenu, gfxCtx, x, y);
+    submenu->unk_2C->unk_10670.unk_14(
+        submenu, game_play, SUBMENU_PROGRAM_11);
+}
+
+/* GameCube mMB_mailbox_ovl_draw; original native behavior retained. */
+void func_8088264C_jp(Submenu* submenu, Game_Play* game_play) {
+    GraphicsContext* gfxCtx = game_play->state.gfxCtx;
+    MenuInfo* menu = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_11];
+
+    menu->unk_10(submenu, game_play);
+    func_808825BC_jp(gfxCtx, menu, submenu, game_play);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_808826B8_jp.s")
 
@@ -27,4 +89,7 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80882778_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80882818_jp.s")
+/* GameCube mMB_mailbox_ovl_destruct; original native behavior retained. */
+void func_80882818_jp(Submenu* submenu) {
+    *(void**)submenu->unk_2C->unk_106EC = NULL;
+}

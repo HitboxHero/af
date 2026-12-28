@@ -1,11 +1,30 @@
 #include "global.h"
+#include "m_common_data.h"
+#include "m_submenu.h"
+#include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
+#include "overlays/gamestates/ovl_play/m_play.h"
+#include "m_lib.h"
+#include "6B3DC0.h"
+#include "gfx.h"
+#include "audio.h"
+typedef struct_8085E9B0_unk_10088 MenuInfo;
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_808828D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882900_jp.s")
+void func_808828D0_jp(Submenu* submenu, MenuInfo* menu) {
+    submenu->unk_2C->moveMove(submenu, (struct_mSM_move_Move_arg1*)menu);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882954_jp.s")
+void func_80882900_jp(Submenu* submenu, MenuInfo* menu) {
+    MenuInfo* editorMenu = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_10];
+    if (editorMenu->nextProc == 4) {
+        submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 4);
+    }
+}
+
+void func_80882954_jp(Submenu* submenu, MenuInfo* menu) {
+    submenu->unk_2C->moveEnd(submenu, (struct_mSM_return_func_arg1*)menu);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882984_jp.s")
 
@@ -17,12 +36,56 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882E74_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882F48_jp.s")
+void func_80882E74_jp(Submenu*, GraphicsContext*, Game_Play*,
+                      MenuInfo*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882FAC_jp.s")
+void func_80882F48_jp(Submenu* submenu, Game_Play* game_play) {
+    GraphicsContext* gfxCtx = game_play->state.gfxCtx;
+    MenuInfo* menu = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_2];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882FDC_jp.s")
+    menu->unk_10(submenu, game_play);
+    func_80882E74_jp(submenu, gfxCtx, game_play, menu);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_8088306C_jp.s")
+void func_80882984_jp(Submenu*);
+void func_80882F48_jp(Submenu*, Game_Play*);
+void func_80882FAC_jp(Submenu* submenu) {
+    struct_8085E9B0_unk_10670* control = &submenu->unk_2C->unk_10670;
+    control->unk_00 = func_80882984_jp;
+    control->unk_04 = func_80882F48_jp;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_808830E8_jp.s")
+void func_80882FDC_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    MenuInfo* menu = &overlay->unk_10088[SUBMENU_PROGRAM_2];
+    overlay->animationFlag = FALSE;
+    menu->procStatus = 0;
+    menu->nextProc = 2;
+    menu->transition = 5;
+    mSM_open_submenu_new(submenu, SUBMENU_PROGRAM_10, 1, 16,
+        (s32)SAVE_GET(homes[menu->unk_3C].haniwa.message));
+}
+
+extern struct_func_8085D43C_jp_arg2 D_80883114_jp;
+
+void func_80882FDC_jp(Submenu*);
+void func_80882FAC_jp(Submenu*);
+
+void func_8088306C_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+
+    if (overlay->unk_10724 == 0) {
+        overlay->unk_10724 = 1;
+        submenu->unk_2C->unk_106CC(
+            submenu,
+            &overlay->unk_10088[SUBMENU_PROGRAM_2].resources,
+            &D_80883114_jp);
+    }
+
+    func_80882FDC_jp(submenu);
+    func_80882FAC_jp(submenu);
+}
+
+void func_808830E8_jp(Submenu* submenu) {
+    submenu->unk_2C->unk_10724 = 0;
+}

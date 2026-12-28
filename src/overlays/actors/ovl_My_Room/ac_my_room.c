@@ -2561,7 +2561,15 @@ void aMR_SetOpenFtrDemoData(My_Room* room, RoomFurnitureEntry* entry, RoomContac
     room->pullTimer = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80941258_jp.s")
+/* GameCube aMR_SetMDFtrDemoData; original native behavior retained. */
+void func_80941258_jp(My_Room* room, RoomFurnitureEntry* entry, RoomContactInfo* contact) {
+    entry->interaction = TRUE;
+    room->msgTimer = 0;
+    room->interactionState = 16;
+    room->furnitureInteraction = TRUE;
+    room->selectedFurniture = contact->furnitureId;
+    room->pullTimer = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80941284_jp.s")
 
