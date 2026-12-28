@@ -3844,7 +3844,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x8F17C0, asm, overlays/other_ovl/ovl__008F17C0/ovl__008F17C0]
+      - [0x8F17C0, c, overlays/other_ovl/ovl__008F17C0/ovl__008F17C0]
       - [0x8F1900, data, overlays/other_ovl/ovl__008F17C0/ovl__008F17C0]
   - name: ovl__008F17C0_reloc
     type: code
@@ -4062,7 +4062,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x8F42E0, asm, overlays/other_ovl/ovl__008F42E0/ovl__008F42E0]
+      - [0x8F42E0, c, overlays/other_ovl/ovl__008F42E0/ovl__008F42E0]
       - [0x8F4490, data, overlays/other_ovl/ovl__008F42E0/ovl__008F42E0]
   - name: ovl__008F42E0_reloc
     type: code
@@ -4200,7 +4200,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x8F5A80, asm, overlays/other_ovl/ovl__008F5A80/ovl__008F5A80]
+      - [0x8F5A80, c, overlays/other_ovl/ovl__008F5A80/ovl__008F5A80]
       - [0x8F5C70, data, overlays/other_ovl/ovl__008F5A80/ovl__008F5A80]
   - name: ovl__008F5A80_reloc
     type: code
@@ -5071,7 +5071,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x9031F0, asm, overlays/other_ovl/ovl__009031F0/ovl__009031F0]
+      - [0x9031F0, c, overlays/other_ovl/ovl__009031F0/ovl__009031F0]
       - [0x903410, data, overlays/other_ovl/ovl__009031F0/ovl__009031F0]
   - name: ovl__009031F0_reloc
     type: code
@@ -10806,7 +10806,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x91BF30, asm, overlays/other_ovl/ovl__0091BF30/ovl__0091BF30]
+      - [0x91BF30, c, overlays/other_ovl/ovl__0091BF30/ovl__0091BF30]
       - [0x91C140, data, overlays/other_ovl/ovl__0091BF30/ovl__0091BF30]
   - name: ovl__0091BF30_reloc
     type: code
