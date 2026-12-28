@@ -30,6 +30,14 @@ def removed_fallback_paths(diff):
 # fallback baseline. Seeded splits require their initial C bodies to be audited
 # explicitly as well. No existing check or progress calculation is relaxed.
 SPLIT_BASELINES = (
+    ("a5b7358b5479ec66f01e3002d455e2e421e61d9c", "src/overlays/other_ovl/ovl__00908580/ovl__00908580.c"),
+    ("a5b7358b5479ec66f01e3002d455e2e421e61d9c", "src/overlays/other_ovl/ovl__0090A040/ovl__0090A040.c"),
+    ("a5b7358b5479ec66f01e3002d455e2e421e61d9c", "src/overlays/other_ovl/ovl__0090AE20/ovl__0090AE20.c"),
+    ("a5b7358b5479ec66f01e3002d455e2e421e61d9c", "src/overlays/other_ovl/ovl__0090B610/ovl__0090B610.c"),
+    ("a5b7358b5479ec66f01e3002d455e2e421e61d9c", "src/overlays/other_ovl/ovl__0090BCE0/ovl__0090BCE0.c"),
+    ("a5b7358b5479ec66f01e3002d455e2e421e61d9c", "src/overlays/other_ovl/ovl__00913B80/ovl__00913B80.c"),
+    ("a5b7358b5479ec66f01e3002d455e2e421e61d9c", "src/overlays/other_ovl/ovl__00914140/ovl__00914140.c"),
+    ("a5b7358b5479ec66f01e3002d455e2e421e61d9c", "src/overlays/other_ovl/ovl__00917510/ovl__00917510.c"),
     ("552cf174d16091c007ac0f8ce528e4b24c2a750b", "src/overlays/other_ovl/ovl__0091BF30/ovl__0091BF30.c"),
     ("552cf174d16091c007ac0f8ce528e4b24c2a750b", "src/overlays/other_ovl/ovl__009031F0/ovl__009031F0.c"),
     ("552cf174d16091c007ac0f8ce528e4b24c2a750b", "src/overlays/other_ovl/ovl__008F5A80/ovl__008F5A80.c"),
