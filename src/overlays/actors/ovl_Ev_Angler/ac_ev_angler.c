@@ -290,7 +290,53 @@ void func_809D63C4_jp(Ev_Angler* actor, Game_Play* game_play) {
     if (!game_play->submenu.unk_DC) actor->setup_action(actor, game_play, 3);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Angler/ac_ev_angler/func_809D63F8_jp.s")
+extern void func_8009E9C0_jp(MessageWindow*);
+
+/* GameCube role: aEANG_msg_win_open_wait. Native submenu stores one item and slot. */
+void func_809D63F8_jp(Ev_Angler* actor, Game_Play* play) {
+    MessageWindow* msg = mMsg_Get_base_window_p();
+    if (mMsg_Check_not_series_main_wait(msg) == TRUE) {
+        Submenu* submenu = &play->submenu;
+        u16 item = submenu->unk_E0;
+        s32 msgNo;
+        s32 nextAction;
+        actor->fish = item;
+        actor->pocket_idx = submenu->unk_DF;
+        func_8009E9C0_jp(msg);
+        if (item != 0) {
+            mDemo_Set_OrderValue(4, 1, 3);
+            switch (func_809D5DB4_jp(item)) {
+                case 0:
+                    msgNo = FISH_CLIP->getMessage(item);
+                    nextAction = 9;
+                    break;
+                case 1:
+                    msgNo = FISH_CLIP->getMessage(item);
+                    nextAction = 5;
+                    break;
+                case 3:
+                    msgNo = 0x17E5;
+                    nextAction = 6;
+                    mPr_SetPossessionItem(common_data.privateInfo, actor->pocket_idx, actor->fish, 0);
+                    break;
+                default:
+                    msgNo = 0x10F2;
+                    nextAction = 5;
+                    break;
+            }
+        } else {
+            if (func_809D5D84_jp()) {
+                msgNo = 0x111E;
+            } else {
+                msgNo = 0x10F0;
+            }
+            nextAction = 0;
+            FISH_CLIP->setTopName();
+        }
+        func_8009DBA4_jp(msg, msgNo);
+        actor->setup_action(actor, play, nextAction);
+    }
+}
 
 void func_809D6588_jp(Ev_Angler* actor, Game_Play* game_play) {
     if (mDemo_Get_OrderValue(4, 9) == 2) {

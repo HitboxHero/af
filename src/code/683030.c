@@ -728,11 +728,62 @@ void func_8006136C_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800613DC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800614E8_jp.s")
+#define mCoBG_UtNum2BgAttr func_8007246C_jp
+#define mCoBG_UtNum2UtCenterY func_8007249C_jp
+#define mCoBG_CheckCliffAttr func_80073784_jp
+extern s32 mCoBG_UtNum2BgAttr(s32 ux, s32 uz);
+extern f32 mCoBG_UtNum2UtCenterY(s32 ux, s32 uz);
+extern s32 mCoBG_CheckCliffAttr(u32 attr);
+
+/* GameCube role: Camera2_TalkCheckCliffLRRange. */
+s32 func_800614E8_jp(Game_Play* play UNUSED, s32 leftX,
+                     s32 rightX, s32 z, f32 height) {
+    s32 i;
+
+    for (i = leftX; i < rightX + 1; i++) {
+        u32 attr = mCoBG_UtNum2BgAttr(i, z);
+        f32 centerY = mCoBG_UtNum2UtCenterY(i, z);
+
+        if ((mCoBG_CheckCliffAttr(attr) &&
+             centerY > height + 30.0f) ||
+            centerY > height + 230.0f) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800615D4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800616C0_jp.s")
+/* Native conversation camera checks lower terrain and adjacent cliff units. */
+s32 func_800616C0_jp(Game_Play* play UNUSED, s32 leftX,
+                     s32 rightX, s32 z, f32 height) {
+    s32 i;
+
+    if (z < 0) {
+        return FALSE;
+    }
+
+    for (i = leftX; i < rightX + 1; i++) {
+        u32 attr = mCoBG_UtNum2BgAttr(i, z);
+        f32 centerY = mCoBG_UtNum2UtCenterY(i, z);
+        s32 previousX = i - 1;
+
+        if (previousX < 0) {
+            previousX = 0;
+        }
+
+        if ((mCoBG_CheckCliffAttr(attr) &&
+             (mCoBG_UtNum2UtCenterY(previousX, z) - height < -30.0f ||
+              mCoBG_UtNum2UtCenterY(i + 1, z) - height < -30.0f)) ||
+            centerY - height < -110.0f) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800617F8_jp.s")
 
@@ -780,7 +831,40 @@ s32 func_80061A80_jp(void* context, xyz_t* pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061C2C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80061DB0_jp.s")
+extern void func_800613DC_jp(Game_Play*, Actor*, Actor*, f32);
+extern void func_80061C2C_jp(Game_Play*, Actor*, Actor*,
+                             f32, s_xyz*);
+
+/* GameCube role: Camera2_SetPos_Talk. */
+void func_80061DB0_jp(Game_Play* play) {
+    NativeCamera2* camera = CAMERA(play);
+    Actor* speaker = camera->mainData.talk.speaker;
+    Actor* listener = camera->mainData.talk.listener;
+    CameraMainData* data = &camera->mainData;
+    f32 distance;
+    s_xyz direction;
+
+    if (speaker != NULL || listener != NULL) {
+        if (speaker == NULL || listener == NULL) {
+            distance = 0.0f;
+        } else {
+            distance = search_position_distance(
+                &speaker->world.pos, &listener->world.pos);
+        }
+
+        if (data->talk.flags & 2) {
+            distance = search_position_distance(
+                &speaker->world.pos, &data->talk.listenerPos);
+        }
+
+        func_800613DC_jp(play, speaker, listener, distance);
+        func_80061C2C_jp(play, speaker, listener,
+                         distance, &direction);
+        func_8005F814_jp(play, &direction, 0);
+        func_8005F6E0_jp(play);
+        func_8005F9B4_jp(play);
+    }
+}
 
 /* GameCube Camera2_Talk_AddCullTimer */
 void func_80061E9C_jp(Game_Play* play) {

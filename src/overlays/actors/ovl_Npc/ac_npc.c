@@ -3644,7 +3644,53 @@ s32 func_8097C180_jp(Npc* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097C61C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097C930_jp.s")
+extern s32 D_80983540_jp[2];
+#define aNPC_turn_to_backward func_8097C3EC_jp
+#define aNPC_avoid_wall func_8097C61C_jp
+extern void aNPC_turn_to_backward(Npc*, s32);
+extern s32 aNPC_avoid_wall(Npc*, s32, s32);
+
+/* GameCube role: aNPC_avoid_obstacle. */
+s32 func_8097C930_jp(Npc* npc) {
+    s32 result = FALSE;
+
+    if (npc->thinkInterruptFlags & 4) {
+        switch (npc->collisionFlags) {
+            case 3:
+                switch (npc->avoidDirection) {
+                    case 0:
+                        aNPC_turn_to_backward(
+                            npc,
+                            D_80983540_jp[(s32)(fqrand() * 2.0f)]);
+                        result = TRUE;
+                        break;
+
+                    case 1:
+                        result = aNPC_avoid_wall(npc, 0, 0);
+                        break;
+
+                    case 2:
+                        result = aNPC_avoid_wall(npc, 1, 0);
+                        break;
+                }
+                break;
+
+            case 1:
+                if (npc->avoidDirection != 3) {
+                    result = aNPC_avoid_wall(npc, 1, 0);
+                }
+                break;
+
+            case 2:
+                if (npc->avoidDirection != 3) {
+                    result = aNPC_avoid_wall(npc, 0, 0);
+                }
+                break;
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097CA48_jp.s")
 

@@ -466,7 +466,17 @@ void func_809D96A4_jp(Ev_Broker2* broker, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D96F8_jp.s")
+/* GameCube role: aEBR2_exit_wait. */
+void func_809D96F8_jp(Ev_Broker2* broker UNUSED, Game_Play* play) {
+    if (func_8009D274_jp(mMsg_Get_base_window_p()) == TRUE) {
+        goto_other_scene(play, &common_data.structureExitDoorData, TRUE);
+        if (play->unk_1EE3 == 0) {
+            mBGMPsComp_scene_mode(0xE);
+            mBGMPsComp_make_ps_wipe(0x428A);
+            mBGMPsComp_volume_talk_end();
+        }
+    }
+}
 
 void func_809D976C_jp(Ev_Broker2* broker) {
     mPr_CopyPersonalID((PersonalID_c*)common_data.unk10584, &common_data.privateInfo->playerId);

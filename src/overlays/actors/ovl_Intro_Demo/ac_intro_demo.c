@@ -67,7 +67,32 @@ ActorProfile Intro_Demo_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/aID_actor_ct.s")
+extern DemoClip B_809536D0_jp;
+
+void aID_actor_ct(Actor* thisx, Game_Play* play) {
+    Intro_Demo* intro = (Intro_Demo*)thisx;
+
+    common_data.clip.demo_clip = &B_809536D0_jp;
+    common_data.clip.demo_clip->demoActor = thisx;
+    common_data.clip.demo_clip->type = DEMO_CLIP_TYPE_INTRO_DEMO;
+
+    if (mEv_CheckFirstIntro() == TRUE) {
+        if (common_data.unk_10001 == 0) {
+            if ((common_data.lastFieldId & 0xF000) == 0x6000) {
+                intro->unk_1A4 = TRUE;
+                intro->next_action = 10;
+                func_80953580_jp(intro, play, 6);
+                mBGMPsComp_make_ps_demo(0x30, 0x168);
+            } else {
+                func_80953580_jp(intro, play, 0);
+            }
+        } else {
+            func_80953580_jp(intro, play, 9);
+        }
+    } else {
+        func_80953580_jp(intro, play, 12);
+    }
+}
 
 void aID_actor_dt(Actor* thisx, Game_Play* play) {
     Intro_Demo* intro=(Intro_Demo*)thisx;

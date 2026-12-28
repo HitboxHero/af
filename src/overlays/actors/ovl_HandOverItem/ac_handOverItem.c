@@ -1,6 +1,7 @@
 #include "ac_handOverItem.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
+#include "m_name_table.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
 void aHOI_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -157,7 +158,44 @@ s32 func_809644A4_jp(HandOverItem* actor) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_HandOverItem/ac_handOverItem/aHOI_actor_move.s")
+#define mPlib_request_main_recieve_wait_type1 func_800B255C_jp
+extern s32 mPlib_request_main_recieve_wait_type1(Game_Play*, u16, s32);
+void func_809643B8_jp(HandOverItem* item);
+
+void aHOI_actor_move(Actor* thisx, Game_Play* play) {
+    HandOverItem* item = (HandOverItem*)thisx;
+    s32 counterFlag = FALSE;
+
+    if (item->mode != common_data.clip.handoverClip->request_mode) {
+        switch (common_data.clip.handoverClip->request_mode) {
+            case 1:
+                item->item = common_data.clip.handoverClip->item;
+                item->draw_type = mNT_get_itemTableNo(common_data.clip.handoverClip->item);
+                item->item_type = func_809644A4_jp(item);
+                item->unk_1B8 = FALSE;
+                item->se_set_flag = TRUE;
+                item->trans_flag = FALSE;
+                break;
+            case 2:
+            case 10:
+                if (common_data.clip.handoverClip->target->part == ACTOR_PART_PLAYER) {
+                    u16 itemNo = item->item;
+                    if (item->item_type == 2) {
+                        counterFlag = TRUE;
+                    }
+                    mPlib_request_main_recieve_wait_type1(play, itemNo, counterFlag);
+                }
+                break;
+            case 4:
+                item->trans_flag = TRUE;
+                break;
+        }
+        item->mode = common_data.clip.handoverClip->request_mode;
+        item->anm_cnt = 0.0f;
+    }
+    func_8096415C_jp(item);
+    func_809643B8_jp(item);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_HandOverItem/ac_handOverItem/func_8096462C_jp.s")
 

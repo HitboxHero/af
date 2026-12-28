@@ -194,7 +194,33 @@ void aEKPD_sell_check(Ev_KabuPeddler* peddler, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_KabuPeddler/ac_ev_kabuPeddler/func_809E4FD8_jp.s")
+extern s32 D_809E55A0_jp[4], D_809E55B0_jp[3], D_809E55BC_jp[3], D_809E55C8_jp[3];
+
+/* GameCube role: aEKPD_sell_check_after. Keep native purchase message and action tables. */
+void func_809E4FD8_jp(Ev_KabuPeddler* peddler, Game_Play* play) {
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        s32 result;
+        s32 slot = func_809E4C74_jp();
+        if (slot != -1) {
+            s32 cost = common_data.save.kabuDailyPrice[0] * D_809E55A0_jp[peddler->selectedQuantity];
+            if (func_809E4C9C_jp(cost) == TRUE) {
+                func_809E4E54_jp(cost);
+                func_809E4E9C_jp(slot, peddler->selectedQuantity);
+                result = 0;
+            } else {
+                result = 1;
+            }
+        } else {
+            result = 2;
+        }
+        if (peddler->talkAction == 2) {
+            func_8009DBA4_jp(mMsg_Get_base_window_p(), D_809E55B0_jp[result]);
+        } else {
+            func_8009DBA4_jp(mMsg_Get_base_window_p(), D_809E55BC_jp[result]);
+        }
+        peddler->setupTalk(peddler, play, D_809E55C8_jp[result]);
+    }
+}
 
 void func_809E5128_jp(Ev_KabuPeddler* peddler, Game_Play* play) {
     if (common_data.clip.handoverClip->request_mode == 2) {

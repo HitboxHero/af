@@ -13672,7 +13672,13 @@ void Player_actor_setup_main_Ready_pitfall(Actor* actor, Game* game) {
     func_808B3BD0_jp(player, (Game_Play*)game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D9B58_jp.s")
+/* GameCube role: Player_actor_settle_main_Ready_pitfall. */
+void func_808D9B58_jp(Actor* actor, Game* game UNUSED) {
+    Player* player = (Player*)actor;
+
+    cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
+    common_data.clip.unk_090->effect_kill_proc(0x1E, 0xFFFF);
+}
 
 s32 Player_actor_CulcAnimation_Ready_pitfall(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
