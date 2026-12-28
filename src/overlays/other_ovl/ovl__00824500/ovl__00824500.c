@@ -1,0 +1,17 @@
+#include "global.h"
+
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092CD00_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092CD5C_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092CDC8_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092CE10_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092CE7C_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D078_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D100_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D16C_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D278_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D2C4_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D2FC_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D424_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D4D0_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D808_jp.s")
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00824500/ovl__00824500/func_8092D8F8_jp.s")
