@@ -168,7 +168,7 @@ typedef struct PlayerControlChecks {
     /* 0x129C */ s32 (*GetSnowballPos_forWadeSnowball_proc)(Actor*, xyz_t*);
     /* 0x12A0 */ s32 (*CheckCondition_forWadeSnowball_proc)(Game*, const xyz_t*, s16);
     /* 0x12A4 */ u16 (*Get_itemNo_forWindow_proc)(Actor*);
-    /* 0x12A8 */ u8 unknown_12A8[4];
+    /* 0x12A8 */ s32 (*check_cancel_event_without_priority_proc)(Game*);
     /* 0x12AC */ s32 (*CheckScene_AbleSubmenu_proc)(void);
 } PlayerControlChecks;
 
@@ -1017,7 +1017,54 @@ s32 mPlib_Get_space_putin_item_forTICKET(u16* item_p) {
     return mPlib_Get_space_putin_item();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3864_jp.s")
+/* GameCube mPlib_able_player_warp_forEvent; native player state indices. */
+#define mPlib_able_player_warp_forEvent func_800B3864_jp
+s32 mPlib_able_player_warp_forEvent(void) {
+    if (mPlib_check_DynamicLinkFile_m_player() == FALSE) {
+        return FALSE;
+    }
+    if (mPlib_check_player_warp_forEvent()) {
+        return FALSE;
+    }
+    if (mEv_CheckFirstIntro()) {
+        return FALSE;
+    }
+    if ((s8)PLAYER_EXISTS == FALSE) {
+        return FALSE;
+    }
+    if (common_data.paymentType != 0) {
+        return FALSE;
+    }
+    if ((s8)common_data.unk_10A3C[1] != FALSE) {
+        return FALSE;
+    }
+    if (mPlib_Check_SetOrderSubmenu()) {
+        return FALSE;
+    }
+    if (func_800B3330_jp()) {
+        return FALSE;
+    }
+    if (mPlib_check_priority_event_type1((Game_Play*)gamePT)) {
+        if (PLAYER_CHECKS((Game_Play*)gamePT)->check_cancel_event_without_priority_proc(gamePT)) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    if ((mPlib_get_player_actor_main_index((Game_Play*)gamePT) == 0x33) != FALSE ||
+        (mPlib_get_player_actor_main_index((Game_Play*)gamePT) == 0x29) != FALSE ||
+        (mPlib_get_player_actor_main_index((Game_Play*)gamePT) == 0x2A) != FALSE ||
+        (mPlib_get_player_actor_main_index((Game_Play*)gamePT) == 0x13) != FALSE ||
+        (mPlib_get_player_actor_main_index((Game_Play*)gamePT) == 0x23) != FALSE ||
+        (mPlib_get_player_actor_main_index((Game_Play*)gamePT) == 0x1B) != FALSE ||
+        (mPlib_get_player_actor_main_index((Game_Play*)gamePT) == 0x5C) != FALSE) {
+        Player* player = get_player_actor_withoutCheck((Game_Play*)gamePT);
+        s32 requestChanged = player->requestedMainIndexChanged;
+        if (requestChanged == FALSE) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 s32 mPlib_request_player_warp_forEvent(void) {
     PLAYER_WARP_REQUEST = TRUE;

@@ -1845,7 +1845,42 @@ void My_Room_Actor_dt(Actor* thisx, Game_Play* play) {
     func_8093B2A8_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BB5C_jp.s")
+extern u8 D_13AB000[];
+extern u8 tol_umb_04_pal[];
+extern u8 D_6000000[];
+
+const char RO_STR_8094D160_jp[] = "../ac_my_room.c";
+
+/* GameCube aMR_RedmaFtrBank; retain the native N64 animation DMA. */
+#define aMR_RedmaFtrBank func_8093BB5C_jp
+void aMR_RedmaFtrBank(void) {
+    s32 i;
+    u8* bankIndex;
+    MyRoomClip* clip = common_data.clip.myRoomClip;
+
+    if (clip != NULL) {
+        My_Room* room = clip->room;
+        if (room != NULL) {
+            DmaMgr_RequestSyncDebug(
+                room->animationBuffer,
+                (RomOffset)D_13AB000,
+                (u32)tol_umb_04_pal - (u32)D_6000000,
+                RO_STR_8094D160_jp,
+                0x1347);
+        }
+    }
+
+    for (i = 0, bankIndex = B_8094F0C0_jp;
+         i < FTR_NUM;
+         i++, bankIndex++) {
+        u16 item = 0x1000 + i * 4;
+        if (*bankIndex != 0xFF) {
+            void* bank = aMR_BankNo2BankAddress(*bankIndex);
+
+            aMR_DmaFurniture_Common(i, item, bank, -1);
+        }
+    }
+}
 
 void func_8093BC30_jp(My_Room* room, s32 gameIndex) {
     if (room->emuRequestFlag == FALSE && func_8009E970_jp(mMsg_Get_base_window_p())) {

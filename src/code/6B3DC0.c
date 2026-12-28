@@ -649,7 +649,44 @@ void func_80092034_jp(UNK_PTR req, OSMesgQueue* queue, UNK_PTR msg) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_SetMarkChar.s")
+extern f32 func_8009087C_jp(Game*, f32, f32, s32, s32, f32, f32, s32);
+f32 mFont_SetMarkChar(Game* game, u8 markType, f32 x, f32 y, s32 r, s32 g, s32 b, s32 a,
+                      s32 revert, f32 sx, f32 sy, s32 mode) {
+    Gfx* p;
+    f32 nextX = x;
+    if ((s32)markType < 5) {
+        u8* tex = func_80091E90_jp(markType);
+        s32 w = func_80091FCC_jp(markType);
+        s32 h = func_80092000_jp(markType);
+        GraphicsContext* graph = game->gfxCtx;
+        Gfx* gfx = GRAPH_ALLOC_NO_ALIGN(graph, sizeof(Gfx) * 9);
+        if (tex != NULL && w != 0 && h != 0 && gfx != NULL) {
+            func_8009040C_jp(graph, mode);
+            func_80090504_jp(graph, r, g, b, a, mode);
+            func_80090648_jp(graph, revert, mode);
+            OPEN_DISPS(graph);
+            if (mode == 1) {
+                gSPDisplayList(FONT_DISP++, gfx);
+            } else {
+                gSPDisplayList(POLY_OPA_DISP++, gfx);
+            }
+            CLOSE_DISPS(graph);
+            p = gfx;
+            gDPSetTextureImage(p++, G_IM_FMT_I, G_IM_SIZ_8b, w >> 1, tex);
+            gDPSetTile(p++, G_IM_FMT_I, G_IM_SIZ_8b, (((w >> 1) + 7) >> 3), 0, G_TX_LOADTILE, 0,
+                       G_TX_CLAMP | G_TX_MIRROR, 0, 0, G_TX_CLAMP | G_TX_MIRROR, 0, 0);
+            gDPLoadSync(p++);
+            gDPLoadTile(p++, G_TX_LOADTILE, 0, 0, (w - 1) << 1, (h - 1) << 2);
+            gDPPipeSync(p++);
+            gDPSetTile(p++, G_IM_FMT_I, G_IM_SIZ_4b, (((w >> 1) + 7) >> 3), 0, G_TX_RENDERTILE, 0,
+                       G_TX_CLAMP | G_TX_MIRROR, 0, 0, G_TX_CLAMP | G_TX_MIRROR, 0, 0);
+            gDPSetTileSize(p++, G_TX_RENDERTILE, 0, 0, (w - 1) << 2, (h - 1) << 2);
+            gSPEndDisplayList(p);
+            nextX = func_8009087C_jp(game, x, y, w, h, sx, sy, mode);
+        }
+    }
+    return nextX;
+}
 
 /* GameCube mFont_gppSetRectMode */
 void func_80092440_jp(Gfx** gfx) {

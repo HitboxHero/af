@@ -238,7 +238,39 @@ s32 mHandbill_Put_String(u8* buf, s32 bufSize, s32 start, s32 len, s32 fillType)
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_80093C98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_80093DA8_jp.s")
+extern void func_80093878_jp(s32, RomOffset*, u32*);
+extern const char RO_STR_80117070_jp[];
+/* GameCube mHandbill_Load_MailFromRom; native eight-byte DMA alignment. */
+#define mHandbill_Load_MailFromRom func_80093DA8_jp
+void mHandbill_Load_MailFromRom(u8* dst, s32 mailNo) {
+    if (mailNo >= 0 && mailNo < 0x220) {
+        RomOffset addr;
+        u32 size;
+
+        func_80093878_jp(mailNo, &addr, &size);
+        if (size == 0) {
+            mem_clear(dst, 96, 0xCD);
+        } else if (addr != 0) {
+            RomOffset aligned = addr & ~7;
+            u32 offset = addr - aligned;
+            u32 dmaSize = (offset + size + 7) & ~7;
+            DmaMgr_RequestSyncDebug(B_80140748_jp, aligned, dmaSize, RO_STR_80117070_jp, 0x51D);
+            {
+                s32 i;
+                u8* p = dst;
+                u8* src = B_80140748_jp + offset;
+                s32 len = size < 96 ? size : 96;
+                for (i = 0; i < len; i++) {
+                    *p++ = *src++;
+                }
+                for (; i < 96; i++) {
+                    *p++ = 0xCD;
+                }
+                func_80093478_jp(dst, 96, len, 1);
+            }
+        }
+    }
+}
 
 void mHandbill_Load_HandbillFromRom(u8* header, s32* headerBackStart, u8* footer, u8* body, s32 mailNo) {
     func_80093B28_jp(header, 10, headerBackStart, mailNo);
