@@ -1,4 +1,6 @@
 #include "ac_yatai.h"
+#include "m_collision_bg.h"
+#define aYAT_set_bgOffset func_80A76F50_jp
 #include "overlays/actors/ovl_Structure/ac_structure.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -52,7 +54,35 @@ void func_80A76EC4_jp(Actor* thisx, Game_Play* game_play) {
                                                         STRUCTURE_TYPE_YATAI, thisx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Yatai/ac_yatai/func_80A76F50_jp.s")
+extern mCoBG_unkStruct2* D_80A77508_jp[];
+extern f32 D_FLT_80A77518_jp[], D_80A77524_jp[];
+/* Native collision grid uses only world X and Z; retain original 7-byte height records. */
+void aYAT_set_bgOffset(Actor* yatai, s32 idx) {
+    mCoBG_unkStruct2* offset;
+    xyz_t pos;
+    s32 type;
+    s32 i, j;
+
+    offset = D_80A77508_jp[idx];
+    type = idx & 1;
+    for (i = 0; i < 3; i++) {
+        pos.z = 40.0f + (D_80A77524_jp[i] + yatai->home.pos.z);
+        for (j = 0; j < 3; j++) {
+            if (type == 0) {
+                if (j + i * 3 != 0 && j + i * 3 != 8) {
+                    pos.x = D_FLT_80A77518_jp[j] + yatai->home.pos.x;
+                    mCoBG_SetPluss5PointOffset_file(pos, *offset, "../ac_yatai_move.c_inc", 105);
+                }
+            } else {
+                if (j + i * 3 != 2 && j + i * 3 != 6) {
+                    pos.x = D_FLT_80A77518_jp[j] + yatai->home.pos.x;
+                    mCoBG_SetPluss5PointOffset_file(pos, *offset, "../ac_yatai_move.c_inc", 111);
+                }
+            }
+            offset++;
+        }
+    }
+}
 
 void func_80A77160_jp(Actor* thisx, Game_Play* game_play) {
 }

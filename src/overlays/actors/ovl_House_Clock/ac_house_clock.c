@@ -1,3 +1,4 @@
+#define aHC_DrawClock func_80A912A8_jp
 #include "gfx.h"
 #include "sys_matrix.h"
 #include "code_variables.h"
@@ -180,7 +181,22 @@ s32 func_80A9101C_jp(Game_Play* play UNUSED,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A9106C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A912A8_jp.s")
+extern s32 func_80A9106C_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**, u8*, void*, s_xyz*, xyz_t*);
+void aHC_DrawClock(Actor* thisx, Game_Play* play) {
+    House_Clock* clock = (House_Clock*)thisx;
+    s32 frame = play->state.frameCounter & 1;
+    Mtx* mtx = clock->clock.matrices[frame];
+    _texture_z_light_fog_prim(play->state.gfxCtx);
+    {
+        OPEN_DISPS(play->state.gfxCtx);
+        Matrix_translate(clock->clock.position.x, clock->clock.position.y, clock->clock.position.z, 0);
+        Matrix_scale(0.01f, 0.01f, 0.01f, 1);
+        gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(play->state.gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        CLOSE_DISPS(play->state.gfxCtx);
+    }
+    cKF_Si3_draw_R_SV(play, &clock->clock.keyframe, mtx,
+                       func_80A9101C_jp, func_80A9106C_jp, thisx);
+}
 
 extern void func_80A912A8_jp(Actor*, Game_Play*);
 

@@ -19,7 +19,7 @@ typedef struct HouseClockData {
     /* 0x14 */ SkeletonInfoR keyframe;
     /* 0x84 */ s_xyz joints[5];
     /* 0xA2 */ s_xyz morph[5];
-    /* 0xC0 */ u8 unk_238[0x380];
+    /* 0xC0 */ Mtx matrices[2][7];
 } HouseClockData;
 
 typedef struct House_Clock {
@@ -31,6 +31,7 @@ typedef struct House_Clock {
 typedef char HouseClockSizeCheck[(sizeof(House_Clock) == 0x5B8) ? 1 : -1];
 typedef char HouseClockDataOffsetCheck[(offsetof(House_Clock, clock) == 0x178) ? 1 : -1];
 typedef char HouseClockKeyframeOffsetCheck[(offsetof(HouseClockData, keyframe) == 0x14) ? 1 : -1];
+typedef char HouseClockMatrixOffsetCheck[(offsetof(HouseClockData, matrices) == 0xC0) ? 1 : -1];
 typedef char HouseClockMorphOffsetCheck[(offsetof(HouseClockData, morph) == 0xA2) ? 1 : -1];
 
 #endif

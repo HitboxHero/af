@@ -1,4 +1,8 @@
+#define aMBX_actor_draw func_8096D314_jp
 #include "ac_mailbox.h"
+#include "gfx.h"
+#include "m_rcp.h"
+#include "evw_anime.h"
 
 #define aMBX_wait func_8096CDE8_jp
 #define aMBX_setup_flag_anime func_8096C970_jp
@@ -240,4 +244,29 @@ void aMBX_actor_init(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MailBox/ac_mailbox/func_8096D28C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_MailBox/ac_mailbox/func_8096D314_jp.s")
+extern void* D_8096D650_jp[], *D_8096D658_jp[];
+extern s32 func_80094C10_jp(s32);
+extern s32 func_8096D28C_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**, u8*, void*, s_xyz*, xyz_t*);
+void aMBX_actor_draw(Actor* thisx, Game_Play* play) {
+    MailBox* box = (MailBox*)thisx;
+    SkeletonInfoR* kf = &box->lid;
+    GraphicsContext* gfx = play->state.gfxCtx;
+    Game* game = &play->state;
+    Mtx* mtx;
+    func_8096CCD4_jp(thisx, play);
+    mtx = GRAPH_ALLOC_NO_ALIGN(gfx, kf->skeleton->unk01 * sizeof(Mtx));
+    if (mtx != NULL) {
+        _texture_z_light_fog_prim(gfx);
+        if (box->flagAnim == 5) {
+            Evw_Anime_Set(game, Lib_SegmentedToVirtual(D_8096D658_jp[common_data.time.season == 3]));
+            if (common_data.playerNumber == func_80094C10_jp(box->arrangeIdx) && play->unk_1EA0 % 30 == 0) {
+                sAdo_OngenTrgStart(0x43B, &thisx->world.pos);
+            }
+        } else {
+            OPEN_POLY_OPA_DISP(gfx);
+            gSPSegment(__polyOpa++, 8, Lib_SegmentedToVirtual(D_8096D650_jp[common_data.time.season == 3]));
+            CLOSE_POLY_OPA_DISP(gfx);
+        }
+        cKF_Si3_draw_R_SV(play, kf, mtx, func_8096D28C_jp, NULL, thisx);
+    }
+}

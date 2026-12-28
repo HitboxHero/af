@@ -1,3 +1,4 @@
+#define mIV_set_money func_808802A8_jp
 #include "6B3DC0.h"
 #include "global.h"
 #include "m_inventory_ovl.h"
@@ -304,7 +305,29 @@ void func_8087F544_jp(Submenu* submenu, struct_mSM_return_func_arg1* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_80880058_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_808802A8_jp.s")
+void mIV_set_money(Submenu* submenu, Game* game, f32 x, f32 y) {
+    u8 digit;
+    u32 money = submenu->unk_2C->inventory->displayMoney;
+    u32 leading = TRUE;
+    u32 divisor = 10000;
+    s32 i;
+    u32 value;
+    x += 122.0f;
+    y += 102.0f;
+    for (i = 0; i < 5; i++) {
+        value = money / divisor;
+        if (value == 0 && leading == TRUE && divisor != 1) {
+            digit = value + ' ';
+        } else {
+            digit = value + '0';
+            leading = FALSE;
+        }
+        func_80090E98_jp(game, &digit, 1, x, y, 255, 60, 0, 255, FALSE, FALSE, 0.75f, 0.75f, 0);
+        money -= value * divisor;
+        divisor /= 10;
+        x += 12.0f;
+    }
+}
 
 /* Native fixed-width label terminator search. */
 s32 func_80880444_jp(u8* str, s32 length, u8 end) {

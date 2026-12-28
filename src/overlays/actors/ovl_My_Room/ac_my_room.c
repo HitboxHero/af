@@ -1,3 +1,4 @@
+#define aMR_RegistMoveBg func_809381FC_jp
 #define aMR_SetSwitchStepData func_80937FB0_jp
 #define aMR_HaniwaSwitchOn func_80937EEC_jp
 #include "ac_my_room.h"
@@ -176,7 +177,7 @@ typedef struct RoomFurnitureEntry {
     u8 unk_002[2];
     s32 slot;
     xyz_t position;
-    u8 unk_014[0xC];
+    xyz_t lastPosition;
     xyz_t targetPosition;
     u8 unk_02C[4];
     f32 distance;
@@ -188,7 +189,10 @@ typedef struct RoomFurnitureEntry {
     xyz_t basePosition;
     RoomFurnitureEdge edgeCollision[4];
     s16 unk_0CC;
-    u8 unk_0CE[0x124 - 0xCE];
+    u8 unk_0CE[2];
+    s32 moveBgIndex;
+    s8 bgRegistration[0x28];
+    u8 bgContact[0x28];
     u16 shortAngleY;
     u8 unk_126[2];
     f32 collisionScale;
@@ -876,7 +880,33 @@ void aMR_SetSwitchStepData(RoomFurnitureEntry* entry, s16 placed) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809380EC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809381FC_jp.s")
+typedef char RoomMoveBgIndexCheck[(offsetof(RoomFurnitureEntry, moveBgIndex) == 0xD0) ? 1 : -1];
+typedef char RoomMoveBgRegistrationCheck[(offsetof(RoomFurnitureEntry, bgRegistration) == 0xD4) ? 1 : -1];
+typedef char RoomMoveBgContactCheck[(offsetof(RoomFurnitureEntry, bgContact) == 0xFC) ? 1 : -1];
+extern u8 D_8094C27C_jp[];
+s32 aMR_RegistMoveBg(RoomFurnitureEntry* furniture, FurnitureActorProfile* profile) {
+    furniture->moveBgIndex = -1;
+    if ((((u16)profile->unk3E >> 4) & 1) == FALSE || mFI_CheckShop() == TRUE || mFI_GetFieldId() == 0x3002) {
+        f32 height;
+        if (D_8094C27C_jp[furniture->name] == 1) {
+            height = profile->height;
+        } else {
+            height = 100.0f;
+        }
+        furniture->moveBgIndex =
+            mCoBG_RegistMoveBg(furniture->bgRegistration, &furniture->position, &furniture->lastPosition,
+                               (s16*)&furniture->shortAngleY, height, NULL,
+                               (s32)&furniture->collisionScale, (s32)furniture->bgContact,
+                               (s32)&furniture->basePosition, (u8)profile->unk39, 7, 81.0f);
+        if (furniture->moveBgIndex != -1) {
+            return TRUE;
+        } else {
+            return FALSE;
+        }
+    } else {
+        return TRUE;
+    }
+}
 
 void aMR_MiniDiskCommonCt(RoomFurnitureEntry* entry, s16 placed) {
     FurnitureActorProfile* profile = B_8094E1F0_jp[entry->name];

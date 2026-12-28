@@ -1,3 +1,4 @@
+#define aUKI_wait func_80A66048_jp
 #include "sys_matrix.h"
 #include "m_actor_shadow.h"
 #include "code_variables.h"
@@ -385,7 +386,55 @@ void func_80A65FC4_jp(Uki* uki, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A66048_jp.s")
+extern void func_80A65234_jp(Actor*, Game*);
+void aUKI_wait(Uki* uki, Game_Play* play) {
+    xyz_t* pos = &uki->actor.world.pos;
+    s32 timer;
+
+    uki->splashFlag = FALSE;
+    uki->floatPos = *pos;
+    chase_f(&uki->actor.velocity.y, uki->actor.terminalVelocity, uki->actor.gravity);
+    if (func_80A65C84_jp(uki, play) == FALSE) {
+        if (uki->castTimer == 0) {
+            timer = 0;
+        } else {
+            timer = --uki->castTimer;
+        }
+        if (timer == 0 && uki->fishCommand == 1) {
+            uki->actor.speed = 0.0f;
+            uki->actor.velocity.x = 0.0f;
+            uki->actor.velocity.z = 0.0f;
+            aUKI_movement(&uki->actor, &play->state);
+            Actor_position_move(&uki->actor);
+            uki->frameTimer = 6;
+            uki->fishStatus = 2;
+            uki->action = 6;
+        } else if (uki->command == 6) {
+            uki->actor.speed = 0.0f;
+            uki->actor.velocity.x = 0.0f;
+            uki->actor.velocity.z = 0.0f;
+            if (uki->frameTimer == 0) {
+                timer = 0;
+            } else {
+                timer = --uki->frameTimer;
+            }
+            if (timer == 0) {
+                uki->frameTimer = 26;
+                aUKI_parabola_init(uki, pos, &uki->rightHandPos, uki->frameTimer, 1);
+                uki->status = 6;
+                if (uki->coastFlag) {
+                    uki->coastFlag = FALSE;
+                } else {
+                    func_80A64EF0_jp(uki, play, 1);
+                }
+                sAdo_OngenTrgStart(0x10C, pos);
+                uki->action = 5;
+            }
+        } else {
+            func_80A65234_jp(&uki->actor, &play->state);
+        }
+    }
+}
 
 void func_80A661D8_jp(Uki* uki, Game_Play* play UNUSED) {
     extern void func_80A655F8_jp(Uki*, s32);
