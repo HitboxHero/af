@@ -176,7 +176,34 @@ s32 func_80A91ED8_jp(Actor* actorx, Game_Play* game_play) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tunahiki_Npc0/ac_tunahiki_npc0/func_80A91F54_jp.s")
+/* GameCube aTNN0_birth; native event record and rope initialization. */
+void func_80A91F54_jp(Actor* actorx, Game_Play* game_play) {
+    TunahikiControlSave* tunahiki = (TunahikiControlSave*)mEv_get_save_area(9, 9);
+    Tunahiki_Npc0* actor = (Tunahiki_Npc0*)actorx;
+
+    if (tunahiki != NULL) {
+        actor->rope_p = Actor_info_make_actor(
+            &game_play->actorInfo, game_play, ACTOR_ROPE,
+            actorx->world.pos.x + 20.0f,
+            actorx->world.pos.y,
+            actorx->world.pos.z + 45.0f,
+            0, 0, 0, -1, -1, -1, 0, -1, -1, -1);
+
+        if (actor->rope_p != NULL) {
+            ((TunahikiControlSave*)mEv_get_save_area(9, 9))->rope =
+                0.0f;
+            tunahiki->ropeBase = 0.0f;
+            tunahiki->flags = 0;
+            tunahiki->npcState = 1;
+
+            func_80A9215C_jp(actorx, game_play, 0);
+
+            actorx->world.pos.x += 20.0f;
+            actorx->world.pos.z -= 30.0f;
+            actor->npc_class.collider.attribute.dim.radius = 60;
+        }
+    }
+}
 
 void func_80A92088_jp(Actor* actorx, Game_Play* game_play) {
     Tunahiki_Npc0* actor = (Tunahiki_Npc0*)actorx;

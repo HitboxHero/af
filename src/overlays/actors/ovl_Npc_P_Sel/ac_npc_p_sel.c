@@ -21,6 +21,9 @@ void aNPS_actor_save(Actor* thisx, Game_Play* game_play);
 #include "m_msg_main.h"
 #include "m_choice_main.h"
 #include "m_flashrom.h"
+extern s32 func_8009EA18_jp(MessageWindow*);
+extern s32 func_8009E94C_jp(MessageWindow*);
+extern s32 func_8009D4F0_jp(MessageWindow*);
 extern DoorData D_809BE5C8_jp;
 extern Npc_P_SelActionFunc D_809BE5DC_jp[], D_809BE5E4_jp[], D_809BE5F4_jp[];
 extern u8 D_809BE5EC_jp[], D_809BE5F0_jp[], D_809BE5A4_jp[], D_809BE5A8_jp[];
@@ -230,7 +233,51 @@ s32 func_809BE384_jp(Npc_P_Sel* npc, Game_Play* play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel/ac_npc_p_sel/func_809BE3D8_jp.s")
+s32 func_809BE3D8_jp(Actor* actor, Game* game) {
+    Npc_P_Sel* npc = (Npc_P_Sel*)actor;
+    Game_Play* play = (Game_Play*)game;
+    MessageWindow* window = mMsg_Get_base_window_p();
+    s32 result = FALSE;
+
+    npc->talkProc(npc, play);
+
+    if (func_8009EA18_jp(window) == TRUE) {
+        func_8009D4F0_jp(window);
+        npc->timer = 75;
+        npc->unk_950 = 40;
+        bzero(&play->unk_220C, sizeof(play->unk_220C));
+        func_809BDE58_jp(npc, play);
+        npc->unk_944 = 1;
+        result = TRUE;
+    } else {
+        s32 timer = npc->talkCounter;
+
+        if (func_8009E94C_jp(window) == TRUE ||
+            mChoice_check_main_normal(
+                mChoice_Get_base_window_p()) == TRUE) {
+            timer++;
+            if (timer > 300) {
+                timer = 300;
+            }
+        } else {
+            timer = 0;
+        }
+
+        if (mDemo_Get_OrderValue(4, 0) == 0) {
+            if (timer >= 300) {
+                if (npc->animationIndex != 0x76) {
+                    mDemo_Set_OrderValue(4, 0, 0xFF);
+                }
+            } else if (npc->animationIndex == 0x76) {
+                mDemo_Set_OrderValue(4, 0, 0xFD);
+            }
+        }
+
+        npc->talkCounter = timer;
+    }
+
+    return result;
+}
 
 void func_809BE548_jp(Actor* thisx, Game_Play* play) {
     common_data.clip.unk_040->unk_E4(thisx, play);

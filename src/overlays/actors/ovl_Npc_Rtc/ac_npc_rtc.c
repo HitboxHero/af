@@ -18,10 +18,14 @@ void aNRTC_actor_save(Actor* thisx, Game_Play* game_play);
 #include "m_flashrom.h"
 #include "sFRm_flashrom.h"
 #include "audio.h"
+extern s32 func_8009EA18_jp(MessageWindow*);
+extern s32 func_8009E94C_jp(MessageWindow*);
 extern DoorData D_80AAAD48_jp;
 extern Npc_RtcActionFunc D_80AAAD6C_jp[], D_80AAAD74_jp[], D_80AAAD7C_jp[];
 extern s32 func_8009D274_jp(MessageWindow*);
-extern void func_8009D4F0_jp(MessageWindow*), func_8009D620_jp(MessageWindow*), func_8009E9C0_jp(MessageWindow*), func_8009E9E8_jp(MessageWindow*), func_8009E9F8_jp(MessageWindow*), func_8009EA04_jp(MessageWindow*);
+extern s32 func_8009D4F0_jp(MessageWindow*);
+extern s32 func_8009D620_jp(MessageWindow*);
+extern void func_8009E9C0_jp(MessageWindow*), func_8009E9E8_jp(MessageWindow*), func_8009E9F8_jp(MessageWindow*), func_8009EA04_jp(MessageWindow*);
 void aNRTC_actor_save(Actor* thisx, Game_Play* play);
 void aNRTC_actor_dt(Actor* thisx, Game_Play* play);
 void aNRTC_actor_init(Actor* thisx, Game_Play* play);
@@ -209,7 +213,53 @@ s32 func_80AAAB00_jp(Npc_Rtc* npc, Game_Play* play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rtc/ac_npc_rtc/func_80AAAB78_jp.s")
+/* GameCube aNRTC_talk_end_chk; native half-rate timer. */
+#define aNRTC_talk_end_chk func_80AAAB78_jp
+s32 aNRTC_talk_end_chk(Actor* actor, Game* game) {
+    Npc_Rtc* npc = (Npc_Rtc*)actor;
+    Game_Play* play = (Game_Play*)game;
+    s32 result = FALSE;
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    npc->talkProc(npc, play);
+
+    if (func_8009EA18_jp(window) == TRUE) {
+        func_8009D4F0_jp(window);
+        func_80AAA68C_jp(npc, play);
+        npc->talkReady = 0;
+        result = TRUE;
+        npc->unk_958 = 50;
+        npc->unk_954 = 75;
+        bzero(&play->unk_220C, sizeof(play->unk_220C));
+    } else {
+        s32 timer = npc->talkCounter;
+
+        if (func_8009E94C_jp(mMsg_Get_base_window_p()) == TRUE ||
+            mChoice_check_main_normal(
+                mChoice_Get_base_window_p()) == TRUE) {
+            timer++;
+            if (timer > 300) {
+                timer = 300;
+            }
+        } else {
+            timer = 0;
+        }
+
+        if (mDemo_Get_OrderValue(4, 0) == 0) {
+            if (timer >= 300) {
+                if (npc->animationIndex != 0x76) {
+                    mDemo_Set_OrderValue(4, 0, 0xFF);
+                }
+            } else if (npc->animationIndex == 0x76) {
+                mDemo_Set_OrderValue(4, 0, 0xFD);
+            }
+        }
+
+        npc->talkCounter = timer;
+    }
+
+    return result;
+}
 
 void func_80AAACD0_jp(Actor* thisx, Game_Play* play) {
     common_data.clip.unk_040->unk_E4(thisx, play);

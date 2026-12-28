@@ -1,6 +1,9 @@
 #include "ac_npc_police2.h"
 #include "m_lib.h"
 #include "m_common_data.h"
+#include "m_choice_main.h"
+#include "m_msg_main.h"
+#include "audio.h"
 #include "m_name_table.h"
 #include "sys_math_atan.h"
 #include "libc/stddef.h"
@@ -33,6 +36,9 @@
 #define aPOL2_walk_pl_other_zone func_809C2C94_jp
 #define aPOL2_run_pl_same_zone func_809C2CF8_jp
 #define aPOL2_run_pl_other_zone func_809C2D5C_jp
+#define aPOL2_check_answer func_809C2E54_jp
+#define mPlib_Get_space_putin_item_forTICKET func_800B37AC_jp
+#define mPlib_Get_space_putin_item func_800B3780_jp
 #define aPOL2_talk_end_wait func_809C2FD4_jp
 #define aPOL2_init_proc func_809C3020_jp
 #define aPOL2_setupAction func_809C3050_jp
@@ -63,6 +69,11 @@ typedef char Police2PoliceBoxCheck[(offsetof(Save, policeKeepItems) == 0xF3F4) ?
 typedef char Police2ExitDoorCheck[(offsetof(CommonData, structureExitDoorData) == 0x10768) ? 1 : -1];
 #endif
 
+extern xyz_t D_809C31F8_jp;
+extern s32 mPlib_Get_space_putin_item_forTICKET(u16* item);
+extern s32 mPlib_Get_space_putin_item(void);
+extern s32 func_8009E908_jp(MessageWindow*);
+
 void aPOL2_actor_ct(Actor* thisx, Game_Play* game_play);
 void aPOL2_actor_dt(Actor* thisx, Game_Play* game_play);
 void aPOL2_actor_init(Actor* thisx, Game_Play* game_play);
@@ -70,7 +81,6 @@ void aPOL2_actor_save(Actor* thisx, Game_Play* game_play);
 
 #include "m_demo.h"
 #include "m_event.h"
-#include "m_msg_main.h"
 #include "m_choice_main.h"
 #include "m_player_lib.h"
 #include "m_collision_bg.h"
@@ -443,7 +453,47 @@ void aPOL2_turn(Npc_Police2* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police2/ac_npc_police2/func_809C2E54_jp.s")
+void aPOL2_check_answer(Npc_Police2* actor, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (func_8009E908_jp(window) == TRUE) {
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0: {
+                u16* item =
+                    &common_data.save.policeKeepItems[actor->item_idx];
+                s32 slot;
+
+                if (((*item & 0xF000) >> 12) == 2 &&
+                    ((*item & 0x0F00) >> 8) == 0xC) {
+                    slot = mPlib_Get_space_putin_item_forTICKET(item);
+                } else {
+                    slot = mPlib_Get_space_putin_item();
+                }
+
+                if (slot == -1) {
+                    func_8009DBA4_jp(window, 0x781);
+                } else {
+                    Actor* player =
+                        (Actor*)get_player_actor_withoutCheck(play);
+
+                    mFI_SetFG_common(0xFFFF, D_809C31F8_jp, TRUE);
+                    mPr_SetPossessionItem(
+                        common_data.privateInfo, slot, *item, 0);
+                    common_data.save.policeKeepItems[
+                        actor->item_idx] = 0;
+                    sAdo_OngenTrgStart(0x40, &player->world.pos);
+                }
+            }
+
+            /* Fall through after processing the selected lost item. */
+            case 1:
+            default:
+                actor->item_idx = -1;
+                aPOL2_setupAction(actor, aPOL2_ACT_TALK_END_WAIT);
+                break;
+        }
+    }
+}
 
 void aPOL2_talk_end_wait(Npc_Police2* actor, Game_Play* game_play) {
     if (!mDemo_Check(8,&actor->actor) && !mDemo_Check(7,&actor->actor)) aPOL2_setupAction(actor, aPOL2_ACT_WAIT);

@@ -245,7 +245,14 @@ void func_80953474_jp(Intro_Demo* intro, Game_Play* play) {
     func_800B2C3C_jp(play,0,NULL);mBGMPsComp_delete_ps_demo(0x32,0x168);mBGMPsComp_make_ps_co_quiet(0x33C,0xC8);intro->first_field_bgm_state=1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Intro_Demo/ac_intro_demo/func_809534C4_jp.s")
+void func_809534C4_jp(Intro_Demo* intro, Game_Play* play UNUSED) {
+    QuestErrand* errand = mQst_GetFirstJobData();
+    if ((errand->base.questKind == 3 || errand->base.questKind == 14 ||
+         (errand->base.questKind == 4 && errand->base.progress == 1)) &&
+        common_data.unk_10001 == 0 && intro->first_field_bgm_state == 0) {
+        func_80952B0C_jp(intro);
+    }
+}
 
 void func_80953550_jp(Intro_Demo* intro, Game_Play* play,s32 idx) {
     D_80953650_jp[idx](intro,play);

@@ -12,7 +12,8 @@ typedef void (*T_TamaActionFunc)(struct T_Tama*, struct Game_Play*);
 
 typedef struct T_Tama {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x54];
+    /* 0x174 */ UNK_TYPE1 unk_174[0x50];
+    /* 0x1C4 */ s32 work2;
 } T_Tama; // size = 0x1C8
 
 #endif

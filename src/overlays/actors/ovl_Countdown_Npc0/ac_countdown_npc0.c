@@ -6,6 +6,7 @@
 #include "m_demo.h"
 #include "m_npc.h"
 #include "m_event.h"
+#include "m_field_info.h"
 #include "m_msg_main.h"
 #include "6B3DC0.h"
 #include "unknown_structs.h"
@@ -17,6 +18,7 @@ void aCD0_actor_dt(Actor* thisx, Game_Play* game_play);
 void aCD0_actor_init(Actor* thisx, Game_Play* game_play);
 void aCD0_actor_save(Actor* thisx, Game_Play* game_play);
 
+extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
 extern s32 D_809E15E0_jp[];
 extern struct_809AEFA4 D_809E15C4_jp;
 void func_809E0C04_jp(Countdown_Npc0* actor, s32 action);
@@ -157,7 +159,43 @@ s32 func_809E0DF0_jp(void) {
     return term;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc0/ac_countdown_npc0/func_809E0EA4_jp.s")
+void func_809E0EA4_jp(Countdown_Npc0* actor, Game_Play* game_play) {
+    s32 term = func_809E0DF0_jp();
+
+    if (term != actor->term) {
+        /* The stock generic no-op returns zero; the actor callback ignores it. */
+        ActorFunc talk_request_proc = (ActorFunc)none_proc1;
+        s32 in_block = TRUE;
+        s32 bx;
+        s32 bz;
+
+        mFI_BlockKind2BkNum(&bx, &bz, 0x8000);
+
+        if (bx != game_play->unk_00E4 ||
+            bz != game_play->unk_00E5) {
+            in_block = FALSE;
+        }
+
+        if (term == 5) {
+            common_data.clip.unk_090->unk_00(
+                0x2B, actor->actor.world.pos, 3, 0,
+                (Game*)game_play, 0xFFFF, 0, 0);
+
+            if (in_block == TRUE) {
+                func_800B2C3C_jp(game_play, 0, NULL);
+            }
+        } else if (mDemo_Get_talk_actor() == NULL) {
+            if (in_block == TRUE) {
+                talk_request_proc = func_809E138C_jp;
+            }
+        } else if (term == 4) {
+            mEv_set_status(6, 8);
+        }
+
+        actor->talk_request_proc = talk_request_proc;
+        actor->term = term;
+    }
+}
 
 void func_809E100C_jp(Countdown_Npc0* actor, Game_Play* game_play) {
     if (actor->step == 255) {

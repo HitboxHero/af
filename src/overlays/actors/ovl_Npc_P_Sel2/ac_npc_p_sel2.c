@@ -746,7 +746,36 @@ void func_809C0308_jp(Npc_P_Sel2* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C03B0_jp.s")
+void func_809C03B0_jp(Npc_P_Sel2* self, Game_Play* play) {
+    if (mDemo_Get_OrderValue(4, 9) == 6 &&
+        func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        s32 choice;
+
+        mDemo_Set_OrderValue(4, 9, 0);
+        choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+
+        if (choice == self->playerCount) {
+            self->selectedSlot = func_809BF4C0_jp();
+            func_8009DBA4_jp(
+                mMsg_Get_base_window_p(), self->message + 0x13);
+            func_809C0A38_jp(self, play, 0x19);
+        } else {
+            self->selectedSlot = func_809BEC44_jp(choice);
+            func_809BECB4_jp(self->selectedSlot);
+
+            if (common_data.save.saveFilePrivateInfo[
+                    self->selectedSlot].exists == TRUE) {
+                func_809C0A38_jp(self, play, 0x16);
+                func_8009DBA4_jp(
+                    mMsg_Get_base_window_p(), self->message + 0x12);
+            } else {
+                func_809C0A38_jp(self, play, 0x11);
+                func_8009DBA4_jp(
+                    mMsg_Get_base_window_p(), self->message + 0x1D);
+            }
+        }
+    }
+}
 
 void func_809C0510_jp(Npc_P_Sel2* self, Game_Play* play) {
     extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);

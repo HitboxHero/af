@@ -1,4 +1,6 @@
 #include "ac_tamaire_npc1.h"
+#include "overlays/actors/ovl_T_Tama/ac_t_tam.h"
+#include "overlays/actors/ovl_Tools/ac_tools.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -17,6 +19,8 @@ void aTMN1_actor_save(Actor* thisx, Game_Play* game_play);
 // The original NPC animation initializer at clip +0x104 accepts three arguments.
 extern void func_80A88284_jp(Tamaire_Npc1*, Game_Play*, u8);
 extern void func_80A88420_jp(Actor*, Game_Play*, s32);
+extern u8 D_80A884F8_jp[2];
+extern u8 D_80A884FA_jp[2];
 extern void func_80A874A8_jp(Actor*, Game_Play*);
 extern void func_80A8789C_jp(Tamaire_Npc1*);
 extern u16 B_80A885C0_jp;
@@ -86,7 +90,35 @@ s32 func_80A8740C_jp(Tamaire_Npc1* actor, u8 prio, u8 idx, u8 type, u16 obj, s16
     return res;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tamaire_Npc1/ac_tamaire_npc1/func_80A874A8_jp.s")
+/* GameCube aTMN1_tama_process; native tool state offset. */
+#define aTMN1_tama_process func_80A874A8_jp
+void aTMN1_tama_process(Actor* thisx, Game_Play* game_play) {
+    Tamaire_Npc1* actor = (Tamaire_Npc1*)thisx;
+
+    if (actor->right_tool == NULL) {
+        actor->right_tool =
+            (Actor*)common_data.clip.toolClip->aTOL_birth_proc(
+                D_80A884F8_jp[
+                    ((thisx->fgName - 0xD054) & 2) == 0],
+                0, (ToolActor*)thisx, game_play, -1, NULL);
+    } else {
+        T_Tama* tama = (T_Tama*)actor->right_tool;
+
+        tama->work2 = actor->right;
+    }
+
+    if (actor->left_tool == NULL) {
+        actor->left_tool =
+            (Actor*)common_data.clip.toolClip->aTOL_birth_proc(
+                D_80A884FA_jp[
+                    ((thisx->fgName - 0xD054) & 2) == 0],
+                0, (ToolActor*)thisx, game_play, -1, NULL);
+    } else {
+        T_Tama* tama = (T_Tama*)actor->left_tool;
+
+        tama->work2 = actor->left;
+    }
+}
 
 void func_80A87598_jp(Actor* thisx, Game_Play* game_play) {
     func_80A874A8_jp(thisx, game_play);

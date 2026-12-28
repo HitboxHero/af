@@ -1571,15 +1571,15 @@ void aMR_ClearSwitchSaveData(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A728_jp.s")
 
-void func_8093A79C_jp(My_Room* room) {
-    extern void* func_8093A728_jp(My_Room*);
+void func_8093A79C_jp(void) {
+    extern void* func_8093A728_jp(void);
 
-    sAdo_SetRhythmInfo(func_8093A728_jp(room));
+    sAdo_SetRhythmInfo(func_8093A728_jp());
 }
 
-void func_8093A7C4_jp(My_Room* room) {
-    extern void* func_8093A728_jp(My_Room*);
-    void* rhythm = func_8093A728_jp(room);
+void func_8093A7C4_jp(void) {
+    extern void* func_8093A728_jp(void);
+    void* rhythm = func_8093A728_jp();
 
     if (rhythm != NULL) {
         sAdo_GetRhythmInfo(rhythm);
@@ -1814,7 +1814,20 @@ s32 aMR_SetLeaf(xyz_t* pos, f32 angle) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/My_Room_Actor_dt.s")
+void My_Room_Actor_dt(Actor* thisx, Game_Play* play) {
+    extern void func_80937140_jp(void);
+    extern void func_80936E98_jp(void);
+    extern void func_8093B88C_jp(My_Room*, Game_Play*);
+    My_Room* room = (My_Room*)thisx;
+
+    func_80937140_jp();
+    func_80936E98_jp();
+    func_8093B88C_jp(room, play);
+    func_8093B778_jp(room);
+    common_data.clip.myRoomClip = NULL;
+    func_8093A7C4_jp();
+    func_8093B2A8_jp();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BB5C_jp.s")
 

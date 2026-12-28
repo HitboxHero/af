@@ -12,7 +12,9 @@ typedef void (*Npc_RtcActionFunc)(struct Npc_Rtc*, struct Game_Play*);
 
 typedef struct Npc_Rtc {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ u8 unk_174[0x5B6];
+    /* 0x174 */ u8 unk_174[0x590];
+    /* 0x704 */ s32 animationIndex;
+    /* 0x708 */ u8 unk_708[0x22];
     /* 0x72A */ u8 unk_72A;
     u8 unk_72B[0x79];
     /* 0x7A4 */ void (*thinkProc)(struct Npc_Rtc*, struct Game_Play*, s32);
@@ -31,7 +33,7 @@ typedef struct Npc_Rtc {
     /* 0x944 */ s32 talkReady;
     u8 unk_948[4];
     /* 0x94C */ s32 thinkIndex;
-    u8 unk_950[4];
+    s32 talkCounter;
     /* 0x954 */ s32 unk_954, unk_958, timer;
 } Npc_Rtc; // size = 0x960
 
