@@ -479,7 +479,23 @@ void aMR_OperateSwitchBit(RoomFurnitureEntry* entry) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80936E98_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937020_jp.s")
+/* GameCube aMR_SaveOneFtrSwitchData; native item validity and bounds retained. */
+void func_80937020_jp(u16 item, s32 x, s32 z, s16 layer, u64* mask) {
+    u16 placed;
+    s32 id;
+    RoomFurnitureEntry* entry;
+    extern s32 func_80945ED8_jp(u16*, s32*, s32, s32, s16);
+    if (item >= 0x1000 && item < 0x1ECD) {
+        func_80945ED8_jp(&placed, &id, x, z, layer);
+        if (((placed >= 0x1000 && placed < 0x1ECD) || placed == 0x1F27) &&
+            id >= 0 && id < D_80947568_jp) {
+            entry = &D_80947560_jp[id];
+            if (x > 0 && x < 9 && z > 0 && z < 9 && entry->switchState) {
+                *mask |= (u64)1 << ((z * 8 + x - 9) & 63);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937140_jp.s")
 

@@ -1686,9 +1686,72 @@ s32 func_808B8204_jp(Actor* actor, Actor* target, xyz_t* position) {
     return FALSE;
 }
 
-// clang-format off
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_SetFootMark_for_settle_main.s")
-// clang-format on
+/* Typed draw and wash-action fields shared by player effects. */
+typedef struct Player_MainWashCar {
+    s32 animationIndex;
+    s32 changeAnimation;
+    s32 counter;
+    xyz_t returnPosition;
+    s16 returnAngle;
+    u8 unk_1A[2];
+    Actor* controlActor;
+    s32 returnOrder;
+    s32 effectFlag;
+} Player_MainWashCar;
+
+typedef struct Player_RequestWashCar {
+    xyz_t carPosition;
+    xyz_t originalPosition;
+    s16 originalAngle;
+    Actor* parentActor;
+} Player_RequestWashCar;
+
+typedef struct PlayerDrawWashView {
+    /* 0x0000 */ Actor actor;
+    /* 0x0174 */ SkeletonInfoR skeletonInfo0;
+    /* 0x01E4 */ u8 unk_01E4[0xD10 - 0x1E4];
+    /* 0x0D10 */ Player_MainWashCar washCar;
+    /* 0x0D38 */ u8 unk_0D38[0x20];
+    /* 0x0D58 */ Player_RequestWashCar requestWashCar;
+    /* 0x0D78 */ u8 unk_0D78[0x1024 - 0xD78];
+    /* 0x1024 */ xyz_t headPosition;
+    /* 0x1030 */ xyz_t feelPosition;
+    /* 0x103C */ xyz_t rightHandPosition;
+    /* 0x1048 */ xyz_t leftHandPosition;
+    /* 0x1054 */ MtxF rightHandMatrix;
+    /* 0x1094 */ MtxF leftHandMatrix;
+    /* 0x10D4 */ xyz_t rightFootPosition;
+    /* 0x10E0 */ xyz_t leftFootPosition;
+    /* 0x10EC */ s_xyz rightFootAngle;
+    /* 0x10F2 */ s_xyz leftFootAngle;
+    /* 0x10F8 */ s32 drawEffectIndex;
+    /* 0x10FC */ u8 unk_10FC[0x1C];
+    /* 0x1118 */ s32 itemMatrixSet;
+    /* 0x111C */ u8 unk_111C[0x1A];
+    /* 0x1136 */ s_xyz headAngle;
+} PlayerDrawWashView;
+
+extern s8 D_808DE6F0_jp[];
+
+void Player_actor_SetFootMark_for_settle_main(
+    Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerDrawWashView* draw = (PlayerDrawWashView*)actor;
+    s32 index = player->nowMainIndex;
+
+    if ((index >= 0 && index < 105) != FALSE &&
+        D_808DE6F0_jp[index] != 0) {
+        common_data.clip.unk_090->unk_00(
+            0x2C, draw->leftFootPosition, 2,
+            draw->leftFootAngle.y, game, 0xFFFF,
+            actor->colCheck.colResult.unk5, 0);
+
+        common_data.clip.unk_090->unk_00(
+            0x2C, draw->rightFootPosition, 2,
+            draw->rightFootAngle.y, game, 0xFFFF,
+            actor->colCheck.colResult.unk5, 0);
+    }
+}
 
 extern s32 func_808BD668_jp(s32);
 extern s32 func_808BD690_jp(s32);
@@ -2326,7 +2389,36 @@ s32 func_808BADFC_jp(Actor* actor) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BAE38_jp.s")
+/* GameCube Player_actor_Check_BirthBee_common; original N64 linker symbol. */
+s32 func_808BAE38_jp(Actor* actor, u16 item,
+                     s32 treeUtX, s32 treeUtZ, s16* angleY) {
+    if (common_data.clip.unk_074 != NULL && ((NativeSeasonClip*)common_data.clip.unk_074)->fruitDrop != NULL) {
+        if (treeUtX >= 0 && treeUtZ >= 0) {
+            if (item == 0x5E) {
+                xyz_t dropPos;
+
+                ((NativeSeasonClip*)common_data.clip.unk_074)->fruitDrop(item, treeUtX, treeUtZ, &dropPos);
+
+                if (dropPos.x >= 0.0f && dropPos.z >= 0.0f) {
+                    if (angleY != NULL) {
+                        f32 dx = dropPos.x - actor->world.pos.x;
+                        f32 dz = dropPos.z - actor->world.pos.z;
+
+                        if (dx != 0.0f || dz != 0.0f) {
+                            *angleY = atans_table(dz, dx);
+                        } else {
+                            *angleY = actor->shape.rot.y;
+                        }
+                    }
+
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_set_ripple.s")
 
@@ -3712,50 +3804,6 @@ enum {
     PLAYER_WASH_CAR_STATE = 82,
     PLAYER_WASH_CAR_EFFECT = 0x1E
 };
-
-typedef struct Player_MainWashCar {
-    s32 animationIndex;
-    s32 changeAnimation;
-    s32 counter;
-    xyz_t returnPosition;
-    s16 returnAngle;
-    u8 unk_1A[2];
-    Actor* controlActor;
-    s32 returnOrder;
-    s32 effectFlag;
-} Player_MainWashCar;
-
-typedef struct Player_RequestWashCar {
-    xyz_t carPosition;
-    xyz_t originalPosition;
-    s16 originalAngle;
-    Actor* parentActor;
-} Player_RequestWashCar;
-
-typedef struct PlayerDrawWashView {
-    /* 0x0000 */ Actor actor;
-    /* 0x0174 */ SkeletonInfoR skeletonInfo0;
-    /* 0x01E4 */ u8 unk_01E4[0xD10 - 0x1E4];
-    /* 0x0D10 */ Player_MainWashCar washCar;
-    /* 0x0D38 */ u8 unk_0D38[0x20];
-    /* 0x0D58 */ Player_RequestWashCar requestWashCar;
-    /* 0x0D78 */ u8 unk_0D78[0x1024 - 0xD78];
-    /* 0x1024 */ xyz_t headPosition;
-    /* 0x1030 */ xyz_t feelPosition;
-    /* 0x103C */ xyz_t rightHandPosition;
-    /* 0x1048 */ xyz_t leftHandPosition;
-    /* 0x1054 */ MtxF rightHandMatrix;
-    /* 0x1094 */ MtxF leftHandMatrix;
-    /* 0x10D4 */ xyz_t rightFootPosition;
-    /* 0x10E0 */ xyz_t leftFootPosition;
-    /* 0x10EC */ s_xyz rightFootAngle;
-    /* 0x10F2 */ s_xyz leftFootAngle;
-    /* 0x10F8 */ s32 drawEffectIndex;
-    /* 0x10FC */ u8 unk_10FC[0x1C];
-    /* 0x1118 */ s32 itemMatrixSet;
-    /* 0x111C */ u8 unk_111C[0x1A];
-    /* 0x1136 */ s_xyz headAngle;
-} PlayerDrawWashView;
 
 typedef struct HandoverMatrixView {
     Actor actor;
@@ -5389,7 +5437,32 @@ void Player_actor_CulcAnimation_Dash(Actor* actor, f32 speed, f32* frame) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2490_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2630_jp.s")
+extern s32 func_808C2490_jp(Actor*, Game*, s16);
+
+void func_808C2630_jp(Actor* actor, Game* game,
+                      f32 leftFrame, f32 rightFrame) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    SkeletonInfoR* skeleton = &player->skeletonInfo0;
+    FrameControl* fc = &skeleton->frameControl;
+
+    if (func_808B5844_jp(fc, leftFrame) != FALSE) {
+        if (!func_808C2490_jp(
+                actor, game, player->leftFootAngle.y)) {
+            common_data.clip.unk_090->unk_00(
+                0x1F, player->leftFootPosition, 2,
+                player->leftFootAngle.y, game, 0xFFFF,
+                actor->colCheck.colResult.unk5, 0);
+        }
+    } else if (func_808B5844_jp(fc, rightFrame) != FALSE) {
+        if (!func_808C2490_jp(
+                actor, game, player->rightFootAngle.y)) {
+            common_data.clip.unk_090->unk_00(
+                0x1F, player->rightFootPosition, 2,
+                player->rightFootAngle.y, game, 0xFFFF,
+                actor->colCheck.colResult.unk5, 0);
+        }
+    }
+}
 
 void Player_actor_SearchAnimation_Dash(Actor* actor, Game* game, f32 frame) {
     if (!func_808B5698_jp(actor, frame)) {
@@ -15023,7 +15096,42 @@ void Player_actor_settle_main(Actor* actor, Game* game) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DDA18_jp.s")
+extern PlayerMainProc D_808DFD9C_jp[];
+extern s32 func_808BB1DC_jp(Actor*, Game*, s32);
+extern void func_808BB43C_jp(Actor*, s32);
+
+/* GameCube Player_actor_change_main_index; original N64 linker symbol. */
+s32 func_808DDA18_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+
+    if (player->requestedMainIndexChanged) {
+        s32 index = player->requestedMainIndex;
+
+        if ((index >= 0 && index < 105) == FALSE ||
+            D_808DFD9C_jp[index] == NULL) {
+            return FALSE;
+        }
+
+        index = func_808BB158_jp(
+            actor, game,
+            func_808BB1DC_jp(actor, game, index));
+
+        func_808BB43C_jp(actor, index);
+        Player_actor_settle_main(actor, game);
+
+        func_808B9698_jp(player, index);
+        func_808B96C8_jp(player, index);
+        Player_actor_Reset_able_force_speak_label(actor, index);
+
+        Player_actor_change_main_index_other_func1(actor, game);
+        (*D_808DFD9C_jp[index])(actor, game);
+        Player_actor_change_main_index_other_func2(actor, game);
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
 
 void Player_actor_change_proc_index(Actor* actor, Game* game) {
     Player* player = (Player*)actor;

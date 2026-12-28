@@ -304,7 +304,42 @@ void aSMAN_set_speed_relations_norm(Snowman* snowman) {
     snowman->rollSpeed = snowman->actor.speed;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096FBDC_jp.s")
+#include "m_collision_bg.h"
+#include "m_lib.h"
+
+extern s16 D_80971CF4_jp[];
+
+/* GameCube aSMAN_set_speed_relations_swim; native frame timing. */
+void func_8096FBDC_jp(Actor* actor) {
+    Snowman* snowman = (Snowman*)actor;
+    xyz_t flow;
+    s16 flowAngle;
+    f32 waterHeight;
+
+    waterHeight = mCoBG_GetWaterHeight_File(
+        actor->world.pos, "../ac_snowman.c", 1315);
+
+    mCoBG_GetWaterFlow(
+        &flow, actor->colCheck.colResult.unk5);
+
+    flowAngle = atans_table(flow.z, flow.x);
+
+    chase_angle(
+        &actor->world.rot.y, flowAngle,
+        D_80971CF4_jp[
+            ABS((s16)(actor->world.rot.y - flowAngle)) > 0x4000]);
+
+    if (actor->world.pos.y < waterHeight) {
+        actor->terminalVelocity = 1.0f;
+    } else {
+        actor->terminalVelocity = -1.0f;
+    }
+
+    actor->gravity = 0.2f;
+    snowman->baseSpeed = 1.0f;
+    snowman->accel = 0.2f;
+    add_calc0(&snowman->rollSpeed, 0.5f, 0.5f);
+}
 
 void aSMAN_calc_axis(Snowman* snowman) {
     extern s32 func_80970968_jp(Snowman*, Game_Play*);

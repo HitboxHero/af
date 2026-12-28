@@ -152,7 +152,22 @@ s32 func_809B3FE8_jp(Npc_Majin2* actor, Game_Play* game_play UNUSED) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin2/ac_npc_majin/func_809B4018_jp.s")
+/* GameCube aMJN2_talk_end_chk; native reset type and action preserved. */
+s32 func_809B4018_jp(Actor* actor, Game* game) {
+    Npc_Majin2* self = (Npc_Majin2*)actor;
+    Game_Play* play = (Game_Play*)game;
+    s32 result = FALSE;
+    self->extraTalk(&self->actor, play);
+    if (!mDemo_Check(8, &self->actor) && !mDemo_Check(7, &self->actor)) {
+        if (self->nextThink == 3) {
+            mBGMPsComp_delete_ps_quietField();
+        }
+        common_data.unk_10A69[0] = 0;
+        func_809B4594_jp(self, play, self->nextThink);
+        result = TRUE;
+    }
+    return result;
+}
 
 void func_809B40B8_jp(Npc_Majin2* actor) {
     actor->requestPriority = 1;

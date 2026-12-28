@@ -1232,12 +1232,26 @@ void aNSC_turn(Npc_Mamedanuki* self, Game_Play* play) {
     }
 }
 
-void func_809B97C8_jp(Npc_Mamedanuki* self) {
+/* GameCube aNSC_set_talk_info_goodbye_wait, native callback takes Actor*. */
+void func_809B97C8_jp(Actor* actor UNUSED) {
     mDemo_Set_msg_num(aNSC_get_msg_no(0x23));
     mDemo_Set_camera(1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B97FC_jp.s")
+/* GameCube aNSC_goodbye_wait. */
+void func_809B97FC_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    if (mDemo_Check(8, &self->actor) == TRUE) {
+        if (!mDemo_Check_ListenAble()) {
+            if (chase_angle(&self->actor.shape.rot.y, self->playerAngle, 0x800) == TRUE) {
+                mBGMForce_room_nonstop_start();
+                aNSC_Set_ListenAble(self);
+                aNSC_setupAction(self, play, 0x2A);
+            }
+        }
+    } else {
+        mDemo_Request(8, &self->actor, func_809B97C8_jp);
+    }
+}
 
 void func_809B989C_jp(Npc_Mamedanuki* self, Game_Play* play) {
     chase_angle(&self->actor.shape.rot.y, self->playerAngle, 0x800);
