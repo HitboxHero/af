@@ -3530,7 +3530,13 @@ s32 Player_actor_Item_main_net_stop(Actor* actor, Game* game) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE6DC_jp.s")
+#define Player_actor_Item_draw_net_After_dummy_net func_808BE6DC_jp
+
+void Player_actor_Item_draw_net_After_dummy_net(void* arg, Game* game UNUSED, SkeletonInfoR* skeleton UNUSED, Gfx** shape UNUSED,
+                      u8* flags UNUSED, s_xyz* rot UNUSED, xyz_t* pos UNUSED) {
+    Player* player = arg;
+    Matrix_rotateXYZ(player->netAngle.x, player->netAngle.y, player->netAngle.z, 1);
+}
 
 s32 func_808BE71C_jp(
     Game* game, SkeletonInfoR* skeleton, s32 joint,
@@ -4204,7 +4210,10 @@ typedef struct Player_MainReleaseCreature {
 
 typedef struct Player_MainPickup {
     xyz_t targetPos;
-    u8 unk_0C[0x20];
+    xyz_t itemPos;
+    xyz_t itemOffset;
+    f32 scale;
+    f32 timer;
     u16 item;
     s32 exchangeFlag;
 } Player_MainPickup;
@@ -7592,7 +7601,44 @@ void Player_actor_SearchAnimation_Pickup(Actor* actor, Game* game, f32 frame) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C7FB0_jp.s")
+void Player_actor_Set_Item_Pickup(Actor* actor) {
+    Player* player = (Player*)actor;
+    Player_MainPickup* state = (Player_MainPickup*)&player->mainIndexData;
+    f32* scale = &state->scale;
+    xyz_t* pos = &state->itemPos;
+    xyz_t* hand = &((PlayerDrawWashView*)actor)->leftHandPosition;
+    f32* timer = &state->timer;
+
+    *timer += 1.0f;
+
+    if (*timer > 20.0f) {
+        *timer = 20.0f;
+        *scale = 0.0f;
+        *pos = *hand;
+    } else {
+        xyz_t* offset = &state->itemOffset;
+
+        if (*timer < 10.0f) {
+            offset->x = pos->x - hand->x;
+            offset->y = pos->y - hand->y;
+            offset->z = pos->z - hand->z;
+        } else {
+            f32 p = (*timer - 10.0f) / 10.0f;
+            p = 1.0f - p;
+
+            if (p < 0.0f) {
+                p = 0.0f;
+            } else if (p > 1.0f) {
+                p = 1.0f;
+            }
+
+            *scale = 0.01f * p;
+            pos->x = hand->x + p * offset->x;
+            pos->y = hand->y + p * offset->y;
+            pos->z = hand->z + p * offset->z;
+        }
+    }
+}
 
 void Player_actor_request_proc_index_fromPickup(
     Actor* actor, Game* game, s32 end) {

@@ -94,7 +94,30 @@ void func_80092BE8_jp(Game* game, void* ptr) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/mHsRm_GetHuusuiRoom.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/mHandbill_Set_free_str.s")
+void mHandbill_Set_free_str(s32 slot, char* str, s32 len) {
+    extern char B_80140680_jp[20][10];
+    s32 i;
+    char* dst;
+    if (slot < 0) {
+        return;
+    }
+    if (slot >= 20) {
+        return;
+    }
+    if (str == NULL) {
+        return;
+    }
+    dst = B_80140680_jp[slot];
+    if (len > 10) {
+        len = 10;
+    }
+    for (i = 0; i < len; i++) {
+        dst[i] = str[i];
+    }
+    for (; i < 10; i++) {
+        dst[i] = ' ';
+    }
+}
 
 void mHandbill_CopyString(u8* dst, u8* src, s32 len) {
     s32 i;

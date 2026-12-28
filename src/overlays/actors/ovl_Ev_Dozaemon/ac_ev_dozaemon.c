@@ -301,7 +301,10 @@ void func_80A98AC0_jp(Ev_Dozaemon* actor, Game_Play* play) {
     actor->actor.colStatus.mass = 0x32;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Dozaemon/ac_ev_dozaemon/func_80A98B2C_jp.s")
+void func_80A98B2C_jp(Ev_Dozaemon* actor, Game_Play* play) {
+    ((void (*)(Actor*, Game_Play*, s32))(*(void**)&common_data.clip.unk_040->unk_108))(&actor->actor, play, 4);
+    actor->talk_request = func_80A98878_jp;
+}
 
 void func_80A98B74_jp(Ev_Dozaemon* actor, Game_Play* game_play, u8 idx) {
     u8* info = D_80A98DD0_jp[idx];

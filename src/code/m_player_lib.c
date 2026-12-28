@@ -440,7 +440,28 @@ u8* mPlib_Get_UseFaceTexRom_p(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1784_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1838_jp.s")
+s32 func_800B1838_jp(Game_Play* play, s16 id, u8* source, u32 size) {
+    ObjectExchangeBank* bank = &play->objectExchangeBank;
+    ObjectStatus* status = &bank->status[bank->num];
+
+    status->id = id;
+    status->vram = (void*)bank->unk1800;
+    status->segment = (u8*)bank->unk1800;
+    status->size = size;
+
+    if (source != NULL) {
+        DmaMgr_RequestSyncDebug(
+            status->vram, (RomOffset)source, size,
+            "../m_player_lib.c", 0x32E);
+    }
+
+    if (bank->num < OBJECT_EXCHANGE_BANK_MAX - 1) {
+        bank->unk1800 = ALIGN16(bank->unk1800 + size);
+        bank->num++;
+    }
+
+    return mSc_bank_regist_check(bank, id);
+}
 
 void func_800B190C_jp(Game_Play* play) {
     func_800B1838_jp(play, 9, NULL, func_800B11F8_jp());
