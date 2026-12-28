@@ -18,7 +18,15 @@ typedef struct ShopGoodsDrop {
     /* 0x10 */ xyz_t currentPos;
     /* 0x1C */ f32 scale;
     /* 0x20 */ u16 counter;
-    /* 0x22 */ u8 unk22[0x1A];
+    /* 0x22 */ u8 unk22[2];
+    /* 0x24 */ s16 angleY;
+    /* 0x26 */ u8 unk26[2];
+    /* 0x28 */ f32 speedXZ;
+    /* 0x2C */ f32 velocityY;
+    /* 0x30 */ u8 unk30[4];
+    /* 0x34 */ f32 accelerationY;
+    /* 0x38 */ s16 bounceCount;
+    /* 0x3A */ u16 flags;
 } ShopGoodsDrop; // size = 0x3C
 
 typedef struct Shop_Goods {

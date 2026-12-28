@@ -12,6 +12,11 @@
 #include "m_private.h"
 #include "m_npc.h"
 
+/* Shared GameCube address-book roles with native symbols. */
+#define mAD_set_addressSel_tag_field func_8088BB78_jp
+#define mAD_set_addressSel_tag_character func_8088BCF4_jp
+#define mAD_set_addressSel_tag func_8088BF80_jp
+
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 typedef struct NativeAddressOverlay {
     u8 pageBitfield;
@@ -292,7 +297,7 @@ extern Color_RGBA8 D_8088C8A0_jp[2][3];
 extern Gfx D_C0000E0[];
 extern Gfx D_C000068[];
 
-void func_8088BB78_jp(GraphicsContext* gfx, f32 x, f32 y, s32 index, s32 layer) {
+void mAD_set_addressSel_tag_field(GraphicsContext* gfx, f32 x, f32 y, s32 index, s32 layer) {
     Color_RGBA8* color;
     Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
     Matrix_translate(x, y, 140.0f, MTXMODE_APPLY);
@@ -313,9 +318,106 @@ void func_8088BB78_jp(GraphicsContext* gfx, f32 x, f32 y, s32 index, s32 layer) 
     CLOSE_DISPS(gfx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088BCF4_jp.s")
+extern Color_RGBA8 D_8088C8B8_jp[5];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088BF80_jp.s")
+/* GameCube mAD_set_addressSel_tag_character; native six-character names. */
+void mAD_set_addressSel_tag_character(Submenu* submenu, Game_Play* game, f32 posX, f32 posY, s32 idx) {
+    NativeAddressOverlay* address = submenu->unk_2C->addressOverlay;
+    s32 flag = (idx == address->curIdx) != FALSE && (address->procIdx == 2) != FALSE;
+    s32 count;
+    mMl_unk_00* name;
+    s32 i;
+    f32 offsetY;
+    Color_RGBA8* color;
+
+    count = address->pageEntryCount[idx];
+    offsetY = 11.0f + (count - 1) * (3.0f / 7.0f);
+    posX = ((posX + 7.0f) + -34.0f) + 160.0f;
+    posY = 120.0f - ((posY - offsetY) + 17.0f);
+    if (idx == 0) {
+        name = address->playerMailName;
+    } else if (idx == 1) {
+        name = &address->animalMailName[0];
+    } else {
+        name = &address->animalMailName[8];
+    }
+    for (i = 0; i < count; i++, name++) {
+        if (flag == TRUE && i == address->selectedEntry) {
+            if (idx == 0 && address->showMuseumAddress && i == count - 1) {
+                color = &D_8088C8B8_jp[4];
+            } else {
+                color = &D_8088C8B8_jp[3];
+            }
+        } else if (idx == 0) {
+            if (address->showMuseumAddress && i == count - 1) {
+                color = &D_8088C8B8_jp[2];
+            } else {
+                color = &D_8088C8B8_jp[0];
+            }
+        } else {
+            color = &D_8088C8B8_jp[1];
+        }
+        func_80090E98_jp((Game*)game, (u8*)name->personalID.playerName, PLAYER_NAME_LEN,
+            posX, posY, color->r, color->g, color->b, 255, FALSE, FALSE, 0.75f, 0.75f, 0);
+        if (address->showMuseumAddress && i == count - 2 && idx == 0) {
+            posY += 24.0f;
+        } else {
+            posY += 12.0f;
+        }
+    }
+}
+
+typedef struct AddressBoardView {
+    u8 unk_00[0xB0];
+    f32 pointX;
+    f32 pointY;
+} AddressBoardView;
+
+extern void func_8088BCF4_jp(Submenu*, Game_Play*, f32, f32, s32);
+
+/* GameCube mAD_set_addressSel_tag; native page order and transforms. */
+void mAD_set_addressSel_tag(Submenu* submenu, GraphicsContext* gfx, Game_Play* game) {
+    NativeAddressOverlay* address = submenu->unk_2C->addressOverlay;
+    AddressBoardView* board = (AddressBoardView*)submenu->unk_2C->board;
+    s32 pageBitfield = address->pageBitfield;
+    s32 idx = address->curIdx;
+    f32 posX, posY, x, y;
+    s32 i;
+    s32 col = 2;
+
+    if (board != NULL) {
+        posX = board->pointX + 4.0f;
+        posY = board->pointY - 20.0f;
+    } else {
+        posX = 0.0f;
+        posY = 0.0f;
+    }
+    for (i = 0; i < 3; i++) {
+        if (idx == 0) {
+            idx = 2;
+        } else {
+            idx--;
+        }
+        if ((pageBitfield >> idx) & 1) {
+            if (idx == address->curIdx) {
+                x = address->posX + posX;
+            } else if (idx == address->nextIdx) {
+                x = posX - address->posX;
+            } else if ((address->procIdx == 3 && address->speedX < 0.0f) ||
+                       (address->procIdx == 4 && address->speedX > 0.0f)) {
+                x = posX - address->posX;
+            } else {
+                x = address->posX + posX;
+            }
+            x += address->pile[idx];
+            y = posY - address->pile[idx];
+            mAD_set_addressSel_tag_field(gfx, x, y, idx, col);
+            submenu->unk_2C->setCharMatrix(gfx);
+            mAD_set_addressSel_tag_character(submenu, game, x, y, idx);
+        }
+        col--;
+    }
+}
 
 extern void func_8088B9F4_jp(Submenu*, Game_Play*, GraphicsContext*, f32, f32);
 extern void func_8088BF80_jp(Submenu*, GraphicsContext*, Game_Play*);
