@@ -913,11 +913,11 @@ typedef struct NpcTalkAnimationView {
 
 s32 func_80997604_jp(Actor* actor) {
     extern s32 func_8009E6D4_jp(void);
-    s32 unusedStack; /* Match the original IDO stack layout. */
+    NpcTalkAnimationView* npc = (NpcTalkAnimationView*)actor;
     s32 active = FALSE;
 
     if (((mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE || mDemo_Check(DEMO_TYPE_TALK, actor) == TRUE) &&
-         func_8009E6D4_jp() == TRUE) || ((NpcTalkAnimationView*)actor)->forceTalking != 0) {
+         func_8009E6D4_jp() == TRUE) || npc->forceTalking != 0) {
         active = TRUE;
     }
     return active;
@@ -1623,23 +1623,9 @@ typedef struct NpcFrameCollisionView {
     ClObjPipe collider;
 } NpcFrameCollisionView;
 
-void aNPC_actor_move_show_after(NpcFrameCollisionView* npc, Game_Play* play) {
-    extern void aNPC_set_body_angle(Actor*);
-    extern void func_80998474_jp(Actor*, Game_Play*);
-    s32 unusedStack; /* Retain the original IDO stack layout. */
-    ClObjPipe* collider;
+void aNPC_actor_move_show_after(NpcFrameCollisionView* npc, Game_Play* play);
 
-    func_80997E78_jp((NpcRangeView*)npc);
-    aNPC_set_body_angle(&npc->actor);
-    func_8099937C_jp((NpcFollowTimerView*)&npc->actor);
-    Actor_world_to_eye(&npc->actor, npc->eyeOffset);
-    func_80998474_jp(&npc->actor, play);
-    collider = &npc->collider;
-    if (!(npc->flags & 8)) {
-        CollisionCheck_Uty_ActorWorldPosSetPipeC(&npc->actor, collider);
-        CollisionCheck_setOC(play, &play->unk_2138, (ClObj*)collider);
-    }
-}
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999634_jp.s")
 
 void aNPC_actor_move_show(Actor* actor, Game_Play* play) {
     extern void aNPC_set_over_friendship(Actor*);

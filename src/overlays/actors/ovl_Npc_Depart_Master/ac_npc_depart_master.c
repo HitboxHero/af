@@ -1557,21 +1557,22 @@ void aNSC_setupAction(Npc_Depart_Master* self, Game_Play* play, s32 action) {
     aNSC_init_proc(self, play, action);
 }
 
-void aNDM_actor_move(Npc_Depart_Master* self, Game_Play* play) {
+void aNDM_actor_move(Npc_Depart_Master* self, Game_Play* game) {
+    Actor* actor = &self->actor;
+    Game_Play* play = game;
     extern void aNSC_sell_camera(Npc_Depart_Master*, Game_Play*);
-    s32 unusedStack[2]; /* Retain the original IDO stack frame. */
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
 
-    common_data.clip.unk_040->unk_D4(&self->actor, play);
-    aNSC_BGcheck(&self->actor);
+    common_data.clip.unk_040->unk_D4(actor, play);
+    aNSC_BGcheck(actor);
     if (self->actor.world.pos.z < 138.0f) {
         self->actor.world.pos.z = 138.0f;
     }
     aNSC_set_zone_data(self, player);
     aNSC_set_player_angl(self);
-    aNSC_talk_demo_proc(&self->actor);
+    aNSC_talk_demo_proc(actor);
     self->actionFunc(self, play);
-    common_data.clip.unk_040->unk_D8(&self->actor, play);
+    common_data.clip.unk_040->unk_D8(actor, play);
     aNSC_sell_camera(self, play);
 }
 

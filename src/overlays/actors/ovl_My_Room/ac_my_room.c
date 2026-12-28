@@ -1230,8 +1230,9 @@ void func_809395B8_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-void func_80939618_jp(My_Room* room, Game_Play* play) {
-    s32 unusedStack[2]; /* Original IDO stack layout. */
+void func_80939618_jp(My_Room* actor, Game_Play* game) {
+    My_Room* room = actor;
+    Game_Play* play = game;
     Submenu* submenu = &play->submenu;
 
     if (submenu->moveProcIndex == 0) {
@@ -1286,8 +1287,9 @@ void func_80939788_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-void func_809397E8_jp(My_Room* room, Game_Play* play) {
-    s32 unusedStack[2]; /* Original IDO stack layout. */
+void func_809397E8_jp(My_Room* actor, Game_Play* game) {
+    My_Room* room = actor;
+    Game_Play* play = game;
     Submenu* submenu = &play->submenu;
 
     if (submenu->moveProcIndex == 0) {
@@ -1383,11 +1385,12 @@ void func_80939CFC_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-void func_80939D5C_jp(My_Room* room, Game_Play* play) {
+void func_80939D5C_jp(My_Room* actor, Game_Play* game) {
+    My_Room* room = actor;
+    Game_Play* play = game;
     extern void aMR_OneMDSwitchOn_TheOtherSwitchOff(RoomFurnitureEntry*);
     extern void func_809384F0_jp(My_Room*, u16, RoomFurnitureEntry*, s16);
     extern void func_809383EC_jp(My_Room*, RoomFurnitureEntry*);
-    s32 unusedStack[2]; /* Original IDO stack layout. */
     Submenu* submenu = &play->submenu;
 
     if (submenu->moveProcIndex == 0) {
@@ -1404,11 +1407,12 @@ void func_80939D5C_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-void func_80939DF4_jp(My_Room* room, Game_Play* play) {
+void func_80939DF4_jp(My_Room* actor, Game_Play* game) {
+    My_Room* room = actor;
+    Game_Play* play = game;
     extern void aMR_OneMDSwitchOn_TheOtherSwitchOff(RoomFurnitureEntry*);
     extern void func_809384F0_jp(My_Room*, u16, RoomFurnitureEntry*, s16);
     extern void func_809383EC_jp(My_Room*, RoomFurnitureEntry*);
-    s32 unusedStack[2]; /* Original IDO stack layout. */
     Submenu* submenu = &play->submenu;
 
     if (submenu->moveProcIndex == 0) {

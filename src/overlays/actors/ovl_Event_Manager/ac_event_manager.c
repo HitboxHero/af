@@ -239,20 +239,7 @@ void func_8095BBFC_jp(lbRTC_time_c* time) {
     func_8095B9CC_jp(D_80961C04_jp[idx], 0x36, 3);
 }
 
-void func_8095BC60_jp(EventManagerFieldInfo* fieldInfo) {
-    s32 unusedStack[1]; /* Original IDO stack layout. */
-    s32 capacity;
-    u8 reservationCount;
-
-    fieldInfo->bxMax = mFI_GetBlockXMax();
-    fieldInfo->bzMax = mFI_GetBlockZMax();
-    capacity = fieldInfo->bxMax * fieldInfo->bzMax;
-    fieldInfo->reservations = zelda_malloc(capacity * sizeof(Anmhome_c));
-    reservationCount = 0;
-    mNpc_MakeReservedListAfterFieldct(fieldInfo->reservations, capacity, &reservationCount,
-                                    fieldInfo->bxMax, fieldInfo->bzMax);
-    fieldInfo->reservationCount = reservationCount;
-}
+#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095BC60_jp.s")
 
 void aEvMgr_move(Actor* thisx, Game_Play* game_play) {
     extern void func_8095B96C_jp(Game_Play*, Event_Manager*);

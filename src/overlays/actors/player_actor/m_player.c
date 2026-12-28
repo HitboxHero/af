@@ -575,13 +575,14 @@ void Player_actor_Set_force_shadow_position(Actor* actor, xyz_t* pos) {
 }
 
 void Player_actor_Set_force_shadow_position_fromAnimePosition(Player* player) {
+    Actor* actor = &player->actor;
     xyz_t* pos = &player->shadowPosition;
-    s32 unusedStack[2]; /* Original IDO stack layout. */
+    SkeletonInfoR* skeleton = &player->skeletonInfo0;
 
-    cKF_SkeletonInfo_R_AnimationMove_CulcTransToWorld(pos, &player->actor.world.pos, 0.0f, 1000.0f, 0.0f,
-                                                     player->actor.shape.rot.y, &player->actor.scale,
-                                                     &player->skeletonInfo0, 3);
-    Player_actor_Set_force_shadow_position(&player->actor, pos);
+    cKF_SkeletonInfo_R_AnimationMove_CulcTransToWorld(pos, &actor->world.pos, 0.0f, 1000.0f, 0.0f,
+                                                     actor->shape.rot.y, &actor->scale,
+                                                     skeleton, 3);
+    Player_actor_Set_force_shadow_position(actor, pos);
 }
 
 void Player_actor_Set_force_shadow_position_fromWorldPosition(Actor* actor) {
@@ -786,8 +787,9 @@ void Player_actor_SetupTextureAnimation(Player* player) {
 
 void Player_actor_SetupItem_common(Player* player) {
     extern void func_808BDDB4_jp(Player*, s32, s32, f32, f32, f32, s32);
-    s32 unusedStack[2]; /* Original IDO stack layout. */
-    s32 kind = Player_actor_Get_ItemKind(&player->actor, player->nowMainIndex);
+    Actor* actor = &player->actor;
+    s32 mainIndex = player->nowMainIndex;
+    s32 kind = Player_actor_Get_ItemKind(actor, mainIndex);
 
     if (kind < 0) {
         func_808BDDB4_jp(player, -1, -1, 0.0f, 0.0f, -1.0f, 1);
@@ -1035,19 +1037,19 @@ void func_808B4C88_jp(Actor* actor, xyz_t* pos) {
 void func_808B4CA8_jp(Actor* actor, Game_Play* play) {
     Player* player = (Player*)actor;
     ClObjPipe* pipe = &player->colliderPipe;
-    ClObjTris* tris;
-    s32 unusedStack[3]; /* Original IDO stack layout. */
+    ClObjTris* axeTris = &player->colliderTris1;
+    ClObjTris* netTris = &player->colliderTris2;
+    ClObjTrisElem* axeElems = (ClObjTrisElem*)player->unk_0F60;
+    ClObjTrisElem* netElems = (ClObjTrisElem*)player->unk_0FB8;
 
     ClObjPipe_ct(play, pipe);
     ClObjPipe_set5(play, pipe, actor, &Player_actor_OcInfoData_forStand);
 
-    tris = &player->colliderTris1;
-    ClObjTris_ct(play, tris);
-    ClObjTris_set5_nzm(play, tris, actor, &Player_actor_pclobj_tris_data_forItem, (ClObjTrisElem*)player->unk_0F60);
+    ClObjTris_ct(play, axeTris);
+    ClObjTris_set5_nzm(play, axeTris, actor, &Player_actor_pclobj_tris_data_forItem, axeElems);
 
-    tris = &player->colliderTris2;
-    ClObjTris_ct(play, tris);
-    ClObjTris_set5_nzm(play, tris, actor, &Player_actor_pclobj_tris_data_forItem, (ClObjTrisElem*)player->unk_0FB8);
+    ClObjTris_ct(play, netTris);
+    ClObjTris_set5_nzm(play, netTris, actor, &Player_actor_pclobj_tris_data_forItem, netElems);
 }
 
 void func_808B4D5C_jp(Player* player, Game_Play* play) {

@@ -1076,17 +1076,20 @@ s32 mMsg_CopyCountryName(char* data, s32 idx, s32 len) {
     s32 commandLen = func_800903A8_jp(data, idx);
     char* name = mLd_GetLandName();
     s32 nameLen = mMsg_Get_Length_String(name, LAND_NAME_SIZE);
-    char suffix[10];
-    s32 pad; // Match the original stack layout.
-    s32 suffixLen;
 
     next = idx + nameLen;
     newLen = func_8009EA2C_jp(data, next, idx + commandLen, len, 0);
     func_8009EB44_jp(data + idx, name, nameLen);
-    mString_Load_StringFromRom(suffix, sizeof(suffix), 0x1E4);
-    suffixLen = mMsg_Get_Length_String(suffix, sizeof(suffix));
-    newLen = func_8009EA2C_jp(data, next + suffixLen, next, newLen, 0);
-    func_8009EB44_jp(data + next, suffix, suffixLen);
+    {
+        char suffix[10];
+        char* suffixPtr = suffix;
+        s32 suffixLen;
+
+        mString_Load_StringFromRom(suffixPtr, sizeof(suffix), 0x1E4);
+        suffixLen = mMsg_Get_Length_String(suffixPtr, sizeof(suffix));
+        newLen = func_8009EA2C_jp(data, next + suffixLen, next, newLen, 0);
+        func_8009EB44_jp(data + next, suffixPtr, suffixLen);
+    }
     return newLen;
 }
 
