@@ -133,7 +133,17 @@ void aNRG2_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C8130_jp.s")
+void func_809C8130_jp(Actor* actor) {
+    Game_Play* play = (Game_Play*)gamePT;
+
+    if (goto_other_scene(play, &common_data.structureExitDoorData,
+                         TRUE) != TRUE) {
+        mDemo_End(actor);
+    } else {
+        mBGMPsComp_scene_mode(14);
+        mBGMPsComp_make_ps_wipe(0x428A);
+    }
+}
 
 void aNRG2_exit_check(Actor* thisx, Game_Play* play) {
     Player* player = get_player_actor_withoutCheck(play);
