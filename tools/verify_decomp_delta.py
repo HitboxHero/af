@@ -71,6 +71,16 @@ SPLIT_BASELINES = (
     ("3acf1a35b6f50829a3d1eaf11c2cf29dc053756e", "src/overlays/submenu/ovl__00789B60/ovl__00789B60.c"),
     ("3acf1a35b6f50829a3d1eaf11c2cf29dc053756e", "src/overlays/submenu/ovl__0078A560/ovl__0078A560.c"),
     ("3acf1a35b6f50829a3d1eaf11c2cf29dc053756e", "src/overlays/submenu/ovl__00792700/ovl__00792700.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__0078AE30/ovl__0078AE30.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__00794380/ovl__00794380.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__00799580/ovl__00799580.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__0079A290/ovl__0079A290.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__0079B120/ovl__0079B120.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__0079C020/ovl__0079C020.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__0079DA50/ovl__0079DA50.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__0079E430/ovl__0079E430.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__0079F810/ovl__0079F810.c"),
+    ("3c3bb4a478b4ba4ad36558abca7ac2286666a917", "src/overlays/submenu/ovl__007A10E0/ovl__007A10E0.c"),
 )
 
 

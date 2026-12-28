@@ -102,5 +102,5 @@ void func_808826B8_jp(Submenu* submenu) {
 
 /* GameCube mMB_mailbox_ovl_destruct; original native behavior retained. */
 void func_80882818_jp(Submenu* submenu) {
-    *(void**)submenu->unk_2C->unk_106EC = NULL;
+    submenu->unk_2C->mailbox = NULL;
 }

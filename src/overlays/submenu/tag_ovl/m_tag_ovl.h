@@ -42,6 +42,22 @@ typedef struct TagOverlay {
     /* 0x11E */ u8 unk_11E[2];
 } TagOverlay; // size = 0x120
 
+typedef struct TagListView {
+    u8 unk_000[0x153];
+    s8 entry[0x10];
+    u8 count;
+    u8 unk_164;
+    u8 top;
+} TagListView;
+
+typedef struct TagCPMailView {
+    u8 unk_000[0x6D68];
+    u8 page;
+    u8 unk_6D69[7];
+    s16 pageMoveTimer;
+    u8 nextPage;
+} TagCPMailView;
+
 void mTG_tag_ovl_construct(struct Submenu* submenu);
 void mTG_tag_ovl_destruct(struct Submenu* submenu);
 

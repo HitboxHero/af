@@ -59,7 +59,7 @@ typedef struct NativeHaniwaTagState {
 } NativeHaniwaTagState;
 typedef char HaniwaTagPriceCheck[(offsetof(NativeHaniwaTagState, price) == 0x1C) ? 1 : -1];
 typedef char HaniwaTagCallbackCheck[(offsetof(NativeHaniwaTagState, messageProc) == 0x2C) ? 1 : -1];
-#define TAG_HANIWA_OVERLAY(s) (*(NativeHaniwaTagState**)((s)->unk_2C->unk_106EC + 4))
+#define TAG_HANIWA_OVERLAY(s) ((s)->unk_2C->unk_106F0)
 #define TAG_HANIWA_PRICE(s) (TAG_HANIWA_OVERLAY(s)->price)
 #define TAG_HANIWA_MESSAGE(s) (TAG_HANIWA_OVERLAY(s)->messageProc)
 
@@ -100,17 +100,7 @@ extern f32 D_FLT_80879250_jp[][2];
 s32 func_80875610_jp(Submenu*, u16, s32);
 void mTG_catch_item_from_table(Submenu*, Mail_c*, u16*, s32, s32, s32);
 void func_80871570_jp(Submenu*, Menu*, s32);
-typedef struct TagListView {
-    u8 unk_000[0x153];
-    s8 entry[0x10];
-    u8 count;
-    u8 unk_164;
-    u8 top;
-} TagListView;
-typedef struct TagCPMailView {
-    u8 unk_000[0x6D68];
-    u8 page;
-} TagCPMailView;
+
 
 void func_8086FD3C_jp(Submenu*);
 s32 func_8086F9D8_jp(TagInfo*, f32*);
@@ -869,7 +859,7 @@ typedef struct NativeMailboxTagState {
     u8 unk1;
     u8 displayFlag;
 } NativeMailboxTagState;
-#define MAILBOX_TAG_STATE(submenu) (*(NativeMailboxTagState**)((submenu)->unk_2C->unk_106EC))
+#define MAILBOX_TAG_STATE(submenu) ((submenu)->unk_2C->mailbox)
 s32 func_80874184_jp(Submenu*, Menu*, TagInfo*);
 s32 func_80874328_jp(Submenu* submenu, Menu* menu, TagInfo* tag) {
     if (mMl_count_use_mail_space(common_data.nowHome->mailbox, HOME_MAILBOX_SIZE)) {
