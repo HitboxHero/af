@@ -361,7 +361,7 @@
     compress: True
     bss_size: 0x20
     subsegments:
-      - [0x78AE30, asm, overlays/submenu/ovl__0078AE30/ovl__0078AE30]
+      - [0x78AE30, c, overlays/submenu/ovl__0078AE30/ovl__0078AE30]
       - [0x78BE50, data, overlays/submenu/ovl__0078AE30/ovl__0078AE30]
       - { start: 0x78BEE0, type: bss, vram: 0x80884250, name: overlays/submenu/ovl__0078AE30/ovl__0078AE30 }
   - name: ovl__0078AE30_reloc
@@ -465,7 +465,7 @@
     compress: True
     bss_size: 0x30
     subsegments:
-      - [0x794380, asm, overlays/submenu/ovl__00794380/ovl__00794380]
+      - [0x794380, c, overlays/submenu/ovl__00794380/ovl__00794380]
       - [0x7951A0, data, overlays/submenu/ovl__00794380/ovl__00794380]
       - { start: 0x795290, type: bss, vram: 0x8088DAE0, name: overlays/submenu/ovl__00794380/ovl__00794380 }
   - name: ovl__00794380_reloc
@@ -527,9 +527,9 @@
     compress: True
     bss_size: 0x10
     subsegments:
-      - [0x799580, asm, overlays/submenu/ovl__00799580/ovl__00799580]
+      - [0x799580, c, overlays/submenu/ovl__00799580/ovl__00799580]
       - [0x79A0D0, data, overlays/submenu/ovl__00799580/ovl__00799580]
-      - [0x79A1D0, rodata, overlays/submenu/ovl__00799580/ovl__00799580]
+      - [0x79A1D0, .rodata, overlays/submenu/ovl__00799580/ovl__00799580]
       - { start: 0x79A1E0, type: bss, vram: 0x80896A60, name: overlays/submenu/ovl__00799580/ovl__00799580 }
   - name: ovl__00799580_reloc
     type: code
@@ -548,7 +548,7 @@
     compress: True
     bss_size: 0x10
     subsegments:
-      - [0x79A290, asm, overlays/submenu/ovl__0079A290/ovl__0079A290]
+      - [0x79A290, c, overlays/submenu/ovl__0079A290/ovl__0079A290]
       - [0x79AB20, data, overlays/submenu/ovl__0079A290/ovl__0079A290]
       - { start: 0x79AFD0, type: bss, vram: 0x80897860, name: overlays/submenu/ovl__0079A290/ovl__0079A290 }
   - name: ovl__0079A290_reloc
@@ -568,9 +568,9 @@
     compress: True
     bss_size: 0x30
     subsegments:
-      - [0x79B120, asm, overlays/submenu/ovl__0079B120/ovl__0079B120]
+      - [0x79B120, c, overlays/submenu/ovl__0079B120/ovl__0079B120]
       - [0x79BE90, data, overlays/submenu/ovl__0079B120/ovl__0079B120]
-      - [0x79BF00, rodata, overlays/submenu/ovl__0079B120/ovl__0079B120]
+      - [0x79BF00, .rodata, overlays/submenu/ovl__0079B120/ovl__0079B120]
       - { start: 0x79BF10, type: bss, vram: 0x808987B0, name: overlays/submenu/ovl__0079B120/ovl__0079B120 }
   - name: ovl__0079B120_reloc
     type: code
@@ -589,9 +589,9 @@
     compress: True
     bss_size: 0x30
     subsegments:
-      - [0x79C020, asm, overlays/submenu/ovl__0079C020/ovl__0079C020]
+      - [0x79C020, c, overlays/submenu/ovl__0079C020/ovl__0079C020]
       - [0x79D670, data, overlays/submenu/ovl__0079C020/ovl__0079C020]
-      - [0x79D890, rodata, overlays/submenu/ovl__0079C020/ovl__0079C020]
+      - [0x79D890, .rodata, overlays/submenu/ovl__0079C020/ovl__0079C020]
       - { start: 0x79D8B0, type: bss, vram: 0x8089A180, name: overlays/submenu/ovl__0079C020/ovl__0079C020 }
   - name: ovl__0079C020_reloc
     type: code
@@ -610,7 +610,7 @@
     compress: True
     bss_size: 0x10
     subsegments:
-      - [0x79DA50, asm, overlays/submenu/ovl__0079DA50/ovl__0079DA50]
+      - [0x79DA50, c, overlays/submenu/ovl__0079DA50/ovl__0079DA50]
       - [0x79E330, data, overlays/submenu/ovl__0079DA50/ovl__0079DA50]
       - { start: 0x79E370, type: bss, vram: 0x8089AC70, name: overlays/submenu/ovl__0079DA50/ovl__0079DA50 }
   - name: ovl__0079DA50_reloc
@@ -630,9 +630,9 @@
     compress: True
     bss_size: 0x6D80
     subsegments:
-      - [0x79E430, asm, overlays/submenu/ovl__0079E430/ovl__0079E430]
+      - [0x79E430, c, overlays/submenu/ovl__0079E430/ovl__0079E430]
       - [0x79F6A0, data, overlays/submenu/ovl__0079E430/ovl__0079E430]
-      - [0x79F760, rodata, overlays/submenu/ovl__0079E430/ovl__0079E430]
+      - [0x79F760, .rodata, overlays/submenu/ovl__0079E430/ovl__0079E430]
       - { start: 0x79F770, type: bss, vram: 0x8089C080, name: overlays/submenu/ovl__0079E430/ovl__0079E430 }
   - name: ovl__0079E430_reloc
     type: code
@@ -651,9 +651,9 @@
     compress: True
     bss_size: 0x10
     subsegments:
-      - [0x79F810, asm, overlays/submenu/ovl__0079F810/ovl__0079F810]
+      - [0x79F810, c, overlays/submenu/ovl__0079F810/ovl__0079F810]
       - [0x7A0B10, data, overlays/submenu/ovl__0079F810/ovl__0079F810]
-      - [0x7A0F30, rodata, overlays/submenu/ovl__0079F810/ovl__0079F810]
+      - [0x7A0F30, .rodata, overlays/submenu/ovl__0079F810/ovl__0079F810]
       - { start: 0x7A0F40, type: bss, vram: 0x808A45D0, name: overlays/submenu/ovl__0079F810/ovl__0079F810 }
   - name: ovl__0079F810_reloc
     type: code
@@ -672,7 +672,7 @@
     compress: True
     bss_size: 0x170
     subsegments:
-      - [0x7A10E0, asm, overlays/submenu/ovl__007A10E0/ovl__007A10E0]
+      - [0x7A10E0, c, overlays/submenu/ovl__007A10E0/ovl__007A10E0]
       - [0x7A2790, data, overlays/submenu/ovl__007A10E0/ovl__007A10E0]
       - { start: 0x7A2820, type: bss, vram: 0x808A5EC0, name: overlays/submenu/ovl__007A10E0/ovl__007A10E0 }
   - name: ovl__007A10E0_reloc
