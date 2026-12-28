@@ -147,7 +147,51 @@ void func_8087E138_jp(Submenu* submenu, Game_Play* play) {
     CLOSE_POLY_OPA_DISP(gfx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E2AC_jp.s")
+/* GameCube mIV_pl_shape_item_draw_rod. */
+extern Gfx D_C00F9E0[];
+void func_8087E2AC_jp(Submenu* submenu, Game_Play* play) {
+    SkeletonInfoR* keyframe =
+        &submenu->unk_2C->inventory->itemKeyframe;
+
+    Mtx* mtx = GRAPH_ALLOC_NO_ALIGN(
+        play->state.gfxCtx,
+        keyframe->skeleton->unk01 * sizeof(Mtx));
+
+    if (mtx != NULL) {
+        struct_8085E9B0_unk_10088* menu =
+            &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_1];
+        xyz_t pos;
+
+        Matrix_Position_VecZ(1500.0f, &pos);
+
+        cKF_Si3_draw_R_SV(
+            play, keyframe, mtx, NULL, NULL, NULL);
+
+        Matrix_put(&submenu->unk_2C->inventory->itemMtx);
+
+        Matrix_translate(0.0f, 0.0f, 1500.0f, 1);
+        Matrix_RotateZ(0x1139, 1);
+        Matrix_RotateX(0x2E93, 1);
+        Matrix_RotateY(0x38A1, 1);
+        Matrix_translate(0.0f, -500.0f, 0.0f, 1);
+
+        OPEN_DISPS(play->state.gfxCtx);
+
+        SegmentBaseAddress[12] =
+            (uintptr_t)menu->resources - K0BASE;
+
+        gSPSegment(POLY_OPA_DISP++, 12, menu->resources);
+
+        gSPMatrix(
+            POLY_OPA_DISP++,
+            _Matrix_to_Mtx_new(play->state.gfxCtx),
+            G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        gSPDisplayList(POLY_OPA_DISP++, D_C00F9E0);
+
+        CLOSE_DISPS(play->state.gfxCtx);
+    }
+}
 
 void func_8087E450_jp(Submenu* submenu, Game_Play* play) {
     GraphicsContext* gfxCtx = play->state.gfxCtx;

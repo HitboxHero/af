@@ -1,3 +1,4 @@
+#include "m_field_info.h"
 #include "global.h"
 #include "m_demo.h"
 #include "m_event.h"
@@ -94,7 +95,76 @@ void mEv_init_force(void* event) {
 }
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_2nd_init.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8007F950_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_run.s")
+/* Native runtime; GameCube mEv_run. */
+extern s32 func_8007F950_jp(void);
+extern void func_8007E690_jp(void);
+void mEv_run(Event* event) {
+    status_edge = 0;
+
+    if (mEv_CheckTitleDemo() == 0) {
+        if (common_data.save.sceneNo == 0x0F ||
+            common_data.save.sceneNo == 0x10 ||
+            common_data.save.sceneNo == 0x13 ||
+            common_data.save.sceneNo == 0x1B ||
+            common_data.save.sceneNo == 0x1C ||
+            common_data.save.sceneNo == 0x22) {
+            return;
+        }
+
+        if (mFI_CheckPlayerWade(1) == TRUE) {
+            mFI_GetNextBlockNum(
+                &event->block_x, &event->block_z);
+        }
+
+        if (mDemo_CheckDemo() == FALSE &&
+            func_8007F950_jp() &&
+            mEv_LivePlayer(common_data.playerNumber)) {
+            u8 day;
+            u8 hour;
+            hour = common_data.time.rtcTime.hour;
+            day = common_data.time.rtcTime.day;
+
+            if (event->day != day) {
+                func_8007D9C8_jp();
+
+                event->unk_03 = 2;
+
+                func_8007E690_jp();
+                func_8007ED70_jp();
+                func_8007F358_jp(event);
+
+                event->month =
+                    common_data.time.rtcTime.month;
+                event->day = day;
+                event->hour = hour;
+
+                func_8007EF18_jp(event);
+                mEv_2nd_init(event);
+            } else if (event->hour != hour) {
+                event->hour = hour;
+                event->unk_03 = 1;
+
+                func_8007EF18_jp(event);
+            } else if (mFI_CheckPlayerWade(3) == TRUE) {
+                func_8007EF18_jp(event);
+            }
+
+            if (D_80104FB0_jp != 0) {
+                D_80104FB0_jp = 0;
+                func_800806A0_jp();
+            }
+        }
+
+        if (D_80104FB4_jp != 0) {
+            D_80104FB4_jp--;
+
+            if (D_80104FB4_jp < 0 ||
+                D_80104FB4_jp > 4) {
+                D_80104FB4_jp = 0;
+            }
+        }
+    }
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_finish.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/mEv_check_schedule.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_8007FD40_jp.s")
