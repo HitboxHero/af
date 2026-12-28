@@ -148,7 +148,53 @@ void func_80A72D78_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/func_80A72DB8_jp.s")
+#include "m_item_name.h"
+
+extern u8 D_80A73ABC_jp[];
+extern u8 D_80A73AC0_jp[];
+
+s32 func_80A72DB8_jp(s32 start, s32 max) {
+    u16* goods = func_80A72AE8_jp();
+    Choice* choice = mChoice_Get_base_window_p();
+    u8 buf[40];
+    char* str[4];
+    s32 i;
+    s32 j;
+
+    mem_clear(buf, sizeof(buf), 0x20);
+
+    for (i = 0; i < 4; i++) {
+        str[i] = NULL;
+    }
+
+    i = 0;
+    for (j = start; i < max && j < 8; j++) {
+        if (goods[j] != 0) {
+            str[i] = (char*)&buf[i * 10];
+            mIN_copy_name_str(str[i], goods[j]);
+            i++;
+        }
+    }
+
+    if (max == 3) {
+        for (i = 0; i < 4; i++) {
+            if (str[i] == NULL) {
+                if (j == 8) {
+                    mem_copy(&buf[i * 10], D_80A73ABC_jp, 4);
+                } else {
+                    mem_copy(&buf[i * 10], D_80A73AC0_jp, 8);
+                }
+                str[i] = (char*)&buf[i * 10];
+                i = 4;
+            }
+        }
+    }
+
+    mChoice_Set_choice_data(choice,
+                            str[0], 10, str[1], 10,
+                            str[2], 10, str[3], 10);
+    return j;
+}
 
 void func_80A72FA4_jp(u32 value,s32 idx) {
     char text[8];

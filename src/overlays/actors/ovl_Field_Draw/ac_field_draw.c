@@ -25,8 +25,8 @@ void func_80934B68_jp(void* data, Game* game);
 Gfx* func_80934BB0_jp(u8 r, u8 g, u8 b, u8 a, Game* game);
 void aFD_SetBeachColorOpaSegment(Actor* thisx, Game_Play* play, s32 bx, s32 bz);
 void func_80934CE8_jp(Actor* thisx, Game_Play* play, s32 bx, s32 bz);
-void func_80934E2C_jp(Gfx* dl, Actor* thisx, Game_Play* play);
-void func_80934E5C_jp(Gfx* dl, Actor* thisx, Game_Play* play);
+void func_80934E2C_jp(Gfx* dl, void* loadedData, Game_Play* play);
+void func_80934E5C_jp(Gfx* dl, void* loadedData, Game_Play* play);
 
 #if 0
 ActorProfile Field_Draw_Profile = {
@@ -119,7 +119,7 @@ void aFD_SetBeachColorOpaSegment(Actor* thisx, Game_Play* play, s32 bx, s32 bz) 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934CE8_jp.s")
 
-void func_80934E2C_jp(Gfx* dl, Actor* thisx, Game_Play* play) {
+void func_80934E2C_jp(Gfx* dl, void* loadedData, Game_Play* play) {
     if (dl != NULL) {
         GraphicsContext* gfx = play->state.gfxCtx;
         gSPDisplayList(gfx->polyOpa.p++, dl);
@@ -128,7 +128,67 @@ void func_80934E2C_jp(Gfx* dl, Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934E5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_80934EDC_jp.s")
+#include "code_variables.h"
+#include "sys_matrix.h"
+
+extern void* func_80089C0C_jp(u8*, s32, s32);
+extern Gfx* func_80089B1C_jp(s32, s32);
+extern Gfx* func_80089B94_jp(s32, s32);
+
+typedef void (*FieldDrawProc)(Game_Play*);
+extern FieldDrawProc D_80935920_jp[];
+
+void func_80934EDC_jp(FieldDrawBlock* block, Actor* thisx,
+                     Game_Play* play) {
+    Game* game = &play->state;
+    u8 count;
+    void* anime;
+    Gfx* opa;
+    Gfx* xlu;
+    void* loaded;
+
+    if (block->loadedData != NULL) {
+        anime = func_80089C0C_jp(&count,
+                                 block->blockX, block->blockZ);
+        opa = func_80089B1C_jp(block->blockX, block->blockZ);
+        xlu = func_80089B94_jp(block->blockX, block->blockZ);
+        loaded = block->loadedData;
+
+        Matrix_translate(block->pos.x, block->pos.y,
+                         block->pos.z, 0);
+        Matrix_scale(0.05f, 0.05f, 0.05f, 1);
+
+        _texture_z_light_fog_prim_xlu(game->gfxCtx);
+        _texture_z_light_fog_prim(game->gfxCtx);
+
+        OPEN_DISPS(game->gfxCtx);
+
+        gSPSegment(POLY_XLU_DISP++, 6, block->loadedData);
+        gSPMatrix(POLY_XLU_DISP++,
+                  _Matrix_to_Mtx_new(game->gfxCtx),
+                  G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+
+        gSPSegment(POLY_OPA_DISP++, 6, block->loadedData);
+        gSPMatrix(POLY_OPA_DISP++,
+                  _Matrix_to_Mtx_new(game->gfxCtx),
+                  G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+
+        CLOSE_DISPS(game->gfxCtx);
+
+        SegmentBaseAddress[6] = (uintptr_t)loaded - K0BASE;
+
+        func_80934B68_jp(anime, game);
+        aFD_SetBeachColorOpaSegment(thisx, play,
+                                    block->blockX, block->blockZ);
+        func_80934CE8_jp(thisx, play,
+                         block->blockX, block->blockZ);
+
+        D_80935920_jp[common_data.fieldDrawType](play);
+
+        func_80934E5C_jp(xlu, loaded, play);
+        func_80934E2C_jp(opa, loaded, play);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Field_Draw/ac_field_draw/func_809350C0_jp.s")
 

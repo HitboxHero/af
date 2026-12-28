@@ -438,7 +438,55 @@ void func_809D9394_jp(Ev_Broker2* broker, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Broker2/ac_ev_broker2/func_809D944C_jp.s")
+extern s32 D_809D99C4_jp[];
+extern s32 D_809D99D0_jp[];
+
+void func_809D944C_jp(Ev_Broker2* broker, Game_Play* play) {
+    MessageWindow* window = mMsg_Get_base_window_p();
+
+    if (func_8009E908_jp(window) == TRUE) {
+        BrokerSaleRecord* save = BROKER_SAVE;
+        s32 index = broker->item_idx;
+        u16 item = save->items[index];
+        s32 price = func_800C0194_jp(item) * 4;
+        s32 slot;
+
+        if (!func_809D8DF4_jp(price)) {
+            func_8009DBA4_jp(window, 0x7A0);
+        } else {
+            slot = mPr_GetPossessionItemIdx(common_data.privateInfo, 0);
+
+            if (slot == -1) {
+                func_8009DBA4_jp(window, 0x79F);
+            } else {
+                mPr_SetPossessionItem(common_data.privateInfo,
+                                      slot, item, 0);
+                func_809D8FAC_jp(price);
+
+                common_data.clip.brokerDesignClip->reportSales(
+                    D_809D99C4_jp[index],
+                    D_809D99D0_jp[index]);
+
+                if (save->used < 2) {
+                    save->sold_items[save->used] = item;
+                    mPr_CopyPersonalID(
+                        &save->pid[save->used],
+                        &common_data.privateInfo->playerId);
+                    save->used++;
+                } else {
+                    lbRTC_TimeCopy(&save->time,
+                                   &common_data.time.rtcTime);
+                    save->used = 3;
+                }
+
+                func_8009DBA4_jp(window, 0x79E);
+                broker->purchased = TRUE;
+            }
+        }
+
+        func_809D9810_jp(broker, 6);
+    }
+}
 
 void func_809D95EC_jp(Actor* thisx) {
     Ev_Broker2* broker = (Ev_Broker2*)thisx;
