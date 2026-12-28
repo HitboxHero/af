@@ -161,13 +161,6 @@ void func_809C70F4_jp(Npc_Rcn_Guide* guide, s32 action) {
     guide->talkProc = D_809C7C30_jp[action];
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C7110_jp.s")
-
-void func_809C71B4_jp(Actor* thisx, Game_Play* game_play UNUSED) {
-    extern void func_809C7110_jp(Actor*);
-    mDemo_Request(8, thisx, func_809C7110_jp);
-}
-
 typedef struct GuideDemoConfig {
     s32 message;
     u8 talkTurn;
@@ -176,6 +169,32 @@ typedef struct GuideDemoConfig {
     u8 unk_07;
     Npc_Rcn_GuideActionFunc proc;
 } GuideDemoConfig;
+/* GameCube aNRG_set_force_talk_info; native demo table. */
+void func_809C7110_jp(Actor* thisx) {
+    extern GuideDemoConfig D_809C7C48_jp[];
+    Npc_Rcn_Guide* guide = (Npc_Rcn_Guide*)thisx;
+    s32 index = guide->demoState;
+    GuideDemoConfig* config = &D_809C7C48_jp[index];
+    mDemo_Set_msg_num(config->message);
+    mDemo_Set_talk_turn(config->talkTurn);
+    mDemo_Set_camera(config->camera);
+    guide->unk_94C = 0;
+    guide->talkProc = config->proc;
+    if (config->useState == 1) {
+        *(s32*)((u8*)guide + 0x930) = guide->unk_94E[0];
+    } else {
+        *(s32*)((u8*)guide + 0x930) = 0;
+    }
+    if (config == D_809C7C48_jp) {
+        mBGMPsComp_make_ps_quiet(0);
+    }
+}
+
+void func_809C71B4_jp(Actor* thisx, Game_Play* game_play UNUSED) {
+    extern void func_809C7110_jp(Actor*);
+    mDemo_Request(8, thisx, func_809C7110_jp);
+}
+
 extern GuideDemoConfig D_809C7CA8_jp[];
 
 void func_809C71E8_jp(Actor* thisx) {

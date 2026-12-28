@@ -279,7 +279,31 @@ void func_80A0F634_jp(Npc_Station_Master* master, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F694_jp.s")
+/* GameCube aSTM_before_save_talk; original N64 travel eligibility branch. */
+void func_80A0F694_jp(Npc_Station_Master* master, Game_Play* play) {
+    extern s32 func_80A0F424_jp(void);
+    extern void func_8009E9E8_jp(MessageWindow*);
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (order) {
+        mDemo_Set_OrderValue(4, 9, 0);
+        if (func_80A0F424_jp()) {
+            func_80A0FE60_jp(master, 9);
+            func_8009E9E8_jp(window);
+            Actor_info_save_actor(play);
+        } else {
+            if ((master->train != NULL) == FALSE) {
+                common_data.train_coming_flag = 0;
+            }
+            func_8009DBA4_jp(window, 0x963);
+            master->nextThink = 9;
+            func_80A0FE60_jp(master, 0xC);
+            mBGMPsComp_make_ps_quiet(0x168);
+            mBGMPsComp_delete_ps_demo(master->sound, 0x168);
+            master->sound = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F76C_jp.s")
 
@@ -311,7 +335,25 @@ void func_80A0F98C_jp(Npc_Station_Master* master, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0FA20_jp.s")
+void func_80A0FA20_jp(Npc_Station_Master* master, Game_Play* play) {
+    extern s32 mPlib_get_player_actor_main_index(Game_Play*);
+    extern s32 func_800B2C3C_jp(Game_Play*, s32, void*);
+    if (master->sound != 1 && master->nextThink == 10 &&
+        func_8009E990_jp(mMsg_Get_base_window_p())) {
+        if (master->sound != 0) {
+            mBGMPsComp_delete_ps_demo(master->sound, 0x168);
+        }
+        mBGMPsComp_make_ps_quiet(0x21C);
+        master->sound = 1;
+    }
+    if (!mDemo_Check(7, &master->actor)) {
+        if ((mPlib_get_player_actor_main_index(play) == 73) == FALSE) {
+            func_800B2C3C_jp(play, 0, NULL);
+        } else {
+            func_80A0FE60_jp(master, 16);
+        }
+    }
+}
 
 void func_80A0FAF0_jp(Npc_Station_Master* master, Game_Play* play) {
     if (func_8009E990_jp(mMsg_Get_base_window_p())) {

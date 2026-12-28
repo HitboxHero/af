@@ -398,7 +398,7 @@ extern void (*D_80103FAC_jp[])(mCoBG_vec_info_c*, mCoBG_UnitInfo_c*, u8, s16);
 extern void (*D_80103FBC_jp[])(mCoBG_vec_info_c*, mCoBG_UnitInfo_c*, u8, s16);
 f32 func_8008907C_jp(s32, s32);
 u8 func_800898F4_jp(s32, s32);
-void func_8006B664_jp(f32*, const xyz_t*);
+s32 func_8006B664_jp(f32*, const xyz_t*);
 extern s_xyz D_80104318_jp;
 extern xyz_t D_80104320_jp;
 u16* func_8008A410_jp(s32, s32);
@@ -1811,7 +1811,45 @@ void mCoBG_SetMoveBgContactOn(mCoBG_bg_regist_c* regist, Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006BD00_jp.s")
+void func_8006BD00_jp(xyz_t* rev,
+                      mCoBG_ActorInf_c* actorInfo,
+                      Actor* actor,
+                      mCoBG_CheckResult* result,
+                      s_xyz* angle) {
+    f32 height = -500.0f;
+    f32 dist = actorInfo->ground_dist;
+    xyz_t pos;
+    s32 index;
+
+    pos.x = actor->world.pos.x + rev->x;
+    pos.y = 0.0f;
+    pos.z = actor->world.pos.z + rev->z;
+
+    index = func_8006B664_jp(&height, &pos);
+
+    if (index != -1 &&
+        actor->world.pos.y + dist + rev->y <= height) {
+        mCoBG_bg_regist_c* regist =
+            mCoBG_Idx2RegistPointer(index);
+
+        if (regist != NULL) {
+            extern s_xyz D_801041A4_jp;
+            s_xyz angle0 = D_801041A4_jp;
+
+            rev->y = (height - dist) - actor->world.pos.y;
+            *angle = angle0;
+
+            result->onGround = TRUE;
+            result->unk6 = TRUE;
+            result->unk5 = regist->attribute;
+
+            actor->shape.unk_28 = index;
+            actor->velocity.y = 0.0f;
+
+            mCoBG_SetMoveBgContactOn(regist, actor);
+        }
+    }
+}
 
 void mCoBG_RotateMoveBgCollisionData(mCoBG_unit_vec_info_c* unit_vec, f32 rad) {
     f32* normal = unit_vec->normal;

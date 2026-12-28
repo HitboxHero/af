@@ -520,7 +520,43 @@ void func_80AB1DCC_jp(u16* tree0Info, u8* normalTrees,
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1F00_jp.s")
+void func_80AB1F00_jp(u16* items, u16* tree0Info,
+                      s32* normalTrees, s32* otherTrees) {
+    s32 normal = TRUE;
+    s32* count = otherTrees;
+    s32 selected;
+    s32 z;
+    s32 x;
+
+    if (*normalTrees > 0) {
+        count = normalTrees;
+    } else {
+        normal = FALSE;
+    }
+
+    selected = (s32)(*count * fqrand());
+
+    for (z = 0; z < 16; z++) {
+        for (x = 0; x < 16; x++, items++) {
+            if (((*tree0Info >> x) & 1) == 1) {
+                if ((*items >= 0x0800 &&
+                     *items < 0x0805) == normal) {
+                    if (selected <= 0) {
+                        *tree0Info &= ~(1 << x);
+                        *items = 0x084E;
+                        (*count)--;
+                        z = 16;
+                        break;
+                    }
+
+                    selected--;
+                }
+            }
+        }
+
+        tree0Info++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2014_jp.s")
 

@@ -103,7 +103,46 @@ void aWIN_actor_init(Actor* thisx, Game_Play* play) {
     thisx->update = func_80A9C81C_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Windmill/ac_windmil/func_80A9C8FC_jp.s")
+extern Color_RGBA8 D_80A9CC34_jp;
+
+s32 func_80A9C8FC_jp(Game_Play* play,
+                      SkeletonInfoR* skeleton UNUSED,
+                      s32 joint,
+                      Gfx** displayList UNUSED,
+                      u8* flags UNUSED,
+                      void* arg,
+                      s_xyz* rotation UNUSED,
+                      xyz_t* translation UNUSED) {
+    GraphicsContext* gfx = play->state.gfxCtx;
+    StructureActor* windmill = (StructureActor*)arg;
+    s32 time = common_data.time.nowSec;
+
+    Color_RGBA8 color;
+
+    OPEN_POLY_OPA_DISP(gfx);
+
+    if (joint == 1) {
+        color = D_80A9CC34_jp;
+
+        if (time >= 21600 && time < 64800) {
+            color.r = 0;
+            color.g = 0;
+            color.b = 0;
+            color.a = 0;
+        }
+
+        gDPSetEnvColor(__polyOpa++,
+                       color.r, color.g, color.b, color.a);
+    } else if (joint == 2) {
+        Matrix_RotateX((s16)windmill->unk_2BC, 1);
+    } else if (joint == 3) {
+        Matrix_RotateZ((s16)windmill->unk_2C0, 1);
+    }
+
+    CLOSE_POLY_OPA_DISP(gfx);
+
+    return TRUE;
+}
 
 /* GC windmill renderer; original N64 behavior. */
 extern ShadowData D_80A9CB6C_jp;
