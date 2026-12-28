@@ -6,6 +6,7 @@
 #include "m_lib.h"
 #include "6B3DC0.h"
 #include "gfx.h"
+#include "sys_matrix.h"
 #include "audio.h"
 #include "m_common_data.h"
 #include "m_private.h"
@@ -286,7 +287,31 @@ void func_8088B8C0_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B9F4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088BB78_jp.s")
+extern u8 D_8088C560_jp[][256];
+extern Color_RGBA8 D_8088C8A0_jp[2][3];
+extern Gfx D_C0000E0[];
+extern Gfx D_C000068[];
+
+void func_8088BB78_jp(GraphicsContext* gfx, f32 x, f32 y, s32 index, s32 layer) {
+    Color_RGBA8* color;
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
+    Matrix_translate(x, y, 140.0f, MTXMODE_APPLY);
+    Matrix_scale(0.1f, 0.1f, 1.0f, MTXMODE_APPLY);
+
+    OPEN_DISPS(gfx);
+    {
+        Gfx* g = POLY_OPA_DISP;
+        u8* texture = D_8088C560_jp[index];
+        gSPSegment(g++, 8, texture);
+        gSPMatrix(g++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(g++, D_C0000E0);
+        color = &D_8088C8A0_jp[texture != D_8088C560_jp[0]][layer];
+        gDPSetPrimColor(g++, 0, 255, color->r, color->g, color->b, 255);
+        gSPDisplayList(g++, D_C000068);
+        POLY_OPA_DISP = g;
+    }
+    CLOSE_DISPS(gfx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088BCF4_jp.s")
 

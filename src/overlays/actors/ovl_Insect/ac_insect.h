@@ -20,7 +20,8 @@ typedef struct InsectSlot {
     /* 0x1D0 */ u8 unk_1D0[0x18];
     /* 0x1E8 */ f32 speedStep;
     /* 0x1EC */ f32 targetSpeed;
-    /* 0x1F0 */ u8 unk_1F0[8];
+    /* 0x1F0 */ u8 unk_1F0[4];
+    /* 0x1F4 */ f32 patience;
     /* 0x1F8 */ ClObjPipe collider;
     /* 0x214 */ f32 collisionRadius;
     /* 0x218 */ s32 collisionMode;

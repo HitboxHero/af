@@ -1,8 +1,11 @@
 #include "ac_insect.h"
+#include "libc/math.h"
 
 /* Established GameCube role names, original native linker symbols. */
 #define aINS_make_actor func_80A102B8_jp
 #define aINS_position_move func_80A10A20_jp
+#define aINS_get_stress func_80A10D88_jp
+#define aINS_calc_patience func_80A10E54_jp
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_common_data.h"
@@ -198,9 +201,46 @@ void func_80A10ADC_jp(InsectSlot* slot) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10B88_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10D88_jp.s")
+extern void func_80A10B88_jp(f32*, ActorListEntry*, xyz_t*, InsectSlot*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10E54_jp.s")
+f32 aINS_get_stress(InsectSlot* slot, Game_Play* play) {
+    struct {
+        f32 stress;
+        s32 unused; /* Native stack has a trailing word. */
+    } data;
+    s32 i;
+    data.stress = 0.0f;
+
+    for (i = 0; i < ACTOR_PART_MAX; i++) {
+        switch (i) {
+            case ACTOR_PART_1:
+            case ACTOR_PART_PLAYER:
+            case ACTOR_PART_NPC:
+            case ACTOR_PART_4:
+                func_80A10B88_jp(&data.stress, &play->actorInfo.actorLists[i], &slot->actor.world.pos, slot);
+                break;
+        }
+    }
+    return data.stress;
+}
+
+
+/* GameCube role: aINS_calc_patience; N64 timing is native. */
+void aINS_calc_patience(InsectSlot* slot, Game_Play* play) {
+    f32 stress = aINS_get_stress(slot, play);
+
+    if (fabsf(stress) < 0.008f) {
+        slot->patience -= 1.0f;
+        if (slot->patience < 0.0f) {
+            slot->patience = 0.0f;
+        }
+    } else {
+        slot->patience += stress;
+        if (slot->patience > 100.0f) {
+            slot->patience = 100.0f;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A10EF4_jp.s")
 
