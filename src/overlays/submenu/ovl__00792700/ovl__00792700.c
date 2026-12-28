@@ -199,7 +199,37 @@ void func_8088B36C_jp(Submenu* submenu, MenuInfo* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B3E4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B588_jp.s")
+/* GameCube mAD_turn_page_proc; native uses 2.0/0.5 acceleration factors. */
+void func_8088B588_jp(Submenu* submenu, UNUSED MenuInfo* menu) {
+    NativeAddressOverlay* address = submenu->unk_2C->addressOverlay;
+    u8 idx;
+    s32 i;
+    f32 pos = fabsf(address->posX);
+
+    if (pos < 14.0f) {
+        address->speedX *= 2.0f;
+    } else if (pos > 30.0f) {
+        address->speedX *= 0.5f;
+        if (fabsf(address->speedX) < 0.5f) {
+            idx = address->curIdx;
+            address->curIdx = address->nextIdx;
+            address->nextIdx = idx;
+            address->procIdx = 4;
+            if (address->speedX < 0.0f) {
+                address->selectedEntry = 0;
+            } else {
+                address->selectedEntry = address->pageEntryCount[address->curIdx] - 1;
+            }
+            func_8088AEB8_jp(address, address->pile, address->curIdx);
+            address->posX *= -1.0f;
+            return;
+        }
+    }
+    address->posX += address->speedX;
+    for (i = 0; i < 3; i++) {
+        chase_f(&address->pile[i], address->goalPile[i], 0.6f);
+    }
+}
 
 void func_8088B708_jp(Submenu* submenu, UNUSED MenuInfo* menu) {
     NativeAddressOverlay* address = submenu->unk_2C->addressOverlay;

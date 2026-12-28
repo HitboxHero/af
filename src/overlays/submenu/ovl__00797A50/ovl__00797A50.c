@@ -11,6 +11,10 @@
 #include "m_event.h"
 #include "m_bgm.h"
 #include "sys_matrix.h"
+#include "m_common_data.h"
+#include "m_mail.h"
+#include "m_controller.h"
+#include "overlays/submenu/ovl__0078CB80/ovl__0078CB80.h"
 
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 typedef struct NativeNoticeOverlay {
@@ -42,17 +46,182 @@ void func_8089429C_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_80894318_jp.s")
+/* GameCube mNT_roll_control. */
+void func_80894318_jp(Submenu* submenu, MenuInfo* menu) {
+    Editor* editor = submenu->unk_2C->editor;
+    NativeNoticeOverlay* notice = submenu->unk_2C->noticeOverlay;
+    if (editor != NULL) {
+        s32 line = editor->line;
+        s32 distance = line - notice->pageCenter;
+        f32 target;
+        f32 absDistance;
+        f32 delta;
+        if (distance < 0) {
+            notice->pageCenter = line;
+            menu->unk_24 = 1.0f;
+        } else if (distance > 2) {
+            notice->pageCenter = line - 2;
+            menu->unk_24 = 1.0f;
+        }
+        target = (f32)(notice->pageCenter * 16);
+        delta = target - menu->unk_1C;
+        absDistance = fabsf(delta);
+        if (absDistance > 0.1f) {
+            if (absDistance > 9.0f) {
+                menu->unk_24 *= 2.0f;
+                if (menu->unk_24 > 4.0f) {
+                    menu->unk_24 = 4.0f;
+                }
+            } else if (absDistance < 7.0f) {
+                menu->unk_24 *= 0.5f;
+                if (menu->unk_24 < 1.0f) {
+                    menu->unk_24 = 1.0f;
+                }
+            }
+            chase_f(&menu->unk_1C, target, menu->unk_24);
+        } else {
+            menu->unk_1C = target;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_8089447C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_80894560_jp.s")
+/* GameCube mNT_Play_page_read; native notice chooses 16-code editor rows. */
+void func_80894560_jp(Submenu* submenu, MenuInfo* menu, NativeNoticeOverlay* notice) {
+    s32 stickArea = notice->stickArea;
+    s32 pageDelta = 0;
+    s32 moveTime;
+    if (notice->nowPage > 0 && (stickArea == 0 || chkTrigger(2))) {
+        pageDelta = -1;
+    } else if (notice->nowPage < notice->pageCount - 1 && (stickArea == 4 || chkTrigger(1))) {
+        pageDelta = 1;
+    } else if (notice->nowPage > 0 && (stickArea == 6 || chkTrigger(4))) {
+        pageDelta = -notice->nowPage;
+    } else if (notice->nowPage < notice->pageCount - 1 && (stickArea == 2 || chkTrigger(8))) {
+        pageDelta = notice->pageCount - notice->nowPage - 1;
+    } else if (chkTrigger(0x8000)) {
+        notice->mode = 2;
+        notice->nowPage = 15;
+        menu->unk_18 = 320.0f;
+        mem_copy((u8*)&notice->post.post_time, (u8*)&common_data.time.rtcTime, sizeof(lbRTC_time_c));
+        mem_clear(notice->post.message, sizeof(notice->post.message), 0x20);
+        sAdo_SysTrgStart(0x5F);
+        mSM_open_submenu_new(submenu, SUBMENU_PROGRAM_10, 2, 16, (s32)notice->post.message);
+    } else if (chkTrigger(0x4000) | chkTrigger(0x1000)) {
+        submenu->unk_2C->moveChgBase((struct_mSM_move_chg_base_arg0*)menu, 4);
+        sAdo_SysTrgStart(0x24);
+    }
+    if (pageDelta != 0) {
+        moveTime = ABS(pageDelta);
+        notice->mode = 1;
+        if (moveTime > 3) {
+            notice->moveTime = 3;
+        } else {
+            notice->moveTime = moveTime;
+        }
+        notice->nowPage += pageDelta / notice->moveTime;
+        if (pageDelta > 0) {
+            menu->unk_18 = 320.0f;
+        } else {
+            menu->unk_18 = -320.0f;
+        }
+        sAdo_SysTrgStart(0x5F);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_80894814_jp.s")
+/* GameCube mNT_Play_page_move. */
+void func_80894814_jp(UNUSED Submenu* submenu, MenuInfo* menu, NativeNoticeOverlay* notice) {
+    s32 direction = 0;
+    s32 stopped;
+    f32 delta;
+    if (notice->moveTime == 1) {
+        delta = add_calc(&menu->unk_18, 0.0f, 0.4f, 74.0f, 2.5f);
+        if (fabsf(delta) < 0.1f) {
+            stopped = TRUE;
+        } else {
+            stopped = FALSE;
+        }
+    } else {
+        if (menu->unk_18 > 0.0f) {
+            direction = 1;
+            menu->unk_18 = menu->unk_18 - 74.0f;
+            if (menu->unk_18 <= 0.0f) {
+                stopped = TRUE;
+            } else {
+                stopped = FALSE;
+            }
+        } else {
+            direction = 0;
+            menu->unk_18 += 74.0f;
+            if (menu->unk_18 >= 0.0f) {
+                stopped = TRUE;
+            } else {
+                stopped = FALSE;
+            }
+        }
+    }
+    if (stopped) {
+        notice->moveTime--;
+        if (notice->moveTime == 0) {
+            menu->unk_18 = 0.0f;
+            notice->displayPage = notice->nowPage;
+            notice->mode = 0;
+        } else {
+            sAdo_SysTrgStart(0x5F);
+            notice->displayPage = notice->nowPage;
+            if (direction) {
+                menu->unk_18 += 320.0f;
+                notice->nowPage += (notice->pageCount - notice->nowPage - 1) / notice->moveTime;
+            } else {
+                menu->unk_18 -= 320.0f;
+                notice->nowPage -= notice->nowPage / notice->moveTime;
+            }
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_80894A34_jp.s")
+void func_80894A34_jp(UNUSED Submenu* submenu, MenuInfo* menu, NativeNoticeOverlay* notice) {
+    s32 pageStopped;
+    s32 controlStopped;
+    if (fabsf(add_calc(&menu->unk_18, 0.0f, 0.4f, 74.0f, 2.5f)) < 0.1f) {
+        notice->displayPage = notice->nowPage;
+        menu->unk_18 = 0.0f;
+        pageStopped = TRUE;
+    } else {
+        pageStopped = FALSE;
+    }
+    if (fabsf(add_calc(&notice->controlPosition, -100.0f, 0.4f, 74.0f, 2.5f)) < 0.1f) {
+        notice->controlPosition = -100.0f;
+        controlStopped = TRUE;
+    } else {
+        controlStopped = FALSE;
+    }
+    if (pageStopped && controlStopped) {
+        menu->procStatus = 2;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_80894B30_jp.s")
+void func_80894B30_jp(UNUSED Submenu* submenu, MenuInfo* menu, NativeNoticeOverlay* notice) {
+    s32 pageStopped;
+    s32 controlStopped;
+    if (fabsf(add_calc(&menu->unk_18, 0.0f, 0.4f, 74.0f, 2.5f)) < 0.1f) {
+        menu->unk_18 = 0.0f;
+        notice->displayPage = notice->nowPage;
+        pageStopped = TRUE;
+    } else {
+        pageStopped = FALSE;
+    }
+    if (fabsf(add_calc(&notice->controlPosition, 0.0f, 0.4f, 74.0f, 2.5f)) < 0.1f) {
+        notice->controlPosition = 0.0f;
+        controlStopped = TRUE;
+    } else {
+        controlStopped = FALSE;
+    }
+    if (pageStopped && controlStopped) {
+        notice->mode = 0;
+    }
+}
 
 
 
@@ -234,9 +403,52 @@ void func_80895328_jp(Game* game, lbRTC_time_c* time, f32 x, f32 y) {
                     0, 0, 255, 255, 0, 0, 0.75f, 0.75f, 0);
 }
 
+void func_8089542C_jp(MenuInfo*, Game*, u8*, s32, f32, f32, f32*, f32*);
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_8089542C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_8089562C_jp.s")
+/* GameCube mNT_set_page_dl; native page geometry and cursor positions retained. */
+void func_8089562C_jp(Submenu* submenu, MenuInfo* menu, Game_Play* game, GraphicsContext* gfx,
+                      f32 x, f32 y, s32 page) {
+    NativeNoticeOverlay* notice = submenu->unk_2C->noticeOverlay;
+    Editor* editor = submenu->unk_2C->editor;
+    mNtc_board_post_c* post;
+    u32 pageNumber;
+    s32 len;
+    f32 endX, endY;
+
+    func_80895038_jp(gfx, x, y);
+    submenu->unk_2C->setCharMatrix(gfx);
+    if (page == mNtc_BOARD_POST_COUNT) {
+        pageNumber = notice->pageCount + 1;
+        if (pageNumber > mNtc_BOARD_POST_COUNT) {
+            pageNumber = mNtc_BOARD_POST_COUNT;
+        }
+        post = &notice->post;
+        if (editor != NULL) {
+            len = editor->nowStrLen;
+        } else {
+            len = 0;
+        }
+    } else {
+        pageNumber = page + 1;
+        post = &((mNtc_board_post_c*)(void*)common_data.save.unk_02F6A)[page];
+        len = mMl_strlen((char*)post->message, mNtc_MESSAGE_LEN, 0x20);
+    }
+    x = 63.0f + x;
+    y = 46.0f - y;
+    func_80895298_jp(&game->state, pageNumber, x, y);
+    func_80895328_jp(&game->state, &post->post_time, x, y);
+    y += 17.0f;
+    endX = x - 160.0f;
+    endY = 120.0f - y;
+    func_8089542C_jp(menu, &game->state, post->message, len, x, y, &endX, &endY);
+    if (menu->procStatus == 2 && editor != NULL) {
+        submenu->unk_2C->editor->drawNameCursor(submenu, game,
+            (editor->column - 1 + 0.3f) * 12.0f + x, editor->line * 16.0f + y);
+        submenu->unk_2C->editor->drawEditorCursor(submenu, game, endX, endY);
+    }
+}
 
 extern void func_8089562C_jp(Submenu*, MenuInfo*, Game_Play*, GraphicsContext*, f32, f32, s32);
 extern void func_808950DC_jp(NativeNoticeOverlay*, GraphicsContext*, f32);

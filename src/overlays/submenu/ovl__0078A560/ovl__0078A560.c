@@ -8,6 +8,10 @@
 #include "gfx.h"
 #include "audio.h"
 #include "sys_matrix.h"
+#include "overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl.h"
+#include "overlays/submenu/ovl__0078CB80/ovl__0078CB80.h"
+
+void func_80882D08_jp(Submenu*, GraphicsContext*, Game_Play*, f32, f32);
 
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 
@@ -44,9 +48,37 @@ void func_80882A4C_jp(GraphicsContext* gfx, MenuInfo* menu, f32 x, f32 y) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882B2C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882D08_jp.s")
+/* Native visitor text/cursor rendering uses the same editor layout as letters. */
+void func_80882B2C_jp(Editor*, Game_Play*, f32, f32, f32*, f32*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882E74_jp.s")
+void func_80882D08_jp(Submenu* submenu, GraphicsContext* gfx, Game_Play* game, f32 x, f32 y) {
+    Editor* editor = submenu->unk_2C->editor;
+    f32 cursorX, cursorY;
+
+    submenu->unk_2C->setCharMatrix(gfx);
+    x = 46.0f + x;
+    y = 54.0f - y;
+    cursorX = x - 160.0f;
+    cursorY = 120.0f - y;
+    func_80882B2C_jp(editor, game, x, y, &cursorX, &cursorY);
+    if (editor != NULL) {
+        submenu->unk_2C->editor->drawNameCursor(submenu, game,
+            (editor->column - 1 + 0.3f) * 12.0f + x, editor->line * 16.0f + y);
+        submenu->unk_2C->editor->drawEditorCursor(submenu, game, cursorX, cursorY);
+    }
+}
+
+/* Draw the native haniwa frame, portrait and editor text. */
+void func_80882E74_jp(Submenu* submenu, GraphicsContext* gfx, Game_Play* game, MenuInfo* menu) {
+    f32 x = menu->unk_18;
+    f32 y = menu->unk_1C;
+
+    func_80882A4C_jp(gfx, menu, x, y);
+    submenu->unk_2C->haniwaPortrait->draw(submenu, menu, gfx, game, x + 230.0f, 6.0f - y);
+    if (submenu->unk_2C->editor) {
+        func_80882D08_jp(submenu, gfx, game, x, y);
+    }
+}
 
 void func_80882E74_jp(Submenu*, GraphicsContext*, Game_Play*,
                       MenuInfo*);

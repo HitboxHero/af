@@ -11,15 +11,7 @@
 #include "sys_matrix.h"
 #include "gfx.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
-typedef struct HaniwaPortraitOverlay {
-    /* 0x00 */ SkeletonInfoR keyframe;
-    /* 0x70 */ s_xyz keyframeWork[8];
-    /* 0xA0 */ s_xyz keyframeMorph[8];
-    /* 0xD0 */ PreRender render;
-    /* 0x120 */ void (*draw)(Submenu*, struct_8085E9B0_unk_10088*, struct GraphicsContext*, struct Game_Play*, f32, f32);
-    /* 0x124 */ void (*move)(Submenu*);
-    /* 0x128 */ u8 unk_128[8];
-} HaniwaPortraitOverlay;
+#include "overlays/submenu/haniwaPortrait_ovl/m_haniwaPortrait_ovl.h"
 
 extern HaniwaPortraitOverlay B_8087D2E0_jp;
 extern PreRender B_8087D3B0_jp;
