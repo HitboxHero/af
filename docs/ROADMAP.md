@@ -5,10 +5,12 @@
 | Build | Intended result | What belongs in it | What does **not** belong |
 |---|---|---|---|
 | **Japanese matching reference** | Readable C that reproduces the original Japanese N64 ROM byte-for-byte. | Decompiled C, symbol/struct accuracy, toolchain verification. | Gameplay or text changes. |
-| **Animal Forest 64 — English Edition** | The N64 game as if it received an official, technically polished English localization. | Complete English dialogue, menus, letters/input, English Animalese where practical, and **bugs actually verified in N64**. | Museum, Blathers, Able Sisters, island, new house upgrades, expanded items, new QoL mechanics. |
+| **Animal Forest 64 — English Edition** | The N64 game as if it received an official, technically polished English localization. | Complete English dialogue, menus, letters/input, English Animalese where practical, selective minor interface QoL (QWERTY, faster dialogue reveal, clearer map labels), and **bugs actually verified in N64**. | Museum, Blathers, Able Sisters, island, new house upgrades, expanded items, bulk selling or new gameplay mechanics. |
 | **Animal Forest 64 — Enhanced Edition** | The fullest coherent first-generation-style Animal Crossing experience feasible on original N64 hardware. | Inherits English, adds curated GameCube/e+ mechanics, museum/island/house/content, QoL, restorations and optional experiments. | Unnecessary peripherals or unstable systems; physical e-Reader card support is not planned. |
 
 **Preservation rules:** keep the original N64 four-human town design, original events and seasonal pacing in English. The Enhanced Edition may add compatible North American/GameCube events, but must not overwrite the original schedule unintentionally. Try for the stock 16 MiB ROM in English where feasible; investigate 32 MiB for Enhanced only if needed. Prioritize stock 4 MiB N64 RAM and cartridge/RTC compatibility; measure optional Expansion Pak gains rather than assuming them.
+
+**Vanilla design reference (Dec 28 hardware testing):** Dongwu Senlin demonstrates an N64-derived localization with a grid keyboard and selective interface improvements while retaining the core game, including single-item sales. English Edition follows that preservation philosophy, using US GameCube wording and presentation as the localization authority; the original Japanese N64 remains the matching authority. Larger new features and bulk transactions remain Enhanced candidates. Eight-character English names still require independently validated storage changes.
 
 ## Project goals and progress order
 
