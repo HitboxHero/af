@@ -1,3 +1,4 @@
+#include "6B3DC0.h"
 #include "m_private.h"
 #include "m_common_data.h"
 #include "global.h"
@@ -74,7 +75,18 @@ void func_80897EC8_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079B120/ovl__0079B120/func_80897F28_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079B120/ovl__0079B120/func_8089808C_jp.s")
+void func_8089808C_jp(Game* game, f32 x, f32 y,
+                      u32 number, f32 scale,
+                      u8* color, s32 format) {
+    u8 str[6];
+
+    mFont_UnintToString((char*)str, number, 6, FALSE, format);
+
+    func_80090E98_jp(
+        game, str, 6, x, y,
+        color[0], color[1], color[2], 255,
+        FALSE, FALSE, scale, scale, 0);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079B120/ovl__0079B120/func_80898128_jp.s")
 

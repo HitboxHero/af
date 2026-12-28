@@ -1,3 +1,5 @@
+#include "unknown_structs.h"
+#include "m_collision_bg.h"
 #include "ac_tamaire_npc1.h"
 #include "overlays/actors/ovl_T_Tama/ac_t_tam.h"
 #include "overlays/actors/ovl_Tools/ac_tools.h"
@@ -55,7 +57,37 @@ ActorProfile Tamaire_Npc1_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tamaire_Npc1/ac_tamaire_npc1/aTMN1_actor_ct.s")
+extern struct_809AEFA4 D_80A884C4_jp;
+extern s32 D_80A884E0_jp[];
+
+void aTMN1_actor_ct(Actor* thisx, Game_Play* game_play) {
+    Tamaire_Npc1* actor = (Tamaire_Npc1*)thisx;
+
+    if (common_data.clip.unk_040->unk_BC(thisx, game_play) == TRUE) {
+        actor->schedule_proc = func_80A88420_jp;
+        common_data.clip.unk_040->unk_C0(
+            thisx, game_play, &D_80A884C4_jp);
+
+        actor->palActorIgnoreTimer = -1;
+        actor->change_flag = FALSE;
+        actor->left = actor->right = 0;
+        {
+            s32 looks = mNpc_GetNpcLooks(thisx);
+            actor->base_msg = D_80A884E0_jp[looks];
+        }
+        actor->check_kind = 0;
+
+        thisx->world.pos.y =
+            mCoBG_GetBgY_OnlyCenter_FromWpos2(thisx->world.pos, 0.0f);
+        thisx->velocity.y = 0.0f;
+        thisx->gravity = 0.0f;
+        thisx->terminalVelocity = 0.0f;
+
+        B_80A885C0_jp = 0;
+        actor->collider_radius = 35;
+        thisx->unk_144 = 73.0f;
+    }
+}
 
 void aTMN1_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
     mNpc_RenewalSetNpc(thisx);

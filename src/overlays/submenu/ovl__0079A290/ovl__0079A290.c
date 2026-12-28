@@ -1,3 +1,4 @@
+#include "audio.h"
 #include "global.h"
 #include "m_submenu.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
@@ -8,9 +9,66 @@
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079A290/ovl__0079A290/func_80896B20_jp.s")
+typedef struct NativeWarningOverlay {
+    u8 selected;
+    u8 state;
+    f32 scale;
+} NativeWarningOverlay;
+typedef char NativeWarningScaleCheck[(offsetof(NativeWarningOverlay, scale) == 4) ? 1 : -1];
+typedef char NativeWarningSizeCheck[(sizeof(NativeWarningOverlay) == 8) ? 1 : -1];
+extern f32 D_FLT_808973B0_jp[2];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079A290/ovl__0079A290/func_80896BA8_jp.s")
+void func_80896B20_jp(Submenu* submenu, MenuInfo* menu) {
+    NativeWarningOverlay* warning = submenu->unk_2C->unk_106FC;
+    f32 scale = warning->scale;
+
+    scale += D_FLT_808973B0_jp[warning->state];
+
+    if (scale > 1.0f) {
+        menu->procStatus = menu->nextProc;
+        scale = 1.0f;
+    } else if (scale < 0.0f) {
+        menu->procStatus = menu->nextProc;
+        scale = 0.0f;
+    }
+
+    warning->scale = scale;
+}
+
+void func_80896BA8_jp(Submenu* submenu, MenuInfo* menu) {
+    NativeWarningOverlay* warning;
+    u32 trigger;
+    trigger = submenu->unk_2C->unk_10670.unk_1C;
+    warning = submenu->unk_2C->unk_106FC;
+
+    if (trigger & 0xD000) {
+        menu->procStatus = 0;
+        menu->nextProc = 4;
+        warning->state = 0;
+
+        if (trigger & 0x4000) {
+            warning->selected = 1;
+        } else if (warning->selected == 0) {
+            sAdo_SysTrgStart(0x435);
+        }
+
+        if (menu->unk_38 == 0) {
+            menu->unk_3C = warning->selected;
+        }
+    } else if (menu->unk_38 == 0) {
+        if (trigger & 2) {
+            if (warning->selected == 1) {
+                warning->selected = 0;
+                sAdo_SysTrgStart(1);
+            }
+        } else if (trigger & 1) {
+            if (warning->selected == 0) {
+                warning->selected = 1;
+                sAdo_SysTrgStart(1);
+            }
+        }
+    }
+}
 
 void func_80896C9C_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveEnd(submenu, (struct_mSM_return_func_arg1*)menu);
@@ -55,7 +113,17 @@ void func_8089728C_jp(Submenu* submenu) {
     control->unk_04 = func_80897238_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079A290/ovl__0079A290/func_808972BC_jp.s")
+/* GameCube mWR_warning_ovl_init, native state order. */
+void func_808972BC_jp(Submenu* submenu) {
+    MenuInfo* menu = &submenu->unk_2C->unk_10088[SUBMENU_PROGRAM_16];
+    NativeWarningOverlay* warning = submenu->unk_2C->unk_106FC;
+    submenu->unk_2C->animationFlag = FALSE;
+    menu->procStatus = 0;
+    menu->nextProc = 1;
+    warning->selected = 1;
+    warning->state = 1;
+    warning->scale = 0.0f;
+}
 
 extern struct_func_8085D43C_jp_arg2 D_8089784C_jp;
 extern u8 B_80897860_jp[];

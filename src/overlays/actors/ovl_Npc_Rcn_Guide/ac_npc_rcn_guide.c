@@ -1,8 +1,14 @@
+#include "m_field_info.h"
+#include "unknown_structs.h"
 #include "libc/stddef.h"
 #include "ac_npc_rcn_guide.h"
 
 typedef char Npc_Rcn_GuideRequestOffsetCheck[(offsetof(Npc_Rcn_Guide, requestArgs) == 0x7D8) ? 1 : -1];
 typedef char Npc_Rcn_GuideRequestPriorityCheck[(offsetof(Npc_Rcn_Guide, requestPriority) == 0x7D4) ? 1 : -1];
+typedef char Npc_Rcn_GuideMorphCheck[(offsetof(Npc_Rcn_Guide, mainMorphCounter) == 0x1B8) ? 1 : -1];
+typedef char Npc_Rcn_GuideSpecialScheduleCheck[(offsetof(Npc_Rcn_Guide, specialScheduleProc) == 0x7C0) ? 1 : -1];
+typedef char Npc_Rcn_GuideCollisionKindCheck[(offsetof(Npc_Rcn_Guide, collisionCheckKind) == 0x911) ? 1 : -1];
+typedef char Npc_Rcn_GuideMelodyCheck[(offsetof(Npc_Rcn_Guide, melodyInst) == 0x930) ? 1 : -1];
 typedef char Npc_Rcn_GuideSizeCheck[(sizeof(Npc_Rcn_Guide) == 0x958) ? 1 : -1];
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -54,7 +60,39 @@ ActorProfile Npc_Rcn_Guide_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/aNRG_actor_ct.s")
+extern struct_809AEFA4 D_809C7C14_jp;
+void func_809C7B88_jp(Npc_Rcn_Guide*, Game_Play*, s32);
+
+void aNRG_actor_ct(Actor* thisx, Game_Play* game_play) {
+    Npc_Rcn_Guide* guide = (Npc_Rcn_Guide*)thisx;
+    Player* player;
+    s16 angleY;
+
+    if (common_data.clip.unk_040->unk_BC(thisx, game_play) == TRUE) {
+        guide->specialScheduleProc = func_809C7B88_jp;
+        common_data.clip.unk_040->unk_C0(
+            thisx, game_play, &D_809C7C14_jp);
+
+        guide->collisionCheckKind = 2;
+        guide->unk_94E[0] = guide->melodyInst;
+
+        mFI_BlockKind2BkNum(&guide->blockX, &guide->blockZ, 2);
+
+        guide->mainMorphCounter = 0.0f;
+        thisx->colStatus.mass = 255;
+
+        player = get_player_actor_withoutCheck(game_play);
+        if (player != NULL) {
+            angleY = search_position_angleY(
+                &thisx->world.pos, &((Actor*)player)->world.pos);
+        } else {
+            angleY = 0;
+        }
+
+        thisx->shape.rot.y = angleY;
+        thisx->world.rot.y = angleY;
+    }
+}
 
 void aNRG_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);

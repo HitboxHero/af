@@ -32,7 +32,21 @@ void func_808A49A8_jp(Submenu* submenu, MenuInfo* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A4A58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A4B94_jp.s")
+extern void func_808A4840_jp(Submenu*);
+
+void func_808A4B94_jp(Submenu* submenu, MenuInfo* menu) {
+    MenuInfo* next = &submenu->unk_2C->unk_10088[
+        SUBMENU_PROGRAM_18];
+
+    if (next->procStatus == 0 && next->nextProc == 4) {
+        if (next->unk_38 == 0 && next->unk_3C == 0) {
+            func_808A4840_jp(submenu);
+            menu->procStatus = 1;
+        } else {
+            menu->procStatus = 1;
+        }
+    }
+}
 
 void func_808A4C10_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveEnd(submenu, (struct_mSM_return_func_arg1*)menu);

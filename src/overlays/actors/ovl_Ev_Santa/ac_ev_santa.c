@@ -1,3 +1,4 @@
+#include "m_private.h"
 #include "ac_ev_santa.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -56,7 +57,40 @@ ActorProfile Ev_Santa_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Santa/ac_ev_santa/aESNT_actor_ct.s")
+extern struct struct_809AEFA4 D_809E7CC4_jp;
+extern u8* func_800808E0_jp(s32, s32);
+extern u8* func_800807E0_jp(s32, s32);
+void func_809E75F4_jp(Ev_Santa*, Game_Play*, s32);
+
+void aESNT_actor_ct(Actor* thisx, Game_Play* game_play) {
+    Ev_Santa* santa = (Ev_Santa*)thisx;
+
+    if (common_data.clip.unk_040->unk_BC(thisx, game_play) == TRUE) {
+        SantaEvent* event;
+
+
+        common_data.clip.unk_040->unk_C0(
+            thisx, game_play, &D_809E7CC4_jp);
+
+        santa->setup_talk_proc = func_809E75F4_jp;
+
+        event = (SantaEvent*)mEv_get_save_area(5, 0);
+        if (event == NULL) {
+            event = (SantaEvent*)func_80080080_jp(5, 0);
+            bzero(event, sizeof(SantaEvent));
+            mPr_ClearPersonalID(&event->pid);
+        }
+
+        santa->event = event;
+        {
+            SantaEventCommon* eventCommon = (SantaEventCommon*)func_800808E0_jp(5, 0);
+            if (eventCommon == NULL) {
+                eventCommon = (SantaEventCommon*)func_800807E0_jp(5, 0);
+            }
+            santa->event_common = eventCommon;
+        }
+    }
+}
 
 void aESNT_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);

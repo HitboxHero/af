@@ -49,7 +49,39 @@ s32 func_80883210_jp(Submenu* submenu) {
     return minutes;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_80883268_jp.s")
+typedef struct NativeClockOverlay {
+    NativeClockFields fields;
+    u8 unk_0A[6];
+    u16 savedMinute;
+    u16 inputDisabled;
+} NativeClockOverlay;
+typedef char NativeClockSavedMinuteCheck[(offsetof(NativeClockOverlay, savedMinute) == 0x10) ? 1 : -1];
+typedef char NativeClockInputDisabledCheck[(offsetof(NativeClockOverlay, inputDisabled) == 0x12) ? 1 : -1];
+
+void func_80883268_jp(Submenu* submenu) {
+    NativeClockOverlay* clock = submenu->unk_2C->unk_106F4;
+    s32 minute = func_80883210_jp(submenu);
+    s32 nowMinute;
+    s32 oldMinute;
+
+    oldMinute = clock->savedMinute;
+    nowMinute = oldMinute + 12;
+
+    if (nowMinute >= 720) {
+        nowMinute -= 720;
+    }
+
+    if ((oldMinute < minute && minute <= nowMinute) ||
+        (oldMinute > nowMinute &&
+         (oldMinute < minute || minute <= nowMinute))) {
+        nowMinute = minute;
+        clock->inputDisabled = FALSE;
+        sAdo_SysLevStop(0xA);
+        sAdo_SysTrgStart(0x41B);
+    }
+
+    clock->savedMinute = nowMinute;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_80883308_jp.s")
 

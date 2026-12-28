@@ -404,7 +404,37 @@ s32 func_80AB153C_jp(u16* item, GrowInfo* info) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1574_jp.s")
+void func_80AB1574_jp(s32 blockX, u16 item) {
+    u8 counts[6];
+    s32 possible = 0;
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        counts[i] = func_80055E34_jp(
+            common_data.save.foreground[i][blockX].items[0]);
+
+        if (counts[i] > 0) {
+            possible++;
+        }
+    }
+
+    if (possible > 0) {
+        s32 selected = (s32)(fqrand() * possible);
+
+        for (i = 0; i < 6; i++) {
+            if (counts[i] > 0) {
+                if (selected == 0) {
+                    mAGrw_ChangeItemBlock2(
+                        common_data.save.foreground[i][blockX].items[0],
+                        item, counts[i]);
+                    break;
+                } else {
+                    selected--;
+                }
+            }
+        }
+    }
+}
 
 /* GameCube mAGrw_SetHoneycombTree */
 void func_80AB1680_jp(u8 honeycombRecord) {
@@ -420,7 +450,38 @@ void func_80AB1680_jp(u8 honeycombRecord) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB16F4_jp.s")
+void func_80AB16F4_jp(u8 record) {
+    s32 blockNum;
+    s32 selected;
+    s32 vacantLines;
+    s32 n;
+    s32 i;
+    s32 j;
+
+    blockNum = func_800A41BC_jp(record);
+
+    if (blockNum < 2) {
+        vacantLines = 5 - blockNum;
+        n = 2 - blockNum;
+
+        for (i = 0; i < n; i++) {
+            selected = (s32)(fqrand() * vacantLines);
+
+            for (j = 0; j < 5; j++) {
+                if (((record >> (j + 1)) & 1) == 0) {
+                    if (selected == 0) {
+                        func_80AB1574_jp(j, 0x005F);
+                        record |= 1 << (j + 1);
+                        vacantLines--;
+                        break;
+                    } else {
+                        selected--;
+                    }
+                }
+            }
+        }
+    }
+}
 
 void func_80AB1800_jp(Foreground* fg, u8* counts, u8* remaining) {
     s32 idx = (s32)((f32)*remaining * fqrand());
@@ -487,7 +548,48 @@ void func_80AB1AA4_jp(u16* items, u8 candidateNum) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB1B4C_jp.s")
+void func_80AB1B4C_jp(u16* items) {
+    u8* counts = B_80AB5360_jp;
+    u8 candidateBlocks = 0;
+    s32 total = 0;
+    s32 selected;
+    s32 i;
+
+    bzero(counts, 30);
+
+    for (i = 0; i < 30; i++) {
+        counts[0] = func_80AB19D4_jp(items);
+
+        if (counts[0] > 0) {
+            candidateBlocks++;
+            total += counts[0];
+        }
+
+        counts++;
+        items += 256;
+    }
+
+    items -= 30 * 256;
+
+    if (total > 0) {
+        counts = B_80AB5360_jp;
+        selected = (s32)(fqrand() * candidateBlocks);
+
+        for (i = 0; i < 30; i++) {
+            if (counts[0] > 0) {
+                if (selected <= 0) {
+                    func_80AB1AA4_jp(items, counts[0]);
+                    break;
+                }
+
+                selected--;
+            }
+
+            counts++;
+            items += 256;
+        }
+    }
+}
 
 /* GameCube mAGrw_SetTree0Info */
 void func_80AB1C60_jp(u16* tree0Info, u16* items) {

@@ -65,7 +65,15 @@ void func_808A3758_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveEnd(submenu, (struct_mSM_return_func_arg1*)menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079F810/ovl__0079F810/func_808A3788_jp.s")
+extern void (*D_808A4580_jp[])(Submenu*, MenuInfo*);
+
+void func_808A3788_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    MenuInfo* menu = &overlay->unk_10088[SUBMENU_PROGRAM_18];
+
+    menu->unk_0C(submenu);
+    D_808A4580_jp[menu->procStatus](submenu, menu);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079F810/ovl__0079F810/func_808A37F0_jp.s")
 
@@ -86,7 +94,23 @@ void func_808A4058_jp(Submenu* submenu) {
     control->unk_04 = func_808A4004_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079F810/ovl__0079F810/func_808A4084_jp.s")
+void func_808A4084_jp(Submenu* submenu, MenuInfo* menu) {
+    NativeCPManageOverlay* state = submenu->unk_2C->unk_10718;
+
+    submenu->unk_2C->animationFlag = FALSE;
+    menu->procStatus = 0;
+
+    if (menu->unk_38 == 0 || menu->unk_38 == 1 || menu->unk_38 == 2) {
+        menu->nextProc = 1;
+        state->timer = 15;
+    } else {
+        menu->nextProc = 2;
+    }
+
+    state->position = 0.0f;
+    state->offset = 0.0f;
+    state->unk_02 = 1;
+}
 
 extern struct_func_8085D43C_jp_arg2 D_808A45B4_jp;
 extern u8 B_808A45D0_jp[];

@@ -1,3 +1,4 @@
+#include "m_collision_bg.h"
 #include "ac_tunahiki_npc0.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
@@ -74,7 +75,34 @@ ActorProfile Tunahiki_Npc0_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tunahiki_Npc0/ac_tunahiki_npc0/aTNN0_actor_ct.s")
+void aTNN0_actor_ct(Actor* actorx, Game_Play* game_play) {
+    Tunahiki_Npc0* actor = (Tunahiki_Npc0*)actorx;
+
+    if (common_data.clip.unk_040->unk_BC(actorx, game_play) == TRUE) {
+        actor->npc_class.schedule_proc = func_80A922F0_jp;
+        common_data.clip.unk_040->unk_C0(
+            actorx, game_play, &D_80A92394_jp);
+
+        actor->npc_class.palActorIgnoreTimer = -1;
+        actor->change_flag = FALSE;
+        actor->npc_class.head_lock_flag = TRUE;
+        {
+            s32 looks = mNpc_GetNpcLooks(actorx);
+            actor->base_msg = D_80A923B0_jp[looks];
+        }
+
+        actor->npc_class.talk_turn = 2;
+        actor->npc_class.default_animation = 0x70;
+        actorx->unk_144 = 85.0f;
+        actor->npc_class.collision_check_kind = 0;
+
+        actorx->world.pos.y =
+            mCoBG_GetBgY_OnlyCenter_FromWpos2(actorx->world.pos, 0.0f);
+        actorx->velocity.y = 0.0f;
+        actorx->gravity = 0.0f;
+        actorx->terminalVelocity = 0.0f;
+    }
+}
 
 void aTNN0_actor_save(Actor* thisx, Game_Play* game_play UNUSED) {
     mNpc_RenewalSetNpc(thisx);

@@ -41,7 +41,21 @@ void func_8089B148_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveEnd(submenu, (struct_mSM_return_func_arg1*)menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089B178_jp.s")
+extern void (*D_8089C050_jp[])(Submenu*, MenuInfo*);
+
+void func_8089B178_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    MenuInfo* menu = &overlay->unk_10088[SUBMENU_PROGRAM_17];
+
+    menu->unk_0C(submenu);
+    D_8089C050_jp[menu->procStatus](submenu, menu);
+
+    if (menu->procStatus == 1) {
+        overlay->animationFlag = TRUE;
+    } else {
+        overlay->animationFlag = FALSE;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089B218_jp.s")
 
@@ -55,7 +69,34 @@ f32 func_8089B474_jp(Submenu* submenu, MenuInfo* menu, s32 page) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089B4B4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089BB00_jp.s")
+extern void func_8089B4B4_jp(Submenu*, MenuInfo*, Game_Play*, GraphicsContext*, s32, s32);
+
+void func_8089BB00_jp(Submenu* submenu, MenuInfo* menu,
+                      Game_Play* game) {
+    GraphicsContext* gfx = game->state.gfxCtx;
+    TagCPMailView* cp = submenu->unk_2C->cpMail;
+    s32 i;
+    s32 flag;
+    u8* order = (u8*)cp + offsetof(TagCPMailView, page) + 7;
+
+    for (i = 7; i >= 0; i--, order--) {
+        if (i == 0 ||
+            *order == cp->nextPage ||
+            (i == 1 && order[-1] == cp->nextPage)) {
+            flag = TRUE;
+        } else {
+            flag = FALSE;
+        }
+
+        func_8089B4B4_jp(
+            submenu, menu, game, gfx, *order, flag);
+    }
+
+    if (cp->pageMoveTimer == 0) {
+        submenu->unk_2C->unk_10670.unk_14(
+            submenu, game, SUBMENU_PROGRAM_17);
+    }
+}
 
 extern void func_8089BB00_jp(Submenu*, MenuInfo*, Game_Play*);
 
