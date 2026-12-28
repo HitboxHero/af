@@ -1943,7 +1943,40 @@ void func_8093BD60_jp(FurnitureActor* furniture, My_Room* room, Game_Play* play,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BDB4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BEB4_jp.s")
+s32 func_8093BEB4_jp(xyz_t* pos) {
+    u16* fg = mFI_GetUnitFG(*pos);
+
+    if (fg != NULL &&
+        ((*fg >= 0x1000 && *fg <= 0x1ECC) ||
+         *fg == 0x1F27)) {
+        s32 unitX;
+        s32 unitZ;
+
+        if (mFI_Wpos2UtNum(&unitX, &unitZ, *pos) &&
+            common_data.clip.myRoomClip != NULL) {
+            u16 item;
+            s32 id;
+
+            if (common_data.clip.myRoomClip->getFurniture(
+                    &item, &id, unitX & 0xF,
+                    unitZ & 0xF, 0)) {
+                RoomFurnitureEntry* entry =
+                    D_80947560_jp + id;
+                FurnitureActorProfile* profile =
+                    B_8094E1F0_jp[entry->name];
+
+                if (profile != NULL &&
+                    (((u16)profile->unk3E >> 4) & 1) == FALSE &&
+                    aMR_CheckFtrAndGoki2(
+                        entry->edgeCollision, pos)) {
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093BFF4_jp.s")
 
@@ -2177,7 +2210,37 @@ void aMR_ContactRange(RoomContactInfo* contact,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093CF44_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D1B4_jp.s")
+s32 func_8093CF44_jp(s32, RoomFurnitureEntry*, RoomContactInfo*, Actor*, f32*);
+void func_8093D1B4_jp(RoomContactInfo* contact,
+                      s16 layer, u8 action,
+                      f32* point, Actor* player) {
+    RoomFurnitureEntry* entry = D_80947560_jp;
+    u8* used = D_80947564_jp;
+    s32 i;
+
+    for (i = 0; i < D_80947568_jp; i++) {
+        if (*used) {
+            u16 name = entry->name;
+            FurnitureActorProfile* profile =
+                B_8094E1F0_jp[name];
+
+            if (profile != NULL && entry->layer == layer) {
+                if (action == 0) {
+                    if (*(u8*)&profile->unk3C == 0) {
+                        func_8093CF44_jp(i, entry, contact,
+                                         player, point);
+                    }
+                } else if ((*(u8*)&profile->unk3C & action) != 0) {
+                    func_8093CF44_jp(i, entry, contact,
+                                     player, point);
+                }
+            }
+        }
+
+        entry++;
+        used++;
+    }
+}
 
 void aMR_AllContactCheck(My_Room* room,
                       RoomContactInfo* lower,
