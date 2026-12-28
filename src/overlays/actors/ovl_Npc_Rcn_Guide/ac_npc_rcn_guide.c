@@ -223,12 +223,14 @@ s32 func_809C72A8_jp(Npc_Rcn_Guide* guide, Game_Play* game_play UNUSED) {
     return TRUE;
 }
 
-s32 func_809C72D8_jp(Npc_Rcn_Guide* guide, Game_Play* game_play) {
+s32 func_809C72D8_jp(Npc_Rcn_Guide* guide, Game_Play* game) {
+    Actor* actorx = &guide->actor;
+    Game_Play* game_play = game;
     extern void func_809C7A54_jp(Npc_Rcn_Guide*, Game_Play*, s32);
-    s32 pad[2];
+
     s32 result = 0;
     guide->talkProc(guide, game_play);
-    if (!mDemo_Check(8, &guide->actor) && !mDemo_Check(7, &guide->actor)) {
+    if (!mDemo_Check(8, actorx) && !mDemo_Check(7, actorx)) {
         func_809C7A54_jp(guide, game_play, guide->nextThinkState);
         result = 1;
     }

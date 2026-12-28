@@ -2458,11 +2458,11 @@ s32 func_800A34E8_jp(PersonalID_c* recipient, s32 player, Mail_c* mail, u16 pres
 }
 
 s32 func_800A35C8_jp(PersonalID_c* recipient, s32 player, u16 present, s32 handbill) {
-    s32 unused0;
-    s32 result = func_800A34E8_jp(recipient, player, &B_80142730_jp, present, handbill);
+    Mail_c* mail = &B_80142730_jp;
+    s32 result = func_800A34E8_jp(recipient, player, mail, present, handbill);
     if (result != TRUE && mPO_get_keep_mail_sum() < 5) {
-        func_800A345C_jp(&B_80142730_jp, recipient, present, handbill);
-        result = mPO_receipt_proc(&B_80142730_jp, 0);
+        func_800A345C_jp(mail, recipient, present, handbill);
+        result = mPO_receipt_proc(mail, 0);
     }
     return result;
 }

@@ -259,8 +259,16 @@ s32 func_80A73914_jp(Ev_Yomise* actor, Game_Play* game_play) {
     mDemo_Set_ListenAble();return 1;
 }
 
-s32 func_80A73944_jp(Ev_Yomise* actor, Game_Play* game_play) {
-    s32 unused[2];s32 ret=0;actor->talk_proc(actor,game_play);if(!mDemo_Check(7,&actor->actor)){ret=1;common_data.clip.unk_040->unk_10C(&actor->actor,actor->dst_x,actor->dst_z);}return ret;
+s32 func_80A73944_jp(Ev_Yomise* actor, Game_Play* game) {
+    Actor* actorx = &actor->actor;
+    Game_Play* game_play = game;
+    s32 ret = 0;
+    actor->talk_proc(actor, game_play);
+    if (!mDemo_Check(7, actorx)) {
+        ret = 1;
+        common_data.clip.unk_040->unk_10C(actorx, actor->dst_x, actor->dst_z);
+    }
+    return ret;
 }
 
 void func_80A739D0_jp(Actor* thisx, Game_Play* game_play) {

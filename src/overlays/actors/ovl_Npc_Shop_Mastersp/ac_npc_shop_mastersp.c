@@ -564,11 +564,13 @@ s32 aSHM_talk_init(Actor* thisx, Game_Play* game_play) {
     return 1;
 }
 
-s32 aSHM_talk_end_chk(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
-    s32 unused[2];
+s32 aSHM_talk_end_chk(Npc_Shop_Mastersp* actor, Game_Play* game) {
+    Actor* actorx = &actor->actor;
+    Game_Play* game_play = game;
+
     s32 ret = 0;
     actor->talk_proc(actor, game_play);
-    if (!mDemo_Check(8, &actor->actor) && !mDemo_Check(7, &actor->actor)) {
+    if (!mDemo_Check(8, actorx) && !mDemo_Check(7, actorx)) {
         aSHM_setup_think_proc(actor, game_play, actor->next_think);
         ret = 1;
         if (actor->melody_saved)

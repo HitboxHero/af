@@ -405,8 +405,10 @@ void func_809D6814_jp(Actor* thisx, Game_Play* game_play) {
     mDemo_Request(7, thisx, func_809D67C0_jp);
 }
 
-s32 func_809D6848_jp(Ev_Angler* actor, Game_Play* game_play) {
-    s32 unused[2];
+s32 func_809D6848_jp(Ev_Angler* self, Game_Play* game) {
+    Ev_Angler* actor = self;
+    Game_Play* game_play = game;
+
     s32 action;
     if (func_809D5928_jp()) action = 0;
     else if (func_809D5C28_jp()) action = 4;

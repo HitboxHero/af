@@ -431,16 +431,18 @@ void func_80A8E870_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
     common_data.clip.unk_040->animation_init_proc(&actor->actor, 5, 0);
 }
 
-void func_80A8E8B4_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
-    s32 unused[2];
+void func_80A8E8B4_jp(Hatumode_Npc0* self, Game_Play* game_play) {
+    Hatumode_Npc0* actor = self;
+    Actor* actorx = &actor->actor;
+
     HatumodeSave* event = (HatumodeSave*)mEv_get_save_area(3, 7);
     f32 dx;
-    if ((actor->actor.fgName - 0xD058) & 1) {
+    if ((actorx->fgName - 0xD058) & 1) {
         dx = 10.0f;
     } else {
         dx = -10.0f;
     }
-    func_80A8DE30_jp(actor, 4, 3, 3, 0, actor->actor.world.pos.x + dx, actor->actor.world.pos.z);
+    func_80A8DE30_jp(actor, 4, 3, 3, 0, actorx->world.pos.x + dx, actorx->world.pos.z);
     event->flags0 |= 0x1000;
 }
 
@@ -463,11 +465,12 @@ void func_80A8E9F0_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
     func_80A8E730_jp(actor, game_play);
 }
 
-s32 func_80A8EA44_jp(Hatumode_Npc0* actor, Game_Play* game_play) {
+s32 func_80A8EA44_jp(Hatumode_Npc0* actor, Game_Play* game) {
+    Game_Play* game_play = game;
     typedef struct { u8 proc, init, request, talk, next; } ThinkData;
     extern ThinkData D_80A8EBBC_jp[];
     extern Hatumode_Npc0ActionFunc D_80A8ECA4_jp[];
-    s32 unused;
+
     ThinkData* data = &D_80A8EBBC_jp[actor->think_idx];
     actor->think_proc_idx = data->proc;
     actor->talk_idx = data->talk;

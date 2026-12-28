@@ -74,13 +74,11 @@ u16 func_80A64BAC_jp(Uki* uki) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64C34_jp.s")
 
 s16 func_80A64EB4_jp(Actor* thisx) {
-    struct {
-        xyz_t flow;
-        f32 unused;
-    } water;
+    Uki* uki = (Uki*)thisx;
+    xyz_t flow;
 
-    mCoBG_GetWaterFlow(&water.flow, thisx->colCheck.colResult.unk5);
-    return atans_table(water.flow.z, water.flow.x);
+    mCoBG_GetWaterFlow(&flow, uki->actor.colCheck.colResult.unk5);
+    return atans_table(flow.z, flow.x);
 }
 
 void func_80A64EF0_jp(Uki* uki, Game_Play* play, s16 arg) {

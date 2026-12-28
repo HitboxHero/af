@@ -254,10 +254,15 @@ s32 func_809E6F30_jp(Actor* thisx, Game_Play* game_play) {
     mDemo_Set_ListenAble();return 1;
 }
 
-s32 func_809E6F5C_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
-    s32 unused[2];s32 ret=0;
-    actor->talk_proc(actor,game_play);
-    if(!mDemo_Check(8,&actor->actor)&&!mDemo_Check(7,&actor->actor)){((void (*)(Actor*,Game_Play*,s32))(*(void**)&common_data.clip.unk_040->unk_108))(&actor->actor,game_play,4);ret=1;}
+s32 func_809E6F5C_jp(Ev_Pumpkin* actor, Game_Play* game) {
+    Actor* actorx = &actor->actor;
+    Game_Play* game_play = game;
+    s32 ret = 0;
+    actor->talk_proc(actor, game_play);
+    if (!mDemo_Check(8, actorx) && !mDemo_Check(7, actorx)) {
+        ((void (*)(Actor*, Game_Play*, s32))(*(void**)&common_data.clip.unk_040->unk_108))(actorx, game_play, 4);
+        ret = 1;
+    }
     return ret;
 }
 

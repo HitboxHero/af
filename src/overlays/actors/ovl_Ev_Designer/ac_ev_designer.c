@@ -341,11 +341,13 @@ s32 func_809DBA24_jp(Ev_Designer* actor, Game_Play* game_play) {
     return 1;
 }
 
-s32 func_809DBA54_jp(Ev_Designer* actor, Game_Play* game_play) {
-    s32 unused[2];
+s32 func_809DBA54_jp(Ev_Designer* actor, Game_Play* game) {
+    Actor* actorx = &actor->actor;
+    Game_Play* game_play = game;
+
     s32 ret = 0;
     actor->talk_proc(actor, game_play);
-    if (!mDemo_Check(8, &actor->actor) && !mDemo_Check(7, &actor->actor)) {
+    if (!mDemo_Check(8, actorx) && !mDemo_Check(7, actorx)) {
         func_809DBF10_jp(actor, game_play, actor->next_think);
         ret = 1;
     }

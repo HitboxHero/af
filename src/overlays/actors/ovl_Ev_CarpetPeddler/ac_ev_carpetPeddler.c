@@ -318,11 +318,13 @@ s32 func_809DAB88_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play) {
     return 1;
 }
 
-s32 func_809DABBC_jp(Ev_CarpetPeddler* peddler, Game_Play* game_play) {
-    s32 unused[2];
+s32 func_809DABBC_jp(Ev_CarpetPeddler* peddler, Game_Play* game) {
+    Actor* actorx = &peddler->actor;
+    Game_Play* game_play = game;
+
     s32 ret = 0;
     peddler->action_proc(peddler, game_play);
-    if (!mDemo_Check(7, &peddler->actor)) {
+    if (!mDemo_Check(7, actorx)) {
         mEv_set_status(0x42, 0x40);
         ret = 1;
     }

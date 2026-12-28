@@ -742,10 +742,10 @@ void func_809561D4_jp(UNUSED Quest_Manager* manager, QuestRegistration* registra
 }
 
 s32 func_809561F8_jp(QuestContest* contest, Animal_c* animal) {
-    s32 unused;
+    QuestBase* base = &contest->base;
     s32 result = FALSE;
-    if (contest->base.progress == TRUE) {
-        if (aQMgr_actor_check_fin_item(&contest->base, animal) == TRUE) {
+    if (base->progress == TRUE) {
+        if (aQMgr_actor_check_fin_item(base, animal) == TRUE) {
             result = TRUE;
         }
     }

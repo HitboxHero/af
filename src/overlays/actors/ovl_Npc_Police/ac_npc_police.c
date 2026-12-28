@@ -216,11 +216,13 @@ s32 aPOL_talk_init(Npc_Police* actor, Game_Play* game_play) {
     return 1;
 }
 
-s32 aPOL_talk_end_chk(Npc_Police* actor, Game_Play* game_play) {
-    s32 unused[2];
+s32 aPOL_talk_end_chk(Npc_Police* actor, Game_Play* game) {
+    Actor* actorx = &actor->actor;
+    Game_Play* game_play = game;
+
     s32 ret = 0;
     actor->talk_proc(actor, game_play);
-    if (!mDemo_Check(8, &actor->actor) && !mDemo_Check(7, &actor->actor)) ret = 1;
+    if (!mDemo_Check(8, actorx) && !mDemo_Check(7, actorx)) ret = 1;
     return ret;
 }
 
