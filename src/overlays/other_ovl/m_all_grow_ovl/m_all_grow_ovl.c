@@ -301,7 +301,62 @@ s32 func_80AB106C_jp(u16* item, GrowInfo* info) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB10D0_jp.s")
+s32 func_80AB10D0_jp(u16* item, GrowInfo* info) {
+    s32 result = FALSE;
+
+    if (((*item & 0xF000) >> 12) == 0) {
+        if (((*item & 0x800) >> 11) == 1) {
+            switch (info->checkPlant) {
+                case -1:
+                    *item = 0;
+                    result = TRUE;
+                    break;
+
+                case 0:
+                    result = func_80AB0A3C_jp(
+                        item, info->flowerTime);
+
+                    if (result == FALSE) {
+                        if ((*item >= 0x800 && *item < 0x83C) ||
+                            (*item >= 0x84F && *item < 0x854)) {
+                            *item = 0x84E;
+                            result = TRUE;
+                        } else if (*item == 0x84E) {
+                            *item = 0;
+                            result = TRUE;
+                        }
+                    }
+                    break;
+
+                default:
+                    result = func_80AB0A3C_jp(
+                        item, info->flowerTime);
+
+                    if (result == FALSE) {
+                        result = func_80AB0FA8_jp(
+                            item, info, info->utX, info->utZ,
+                            info->checkPlant, info->pastDays);
+
+                        if (result == FALSE && *item == 0x84E) {
+                            *item = 0;
+                            result = TRUE;
+                        }
+                    }
+                    break;
+            }
+        } else if (*item >= 8 && *item < 11) {
+            switch (info->checkPlant) {
+                case -1:
+                    *item = 0;
+                    break;
+            }
+
+            result = TRUE;
+        }
+    }
+
+    return result;
+}
 
 /* GameCube mAGrw_MeltSnowman */
 s32 func_80AB1240_jp(u16* item, GrowInfo* info) {

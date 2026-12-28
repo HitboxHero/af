@@ -124,7 +124,42 @@ void func_80A9FFF8_jp(void) {
     common_data.save.landInfo.exists = true;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA0070_jp.s")
+s32 func_80AA0070_jp(void) {
+    s32 no_save = mFRm_CheckSaveData() == FALSE;
+    s32 failed = common_data.saveValidationFailed == TRUE;
+    s32 result;
+
+    if (lbRTC_IsAbnormal()) {
+        common_data.time.rtcCrashed = TRUE;
+        common_data.time.addSec = 2;
+
+        lbRTC_TimeCopy(
+            &common_data.newlySetTime,
+            (no_save == TRUE || failed == TRUE)
+                ? &mTM_rtcTime_default_code
+                : &common_data.save.saveTime);
+    }
+
+    if (failed == TRUE ||
+        common_data.time.rtcCrashed == TRUE) {
+        if (failed == TRUE) {
+            func_80A9FFF8_jp();
+        }
+
+        common_data.houseOwnerName = 0xFFFF;
+        common_data.lastFieldId = 0xFFFF;
+        result = 0x1C;
+    } else if (no_save == TRUE || !sFRm_IsInit()) {
+        func_80A9FFF8_jp();
+        common_data.houseOwnerName = 0xFFFF;
+        common_data.lastFieldId = 0xFFFF;
+        result = 0x13;
+    } else {
+        result = 0x1B;
+    }
+
+    return result;
+}
 
 void func_80AA01A4_jp(Game_Play* play) {
     func_8008F968_jp();

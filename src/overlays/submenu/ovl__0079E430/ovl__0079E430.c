@@ -19,7 +19,39 @@ void func_8089AD40_jp(Submenu* submenu, MenuInfo* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089AD70_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089AF38_jp.s")
+void func_8089AF38_jp(Submenu* submenu, MenuInfo* menu) {
+    TagCPMailView* cp = submenu->unk_2C->cpMail;
+    MenuInfo* next =
+        &submenu->unk_2C->unk_10088[menu->unk_14];
+
+    if (next->procStatus == 0 && next->nextProc == 4) {
+        if (next->unk_00 == 15) {
+            if (next->unk_3C == 0) {
+                mSM_open_submenu_new(
+                    submenu, SUBMENU_PROGRAM_18,
+                    1, 0, (s32)cp);
+            } else if (next->unk_3C == 1) {
+                menu->procStatus = 1;
+            } else {
+                cp->pendingChanged = 1;
+                submenu->unk_2C->moveChgBase(
+                    (struct_mSM_move_chg_base_arg0*)menu, 0);
+            }
+        } else if (next->unk_00 == 10) {
+            menu->procStatus = 1;
+            menu->nextProc = 1;
+        } else if (next->unk_00 == 12) {
+            menu->procStatus = 0;
+            menu->transition = 3;
+            menu->nextProc = 1;
+        } else if (next->unk_38 == 1) {
+            submenu->unk_2C->moveChgBase(
+                (struct_mSM_move_chg_base_arg0*)menu, 0);
+        } else {
+            menu->procStatus = 1;
+        }
+    }
+}
 
 /* GameCube mCM_move_Wait, retaining native return and item-window states. */
 void func_8089B088_jp(Submenu* submenu, MenuInfo* menu) {

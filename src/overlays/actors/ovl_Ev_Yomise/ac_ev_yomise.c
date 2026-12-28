@@ -11,6 +11,8 @@ void aEYMS_actor_init(Actor* thisx, Game_Play* game_play);
 void aEYMS_actor_save(Actor* thisx, Game_Play* game_play);
 
 #include "m_common_data.h"
+#include "m_collision_bg.h"
+#include "overlays/actors/ovl_Npc/ac_npc.h"
 #include "m_event.h"
 #include "m_demo.h"
 #include "m_msg_main.h"
@@ -70,7 +72,47 @@ ActorProfile Ev_Yomise_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Yomise/ac_ev_yomise/aEYMS_actor_ct.s")
+extern struct_809AEFA4 D_80A73A94_jp;
+
+void aEYMS_actor_ct(Actor* thisx, Game_Play* game_play) {
+    Ev_Yomise* yomise = (Ev_Yomise*)thisx;
+    Npc* npc = (Npc*)thisx;
+
+    if (common_data.clip.unk_040->unk_BC(
+            thisx, game_play) == TRUE) {
+        common_data.clip.unk_040->unk_C0(
+            thisx, game_play, &D_80A73A94_jp);
+
+        npc->mainMorphCounter = 0.0f;
+        npc->hideFlag = FALSE;
+        npc->palActorIgnoreTimer = -1;
+        thisx->colStatus.mass = 0xFF;
+
+        mEv_check_status(11, 4);
+        npc->collisionCheckKind = 0;
+
+        thisx->world.pos.y =
+            mCoBG_GetBgY_OnlyCenter_FromWpos2(
+                thisx->world.pos, 0.0f);
+        thisx->velocity.y = 0.0f;
+        thisx->gravity = 0.0f;
+        thisx->terminalVelocity = 0.0f;
+
+        func_80A72D78_jp();
+        func_80A73A18_jp(yomise, 4);
+
+        yomise->dst_z = thisx->world.pos.z + 50.0f;
+
+        if (thisx->fgName == 0xD02C) {
+            yomise->dst_x = thisx->world.pos.x + 50.0f;
+        } else {
+            yomise->dst_x = thisx->world.pos.x - 50.0f;
+        }
+
+        common_data.clip.unk_040->unk_10C(
+            thisx, yomise->dst_x, yomise->dst_z);
+    }
+}
 
 void aEYMS_actor_save(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_C8(thisx, game_play);

@@ -229,7 +229,79 @@ s32 aSTM_chk_train_local(Npc_Station_Master* master,
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F294_jp.s")
+/* Corresponding GameCube source name, original N64 linker symbol retained. */
+#define aSTM_cardproc func_80A0F294_jp
+extern u8 D_80A0FFC0_jp[8];
+extern u8 D_80A0FFC8_jp[8];
+
+extern void func_8009D820_jp(
+    MessageWindow*, s32, char*, s32, s32);
+
+void aSTM_cardproc(Npc_Station_Master* master,
+                      Game_Play* play) {
+    s32 openResult;
+    MessageWindow* window = mMsg_Get_base_window_p();
+    PakInfo* pak = mCPk_get_pkinfo();
+    s32 idx;
+    s32 status;
+
+    openResult = mCPk_PakOpen(mCPk_get_pkinfo(), 0);
+    if (openResult != 1) {
+        if (pak->pfsInfo.err == 10) {
+            idx = 7;
+        } else {
+            idx = 3;
+        }
+    } else if (common_data.playerNumber < 4) {
+        func_8007A008_jp();
+
+        status = func_80079AAC_jp();
+        switch (status) {
+            case 3:
+                idx = aSTM_chk_train_local(master, play);
+                break;
+
+            case 4: {
+                MessageWindow* msg;
+
+                idx = 4;
+                msg = mMsg_Get_base_window_p();
+
+                func_8009D820_jp(
+                    msg, 1, func_80079838_jp(), 6, 4);
+                break;
+            }
+
+            case 2:
+                idx = 5;
+                break;
+
+            case 6:
+                idx = 6;
+                break;
+
+            case 0:
+            case 1:
+            case 5:
+                idx = 3;
+                break;
+
+            default:
+                idx = 3;
+                break;
+        }
+    } else {
+        if (func_80079F44_jp() == 1 &&
+            func_80079AAC_jp() == 4) {
+            idx = aSTM_chk_train_local(master, play);
+        } else {
+            idx = 2;
+        }
+    }
+
+    func_8009DBA4_jp(window, 0x943 + D_80A0FFC8_jp[idx]);
+    func_80A0FE60_jp(master, D_80A0FFC0_jp[idx]);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F424_jp.s")
 

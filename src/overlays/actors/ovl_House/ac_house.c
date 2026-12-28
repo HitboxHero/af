@@ -179,7 +179,42 @@ void func_80A0401C_jp(Actor* thisx) {
     mDemo_Set_talk_window_color(&color);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House/ac_house/func_80A040B4_jp.s")
+/* Corresponding GameCube source name, original N64 linker symbol retained. */
+#define aHUS_check_player func_80A040B4_jp
+s32 aHUS_check_player(Actor* thisx, Game_Play* play) {
+    s32 ret = 0;
+    House* house = (House*)thisx;
+    Player* player = get_player_actor_withoutCheck(play);
+    NpsSchedule* schedule;
+    Animal_c* animal;
+    u16 name;
+
+    if (player == NULL) {
+        return 0;
+    }
+
+    name = thisx->fgName;
+    name = name + 0xA005;
+
+    if (player->itemInFront == name && chkTrigger(0x8000)) {
+        if ((mEv_CheckFirstJob() == TRUE ||
+             mEv_check_status(13, 1)) == TRUE) {
+            house->schedule = 0;
+        } else {
+            animal = house->animal;
+            schedule = mNPS_get_schedule_area(&animal->id);
+            house->schedule = schedule->currentType;
+        }
+
+        if (func_80A03C64_jp(thisx, play)) {
+            mDemo_Request(8, thisx, func_80A0401C_jp);
+        } else {
+            ret = 2;
+        }
+    }
+
+    return ret;
+}
 
 void func_80A041A4_jp(Actor* thisx) {
     mDemo_Set_house_info(40.0f, 4);

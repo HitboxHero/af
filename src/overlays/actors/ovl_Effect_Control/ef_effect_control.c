@@ -245,7 +245,39 @@ void func_80A17C14_jp(Color_RGBA8 color, s16 max_frame, s16 n_frames, s32 shadow
     B_80A1A8D0_jp.shadow_flag = shadow_flag;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A17C84_jp.s")
+/* Corresponding GameCube source name, original N64 linker symbol retained. */
+#define eEL_DecideLightPower func_80A17C84_jp
+void eEL_DecideLightPower(Color_RGBA8* result,
+                      Color_RGBA8 base,
+                      xyz_t pos,
+                      Game* game,
+                      f32 maxPower,
+                      f32 minPower,
+                      f32 maxDist) {
+    Game_Play* play = (Game_Play*)game;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+
+    if (player != NULL) {
+        xyz_t playerPos = player->world.pos;
+        f32 dist = search_position_distance(&pos, &playerPos);
+        f32 power;
+
+        if (dist > maxDist) {
+            power = minPower;
+        } else {
+            power = (maxPower - minPower) *
+                    (1.0f - dist / maxDist);
+            power += minPower;
+        }
+
+        result->r = (s32)(base.r * power);
+        result->g = (s32)(base.g * power);
+        result->b = (s32)(base.b * power);
+        result->a = 255;
+    } else {
+        *result = base;
+    }
+}
 
 s32 func_80A17DF0_jp(xyz_t pos) {
     xyz_t* lookat = Camera2_getCenterPos_p();

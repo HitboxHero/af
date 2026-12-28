@@ -15,7 +15,7 @@ typedef struct Snowman {
     /* 0x000 */ Actor actor;
     /* 0x174 */ ClObjPipe collider;
     /* 0x190 */ SnowmanActionFunc action;
-    /* 0x194 */ u8 unk_194[4];
+    /* 0x194 */ Actor* collisionActor;
     /* 0x198 */ xyz_t motionOffset;
     /* 0x1A4 */ xyz_t reversePos;
     /* 0x1B0 */ xyz_t fgPos;
@@ -26,11 +26,11 @@ typedef struct Snowman {
     /* 0x1CC */ f32 rollSpeed;
     /* 0x1D0 */ f32 normalizedScale;
     /* 0x1D4 */ f32 bodyScale;
-    /* 0x1D8 */ u8 unk_1D8[4];
+    /* 0x1D8 */ f32 moveDistance;
     /* 0x1DC */ f32 impactSpeed;
     /* 0x1E0 */ s32 result;
     /* 0x1E4 */ s32 message;
-    /* 0x1E8 */ u8 unk_1E8[4];
+    /* 0x1E8 */ s32 snowmanPart;
     /* 0x1EC */ s_xyz headRot;
     /* 0x1F2 */ s_xyz groundAngle;
     /* 0x1F8 */ s16 stateFlags;

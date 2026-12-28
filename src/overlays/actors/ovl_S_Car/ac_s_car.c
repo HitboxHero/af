@@ -9,6 +9,10 @@
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 #include "m_common_data.h"
+#include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
+#include "m_demo.h"
+#include "libc64/qrand.h"
 #include "m_field_info.h"
 #include "overlays/actors/ovl_Structure/ac_structure.h"
 void aSCR_actor_ct(Actor* thisx, Game_Play* game_play);
@@ -87,7 +91,49 @@ void func_80A09928_jp(Actor* thisx, s32 offs) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_S_Car/ac_s_car/func_80A09A88_jp.s")
+/* Corresponding GameCube source name, original N64 linker symbol retained. */
+#define aSCR_actor_move func_80A09A88_jp
+typedef struct {
+    Actor actor;
+    u8 unk_174[0x2B4 - 0x174];
+    s32 action;
+} SCarMoveView;
+
+void aSCR_actor_move(Actor* thisx, Game_Play* play) {
+    SCarMoveView* car = (SCarMoveView*)thisx;
+    xyz_t* pos = &thisx->world.pos;
+    Player* player = get_player_actor_withoutCheck(play);
+    s32 car_bx;
+    s32 car_bz;
+    s32 player_bx;
+    s32 player_bz;
+    s32* designer;
+
+
+    mFI_Wpos2BlockNum(&car_bx, &car_bz, *pos);
+    mFI_Wpos2BlockNum(&player_bx, &player_bz,
+                      player->actor.world.pos);
+
+    if (!mDemo_Check(1, &player->actor) &&
+        !mDemo_Check(5, &player->actor) &&
+        (car_bx != player_bx || car_bz != player_bz)) {
+        Actor_delete(thisx);
+        return;
+    }
+
+    designer = func_800808E0_jp(0x3F, FALSE);
+
+    if (designer != NULL && designer[0] >= 100) {
+        if (car->action <= 0) {
+            common_data.clip.unk_090->unk_00(
+                0x5B, *pos, 1, 0, (Game*)play,
+                thisx->fgName, designer[1] != 0, 0);
+            car->action = (s32)(fqrand() * 3.0f) * 16 + 48;
+        } else {
+            car->action--;
+        }
+    }
+}
 
 void aSCR_actor_init(Actor* thisx, Game_Play* game_play) {
     mFI_SetFG_common(0xF0F2, thisx->home.pos, FALSE);

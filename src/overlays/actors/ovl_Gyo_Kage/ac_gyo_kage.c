@@ -161,7 +161,67 @@ void func_80A8200C_jp(Actor* thisx) {
     thisx->world.pos.y = mCoBG_GetWaterHeight_File(thisx->world.pos, "../ac_gyo_kage.c", 0x1A0) - 8.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/aGYO_KAGE_actor_move.s")
+extern s32 func_80A81BF4_jp(Actor*);
+
+void aGYO_KAGE_actor_move(Actor* thisx, Game_Play* game_play) {
+    Gyo_Kage* fish = (Gyo_Kage*)thisx;
+    s32 timer;
+
+    if (fish->gyoei != NULL && fish->gyoei->exist[0] != 0) {
+        func_80A81A6C_jp(thisx, game_play);
+        fish->gyoei->exist[0] = 0;
+    }
+
+    thisx->flags &= ~0x01000000;
+
+    if (!(thisx->flags & 0x10)) {
+        return;
+    }
+
+    func_80A8200C_jp(thisx);
+    func_80A81F90_jp(thisx);
+
+    if (fish->timer == 48) {
+        switch (thisx->params) {
+            case 0:
+            case 1:
+                func_80A81B0C_jp(thisx, game_play, 2);
+                break;
+
+            case 3:
+                func_80A81B0C_jp(thisx, game_play, 1);
+                break;
+
+            case 2:
+            case 4:
+            case 5:
+                func_80A81B0C_jp(thisx, game_play, 0);
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    if (fish->timer == 0) {
+        timer = 0;
+    } else {
+        timer = --fish->timer;
+    }
+
+    if (timer == 0) {
+        Actor_delete(thisx);
+    } else {
+        if (func_80A81BF4_jp(thisx) && !fish->turnFlag) {
+            return;
+        }
+
+        chase_f(&thisx->speed, 0.0f, 0.04f);
+        fish->turnFlag = FALSE;
+    }
+
+    func_80A81FCC_jp(thisx, game_play);
+}
 
 /* Native released fish shadow renderer; original N64 behavior. */
 extern void* D_80A82454_jp[];

@@ -130,7 +130,34 @@ void func_80A77878_jp(Tokyoso_Control* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Control/ac_tokyoso_control/func_80A7790C_jp.s")
+/* Corresponding GameCube source name, original N64 linker symbol retained. */
+#define aTKC_go func_80A7790C_jp
+void aTKC_go(Tokyoso_Control* actor, Game_Play* play) {
+    s32 i;
+    RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);
+
+    for (i = 0; i < 2; i++) {
+        if (event->lap[i] & 1) {
+            if (event->angle[i] < -4000) {
+                event->lap[i]++;
+            }
+        } else {
+            if (event->angle[i] > 4000) {
+                event->lap[i]++;
+            }
+        }
+
+        if (event->lap[i] > 8 && event->goal[i] == 0) {
+            if (event->goal[(i + 1) & 1] == 0) {
+                event->goal[i] = 1;
+            } else {
+                func_80A77C70_jp(actor, 6);
+                event->goal[i] = 2;
+                actor->timer = 300;
+            }
+        }
+    }
+}
 
 void func_80A77A40_jp(Tokyoso_Control* actor, Game_Play* play) {
     RaceEvent* event = (RaceEvent*)mEv_get_save_area(0xA, 8);

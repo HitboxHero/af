@@ -1,3 +1,5 @@
+#include "m_actor_shadow.h"
+#include "libc64/qrand.h"
 #include "ac_snowman.h"
 #include "audio.h"
 #include "m_actor_dlftbls.h"
@@ -21,6 +23,9 @@
 #include "global.h"
 
 typedef char Snowman_reverse_offset[(offsetof(Snowman, reversePos) == 0x1A4) ? 1 : -1];
+typedef char Snowman_collision_actor_check[(offsetof(Snowman, collisionActor) == 0x194) ? 1 : -1];
+typedef char Snowman_move_distance_check[(offsetof(Snowman, moveDistance) == 0x1D8) ? 1 : -1];
+typedef char Snowman_part_check[(offsetof(Snowman, snowmanPart) == 0x1E8) ? 1 : -1];
 typedef char Snowman_size_check[(sizeof(Snowman) == 0x1FC) ? 1 : -1];
 
 // Preserve the original linker symbols while using established source names.
@@ -95,7 +100,61 @@ ClObjPipe_Init aSMAN_CoInfoData = { { OC1_1 | OC1_TYPE_8 | OC1_TYPE_10 | OC1_TYP
 CollisionCheck_Status_Init aSMAN_StatusData = { 0, 5, 5, 0, 196 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_ct.s")
+extern void* func_800808E0_jp(s32, s32);
+extern void* func_800807E0_jp(s32, s32);
+extern s32 D_80971C80_jp[2];
+
+void aSMAN_actor_ct(Actor* thisx, Game_Play* play) {
+    Snowman* snowman = (Snowman*)thisx;
+
+    if (thisx->fgName == 0x800D) {
+        f32* moveDistance = func_800808E0_jp(0x11, 0);
+
+        if (moveDistance != NULL) {
+            snowman->moveDistance = *moveDistance;
+        } else {
+            func_800807E0_jp(0x11, 0);
+            snowman->moveDistance = 0.0f;
+        }
+    } else {
+        f32* moveDistance = func_800808E0_jp(0x11, 1);
+
+        if (moveDistance != NULL) {
+            snowman->moveDistance = *moveDistance;
+        } else {
+            func_800807E0_jp(0x11, 1);
+            snowman->moveDistance = 0.0f;
+        }
+    }
+
+    Shape_Info_init(thisx, 0.0f, mAc_ActorShadowEllipse,
+                    10.0f, 10.0f);
+
+    ClObjPipe_ct(play, &snowman->collider);
+    ClObjPipe_set5(play, &snowman->collider, thisx,
+                   &aSMAN_CoInfoData);
+    CollisionCheck_Status_set3(&thisx->colStatus,
+                               &aSMAN_StatusData);
+
+    snowman->collisionActor = NULL;
+    snowman->timer = 0;
+    snowman->snowmanPart =
+        D_80971C80_jp[thisx->fgName != 0x800D];
+
+    thisx->terminalVelocity = -30.0f;
+    thisx->gravity = 0.8f;
+    thisx->speed = 0.0f;
+
+    snowman->baseSpeed = 0.0f;
+    snowman->accel = 0.1f;
+    snowman->rollSpeed = 0.0f;
+
+    aSMAN_process_normal_init(snowman);
+
+    thisx->scale.x = 0.01f;
+    thisx->scale.y = 0.01f;
+    thisx->scale.z = 0.01f;
+}
 
 void aSNOWMAN_Set_PSnowman_info(Snowman* snowman) {
     SnowmanInfo info;
@@ -173,7 +232,46 @@ void aSMAN_House_Tree_Rev_Check(Snowman* snowman) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E674_jp.s")
+/* Corresponding GameCube source name, original N64 linker symbol retained. */
+#define aSMAN_Make_Effect_Ground func_8096E674_jp
+void aSMAN_Make_Effect_Ground(Snowman* snowman, Game_Play* play) {
+    Actor* actor = &snowman->actor;
+
+    if (snowman->normalizedScale < 0.2f) {
+        return;
+    }
+
+    if ((play->state.frameCounter & 0xF) == 0 &&
+        actor->colCheck.colResult.unk5 == 9 &&
+        actor->speed > 1.0f) {
+        xyz_t pos = actor->world.pos;
+        s16 arg;
+        s16 angle;
+
+        angle = (s16)((fqrand() * 45.0f + 45.0f) *
+                      182.0444489f);
+
+        if (play->state.frameCounter & 0x10) {
+            angle = -angle;
+        }
+
+        arg = actor->speed > 4.0f ? 1 : 0;
+
+        pos.x += (snowman->normalizedScale * 20.0f + 10.0f) *
+                 sin_s(angle);
+        pos.z += (snowman->normalizedScale * 20.0f + 10.0f) *
+                 cos_s(angle);
+        pos.y -= snowman->normalizedScale * 20.0f + 10.0f;
+
+        common_data.clip.unk_090->unk_00(
+            0x33, pos, 1, actor->world.rot.y,
+            (Game*)play, actor->fgName, 0, arg);
+
+        common_data.clip.unk_090->unk_00(
+            0x34, pos, 1, actor->world.rot.y,
+            (Game*)play, actor->fgName, 0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096E8DC_jp.s")
 

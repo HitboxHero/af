@@ -1,6 +1,9 @@
+#include "m_lib.h"
 #define aUKI_color func_80A65BA8_jp
 #include "libc/stddef.h"
 #include "ac_uki.h"
+#include "libc/stddef.h"
+typedef char Uki_touch_timer_check[(offsetof(Uki, touchTimer) == 0x266) ? 1 : -1];
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "audio.h"
@@ -125,7 +128,48 @@ void func_80A64FD0_jp(Uki* uki, Game_Play* play, s16 arg) {
         0x45, pos, 1, angle, &play->state, 0, arg, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A650B0_jp.s")
+/* Corresponding GameCube source name, original N64 linker symbol retained. */
+#define aUKI_movement func_80A650B0_jp
+void aUKI_movement(Actor* thisx, Game* game) {
+    Uki* uki = (Uki*)thisx;
+    Game_Play* play = (Game_Play*)game;
+    s16 flowAngle;
+
+    flowAngle = func_80A64EB4_jp(thisx);
+
+    if (thisx->xzDistToPlayer < 130.0f ||
+        thisx->colCheck.colResult.unk5 == 13) {
+        if (uki->fishCommand != 1) {
+            if (uki->touchTimer != 5) {
+                uki->touchTimer = 0;
+            }
+
+            chase_f(&thisx->speed, 0.45f, 0.2f);
+        } else {
+            chase_f(&thisx->speed, 0.225f, 0.2f);
+        }
+
+        thisx->velocity.x = sin_s(flowAngle) * thisx->speed;
+        thisx->velocity.z = cos_s(flowAngle) * thisx->speed;
+    } else {
+        if (uki->fishCommand != 1) {
+            if (uki->touchTimer != 5) {
+                uki->touchTimer = 0;
+            }
+        }
+
+        thisx->speed = 0.8f;
+        thisx->velocity.x =
+            sin_s(thisx->yawTowardsPlayer) * thisx->speed;
+        thisx->velocity.z =
+            cos_s(thisx->yawTowardsPlayer) * thisx->speed;
+    }
+
+    if (thisx->xzDistToPlayer > 127.0f &&
+        play->unk_1EA0 % 10 == 0) {
+        func_80A64FD0_jp(uki, play, 4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65234_jp.s")
 
