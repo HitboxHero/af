@@ -1,3 +1,5 @@
+#include "m_rcp.h"
+#include "m_lib.h"
 #include "global.h"
 #include "m_submenu.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
@@ -48,12 +50,55 @@ void func_8089BC0C_jp(Submenu* submenu, Game_Play* game) {
     func_8089BB00_jp(submenu, menu, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089BC60_jp.s")
+typedef struct NativeCPResource {
+    u32 unk_00;
+    void* unk_04;
+    void* unk_08;
+    void* unk_0C;
+    u32 unk_10;
+} NativeCPResource;
+typedef char NativeCPResourceSizeCheck[(sizeof(NativeCPResource) == 0x14) ? 1 : -1];
+extern NativeCPResource D_8089BFB0_jp[8];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089BCE0_jp.s")
+void func_8089BC60_jp(MenuInfo* menu) {
+    NativeCPResource* res = D_8089BFB0_jp;
+    s32 i;
+    SegmentBaseAddress[12] = (uintptr_t)menu->resources - K0BASE;
+    for (i = 0; i < 8; i++, res++) {
+        res->unk_04 = Lib_SegmentedToVirtual(res->unk_04);
+        res->unk_08 = Lib_SegmentedToVirtual(res->unk_08);
+        res->unk_0C = Lib_SegmentedToVirtual(res->unk_0C);
+    }
+}
+
+extern void func_8089B178_jp(Submenu*);
+
+void func_8089BCE0_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    struct_8085E9B0_unk_10670* control = &overlay->unk_10670;
+    control->unk_00 = func_8089B178_jp;
+    control->unk_04 = func_8089BC0C_jp;
+    if (overlay->hand != NULL && overlay->unk_10088[SUBMENU_PROGRAM_17].nextProc != 4) {
+        submenu->unk_2C->hand->setHand(submenu);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089BD4C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089BE68_jp.s")
+extern struct_func_8085D43C_jp_arg2 D_8089C064_jp;
+extern TagCPMailView B_8089C080_jp;
+extern void func_8089BD4C_jp(Submenu*, MenuInfo*);
+
+void func_8089BE68_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    MenuInfo* menu = &overlay->unk_10088[SUBMENU_PROGRAM_17];
+    if (overlay->cpMail == NULL) {
+        submenu->unk_2C->unk_106CC(submenu, &menu->resources, &D_8089C064_jp);
+        overlay->cpMail = &B_8089C080_jp;
+        func_8089BC60_jp(menu);
+    }
+    func_8089BD4C_jp(submenu, &overlay->unk_10088[SUBMENU_PROGRAM_17]);
+    func_8089BCE0_jp(submenu);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089BF10_jp.s")

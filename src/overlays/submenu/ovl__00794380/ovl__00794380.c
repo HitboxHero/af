@@ -10,7 +10,13 @@
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00794380/ovl__00794380/func_8088CBD0_jp.s")
+void func_8088CBD0_jp(Submenu* submenu, TagInfo* tag, s32 type) {
+    NativeHaniwaTagState* state = submenu->unk_2C->unk_106F0;
+    state->messageType = type;
+    state->table = tag->table;
+    state->col = tag->col;
+    state->timer = 120;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00794380/ovl__00794380/func_8088CC04_jp.s")
 
@@ -94,7 +100,23 @@ void func_8088D81C_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00794380/ovl__00794380/func_8088D880_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00794380/ovl__00794380/func_8088D924_jp.s")
+extern struct_func_8085D43C_jp_arg2 D_8088DAD8_jp;
+extern NativeHaniwaTagState B_8088DAE0_jp;
+extern void func_8088D880_jp(Submenu*);
+
+void func_8088D924_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    if (overlay->unk_106F0 == NULL) {
+        submenu->unk_2C->unk_106CC(submenu, &overlay->unk_10088[SUBMENU_PROGRAM_14].resources, &D_8088DAD8_jp);
+        overlay->unk_106F0 = &B_8088DAE0_jp;
+        submenu->unk_2C->unk_106F0->messageProc = func_8088CBD0_jp;
+        B_8088DAE0_jp.unk_00 = -1;
+        B_8088DAE0_jp.table = 0;
+        B_8088DAE0_jp.col = 0;
+    }
+    func_8088D880_jp(submenu);
+    func_8088D81C_jp(submenu);
+}
 
 void func_8088D9D4_jp(Submenu* submenu) {
     submenu->unk_2C->unk_106F0 = NULL;

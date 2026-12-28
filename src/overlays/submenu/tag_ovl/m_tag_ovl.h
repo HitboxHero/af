@@ -58,6 +58,15 @@ typedef struct TagCPMailView {
     u8 nextPage;
 } TagCPMailView;
 
+typedef struct NativeHaniwaTagState {
+    s32 unk_00;
+    s32 messageType, table, col, timer;
+    u8 unk_14[8];
+    s32 price;
+    u8 unk_20[0xC];
+    void (*messageProc)(struct Submenu*, TagInfo*, s32);
+} NativeHaniwaTagState;
+
 void mTG_tag_ovl_construct(struct Submenu* submenu);
 void mTG_tag_ovl_destruct(struct Submenu* submenu);
 

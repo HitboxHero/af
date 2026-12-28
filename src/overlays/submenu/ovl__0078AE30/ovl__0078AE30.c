@@ -23,9 +23,31 @@ void func_808831A0_jp(lbRTC_time_c* time, u16* fields) {
     time->sec = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_808831D8_jp.s")
+void func_808831D8_jp(u16* dest, u16* src) {
+    s32 i;
+    for (i = 0; i < 5; i++, dest++, src++) {
+        *dest = *src;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_80883210_jp.s")
+typedef struct NativeClockFields {
+    u16 year, month, day, hour, minute;
+} NativeClockFields;
+
+typedef char NativeClockFieldsSizeCheck[(sizeof(NativeClockFields) == 0xA) ? 1 : -1];
+typedef char NativeClockHourOffsetCheck[(offsetof(NativeClockFields, hour) == 6) ? 1 : -1];
+
+s32 func_80883210_jp(Submenu* submenu) {
+    NativeClockFields* clock = submenu->unk_2C->unk_106F4;
+    s32 hour = clock->hour;
+    s32 minutes;
+    if (hour >= 12) {
+        minutes = hour * 60 + clock->minute - 720;
+    } else {
+        minutes = hour * 60 + clock->minute;
+    }
+    return minutes;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_80883268_jp.s")
 

@@ -44,11 +44,33 @@ void func_808A5BD4_jp(Submenu* submenu, Game_Play* game) {
     func_808A5594_jp(submenu, menu, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A5C28_jp.s")
+extern void func_808A4C40_jp(Submenu*);
+
+void func_808A5C28_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    struct_8085E9B0_unk_10670* control = &overlay->unk_10670;
+    control->unk_00 = func_808A4C40_jp;
+    control->unk_04 = func_808A5BD4_jp;
+    if (overlay->hand != NULL && overlay->unk_10088[SUBMENU_PROGRAM_19].nextProc != 4) {
+        submenu->unk_2C->hand->setHand(submenu);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A5C94_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__007A10E0/ovl__007A10E0/func_808A5D7C_jp.s")
+extern struct_func_8085D43C_jp_arg2 D_808A5EB0_jp;
+extern TagListView B_808A5EC0_jp;
+extern void func_808A5C94_jp(Submenu*, MenuInfo*);
+
+void func_808A5D7C_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    if (overlay->tagList == NULL) {
+        submenu->unk_2C->unk_106CC(submenu, &overlay->unk_10088[SUBMENU_PROGRAM_19].resources, &D_808A5EB0_jp);
+        overlay->tagList = &B_808A5EC0_jp;
+    }
+    func_808A5C94_jp(submenu, &overlay->unk_10088[SUBMENU_PROGRAM_19]);
+    func_808A5C28_jp(submenu);
+}
 
 void func_808A5E14_jp(Submenu* submenu) {
     submenu->unk_2C->tagList = NULL;

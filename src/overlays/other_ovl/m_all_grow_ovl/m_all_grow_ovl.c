@@ -212,9 +212,25 @@ s32 func_80AB0A3C_jp(u16* item, s32 winter) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0A90_jp.s")
+/* GameCube mAGrw_GetUpUt */
+#define mAGrw_GetUpUt func_80AB0A90_jp
+void mAGrw_GetUpUt(u16** output, u16* item, Foreground* around, s32 x, s32 z) {
+    if (z > 0) {
+        *output = item - UT_Z_NUM;
+    } else if (around != NULL) {
+        *output = x + around->items[UT_Z_NUM - 1];
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0AC4_jp.s")
+/* GameCube mAGrw_GetDownUt */
+#define mAGrw_GetDownUt func_80AB0AC4_jp
+void mAGrw_GetDownUt(u16** output, u16* item, Foreground* around, s32 x, s32 z) {
+    if (z < UT_Z_NUM - 1) {
+        *output = item + UT_Z_NUM;
+    } else if (around != NULL) {
+        *output = x + around->items[0];
+    }
+}
 
 /* GameCube mAGrw_GetLeftUt */
 void func_80AB0AF8_jp(u16** output, u16* item, Foreground* around, s32 x, s32 z) {
@@ -225,7 +241,15 @@ void func_80AB0AF8_jp(u16** output, u16* item, Foreground* around, s32 x, s32 z)
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0B28_jp.s")
+/* GameCube mAGrw_GetRightUt */
+#define mAGrw_GetRightUt func_80AB0B28_jp
+void mAGrw_GetRightUt(u16** output, u16* item, Foreground* around, s32 x, s32 z) {
+    if (x < UT_X_NUM - 1) {
+        *output = item + 1;
+    } else if (around != NULL) {
+        *output = (z + around->items)[0];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB0B58_jp.s")
 

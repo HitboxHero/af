@@ -77,11 +77,30 @@ void func_808A4004_jp(Submenu* submenu, Game_Play* game) {
     func_808A37F0_jp(submenu, menu, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079F810/ovl__0079F810/func_808A4058_jp.s")
+extern void func_808A3788_jp(Submenu*);
+
+void func_808A4058_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    struct_8085E9B0_unk_10670* control = &overlay->unk_10670;
+    control->unk_00 = func_808A3788_jp;
+    control->unk_04 = func_808A4004_jp;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079F810/ovl__0079F810/func_808A4084_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079F810/ovl__0079F810/func_808A40F0_jp.s")
+extern struct_func_8085D43C_jp_arg2 D_808A45B4_jp;
+extern u8 B_808A45D0_jp[];
+extern void func_808A4084_jp(Submenu*, MenuInfo*);
+
+void func_808A40F0_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    if (overlay->unk_10718 == NULL) {
+        submenu->unk_2C->unk_106CC(submenu, &overlay->unk_10088[SUBMENU_PROGRAM_18].resources, &D_808A45B4_jp);
+        overlay->unk_10718 = B_808A45D0_jp;
+    }
+    func_808A4084_jp(submenu, &overlay->unk_10088[SUBMENU_PROGRAM_18]);
+    func_808A4058_jp(submenu);
+}
 
 void func_808A4188_jp(Submenu* submenu) {
     submenu->unk_2C->unk_10718 = NULL;

@@ -1303,12 +1303,26 @@ void aNSC_turn(Npc_Conv_Master* self, Game_Play* play) {
     }
 }
 
-void aNSC_set_talk_info_goodbye_wait(Npc_Conv_Master* self) {
+void aNSC_set_talk_info_goodbye_wait(UNUSED Actor* actor) {
     mDemo_Set_msg_num(aNSC_get_msg_no(0x23));
     mDemo_Set_camera(0x1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A8D3C_jp.s")
+/* GameCube aNSC_goodbye_wait; same native action flow as the other stores. */
+#define aNSC_goodbye_wait func_809A8D3C_jp
+void aNSC_goodbye_wait(Npc_Conv_Master* self, Game_Play* play) {
+    Actor* actor = &self->actor;
+    if (mDemo_Check(DEMO_TYPE_SPEAK, actor) == TRUE) {
+        if (!mDemo_Check_ListenAble()) {
+            if (chase_angle(&actor->shape.rot.y, self->playerAngle, 0x800) == TRUE) {
+                aNSC_Set_ListenAble(self);
+                aNSC_setupAction(self, play, 0x29);
+            }
+        }
+    } else {
+        mDemo_Request(DEMO_TYPE_SPEAK, actor, aNSC_set_talk_info_goodbye_wait);
+    }
+}
 
 void aNSC_say_goodbye(Npc_Conv_Master* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Conv_Master*, Game_Play*, s32);

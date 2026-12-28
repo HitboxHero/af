@@ -51,12 +51,9 @@ s32 func_8086FA88_jp(char**, s32);
 
 #define mTG_select_tag_decide_catalog func_80875DB0_jp
 
-typedef struct NativeHaniwaTagState {
-    u8 unk_00[0x1C];
-    s32 price;
-    u8 unk_20[0xC];
-    void (*messageProc)(Submenu*, TagInfo*, s32);
-} NativeHaniwaTagState;
+typedef char HaniwaTagMessageTypeCheck[(offsetof(NativeHaniwaTagState, messageType) == 4) ? 1 : -1];
+typedef char HaniwaTagTableCheck[(offsetof(NativeHaniwaTagState, table) == 8) ? 1 : -1];
+typedef char HaniwaTagTimerCheck[(offsetof(NativeHaniwaTagState, timer) == 0x10) ? 1 : -1];
 typedef char HaniwaTagPriceCheck[(offsetof(NativeHaniwaTagState, price) == 0x1C) ? 1 : -1];
 typedef char HaniwaTagCallbackCheck[(offsetof(NativeHaniwaTagState, messageProc) == 0x2C) ? 1 : -1];
 #define TAG_HANIWA_OVERLAY(s) ((s)->unk_2C->unk_106F0)
