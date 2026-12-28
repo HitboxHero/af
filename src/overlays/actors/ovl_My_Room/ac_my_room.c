@@ -2884,7 +2884,39 @@ void func_80944340_jp(RoomFurnitureEntry* entry, My_Room* room, Game_Play* play)
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80944A5C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80944CA0_jp.s")
+/* Native individual furniture destruction, including bank and switch cleanup. */
+void func_80944CA0_jp(RoomFurnitureEntry* entry,
+                      Game_Play* play UNUSED,
+                      My_Room* room) {
+    s32 slot = entry->slot;
+    FurnitureActor* furniture = (FurnitureActor*)entry;
+
+    if (D_80947560_jp != NULL && D_80947564_jp != NULL) {
+        u16 name = entry->name;
+        FurnitureActorProfile* profile =
+            B_8094E1F0_jp[name];
+
+        if (D_80947564_jp[slot] != FALSE) {
+            if (profile != NULL) {
+                aMR_KeepItem2Fg(entry);
+                aMR_MiniDiskCommonDt(entry, room);
+
+                if (profile->furnitureActorFunctions != NULL &&
+                    profile->furnitureActorFunctions
+                           ->furnitureDestroy != NULL) {
+                    profile->furnitureActorFunctions
+                           ->furnitureDestroy(
+                        furniture,
+                        aMR_FtrNo2BankAddress(name));
+                }
+            }
+
+            D_80947564_jp[slot] = FALSE;
+            aMR_DeleteFurnitureBank(name);
+            aMR_ClearBitSwitch(entry);
+        }
+    }
+}
 
 void func_80944D9C_jp(RoomFurnitureEntry* entry, My_Room* room, Game_Play* play) {
     if (entry->stateTimer <= 0) {

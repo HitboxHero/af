@@ -1562,7 +1562,39 @@ s32 func_800645EC_jp(Game_Play* play, Actor* speaker, Actor* listener, s32 prior
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800646FC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800649BC_jp.s")
+typedef struct CameraStaffNative {
+    u8 unk_00[0x24];
+    s16 rotationYDelta;
+    s16 radiusDelta;
+    s16 rotationXDelta;
+    u8 unk_2A[0xA];
+    s16 lastDirectionY;
+} CameraStaffNative;
+
+#define Camera2_Staff_Roll_DistAngle func_800649BC_jp
+
+void Camera2_Staff_Roll_DistAngle(Game_Play* play, Actor* speaker UNUSED,
+                      Actor* listener UNUSED, f32 distance UNUSED,
+                      s_xyz* angle) {
+    CameraStaffNative* staff =
+        (CameraStaffNative*)&CAMERA(play)->mainData;
+    s16 temp;
+    f32 dist;
+
+    temp = ((f32)staff->radiusDelta / 2300.0f) * 65535.0f;
+    dist = ((sin_s(temp) * 0.2f + 1.0f) - 0.2f) * 575.0f;
+
+    temp = ((f32)staff->rotationXDelta / 2000.0f) * 65536.0f;
+    angle->x = (s16)(sin_s(temp) * 5000.0f);
+
+    angle->y =
+        (s16)((-(f32)staff->rotationYDelta / 1300.0f)
+              * 65535.0f) +
+        staff->lastDirectionY + 0x8000;
+
+    angle->z = 0;
+    func_8005FF3C_jp(play, dist, FALSE);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064B20_jp.s")
 

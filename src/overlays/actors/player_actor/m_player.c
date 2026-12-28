@@ -3934,7 +3934,28 @@ void Player_actor_draw_After_Rfoot3(Actor* actor, Game_Play* play UNUSED, Skelet
     Player_actor_draw_After_Culc_FootMarkPos(&player->rightFootPosition, &player->rightFootAngle);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF954_jp.s")
+#define Player_actor_draw_After_feel func_808BF954_jp
+
+void Player_actor_draw_After_feel(Actor* actor, Game_Play* play, SkeletonInfoR* kf UNUSED,
+                      Gfx** gfx UNUSED, u8* flag UNUSED, s_xyz* rot UNUSED, xyz_t* pos UNUSED) {
+    PlayerDrawWashView* player = (PlayerDrawWashView*)actor;
+    Game* game = &play->state;
+    xyz_t* feelPos = &player->feelPosition;
+
+    Matrix_Position_Zero(feelPos);
+    if (player->drawEffectIndex > 0) {
+        common_data.clip.unk_090->unk_00(player->drawEffectIndex - 1, *feelPos, 2,
+                                         actor->shape.rot.y, game, 0xFFFF, 0, 0);
+        player->drawEffectIndex = 0;
+    }
+    if ((mPlib_get_player_actor_main_index(play) == 0x52) != FALSE) {
+        Player_MainWashCar* wash = &player->washCar;
+        if (wash->effectFlag) {
+            common_data.clip.unk_090->unk_00(0x1E, *feelPos, 2, 0, game, 0xFFFF, 0, 0);
+            wash->effectFlag = FALSE;
+        }
+    }
+}
 
 #define Player_actor_draw_After_hand func_808BFA84_jp
 
@@ -9195,7 +9216,30 @@ void Player_actor_setup_main_Swing_net(Actor* actor, Game* game) {
     Player_actor_sound_AMI_FURI(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CC240_jp.s")
+extern u32 func_80070D28_jp(xyz_t, s8*);
+
+void Player_actor_SetEffect_Swing_net(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* kf = &player->skeletonInfo0;
+    FrameControl* fc = &kf->frameControl;
+    f32 cur = fc->currentFrame;
+
+    if (8.0f < cur) {
+        if (cur <= 9.0f) {
+            s16 rot = actor->world.rot.y;
+            s16 attr;
+            xyz_t pos;
+
+            pos = actor->world.pos;
+            pos.x += 50.0f * sin_s(rot);
+            pos.z += 50.0f * cos_s(rot);
+
+            attr = func_80070D28_jp(pos, NULL);
+            common_data.clip.unk_090->unk_00(0x39, pos, 2, rot, game,
+                         0xFFFF, attr, 0);
+        }
+    }
+}
 
 void Player_actor_settle_main_Swing_net(Actor* actor, Game* game) {
     Player_actor_SetEffect_Swing_net(actor, game);

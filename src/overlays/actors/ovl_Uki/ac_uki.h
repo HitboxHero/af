@@ -13,14 +13,17 @@ typedef void (*UkiActionFunc)(struct Uki*, struct Game_Play*);
 
 typedef struct Uki {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[0x4];
+    /* 0x174 */ Actor* child;
     /* 0x178 */ ClObjPipe collider;
-    /* 0x194 */ u8 unk_194[0x44];
+    /* 0x194 */ f32 unk194;
+    /* 0x198 */ MtxF mtxf;
     /* 0x1D8 */ s16 action;
     /* 0x1DA */ u8 unk_1DA[2];
     /* 0x1DC */ xyz_t parabolaVec[2];
     /* 0x1F4 */ xyz_t parabolaAcc[2];
-    /* 0x20C */ u8 unk_20C[0xC];
+    /* 0x20C */ u8 unk_20C[4];
+    /* 0x210 */ void (*setValue)(struct Uki*, const xyz_t*, const xyz_t*, s32, s32);
+    /* 0x214 */ u16 (*getFishType)(struct Uki*);
     /* 0x218 */ xyz_t rightHandPos;
     /* 0x224 */ xyz_t handSpeed;
     /* 0x230 */ s32 handYawSpeed;
@@ -45,7 +48,10 @@ typedef struct Uki {
     /* 0x290 */ s32 fishType;
     /* 0x294 */ u8 unk_294[4];
     /* 0x298 */ s32 color[3];
-    /* 0x2A4 */ u8 unk_2A4[0x14];
+    /* 0x2A4 */ u8 unk_2A4[0x10];
+    /* 0x2B4 */ u8 coastFlag;
+    /* 0x2B5 */ u8 unk2B5;
+    /* 0x2B6 */ u8 unk_2B6[2];
 } Uki; // size = 0x2B8
 
 #endif

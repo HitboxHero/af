@@ -1103,7 +1103,58 @@ void aQMgr_actor_move_main(Actor* thisx, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Quest_Manager/ac_quest_manager/aQMgr_actor_ct.s")
+typedef struct QuestClipNative {
+    s32 (*talkRequest)(Actor*);
+    s32 (*talkStart)(Actor*);
+    s32 (*talkCheck)(Actor*);
+} QuestClipNative;
+
+void aQMgr_actor_ct(Actor* thisx, Game_Play* play) {
+    Quest_Manager* manager = (Quest_Manager*)thisx;
+
+    if (common_data.clip.unk_06C == NULL) {
+        common_data.clip.unk_06C =
+            zelda_malloc(sizeof(QuestClipNative));
+    }
+
+    ((QuestClipNative*)common_data.clip.unk_06C)->talkRequest =
+        func_80954FE8_jp;
+    ((QuestClipNative*)common_data.clip.unk_06C)->talkStart =
+        func_80955060_jp;
+    ((QuestClipNative*)common_data.clip.unk_06C)->talkCheck =
+        func_80955150_jp;
+
+    manager->client = &D_809571A0_jp;
+    manager->memory = &D_809571A8_jp;
+    manager->submenu = &play->submenu;
+    manager->mode = &D_809571A4_jp;
+    manager->talkState = 0;
+    manager->subTalkState = 0;
+
+    aQMgr_talk_common_clear_talk_info(manager);
+    aQMgr_actor_clear_regist(manager->registrations, 35);
+    manager->registIdx = -1;
+    manager->registCount = 0;
+    func_80955990_jp(manager);
+
+    manager->talkCommon = func_80955F08_jp;
+    manager->clearRegist = aQMgr_actor_clear_regist;
+    manager->registerQuest = aQMgr_actor_regist_quest;
+    manager->getTimeKind = func_809551C8_jp;
+
+    bzero(manager->unk8CC, 5);
+
+    if (!mEv_CheckTitleDemo() ||
+        common_data.save.sceneNo != 0x21) {
+        manager->overlay = zelda_malloc(0x8800);
+    } else {
+        manager->overlay = NULL;
+    }
+
+    func_80955224_jp(manager);
+    func_80956730_jp(manager->waitFlags);
+    D_809571AC_jp = manager;
+}
 
 void aQMgr_actor_dt(Actor* thisx, Game_Play* play) {
     Quest_Manager* manager = (Quest_Manager*)thisx;

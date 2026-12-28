@@ -1,3 +1,6 @@
+#include "sys_matrix.h"
+#include "m_actor_shadow.h"
+#include "code_variables.h"
 #include "m_lib.h"
 #define aUKI_color func_80A65BA8_jp
 #include "libc/stddef.h"
@@ -45,7 +48,61 @@ typedef char UkiAngleOffset[(offsetof(Uki, angleX) == 0x280) ? 1 : -1];
 typedef char UkiPhaseOffset[(offsetof(Uki, oscillationPhase) == 0x286) ? 1 : -1];
 typedef char UkiSizeCheck[(sizeof(Uki) == 0x2B8) ? 1 : -1];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/aUKI_actor_ct.s")
+void func_80A64B68_jp(Uki*, const xyz_t*, const xyz_t*, s32, s32);
+u16 func_80A64BAC_jp(Uki*);
+
+typedef char UkiMatrixOffset[(offsetof(Uki, mtxf) == 0x198) ? 1 : -1];
+typedef char UkiSetterOffset[(offsetof(Uki, setValue) == 0x210) ? 1 : -1];
+typedef char UkiGetterOffset[(offsetof(Uki, getFishType) == 0x214) ? 1 : -1];
+typedef char UkiCoastOffset[(offsetof(Uki, coastFlag) == 0x2B4) ? 1 : -1];
+
+void aUKI_actor_ct(Actor* actor, Game_Play* play) {
+    Uki* uki = (Uki*)actor;
+
+    Shape_Info_init(actor, 0.0f, mAc_ActorShadowEllipse,
+                    4.5f, 8.5f);
+    actor->shape.drawShadow = FALSE;
+
+    ClObjPipe_ct(play, &uki->collider);
+    ClObjPipe_set5(play, &uki->collider, actor, &aUKI_CoInfoData);
+    CollisionCheck_Status_set3(&actor->colStatus,
+                               &aUKI_StatusData);
+
+    actor->terminalVelocity = -20.0f;
+    actor->gravity = 1.2f;
+    actor->speed = 0.0f;
+    uki->unk194 = 0.0f;
+
+    Matrix_copy_MtxF(&uki->mtxf, &MtxF_clear);
+
+    actor->scale.x = 0.01f;
+    actor->scale.y = 0.01f;
+    actor->scale.z = 0.01f;
+    actor->world.pos = uki->rightHandPos;
+
+    actor->draw = NULL;
+    uki->setValue = func_80A64B68_jp;
+    uki->getFishType = func_80A64BAC_jp;
+    uki->child = NULL;
+
+    uki->frameTimer = 2;
+    uki->castTimer = 0;
+    uki->touchTimer = 0;
+    uki->unk_260 = FALSE;
+    uki->splashFlag = FALSE;
+    uki->fishType = -1;
+
+    uki->color[0] = 255;
+    uki->color[1] = 255;
+    uki->color[2] = 255;
+
+    uki->fishCommand = 0;
+    uki->fishStatus = 0;
+    uki->status = 1;
+    uki->action = 0;
+    uki->coastFlag = FALSE;
+    uki->unk2B5 = 0;
+}
 
 void aUKI_actor_dt(Actor* thisx, Game_Play* game_play) {
     Uki* uki = (Uki*)thisx;
