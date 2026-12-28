@@ -34,7 +34,8 @@ typedef struct Tokyoso_Npc0 {
     /* 0x80C */ s32 demoFlags;
     /* 0x810 */ u8 unk_810[0x50];
     /* 0x860 */ ToolActor* rightHandItem;
-    /* 0x864 */ u8 unk_864[0x58];
+    /* 0x864 */ xyz_t rightHandPos;
+    /* 0x870 */ u8 unk_870[0x4C];
     /* 0x8BC */ f32 moveTargetX;
     /* 0x8C0 */ f32 moveTargetZ;
     /* 0x8C4 */ u8 unk_8C4[0x1A];

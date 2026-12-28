@@ -201,7 +201,37 @@ void func_8096B2D8_jp(Actor* thisx) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B474_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B558_jp.s")
+/* Native Gyroid master menu selection. */
+void func_8096B558_jp(Haniwa* haniwa, Game_Play* play) {
+    extern void func_800B2244_jp(Actor*);
+    MessageWindow* window = mMsg_Get_base_window_p();
+    if (mDemo_Get_OrderValue(4, 9) && func_8009E908_jp(window) == TRUE) {
+        s32 action = -1;
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                action = 5;
+                haniwa->submenu_type = 2;
+                break;
+            case 1:
+                action = 5;
+                haniwa->submenu_type = 1;
+                break;
+            case 2:
+                action = 10;
+                mBGMPsComp_scene_mode(13);
+                mDemo_Set_talk_return_demo_wait(TRUE);
+                func_800B2244_jp(&haniwa->actor);
+                break;
+            case 3:
+                action = 4;
+                break;
+        }
+        if (action != -1) {
+            mDemo_Set_OrderValue(4, 9, 0);
+            aHNW_setupAction(haniwa, play, action);
+        }
+    }
+}
 
 void func_8096B664_jp(Haniwa* haniwa, Game_Play* play) {
     if (!mDemo_Check(7, &haniwa->actor)) {
@@ -301,7 +331,38 @@ void func_8096B958_jp(Haniwa* haniwa, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096B9DC_jp.s")
+/* GameCube aHNW_pl_approach_door; original N64 80-frame timeout. */
+void func_8096B9DC_jp(Haniwa* haniwa, Game_Play* play) {
+    extern f32 D_FLT_8096C490_jp[], D_FLT_8096C4A0_jp[];
+    extern xyz_t D_8096C4B0_jp[][2];
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+
+    haniwa->timer++;
+    if (player != NULL) {
+        s32 houseIndex = haniwa->house_idx;
+        s32 stage = ((D_FLT_8096C490_jp[houseIndex] - player->world.pos.x) *
+                     D_FLT_8096C4A0_jp[houseIndex]) <= 0.0f;
+        xyz_t* goal = &D_8096C4B0_jp[houseIndex][stage];
+        f32 speed = 3.0f;
+
+        if (haniwa->action_state != stage &&
+            func_800B2C80_jp(play, goal->x, goal->z, speed, FALSE)) {
+            haniwa->action_state = stage;
+        }
+
+        func_800B35E4_jp(goal->x, goal->z, speed);
+        if (haniwa->timer > 80) {
+            u16 houseItem = 0x5800 + haniwa->house_idx;
+            Actor* house = Actor_info_fgName_search(&play->actorInfo, houseItem, ACTOR_PART_0);
+            if (house != NULL) {
+                house->world.rot.z = 1;
+                aHNW_setupAction(haniwa, play, 0);
+            }
+        } else if (stage == 1 && search_position_distanceXZ(goal, &player->world.pos) < 3.0f) {
+            aHNW_setupAction(haniwa, play, 12);
+        }
+    }
+}
 
 #define aHNW_door_open_wait func_8096BB98_jp
 void aHNW_door_open_wait(Haniwa* haniwa, Game_Play* play) {

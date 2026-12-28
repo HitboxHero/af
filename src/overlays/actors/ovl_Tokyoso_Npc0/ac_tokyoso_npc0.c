@@ -222,7 +222,29 @@ void func_80A744F4_jp(Tokyoso_Npc0* actor, Game_Play* play) {
     common_data.clip.unk_040->animation_init_proc(&actor->actor, 0x6B, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tokyoso_Npc0/ac_tokyoso_npc0/func_80A74594_jp.s")
+/* GameCube aTKN0_start_init; native event and effect arguments. */
+void func_80A74594_jp(Tokyoso_Npc0* actor, Game_Play* play) {
+    Actor* actorx = &actor->actor;
+    xyz_t pos;
+    u16* event = (u16*)mEv_get_save_area(0xA, 8);
+
+    event[1] &= ~0x200;
+
+    common_data.clip.unk_040->animation_init_proc(
+        actorx, 0x6C, 0);
+
+    actor->frame.mode = 0;
+
+    pos.x = actor->rightHandPos.x;
+    pos.y = actor->rightHandPos.y + 10.0f;
+    pos.z = actor->rightHandPos.z;
+
+    common_data.clip.unk_090->unk_00(
+        1, pos, 1, actorx->shape.rot.y,
+        &play->state, actorx->fgName, 0, 3);
+
+    sAdo_OngenTrgStart(0x1053, &actorx->world.pos);
+}
 
 void func_80A7468C_jp(Tokyoso_Npc0* actor, Game_Play* play) {
     actor->actionIndex = 2;

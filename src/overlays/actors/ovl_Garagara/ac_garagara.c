@@ -78,7 +78,43 @@ void func_80A85880_jp(
     ball->angle += (s16)(fqrand() * 4096.0f - 2048.0f);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Garagara/ac_garagara/func_80A859B4_jp.s")
+/* GameCube aGRBL_bgCheck; native bounds and bounce angles. */
+void func_80A859B4_jp(GaragaraBall* ball) {
+    f32 groundY = ball->src_pos.y;
+    f32 xMax = ball->src_pos.x + 20.0f;
+    f32 xMin = ball->src_pos.x - 20.0f;
+    f32 zMin = ball->src_pos.z - 7.0f;
+    f32 zMax = ball->src_pos.z + 7.0f;
+
+    ball->old_on_ground = ball->on_ground;
+    ball->on_ground = FALSE;
+    if (ball->pos.y - 2.0f < groundY) {
+        ball->pos.y = groundY + 2.0f;
+        ball->on_ground = TRUE;
+    }
+
+    ball->hit_wall = FALSE;
+    if (xMax < ball->pos.x) {
+        ball->pos.x = xMax;
+        ball->hit_wall = TRUE;
+        ball->hit_wall_angle = -0x4000;
+    }
+    if (ball->pos.x < xMin) {
+        ball->pos.x = xMin;
+        ball->hit_wall = TRUE;
+        ball->hit_wall_angle = 0x4000;
+    }
+    if (zMax < ball->pos.z) {
+        ball->pos.z = zMax;
+        ball->hit_wall = TRUE;
+        ball->hit_wall_angle = -0x8000;
+    }
+    if (ball->pos.z < zMin) {
+        ball->pos.z = zMin;
+        ball->hit_wall = TRUE;
+        ball->hit_wall_angle = 0;
+    }
+}
 
 void func_80A85AD0_jp(GaragaraBall* ball) {
     ball->vel_y += ball->acc_y;

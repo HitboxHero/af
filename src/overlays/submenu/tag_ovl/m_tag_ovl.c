@@ -1246,7 +1246,55 @@ s32 func_808753A4_jp(Submenu* submenu, TagInfo* tag, struct_8085E9B0_unk_10088* 
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875434_jp.s")
+extern s32 func_80874444_jp(Submenu*, TagInfo*, u32);
+extern s32 func_80874EA4_jp(Submenu*, TagInfo*, u32);
+
+/* GameCube mTG_move_cursol_base; native menu families. */
+s32 func_80875434_jp(
+    Submenu* submenu,
+    TagInfo* tag,
+    struct_8085E9B0_unk_10088* menu
+) {
+    u32 trigger = submenu->unk_2C->unk_10670.unk_1C;
+    s32 ret = FALSE;
+
+    if (trigger & 0xF) {
+        if (tag->table == 12) {
+            ret = func_80874394_jp(submenu, tag, trigger);
+        } else if (tag->table == 14) {
+            ret = func_80874444_jp(submenu, tag, trigger);
+        } else if (trigger & 2) {
+            ret = func_80874680_jp(tag);
+        } else if (trigger & 4) {
+            ret = func_80874720_jp(tag);
+        } else if (trigger & 8) {
+            ret = func_808746F8_jp(tag);
+        } else {
+            ret = func_808746A8_jp(tag);
+        }
+
+        if (ret == FALSE) {
+            if (menu->unk_00 == 19) {
+                ret = func_808750DC_jp(submenu, tag, trigger);
+            } else if (menu->unk_00 == 17) {
+                ret = func_80874EA4_jp(submenu, tag, trigger);
+            } else if (menu->unk_00 == 14) {
+                ret = func_80875180_jp(tag, trigger);
+            } else if (menu->unk_00 == 11) {
+                ret = func_80875214_jp(submenu, tag, trigger);
+            } else if (menu->unk_00 == 20) {
+                ret = mTG_move_cursol_between_table_catalog(
+                    submenu, tag, trigger);
+            } else {
+                ret = func_808753A4_jp(
+                    submenu, tag, menu, trigger);
+            }
+        }
+    } else {
+        ret = FALSE;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875610_jp.s")
 

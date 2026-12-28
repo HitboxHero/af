@@ -62,7 +62,7 @@ Gfx* func_80090470_jp(Gfx*, s32, s32, s32, s32);
 void func_800904B8_jp(Gfx**, Color_RGBA8*);
 Gfx* func_80090564_jp(Gfx*, s32, s32);
 f32 func_80090CC0_jp(Game*, char*, s32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32);
-void func_80090188_jp(UNK_PTR, OSMesgQueue*, UNK_PTR);
+void func_80090188_jp(DmaRequest*, OSMesgQueue*, OSMesg*);
 void func_80092034_jp(UNK_PTR, OSMesgQueue*, UNK_PTR);
 
 
@@ -88,7 +88,24 @@ u8* func_80090178_jp(void) {
     return B_8013A680_jp;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090188_jp.s")
+/* Native font texture transfer, with optional asynchronous request. */
+void func_80090188_jp(DmaRequest* req, OSMesgQueue* queue, OSMesg* msg) {
+    extern u8 D_BCD000[], D_6000000[];
+    extern u8 int_sum_clchest03_hikiura_txt[];
+    if (!func_80090120_jp()) {
+        u8* tex = func_80090178_jp();
+        if (req != NULL && queue != NULL && msg != NULL) {
+            osCreateMesgQueue(queue, msg, 1);
+            DmaMgr_RequestAsync(req, tex,
+                                (RomOffset)int_sum_clchest03_hikiura_txt - (RomOffset)D_6000000 + 8 + (RomOffset)D_BCD000,
+                                0x6000, 0, queue, NULL, "../m_font_basic.c", 0xE8);
+        } else {
+            DmaMgr_RequestSyncDebug(tex,
+                                    (RomOffset)int_sum_clchest03_hikiura_txt - (RomOffset)D_6000000 + 8 + (RomOffset)D_BCD000,
+                                    0x6000, "../m_font_basic.c", 0xEE);
+        }
+    }
+}
 
 /* GameCube mFont_GetCodeWidth; native nominal width 12. */
 s32 func_8009028C_jp(s32 code, s32 cut) {
@@ -210,7 +227,30 @@ void func_80090648_jp(GraphicsContext* graph, s32 noFont, s32 mode) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009069C_jp.s")
+/* Native 12x16 glyph tile in the 192-pixel-wide font atlas. */
+void func_8009069C_jp(Gfx** gfx, s32 code, s32* s, s32* t, s32* u, s32* v) {
+    Gfx* p = *gfx;
+    s32 x, y, x2, y2;
+    u8* tex = func_80090178_jp();
+    gDPSetTextureImage(p++, G_IM_FMT_I, G_IM_SIZ_8b, 96, tex);
+    y = (code >> 4) << 4;
+    x = (code - y) * 12;
+    x2 = x + 11;
+    gDPSetTile(p++, G_IM_FMT_I, G_IM_SIZ_8b, ((((x2 - x + 1) >> 1) + 7) >> 3), 0,
+               G_TX_LOADTILE, 0, G_TX_CLAMP | G_TX_MIRROR, 0, 0, G_TX_CLAMP | G_TX_MIRROR, 0, 0);
+    gDPLoadSync(p++);
+    y2 = y + 15;
+    gDPLoadTile(p++, G_TX_LOADTILE, x << 1, y << 2, x2 << 1, y2 << 2);
+    gDPPipeSync(p++);
+    gDPSetTile(p++, G_IM_FMT_I, G_IM_SIZ_4b, ((((x2 - x + 1) >> 1) + 7) >> 3), 0,
+               G_TX_RENDERTILE, 0, G_TX_CLAMP | G_TX_MIRROR, 0, 0, G_TX_CLAMP | G_TX_MIRROR, 0, 0);
+    gDPSetTileSize(p++, G_TX_RENDERTILE, x << 2, y << 2, x2 << 2, y2 << 2);
+    *gfx = p;
+    *s = x;
+    *t = y;
+    *u = x2;
+    *v = y2;
+}
 
 /* GameCube mFont_SetVertex_dol; native flag is zero. */
 void func_80090848_jp(Vtx* vtx, s32 x, s32 y, s32 s, s32 t) {

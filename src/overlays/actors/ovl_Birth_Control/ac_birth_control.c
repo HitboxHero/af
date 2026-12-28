@@ -26,7 +26,29 @@ ActorProfile Birth_Control_Profile = {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Birth_Control/ac_birth_control/func_80935DF0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Birth_Control/ac_birth_control/func_80935E98_jp.s")
+/* GameCube aBC_setupOtherActor; native foreground restoration. */
+s32 func_80935E98_jp(Game_Play* play, u16 actorId, s16 profile, f32 x, f32 z, u16 clearItem) {
+    ActorInfo* actorInfo = &play->actorInfo;
+    Actor* actor;
+    xyz_t pos;
+    s32 result = FALSE;
+
+    pos.x = x;
+    pos.z = z;
+    pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, 0.0f);
+    actor = Actor_info_make_actor(
+        actorInfo, play, profile,
+        pos.x, pos.y, pos.z, 0, 0, 0,
+        play->unk_00E4, play->unk_00E5, -1,
+        actorId, actorId, -1, -1);
+    if (actor != NULL) {
+        actor->unk_003 = TRUE;
+        mFI_SetFG_common(clearItem, pos, FALSE);
+    } else {
+        result = TRUE;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Birth_Control/ac_birth_control/func_80935FA8_jp.s")
 
