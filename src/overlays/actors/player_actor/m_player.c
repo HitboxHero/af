@@ -3722,7 +3722,16 @@ void Player_actor_Item_Set_Value_forUki_collect(Actor* actor) {
     Player_actor_Item_Set_RodTopPos_forUki(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEDF0_jp.s")
+s32 func_808BEDF0_jp(Actor* actor) {
+    Uki* rod = (Uki*)((Player*)actor)->fishingRodActor;
+    if (rod != NULL) {
+        s32 status = rod->status;
+        if (status == 7) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
 
 s32 Player_actor_Item_main_rod_collect(Actor* actor, Game* game) {
     Player_actor_Item_CulcAnimation_Base(actor);
@@ -3742,7 +3751,16 @@ void Player_actor_Item_Set_Value_forUki_vib(Actor* actor) {
     Player_actor_Item_Set_RodTopPos_forUki(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BEFA0_jp.s")
+s32 func_808BEFA0_jp(Actor* actor) {
+    Uki* rod = (Uki*)((Player*)actor)->fishingRodActor;
+    if (rod != NULL) {
+        s32 status = rod->status;
+        if (status == 6) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 s32 Player_actor_Item_main_rod_vib(Actor* actor, Game* game) {
     Player_actor_Item_SetFrame_forUki_vib(actor);
@@ -3760,7 +3778,16 @@ void Player_actor_Item_Set_Value_forUki_fly(Actor* actor) {
     Player_actor_Item_Set_RodTopPos_forUki(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BF068_jp.s")
+s32 func_808BF068_jp(Actor* actor) {
+    Uki* rod = (Uki*)((Player*)actor)->fishingRodActor;
+    if (rod != NULL) {
+        s32 status = rod->status;
+        if (status == 7) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 s32 Player_actor_Item_main_rod_fly(Actor* actor, Game* game) {
     Player_actor_Item_CulcAnimation_Base(actor);
@@ -6750,7 +6777,17 @@ s32 Player_actor_request_main_pull(Game* game, s32 furnitureIndex, s16 angle,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C56F0_jp.s")
+void func_808C56F0_jp(Actor* actor, Game* game) {
+    typedef struct PlayerPullSettleView {
+        s32 furnitureIndex;
+        xyz_t target;
+    } PlayerPullSettleView;
+    Player* player = (Player*)actor;
+    xyz_t* target = &((PlayerPullSettleView*)&player->mainIndexData)->target;
+    cKF_SkeletonInfo_R_AnimationMove_dt(&player->skeletonInfo0);
+    actor->world.pos.x = target->x;
+    actor->world.pos.z = target->z;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C5734_jp.s")
 
