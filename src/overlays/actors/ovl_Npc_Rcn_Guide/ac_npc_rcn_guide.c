@@ -131,7 +131,27 @@ void func_809C6F2C_jp(Npc_Rcn_Guide* guide, Game_Play* game_play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide/ac_npc_rcn_guide/func_809C6FAC_jp.s")
+void func_809C6FAC_jp(Npc_Rcn_Guide* guide, Game_Play* play) {
+    extern void func_8009D620_jp(MessageWindow*);
+    extern void func_8009E658_jp(MessageWindow*, s32);
+    extern void func_8009E9C0_jp(MessageWindow*);
+    extern void func_8009E9F8_jp(MessageWindow*);
+    extern void func_809C70F4_jp(Npc_Rcn_Guide*, s32);
+    Submenu* submenu = &play->submenu;
+    if (submenu->unk_DC == 0) {
+        u16 item = submenu->unk_E0;
+        if (item == 0) {
+            MessageWindow* msg = mMsg_Get_base_window_p();
+            func_8009D620_jp(msg);
+            func_8009E658_jp(msg, 0x7EB);
+            func_8009E9C0_jp(msg);
+            func_8009E9F8_jp(msg);
+            func_809C70F4_jp(guide, 0);
+        } else {
+            func_809C70F4_jp(guide, 3);
+        }
+    }
+}
 
 void func_809C7030_jp(Npc_Rcn_Guide* guide, Game_Play* game_play UNUSED) {
     extern void func_809C70F4_jp(Npc_Rcn_Guide*, s32);

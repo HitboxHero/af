@@ -17,6 +17,7 @@
 #include "unknown_structs.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 void func_8009E9E8_jp(MessageWindow*);
+Choice* mChoice_Get_base_window_p(void);
 
 /* Established GameCube roles, retaining original N64 linker symbols. */
 #define aPG_Set_continue_msg_num func_809C3580_jp
@@ -287,7 +288,35 @@ s32 func_809C3BA0_jp(void) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C3BE8_jp.s")
+/* GameCube aPG_ask_for_business, original N64 action indices. */
+void func_809C3BE8_jp(Npc_Post_Girl* post, Game_Play* play) {
+    extern s32 func_8009E908_jp(MessageWindow*);
+    s32 ready = mDemo_Get_OrderValue(4, 9);
+    if (ready != 0 && func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {
+        s32 choice = mChoice_Get_ChoseNum(mChoice_Get_base_window_p());
+        s32 action = -1;
+        if (!(post->status & 2) && choice > 0) {
+            choice++;
+        }
+        switch (choice) {
+            case 0:
+                if (post->status & 1) {
+                    post->isDeskFull = TRUE;
+                    action = 1;
+                } else {
+                    action = 29;
+                }
+                break;
+            case 1: action = 11; break;
+            case 2: action = 16; break;
+            case 3: action = 1; break;
+        }
+        if (action >= 0) {
+            mDemo_Set_OrderValue(4, 9, 0);
+            post->setupAction(post, play, action);
+        }
+    }
+}
 
 void func_809C3CF8_jp(Npc_Post_Girl* post, Game_Play* game_play) {
     extern void func_8009E9F8_jp(MessageWindow*);
@@ -378,7 +407,30 @@ void aPG_repay_before(Npc_Post_Girl* post, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C40B4_jp.s")
+/* GameCube aPG_repay_menu_close_wait. */
+void func_809C40B4_jp(Npc_Post_Girl* post, Game_Play* play) {
+    extern s32 D_809C5050_jp[];
+    extern s32 D_809C505C_jp[];
+    extern void func_8009E9C0_jp(MessageWindow*);
+    Submenu* submenu = &play->submenu;
+    if (submenu->unk_DC == 0) {
+        s32 nextMsg = 0;
+        s32 nextAction = 0;
+        aPG_set_post_status(post);
+        if (post->unk_94C == common_data.privateInfo->inventory.loan) {
+            nextMsg = 1;
+            nextAction = 1;
+        } else if (post->status & 2) {
+            nextMsg = 2;
+        } else {
+            common_data.paymentType = 2;
+        }
+        aPG_ChangeMsgData(post, D_809C5050_jp[nextMsg]);
+        func_8009E9C0_jp(mMsg_Get_base_window_p());
+        post->nextAction = 15;
+        post->setupAction(post, play, D_809C505C_jp[nextAction]);
+    }
+}
 
 void aPG_repay_after(Npc_Post_Girl* post, Game_Play* game_play) {
     extern s32 func_8009E908_jp(MessageWindow*);
@@ -418,7 +470,24 @@ void aPG_card_err_otherland(Npc_Post_Girl* post, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C4338_jp.s")
+/* Native counterpart of aPG_card_save_menu_close_wait. */
+void func_809C4338_jp(Npc_Post_Girl* post, Game_Play* play) {
+    extern void func_8009E9C0_jp(MessageWindow*);
+    Submenu* submenu = &play->submenu;
+    if (submenu->unk_DC == 0) {
+        s32 msg;
+        if (submenu->unk_DF == 0) {
+            msg = 0x1BD5;
+        } else {
+            msg = 0x8E9;
+        }
+        aPG_ChangeMsgData(post, msg);
+        func_8009E9C0_jp(mMsg_Get_base_window_p());
+        post->msgNo = msg;
+        post->nextAction = 18;
+        post->setupAction(post, play, 2);
+    }
+}
 
 /* Original Controller Pak choice routes and refusal message. */
 void func_809C43CC_jp(Npc_Post_Girl* post, Game_Play* play) {
@@ -579,7 +648,17 @@ void func_809C4B34_jp(Npc_Post_Girl* post UNUSED, Game_Play* game_play UNUSED) {
     func_8009D510_jp(mMsg_Get_base_window_p());
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Post_Girl/ac_npc_post_girl/func_809C4B64_jp.s")
+/* GameCube aPG_repay_menu_close_wait_init, native pocket scan. */
+void func_809C4B64_jp(Npc_Post_Girl* post, Game_Play* play) {
+    s32 i;
+    for (i = 0; i < mPr_POCKETS_SLOT_COUNT; i++) {
+        if (common_data.privateInfo->inventory.pockets[i] != 0) {
+            break;
+        }
+    }
+    mSM_open_submenu(&play->submenu, SUBMENU_PROGRAM_7, 0, 0);
+    post->unk_94C = common_data.privateInfo->inventory.loan;
+}
 
 void func_809C4BD4_jp(Npc_Post_Girl* post, Game_Play* game_play) {
     post->nextAction = 15;

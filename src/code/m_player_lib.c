@@ -314,7 +314,15 @@ u32 func_800B11B0_jp(s32 index) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B11F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1264_jp.s")
+u32 func_800B1264_jp(s32 index) {
+    extern u8 D_6000000[];
+    u32 offset = 0;
+    if (index >= 0 && index < 130) {
+        u32 start = D_8010BD20_jp[index];
+        offset = start - (u32)D_6000000 + 8;
+    }
+    return offset;
+}
 
 u32 func_800B12A0_jp(s32 index, u32 end) {
     return end - func_800B1264_jp(index);
@@ -414,7 +422,15 @@ u32 func_800B1590_jp(void) {
     return max;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1614_jp.s")
+u32 func_800B1614_jp(s32 index) {
+    extern u8 D_6000000[];
+    u32 offset = 0;
+    if (index >= 0 && index < 17) {
+        u32 start = D_8010BF88_jp[index];
+        offset = start - (u32)D_6000000 + 8;
+    }
+    return offset;
+}
 
 u8* func_800B1650_jp(s32 index) {
     return D_B8B000 + func_800B1614_jp(index);

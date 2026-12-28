@@ -551,7 +551,8 @@ void func_809C9224_jp(Npc_Rcn_Guide2* guide, s32 action) {
     guide->action = D_809CA064_jp[action];
 }
 
-void func_809C9240_jp(Npc_Rcn_Guide2* guide) {
+void func_809C9240_jp(Actor* actorx) {
+    Npc_Rcn_Guide2* guide = (Npc_Rcn_Guide2*)actorx;
     s32 msg = 0x81C;
     if (*(s32*)((u8*)&common_data + 0x10AA4) == 3) {
         msg = 0x833;
@@ -561,7 +562,31 @@ void func_809C9240_jp(Npc_Rcn_Guide2* guide) {
     guide->action = (Npc_Rcn_Guide2ActionFunc)none_proc1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9298_jp.s")
+/* GameCube aNRG2_goods_talk_request with native item constants. */
+s32 func_809C9298_jp(Actor* actorx, Game_Play* game) {
+    typedef struct GuideShopItemClip {
+        void* actor;
+        u16 (*getItem)(s32, s32);
+    } GuideShopItemClip;
+    Player* player = get_player_actor_withoutCheck(game);
+    s32 res = FALSE;
+    if (player != NULL) {
+        u16 item;
+        Npc_Rcn_Guide2* guide;
+        s32 ux;
+        s32 uz;
+        mFI_Wpos2UtNum(&ux, &uz, player->forwardUtPos);
+        item = (*(GuideShopItemClip**)((u8*)&common_data + 0x10060))->getItem(ux, uz);
+        if (player->pressedAButton == TRUE && item != 0x4081 && item != 0 && item != 0xFFFE &&
+            item != 0xFFFF && item != 0x4000) {
+            guide = (Npc_Rcn_Guide2*)actorx;
+            mDemo_Request(8, actorx, func_809C9240_jp);
+            guide->demoState = 0;
+            res = TRUE;
+        }
+    }
+    return res;
+}
 
 /* GameCube aNRG2_cloth_check. */
 s32 func_809C9374_jp(void) {
@@ -643,12 +668,12 @@ void func_809C9524_jp(Actor* actor) {
 }
 
 /* GameCube aNRG2_norm_talk_request. */
-s32 func_809C9298_jp(Npc_Rcn_Guide2*, Game_Play*);
+s32 func_809C9298_jp(Actor*, Game_Play*);
 s32 func_809C9374_jp(void);
 s32 func_809C93D8_jp(void);
 void func_809C9524_jp(Actor*);
 void func_809C95B8_jp(Npc_Rcn_Guide2* guide, Game_Play* play) {
-    if (!func_809C9298_jp(guide, play)) {
+    if (!func_809C9298_jp(&guide->actor, play)) {
         if (func_809C9374_jp() == TRUE) {
             func_809C94EC_jp(guide, play);
         } else if (func_809C93D8_jp() == TRUE) {
@@ -666,7 +691,18 @@ s32 func_809C9654_jp(Npc_Rcn_Guide2* guide, Game_Play* game_play UNUSED) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Rcn_Guide2/ac_npc_rcn_guide2/func_809C9684_jp.s")
+/* GameCube aNRG2_talk_end_chk. */
+s32 func_809C9684_jp(Actor* actor, Game_Play* game) {
+    Npc_Rcn_Guide2* guide = (Npc_Rcn_Guide2*)actor;
+    Game_Play* play = game;
+    s32 res = FALSE;
+    guide->action(guide);
+    if (!mDemo_Check(8, actor) && !mDemo_Check(7, actor)) {
+        func_809C9D00_jp(guide, play, guide->jobState);
+        res = TRUE;
+    }
+    return res;
+}
 
 s32 aNRG2_setup_j1_cont(Npc_Rcn_Guide2* guide) {
     s32 talk = 18;

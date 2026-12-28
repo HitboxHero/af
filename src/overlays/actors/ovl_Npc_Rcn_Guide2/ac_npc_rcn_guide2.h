@@ -8,7 +8,7 @@
 struct Game_Play;
 struct Npc_Rcn_Guide2;
 
-typedef void (*Npc_Rcn_Guide2ActionFunc)(struct Npc_Rcn_Guide2*, struct Game_Play*);
+typedef void (*Npc_Rcn_Guide2ActionFunc)(struct Npc_Rcn_Guide2*);
 
 typedef struct Npc_Rcn_Guide2 {
     /* 0x000 */ Actor actor;
