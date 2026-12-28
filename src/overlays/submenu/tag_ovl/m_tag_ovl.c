@@ -428,7 +428,14 @@ void func_80871760_jp(Submenu* s, struct_mSM_move_chg_base_arg0* m, s32 playSoun
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808717BC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871894_jp.s")
+/* Native tag selection branches retain the original trigger call. */
+void func_80871894_jp(Submenu* submenu) {
+    if (submenu->unk_2C->tag->selectedTag == 0) {
+        sAdo_SysTrgStart(0x33);
+    } else {
+        sAdo_SysTrgStart(0x33);
+    }
+}
 
 void func_80871894_jp(Submenu*);
 
@@ -776,7 +783,21 @@ void func_80873700_jp(Submenu* s, struct_8085E9B0_unk_10088* m) {
     func_80871A60_jp(s, 0x2102);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873724_jp.s")
+void func_80873724_jp(Submenu* submenu, UNUSED Menu* menu) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    s32 index = func_8086F910_jp(&submenu->unk_2C->tag->tags[0]);
+    u16 item = common_data.privateInfo->inventory.pockets[index];
+    hand->nextAction = HAND_ACTION_CLOSE;
+    hand->item = ((item >> 3 & 0xF) << 3) | 0x2C00;
+    hand->itemCondition = mPr_GET_ITEM_COND(common_data.privateInfo->inventory.item_conditions, index);
+    hand->holdTable = 0;
+    hand->holdIndex = index;
+    hand->unk_2EB = 0;
+    common_data.privateInfo->inventory.pockets[index] = item - 1;
+    func_8086F4AC_jp(submenu, 0, 0);
+    func_8086FD3C_jp(submenu);
+    sAdo_SysTrgStart(0x33);
+}
 
 void mTG_order_proc(Submenu* submenu, Menu* menu) {
     CatalogOverlay* catalog = submenu->unk_2C->catalog;
@@ -796,7 +817,18 @@ void mTG_order_proc(Submenu* submenu, Menu* menu) {
         submenu, (struct_mSM_move_chg_base_arg0*)menu, 1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808738C8_jp.s")
+extern void func_800B2008_jp(xyz_t*, u16);
+
+void func_808738C8_jp(Submenu* submenu, Menu* menu) {
+    TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+    InventoryOverlay* inventory = submenu->unk_2C->inventory;
+    s32 index = func_8086F910_jp(tag);
+    u16 item = common_data.privateInfo->inventory.pockets[index];
+    func_800B2008_jp(&inventory->shovelPos, item);
+    mPr_SetPossessionItem(common_data.privateInfo, index, 0, 0);
+    func_8086F4AC_jp(submenu, 0, 0);
+    func_80871760_jp(submenu, (struct_mSM_move_chg_base_arg0*)menu, TRUE);
+}
 
 void func_800B20A8_jp(s32 index);
 
@@ -816,7 +848,14 @@ void func_80873968_jp(u16 item) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873C88_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873F38_jp.s")
+void func_80873F38_jp(Submenu* submenu, Menu* menu) {
+    TagListView* list = submenu->unk_2C->tagList;
+    TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+    mSM_open_submenu(submenu, SUBMENU_PROGRAM_18, 2, list->entry[tag->row + list->top]);
+    func_8086F4AC_jp(submenu, 0, 0);
+    menu->procStatus = 2;
+    sAdo_SysTrgStart(0x114);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873FB4_jp.s")
 

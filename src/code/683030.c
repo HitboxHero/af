@@ -1244,7 +1244,14 @@ void func_8006358C_jp(Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800635B8_jp.s")
+void func_800635B8_jp(Game_Play* play) {
+    NativeCamera2* camera = CAMERA(play);
+    s32 count = camera->mainData.door.morphCounter;
+    func_8006339C_jp(play, count);
+    func_80063468_jp(play, count);
+    func_8006358C_jp(play);
+    func_8005F9B4_jp(play);
+}
 
 /* GameCube Camera2_Door_SetTalking_Cull */
 void func_80063608_jp(Game_Play* play) {

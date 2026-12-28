@@ -1901,7 +1901,11 @@ s32 Player_actor_cancel_request_change_proc_index(Actor* actor) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B8928_jp.s")
+extern s32 func_800B4038_jp(Game*, xyz_t*, u16*, Actor**);
+
+s32 func_808B8928_jp(Game* game, xyz_t* pos, u16* item, Actor** actor) {
+    return func_800B4038_jp(game, pos, item, actor);
+}
 
 typedef struct PlayerStoneClipView {
     u8 unk_00[0x2C];

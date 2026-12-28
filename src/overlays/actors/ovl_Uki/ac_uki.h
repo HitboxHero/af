@@ -32,7 +32,8 @@ typedef struct Uki {
     /* 0x260 */ u8 unk_260;
     /* 0x261 */ u8 splashFlag;
     /* 0x262 */ s16 frameTimer;
-    /* 0x264 */ u8 unk_264[4];
+    /* 0x264 */ s16 castTimer;
+    u8 unk_266[2];
     /* 0x268 */ xyz_t floatPos;
     /* 0x274 */ u8 unk_274[0xC];
     /* 0x280 */ s16 angleX;

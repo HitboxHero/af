@@ -69,7 +69,25 @@ u16 func_80A64BAC_jp(Uki* uki) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64BDC_jp.s")
+/* Preserve the N64 signed color step and clamp logic. */
+void func_80A64BDC_jp(s32* value, s32 goal, s32 step) {
+    if (*value != goal) {
+        if (step > 0) {
+            if (step < *value - goal) {
+                *value += step;
+            } else {
+                *value = goal;
+            }
+        } else {
+            if (*value - goal < step) {
+                step = -step;
+                *value -= step;
+            } else {
+                *value = goal;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64C34_jp.s")
 
@@ -178,7 +196,7 @@ void func_80A65714_jp(Actor* thisx, f32 height, f32 velocity, f32 gravity) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65754_jp.s")
 
-extern void func_80A64BDC_jp(s32* color, u32 target, s32 step);
+extern void func_80A64BDC_jp(s32* color, s32 target, s32 step);
 
 typedef char UkiColorOffset[
     (offsetof(Uki, color) == 0x298) ? 1 : -1];
@@ -226,7 +244,27 @@ s32 func_80A65C84_jp(Uki* uki, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65D48_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65E78_jp.s")
+/* Original cast and reel transition; native frame counts retained. */
+extern void func_80A655F8_jp(Uki*, s32);
+
+void func_80A65E78_jp(Uki* uki, UNUSED Game_Play* play) {
+    if ((uki->frameTimer == 0 ? 0 : --uki->frameTimer) == 0) {
+        if (uki->command == 3) {
+            uki->frameTimer = 25;
+            uki->castTimer = 20;
+            aUKI_parabola_init(uki, &uki->actor.world.pos, &uki->castGoalPoint, uki->frameTimer, 1);
+            uki->status = 3;
+            uki->action = 3;
+        } else if (uki->command == 4) {
+            uki->frameTimer = 7;
+            aUKI_parabola_init(uki, &uki->actor.world.pos, &uki->floatPos, uki->frameTimer, 0);
+            uki->status = 1;
+            uki->action = 2;
+        }
+    } else {
+        func_80A655F8_jp(uki, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65F4C_jp.s")
 

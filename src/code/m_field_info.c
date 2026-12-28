@@ -130,9 +130,27 @@ u16 mFI_GetFieldId(void) {
 extern f32 D_FLT_80106890_jp[], D_FLT_8010689C_jp[];
 #define mFI_GetBlockWidth func_80087ED0_jp
 #define mFI_GetBlockHeight func_80088018_jp
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80087C9C_jp.s")
+/* Native field block accessor; preserve original bounds and default. */
+u16 func_80087C9C_jp(s32 bx, s32 bz) {
+    s32 index;
+    u16 id = 0x358;
+    if (mFI_BlockCheck(bx, bz) == TRUE && mFI_CheckFieldData() == TRUE) {
+        index = mFI_GetBlockNum(bx, bz);
+        id = g_fdinfo->blockInfo[index].fgInfo.fgId;
+    }
+    return id;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80087D30_jp.s")
+/* Native field block accessor; preserve original bounds and default. */
+u16 func_80087D30_jp(s32 bx, s32 bz) {
+    s32 index;
+    u16 id = 0xEA;
+    if (mFI_BlockCheck(bx, bz) == TRUE && mFI_CheckFieldData() == TRUE) {
+        index = mFI_GetBlockNum(bx, bz);
+        id = g_fdinfo->blockInfo[index].bgInfo.bgId.combinationType;
+    }
+    return id;
+}
 
 s32 mFI_CheckShopFieldName(u16 fieldName) {
     s32 result = FALSE;
@@ -909,7 +927,19 @@ Gfx* func_80089B94_jp(s32 bx, s32 bz) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_80089C0C_jp.s")
+/* Native field block accessor; preserve original bounds and default. */
+void* func_80089C0C_jp(u8* count, s32 bx, s32 bz) {
+    s32 index = mFI_GetBlockNum(bx, bz);
+    if (mFI_BlockCheck(bx, bz) == FALSE) {
+        *count = 0;
+        return NULL;
+    } else {
+        FieldMakeBGInfo* bg = &g_fdinfo->blockInfo[index].bgInfo;
+        void* animation = bg->unk_00C;
+        *count = bg->animationCount;
+        return animation;
+    }
+}
 
 s32 mFI_BGDispMatch(s32* idx, s32 bx, s32 bz) {
     s32 max = g_fdinfo->streamSlotCount;
@@ -1089,7 +1119,21 @@ u16* func_8008A608_jp(xyz_t wpos) {
     return func_8008A4F8_jp(x, z);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008A670_jp.s")
+/* Native field block accessor; preserve original bounds and default. */
+s32 func_8008A670_jp(u16* item, s32 bx, s32 bz, s32 ux, s32 uz) {
+    s32 result = FALSE;
+    s32 block;
+    s32 unit;
+    if (mFI_BlockCheck(bx, bz) && ux >= 0 && ux < UT_X_NUM && uz >= 0 && uz < UT_Z_NUM) {
+        block = mFI_GetBlockNum(bx, bz);
+        unit = mFI_GetUtNum(ux, uz);
+        *item = g_fdinfo->blockInfo[block].fgInfo.itemsPtr[unit];
+        result = TRUE;
+    } else {
+        *item = 0xFFFF;
+    }
+    return result;
+}
 
 s32 mFI_BlockUtNumtoFGSet(u16 item, s32 bx, s32 bz,
                      s32 ux, s32 uz) {

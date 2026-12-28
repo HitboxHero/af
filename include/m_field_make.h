@@ -180,7 +180,7 @@ typedef struct FieldMakeBGInfo {
     /* 0x004 */ UNK_PTR unk_004; // ac-decomp: Gfx* opaque_gfx
     /* 0x008 */ UNK_PTR unk_008; // ac-decomp: Gfx* translucent_gfx
     /* 0x00C */ UNK_PTR unk_00C; // ac-decomp: EvwAnimeData* animation
-    /* 0x010 */ UNK_TYPE1 unk_010; // ac-decomp: s8 animation_count
+    /* 0x010 */ u8 animationCount; /* native load is unsigned */
     /* 0x011 */ u8 blockType;
     /* 0x014 */ u32 blockKind;
     /* 0x018 */ RomOffset romStartAddr;

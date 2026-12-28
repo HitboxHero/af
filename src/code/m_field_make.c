@@ -215,7 +215,7 @@ void mFM_SetBG(FieldMakeBGInfo* info, FieldMakeBGData* data, u16 height, u8 type
     info->unk_004 = data->opaqueGfx;
     info->unk_008 = data->translucentGfx;
     info->unk_00C = data->animation;
-    info->unk_010 = data->animationCount;
+    info->animationCount = data->animationCount;
     info->romStartAddr = data->romStart;
     info->romSize = data->romEnd - data->romStart;
     info->blockType = type;
