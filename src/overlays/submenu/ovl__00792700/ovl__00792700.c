@@ -1,4 +1,5 @@
 #include "global.h"
+#include "m_mail.h"
 #include "m_submenu.h"
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -6,6 +7,10 @@
 #include "6B3DC0.h"
 #include "gfx.h"
 #include "audio.h"
+#include "m_common_data.h"
+#include "m_private.h"
+#include "m_npc.h"
+
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 typedef struct NativeAddressOverlay {
     u8 pageBitfield;
@@ -14,18 +19,20 @@ typedef struct NativeAddressOverlay {
     u8 curIdx;
     u8 nextIdx;
     u8 selectedEntry;
-    u8 unk_06;
+    u8 showMuseumAddress;
     u8 pageEntryCount[3];
     u8 unk_0A[2];
     f32 posX;
     f32 speedX;
     f32 pile[3];
     f32 goalPile[3];
+    mMl_unk_00 playerMailName[5];
+    mMl_unk_00 animalMailName[15];
+    Gfx* savedDisplayList;
 } NativeAddressOverlay;
 
 
 
-#include "audio.h"
 
 /* GameCube mAD_cancel_edit; original native behavior retained. */
 void func_8088ADB0_jp(Submenu* submenu, MenuInfo* menu) {
@@ -45,7 +52,28 @@ void func_8088ADB0_jp(Submenu* submenu, MenuInfo* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088AE48_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088AEB8_jp.s")
+/* GameCube mAD_pile_init. */
+void func_8088AEB8_jp(NativeAddressOverlay* address, f32* pile, s32 idx) {
+    if (address->pageCount == 2) {
+        if (idx == 0) {
+            pile[0] = 0.0f;
+            pile[2] = 0.0f;
+            pile[1] = 5.0f;
+        } else {
+            pile[0] = 5.0f;
+            pile[2] = 5.0f;
+            pile[1] = 0.0f;
+        }
+    } else if (address->pageCount == 3) {
+        pile[idx] = 0.0f;
+        pile[(idx + 1) % 3] = 5.0f;
+        pile[(idx + 2) % 3] = 10.0f;
+    } else {
+        pile[0] = 0.0f;
+        pile[1] = 0.0f;
+        pile[2] = 0.0f;
+    }
+}
 
 extern s32 func_8088AE48_jp(NativeAddressOverlay*, s32, s32);
 extern void func_8088AEB8_jp(NativeAddressOverlay*, f32*, s32);
@@ -68,11 +96,85 @@ void func_8088AFC8_jp(Submenu* submenu, s32 add) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B060_jp.s")
+/* GameCube mAD_move_cursol. */
+void func_8088B060_jp(Submenu* submenu) {
+    NativeAddressOverlay* address = submenu->unk_2C->addressOverlay;
+    u32 trigger = submenu->unk_2C->unk_10670.unk_1C;
+    if (trigger & 2) {
+        func_8088AFC8_jp(submenu, -1);
+    } else if (trigger & 4) {
+        if (address->selectedEntry < address->pageEntryCount[address->curIdx] - 1) {
+            address->selectedEntry++;
+            sAdo_SysTrgStart(1);
+        } else {
+            func_8088AFC8_jp(submenu, 1);
+        }
+    } else if (trigger & 8) {
+        if (address->selectedEntry > 0) {
+            address->selectedEntry--;
+            sAdo_SysTrgStart(1);
+        } else {
+            func_8088AFC8_jp(submenu, -1);
+        }
+    } else if (trigger & 1) {
+        func_8088AFC8_jp(submenu, 1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B140_jp.s")
+extern void func_800A3420_jp(mMl_unk_00*);
+/* GameCube mAD_make_player_address. */
+void func_8088B140_jp(NativeAddressOverlay* address) {
+    s32 playerNo = common_data.playerNumber;
+    mMl_unk_00* name = address->playerMailName;
+    u8* count = &address->pageEntryCount[0];
+    PersonalID_c* pid;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B250_jp.s")
+    *count = 0;
+    for (i = 0; i < PLAYER_NUM; i++) {
+        if (i != playerNo) {
+            pid = &SAVE_GET(saveFilePrivateInfo[i].playerId);
+            if (mPr_NullCheckPersonalID(pid) == FALSE) {
+                mPr_CopyPersonalID(&name->personalID, pid);
+                name->type = 0;
+                name++;
+                (*count)++;
+            }
+        }
+    }
+    if (mPr_CheckMuseumAddress(common_data.privateInfo)) {
+        func_800A3420_jp(name);
+        (*count)++;
+        address->showMuseumAddress = TRUE;
+    } else {
+        address->showMuseumAddress = FALSE;
+    }
+}
+
+/* GameCube mAD_make_npc_address; first eight entries are page one. */
+void func_8088B250_jp(NativeAddressOverlay* address) {
+    Animal_c* animal = SAVE_GET(animals);
+    mMl_unk_00* name = address->animalMailName;
+    PersonalID_c* pid = &common_data.privateInfo->playerId;
+    s32 i;
+    s32 count = 0;
+    for (i = 0; i < ANIMAL_NUM_MAX; i++) {
+        if (mNpc_CheckFreeAnimalPersonalID(&animal->id) == FALSE &&
+            mNpc_GetAnimalMemoryIdx(pid, animal->memories, ANIMAL_MEMORY_NUM) != -1) {
+            mMl_set_mail_name_npcinfo(name, &animal->id);
+            name++;
+            count++;
+        }
+        animal++;
+    }
+    if (count < 8) {
+        address->pageEntryCount[1] = count;
+        address->pageEntryCount[2] = 0;
+    } else {
+        address->pageEntryCount[1] = 8;
+        address->pageEntryCount[2] = count - 8;
+    }
+}
 
 /* GameCube mAD_refuse_proc; original native behavior retained. */
 void func_8088B330_jp(Submenu* submenu, MenuInfo* menu) {
@@ -99,7 +201,21 @@ void func_8088B36C_jp(Submenu* submenu, MenuInfo* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B588_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B708_jp.s")
+void func_8088B708_jp(Submenu* submenu, UNUSED MenuInfo* menu) {
+    NativeAddressOverlay* address = submenu->unk_2C->addressOverlay;
+    f32 pos = fabsf(address->posX);
+    if (pos > 30.0f) {
+        address->speedX *= 2.0f;
+    } else if (pos < 14.0f) {
+        address->speedX *= 0.5f;
+    }
+    address->posX += address->speedX;
+    if (address->posX * address->speedX > 0.0f) {
+        address->posX = 0.0f;
+        address->speedX = 0.0f;
+        address->procIdx = 2;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B7C0_jp.s")
 
@@ -146,7 +262,23 @@ void func_8088B8C0_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088BF80_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088C18C_jp.s")
+extern void func_8088B9F4_jp(Submenu*, Game_Play*, GraphicsContext*, f32, f32);
+extern void func_8088BF80_jp(Submenu*, GraphicsContext*, Game_Play*);
+void func_8088C18C_jp(Submenu* submenu, Game_Play* game, MenuInfo* menu) {
+    NativeAddressOverlay* address = submenu->unk_2C->addressOverlay;
+    GraphicsContext* gfx = game->state.gfxCtx;
+    f32 x = menu->unk_18;
+    f32 y = menu->unk_1C;
+    SegmentBaseAddress[0xC] = (uintptr_t)menu->resources - K0BASE;
+    OPEN_POLY_OPA_DISP(gfx);
+    gSPSegment(__polyOpa++, 0xC, menu->resources);
+    CLOSE_POLY_OPA_DISP(gfx);
+    if (address->procIdx == 0 || address->procIdx == 1) {
+        func_8088B9F4_jp(submenu, game, gfx, x, y);
+    } else {
+        func_8088BF80_jp(submenu, gfx, game);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088C24C_jp.s")
 

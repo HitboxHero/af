@@ -9,6 +9,8 @@
 #include "6B3DC0.h"
 #include "gfx.h"
 #include "audio.h"
+#include "overlays/submenu/hand_ovl/m_hand_ovl.h"
+
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 
 
@@ -83,7 +85,16 @@ void func_8088264C_jp(Submenu* submenu, Game_Play* game_play) {
     func_808825BC_jp(gfxCtx, menu, submenu, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_808826B8_jp.s")
+extern void func_808820F4_jp(Submenu*);
+/* GameCube mMB_mailbox_ovl_set_proc. */
+void func_808826B8_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    overlay->unk_10670.unk_00 = func_808820F4_jp;
+    overlay->unk_10670.unk_04 = func_8088264C_jp;
+    if (overlay->hand != NULL && overlay->unk_10088[SUBMENU_PROGRAM_11].nextProc != 4) {
+        submenu->unk_2C->hand->setHand(submenu);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80882738_jp.s")
 

@@ -7,6 +7,8 @@
 #include "6B3DC0.h"
 #include "gfx.h"
 #include "audio.h"
+#include "sys_matrix.h"
+
 typedef struct_8085E9B0_unk_10088 MenuInfo;
 
 
@@ -28,7 +30,17 @@ void func_80882954_jp(Submenu* submenu, MenuInfo* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882984_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882A4C_jp.s")
+extern Gfx D_C000930[];
+void func_80882A4C_jp(GraphicsContext* gfx, MenuInfo* menu, f32 x, f32 y) {
+    SegmentBaseAddress[0xC] = (uintptr_t)menu->resources - K0BASE;
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
+    Matrix_translate(x, y, 140.0f, MTXMODE_APPLY);
+    OPEN_POLY_OPA_DISP(gfx);
+    gSPSegment(__polyOpa++, 0xC, menu->resources);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, D_C000930);
+    CLOSE_POLY_OPA_DISP(gfx);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882B2C_jp.s")
 
