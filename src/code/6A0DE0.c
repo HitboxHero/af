@@ -132,9 +132,15 @@ void func_8007D36C_jp(s32 player) {
     func_8007D2B8_jp(mEv_SAVED_GATEWAY_PLR0 + player);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007D3F0_jp.s")
+u32 func_8007D3F0_jp(s32 type) {
+    u32 flags = B_8013A0E0_jp[type];
+    return flags;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007D408_jp.s")
+s32 func_8007D408_jp(void) {
+    s32 flag = B_8013A0FC_jp;
+    return flag;
+}
 
 void func_8007D418_jp(void) {
     B_8013A0FC_jp = TRUE;
@@ -144,7 +150,10 @@ void func_8007D42C_jp(void) {
     B_8013A0FC_jp = FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007D43C_jp.s")
+s32 func_8007D43C_jp(void) {
+    s32 flag = B_8013A118_jp;
+    return flag;
+}
 
 void func_8007D44C_jp(void) {
     B_8013A118_jp = TRUE;

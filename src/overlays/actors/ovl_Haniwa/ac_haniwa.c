@@ -40,7 +40,7 @@ void func_8096B958_jp(Haniwa* haniwa, Game_Play* play);
 void func_8096BD00_jp(Haniwa* haniwa, Game_Play* play);
 void func_8096BD30_jp(Haniwa* haniwa, Game_Play* play);
 void func_8096BD60_jp(Haniwa* haniwa, Game_Play* play);
-void func_8096BDD0_jp(Haniwa* haniwa, Actor* actor);
+void func_8096BDD0_jp(Haniwa* haniwa, Game_Play* play);
 void func_8096BDE8_jp(Haniwa* haniwa, Game_Play* play, s32 idx);
 void func_8096B6A4_jp(Haniwa* haniwa, Game_Play* play);
 void func_8096B7AC_jp(Haniwa* haniwa, Game_Play* play);
@@ -417,7 +417,11 @@ void func_8096BD60_jp(Haniwa* haniwa, Game_Play* play) {
     mMsg_Set_free_str(mMsg_Get_base_window_p(), 2, pid, 6);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BDD0_jp.s")
+void func_8096BDD0_jp(Haniwa* haniwa, Game_Play* play) {
+    play->state.unk_74 = 0;
+    haniwa->action_state = -1;
+    haniwa->timer = 0;
+}
 
 void func_8096BDE8_jp(Haniwa* haniwa, Game_Play* play, s32 idx) {
     D_8096C510_jp[idx](haniwa, play);
