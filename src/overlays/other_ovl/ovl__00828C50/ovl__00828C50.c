@@ -118,7 +118,16 @@ void func_80931C4C_jp(GyoeiCtrl* fish, Game_Play* play) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80931CDC_jp.s")
+void func_80931CDC_jp(GyoeiCtrl* fish, Game_Play* play, s16 type) {
+    xyz_t pos = fish->actor.world.pos;
+    f32 height = mCoBG_GetWaterHeight_File(
+        fish->actor.world.pos, "../ac_gyo_test.c", 382);
+    s16 angle = func_8093214C_jp(fish);
+
+    pos.y = height;
+    common_data.clip.unk_090->unk_00(
+        0x45, pos, 1, angle, &play->state, 0, type, 0);
+}
 
 s32 func_80931DC4_jp(f32 range) {
     u8 result = 0;
@@ -199,7 +208,14 @@ s16 func_80932188_jp(GyoeiCtrl* fish) {
     return func_8093214C_jp(fish) + 0x8000;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809321B8_jp.s")
+/* GameCube aGTT_flow_direction. */
+void func_809321B8_jp(GyoeiCtrl* fish) {
+    s16 angle = func_80932188_jp(fish);
+
+    chase_angle(&fish->actor.world.rot.y, angle,
+                D_80933B44_jp[ABS((s16)(fish->actor.world.rot.y - angle)) > 0x4000]);
+    fish->actor.shape.rot.y = fish->actor.world.rot.y;
+}
 
 f32 func_80932238_jp(xyz_t pos) {
     return mCoBG_GetWaterHeight_File(

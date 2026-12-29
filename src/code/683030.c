@@ -1373,7 +1373,20 @@ void Camera2_main_Simple_AngleDistStd(Game_Play* play, s_xyz* angle, f32* dist) 
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063B1C_jp.s")
+/* GameCube Camera2_Simple_MorphDistance. */
+void func_80063B1C_jp(Game_Play* play, f32 distance, s32 step) {
+    NativeCamera2* camera = CAMERA(play);
+    f32* current = &camera->focusDistance;
+    f32* velocity = &camera->focusDistanceVelocity;
+    f32 previous = *current;
+
+    inter_float(current, distance, step);
+    if (step == 0) {
+        *velocity = 0.0f;
+    } else {
+        *velocity = *current - previous;
+    }
+}
 
 
 

@@ -250,7 +250,13 @@ s16 aGKK_Get_flow_angle_rv(GyoeiCtrl* fish) {
     return aGKK_Get_flow_angle(fish) + 0x8000;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A998F0_jp.s")
+void func_80A998F0_jp(GyoeiCtrl* fish) {
+    s16 angle = aGKK_Get_flow_angle_rv(fish);
+
+    chase_angle(&fish->actor.world.rot.y, angle,
+                D_80A9AE98_jp[ABS((s16)(fish->actor.world.rot.y - angle)) > 0x4000]);
+    fish->actor.shape.rot.y = fish->actor.world.rot.y;
+}
 
 f32 aGKK_Get_water_surface_position_y(xyz_t pos) {
     return mCoBG_GetWaterHeight_File(

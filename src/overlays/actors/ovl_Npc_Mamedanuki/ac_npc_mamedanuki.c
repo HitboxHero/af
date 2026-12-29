@@ -1371,7 +1371,28 @@ void func_809B9AE4_jp(Npc_Mamedanuki* self, Game_Play* play) {
     mDemo_Set_OrderValue(4, 9, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Mamedanuki/ac_npc_mamedanuki/func_809B9B14_jp.s")
+/* GameCube aNSC_buy_check_init; native price table. */
+void func_809B9B14_jp(Npc_Mamedanuki* self, Game_Play* play) {
+    extern u16 func_80096B2C_jp(void);
+    extern u32 func_800C0194_jp(u16);
+    extern s32 D_809BD1CC_jp[3];
+    u16 item = play->submenu.unk_E0;
+    u32 value;
+
+    if (((item & 0xF000) >> 12) == 2 &&
+        ((item & 0x0F00) >> 8) == 15) {
+        value = func_80096B2C_jp() *
+                D_809BD1CC_jp[item - 0x2F00] * self->counter;
+    } else {
+        value = (func_800C0194_jp(item) / 4) *
+                self->counter;
+    }
+
+    self->saleValue = value;
+    aNSC_set_value_str(value, 2);
+    aNSC_Set_continue_msg_num(
+        mMsg_Get_base_window_p(), self, aNSC_get_msg_no(0x1B));
+}
 
 void func_809B9BF8_jp(Npc_Mamedanuki* self, Game_Play* play) {
     mDemo_Set_OrderValue(4, 9, 0);
