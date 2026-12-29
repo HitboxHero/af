@@ -186,7 +186,7 @@ u16* mFI_GetUnitFG(xyz_t);
 // void func_8008A74C_jp();
 // void func_8008A81C_jp();
 // void func_8008A960_jp();
-UNK_TYPE mFI_SetFG_common(u16 fgName, xyz_t arg1, s32 arg2);
+s32 mFI_SetFG_common(u16 item, xyz_t wpos, s32 update);
 // void func_8008AA98_jp();
 // void func_8008AB14_jp();
 // void func_8008AC74_jp();

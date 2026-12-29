@@ -230,7 +230,18 @@ void func_8095BA60_jp(EventShopHandbill* event,
     mHandbill_Set_free_str(19, hour, hourLen);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095BB80_jp.s")
+void func_8095BB80_jp(lbRTC_time_c* time) {
+    s32 len;
+    char month[4];
+    char day[4];
+    char hour[6];
+    len = mString_Load_MonthStringFromRom(month, time->month);
+    mHandbill_Set_free_str(0, month, len);
+    len = mString_Load_DayStringFromRom(day, time->day);
+    mHandbill_Set_free_str(1, day, len);
+    len = mString_Load_HourStringFromRom(hour, time->hour);
+    mHandbill_Set_free_str(2, hour, len);
+}
 
 void func_8095BBFC_jp(lbRTC_time_c* time) {
     s32 idx = (s32)(fqrand() * 3.0f);

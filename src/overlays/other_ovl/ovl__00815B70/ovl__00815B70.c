@@ -18,6 +18,7 @@
 #include "global.h"
 #include "m_common_data.h"
 #include "m_npc.h"
+#include "overlays/actors/ovl_Npc/ac_npc.h"
 #include "m_private.h"
 #include "m_land.h"
 #include "m_quest.h"
@@ -28,11 +29,14 @@
 #include "m_lib.h"
 #include "m_string.h"
 #include "m_name_table.h"
+#include "lb_reki.h"
 
 extern s32 B_80921DF4_jp;
 extern s32 B_80921DF8_jp;
 extern u16 B_80921DFC_jp[];
 extern char B_80921E08_jp[];
+extern char D_80921BD8_jp[];
+void func_8091EBB8_jp(s32 (*convert)(lbRTC_ymd_t*, const lbRTC_ymd_t*), s32 monthIndex, s32 dayIndex, u8 month, u8 day);
 void mQst_SetNumberItemString(char* buffer, u32 value, s32 index);
 void mQst_SetYearFreeString(lbRTC_year_t year, s32 index);
 void mQst_SetMonthFreeString(lbRTC_month_t month, s32 index);
@@ -81,9 +85,13 @@ typedef struct {
     /* 0x08 */ s32 amount;
     /* 0x0C */ s32 slot;
     /* 0x10 */ s32 otherSlot;
-    /* 0x14 */ u16 firstItem;
+    /* 0x14 */ u16 items[5];
 } QuestTransactionInfo;
 extern QuestTransactionInfo B_80921DE8_jp;
+extern QuestTransactionFunc D_80921D88_jp[];
+void func_8091D868_jp(QuestTransactionInfo* info);
+void func_80921870_jp(Quest_Manager* manager);
+void func_8091EA94_jp(Quest_Manager* manager);
 extern s32 func_800B25F4_jp(Game_Play* play, u16 item, s32 mode, s32 present, s32 surface);
 void mQst_DeductWalletAmount(void);
 void func_8091F2E0_jp(void);
@@ -164,7 +172,17 @@ s32 func_8009D620_jp(MessageWindow*);
 s32 func_8091DC1C_jp(Quest_Manager* manager);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D7B0_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D868_jp.s")
+void func_8091D868_jp(QuestTransactionInfo* info) {
+    s32 i;
+    info->slot = -1;
+    info->otherSlot = -1;
+    info->unk_00 = 0;
+    info->unk_04 = 0;
+    info->amount = 0;
+    for (i = 0; i < 5; i++) {
+        info->items[i] = 0;
+    }
+}
 void mQst_SetNumberFreeString(s32 value, s32 index) {
     mFont_UnintToString(B_80921E08_jp, value, 10, 1, 0);
     mMsg_Set_free_str(mMsg_Get_base_window_p(), index,
@@ -546,7 +564,16 @@ Anmplmail_c* func_8091E65C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E7BC_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E960_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E9FC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EA94_jp.s")
+void func_8091EA94_jp(Quest_Manager* manager) {
+    extern void func_800BB6F0_jp(u16, s32);
+    Npc* npc = (Npc*)*manager->client;
+    Animal_c* client = npc->npcInfo.animal;
+    func_800BB6F0_jp(common_data.save.fruit, 10);
+    mLd_SetFreeStrLandMuraName(client->id.landName, 11);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 12, client->parentName, 6);
+    mNpc_GetNpcWorldNameAnm(B_80921E08_jp, mNpc_GetOtherAnimalPersonalID(&client->id, 1));
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 13, B_80921E08_jp, 6);
+}
 void mQst_SetMemoryPlayerAndDateStrings(Anmmem_c* memory) {
     mLd_SetFreeStrLandMuraName(memory->memoryPlayerId.landName, 0xE);
     mMsg_Set_free_str(mMsg_Get_base_window_p(), 0xF,
@@ -556,7 +583,20 @@ void mQst_SetMemoryPlayerAndDateStrings(Anmmem_c* memory) {
     mQst_SetMonthFreeString(memory->lastSpeakTime.month, 0x12);
     mQst_SetDayFreeString(memory->lastSpeakTime.day, 0x13);
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EBB8_jp.s")
+void func_8091EBB8_jp(s32 (*convert)(lbRTC_ymd_t*, const lbRTC_ymd_t*), s32 monthIndex, s32 dayIndex, u8 month, u8 day) {
+    lbRTC_ymd_t in;
+    lbRTC_ymd_t out;
+    in.year = common_data.time.rtcTime.year;
+    in.month = month;
+    in.day = day;
+    convert(&out, &in);
+    if (out.month == 13) {
+        mMsg_Set_free_str(mMsg_Get_base_window_p(), monthIndex, D_80921BD8_jp, 5);
+    } else {
+        mQst_SetMonthFreeString(out.month, monthIndex);
+    }
+    mQst_SetDayFreeString(out.day, dayIndex);
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EC58_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091ED64_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EEB0_jp.s")
@@ -609,7 +649,7 @@ void func_8091F458_jp(Quest_Manager* manager) {
             slot) & mPr_ITEM_COND_PRESENT;
 
     func_800B25F4_jp((Game_Play*)gamePT,
-                     B_80921DE8_jp.firstItem, 7, present, 0);
+                     B_80921DE8_jp.items[0], 7, present, 0);
     mQst_ClearMatchingPocketItem(slot);
     manager->subTalkState = 10;
     manager->talkStep = 5;
@@ -969,7 +1009,15 @@ void func_80920E88_jp(Quest_Manager* manager) {
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920ECC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920F20_jp.s")
+void func_80920F20_jp(Quest_Manager* manager) {
+    s32 order = manager->order[1];
+    s32 (*convert)(lbRTC_ymd_t*, const lbRTC_ymd_t*) = lbRk_ToSeiyouReki;
+    if (order == 1) {
+        func_8091EBB8_jp(convert, 11, 12, 8, 15);
+        func_8091EBB8_jp(convert, 13, 14, 9, 13);
+        func_8091EBB8_jp(lbRk_ToKyuuReki, 15, 16, common_data.time.rtcTime.month, common_data.time.rtcTime.day);
+    }
+}
 void func_80920FAC_jp(Quest_Manager* manager) {
     func_8009E9E8_jp(mMsg_Get_base_window_p());
     func_8009D510_jp(mMsg_Get_base_window_p());
@@ -1008,7 +1056,10 @@ void func_80921464_jp(Quest_Manager* manager) {
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092149C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809215E4_jp.s")
+void func_809215E4_jp(Quest_Manager* manager) {
+    s32 index = manager->order[0];
+    D_80921D88_jp[index](manager);
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921618_jp.s")
 void func_80921704_jp(Quest_Manager* manager) {
     mSM_open_submenu(manager->submenu, 9, 0, 0);
@@ -1016,7 +1067,14 @@ void func_80921704_jp(Quest_Manager* manager) {
     manager->talkStep = 3;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092174C_jp.s")
+void func_8092174C_jp(Quest_Manager* manager) {
+    Npc* npc = (Npc*)*manager->client;
+    Animal_c* animal = npc->npcInfo.animal;
+    mSM_open_submenu_new(manager->submenu, 4, 2, 0,
+                         (s32)animal->catchphrase);
+    manager->subTalkState = 4;
+    manager->talkStep = 3;
+}
 void func_809217A8_jp(Quest_Manager* manager) {
     func_8009E9F8_jp(mMsg_Get_base_window_p());
     func_8009E9C0_jp(mMsg_Get_base_window_p());
@@ -1037,8 +1095,16 @@ void func_80921858_jp(Quest_Manager* manager) {
     manager->talkStep = 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921870_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809218AC_jp.s")
+void func_80921870_jp(Quest_Manager* manager) {
+    func_8091D868_jp(&B_80921DE8_jp);
+    manager->subTalkState = 7;
+    manager->talkStep = 1;
+}
+void func_809218AC_jp(Quest_Manager* manager) {
+    func_80921870_jp(manager);
+    func_8091EA94_jp(manager);
+    B_80921DF8_jp = func_8091DAF4_jp();
+}
 void func_809218E8_jp(Quest_Manager* manager) {
     s32 index = manager->talkStep;
     D_80921DB0_jp[index](manager);

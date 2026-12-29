@@ -45,7 +45,7 @@ void func_80AAC860_jp(Npc_Restart* npc, s32 idx);
 void func_80AAC880_jp(Actor* thisx);
 void func_80AAC8BC_jp(Actor* thisx, Game_Play* play);
 s32 func_80AAC8F0_jp(Npc_Restart* npc, Game_Play* play);
-s32 func_80AAC938_jp(Npc_Restart* npc, Game_Play* play);
+s32 func_80AAC938_jp(Actor* actor, Game* game);
 
 #if 0
 ActorProfile Npc_Restart_Profile = {
@@ -191,7 +191,18 @@ s32 func_80AAC8F0_jp(Npc_Restart* npc, Game_Play* play) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Restart/ac_npc_restart/func_80AAC938_jp.s")
+s32 func_80AAC938_jp(Actor* actor, Game* game) {
+    Npc_Restart* npc = (Npc_Restart*)actor;
+    Game_Play* play = (Game_Play*)game;
+    s32 result = 0;
+    npc->talkProc(npc, play);
+    if (!mDemo_Check(8, &npc->actor)) {
+        func_80AAC5B8_jp(npc, play);
+        npc->talkFinished = 1;
+        result = 1;
+    }
+    return result;
+}
 
 void func_80AAC9A8_jp(Actor* thisx, Game_Play* play) {
     common_data.clip.unk_040->unk_E4(thisx, play);

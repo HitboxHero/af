@@ -1218,7 +1218,16 @@ s32 func_8008A960_jp(u16 item, s32 utX, s32 utZ) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/mFI_SetFG_common.s")
+s32 mFI_SetFG_common(u16 item, xyz_t wpos, s32 update) {
+    s32 utX;
+    s32 utZ;
+    s32 result;
+    result = mFI_Wpos2UtNum(&utX, &utZ, wpos);
+    if (result == FALSE) {
+        return FALSE;
+    }
+    return mFI_UtNumtoFGSet_common(item, utX, utZ, update);
+}
 
 s32 mFI_SetFG2(u16 item, xyz_t wpos) {
     s32 utX;

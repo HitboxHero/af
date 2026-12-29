@@ -1,3 +1,4 @@
+#include "m_item_name.h"
 #define aMR_MsgControlOwnerExistItem func_80939350_jp
 #define aMR_RegistMoveBg func_809381FC_jp
 #define aMR_SetSwitchStepData func_80937FB0_jp
@@ -1239,7 +1240,15 @@ void aMR_MsgControlOwnerNoItem(My_Room* room, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809392E8_jp.s")
+void func_809392E8_jp(Actor* actor) {
+    My_Room* room = (My_Room*)actor;
+    s32 index = room->selectedFurniture;
+    RoomFurnitureEntry* entry = &D_80947560_jp[index];
+    u16 item = entry->item;
+    char name[10];
+    mIN_copy_name_str(name, item);
+    mMsg_Set_item_str(mMsg_Get_base_window_p(), 0, name, 10);
+}
 
 void aMR_MsgControlOwnerExistItem(My_Room* room, Game_Play* play) {
     RoomFurnitureEntry* entry;
@@ -1437,7 +1446,15 @@ void func_80939884_jp(My_Room* room, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939960_jp.s")
+void func_80939960_jp(Actor* actor) {
+    My_Room* room = (My_Room*)actor;
+    s32 index = room->selectedFurniture;
+    RoomFurnitureEntry* entry = &D_80947560_jp[index];
+    u16 item = entry->item;
+    char name[10];
+    mIN_copy_name_str(name, item);
+    mMsg_Set_item_str(mMsg_Get_base_window_p(), 0, name, 10);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809399C8_jp.s")
 

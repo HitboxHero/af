@@ -127,7 +127,13 @@ s32 mFAs_CheckBlockNum(s32* block_num,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_assessment/func_80084A40_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_assessment/func_80084CA4_jp.s")
+s32 func_80084CA4_jp(void) {
+    s32 result;
+    s32 a = 0;
+    s32 b = 0;
+    result = func_80084A40_jp(NULL, &a, &b, NULL);
+    return result;
+}
 
 s32 mFAs_GetFieldRankbyFGoodBlock(u8 good_block_num) {
     return mFAs_GetIdx(

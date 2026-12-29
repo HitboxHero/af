@@ -2019,9 +2019,23 @@ typedef struct NpcFrameCollisionView {
     ClObjPipe collider;
 } NpcFrameCollisionView;
 
-void aNPC_actor_move_show_after(NpcFrameCollisionView* npc, Game_Play* play);
+void aNPC_actor_move_show_after(Actor* actor, Game* game);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80977970_jp.s")
+extern void func_80975FB8_jp(Actor*, Game_Play*);
+void aNPC_actor_move_show_after(Actor* actor, Game* game) {
+    NpcFrameCollisionView* npc = (NpcFrameCollisionView*)actor;
+    Game_Play* play = (Game_Play*)game;
+    func_80975954_jp((NpcRangeView*)npc);
+    aNPC_set_body_angle(&npc->actor);
+    func_809774DC_jp((Npc*)npc);
+    func_8097755C_jp(&npc->actor);
+    Actor_world_to_eye(&npc->actor, npc->eyeOffset);
+    func_80975FB8_jp(&npc->actor, play);
+    if (!(npc->flags & 8)) {
+        CollisionCheck_Uty_ActorWorldPosSetPipeC(&npc->actor, &npc->collider);
+        CollisionCheck_setOC(play, &play->unk_2138, (ClObj*)&npc->collider);
+    }
+}
 
 void aNPC_actor_move_show(Actor* actor, Game_Play* play) {
     extern void aNPC_set_over_friendship(Actor*);
@@ -2042,7 +2056,7 @@ void aNPC_actor_move_show(Actor* actor, Game_Play* play) {
     aNPC_talk_request_check(actor, play);
     aNPC_angle_calc(npc);
     aNPC_calc_fatigue(npc);
-    aNPC_actor_move_show_after((NpcFrameCollisionView*)actor, play);
+    aNPC_actor_move_show_after(actor, &play->state);
 }
 
 void aNPC_actor_move(Actor* actor, Game_Play* play) {

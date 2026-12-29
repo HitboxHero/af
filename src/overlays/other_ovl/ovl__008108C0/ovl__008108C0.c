@@ -114,7 +114,19 @@ s32 aQMgr_actor_check_fin_step(QuestBase* quest) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_8091860C_jp.s")
+s32 func_8091860C_jp(QuestRegistration* r, Animal_c* animal) {
+    s32 (*check)(QuestBase*, Animal_c*) = r->checkFinish;
+    QuestBase* quest = r->questInfo;
+    s32 result = 0;
+    if (quest != NULL) {
+        if (check != NULL) {
+            result = check(quest, animal);
+        } else {
+            result = aQMgr_actor_check_fin_step(quest);
+        }
+    }
+    return result;
+}
 
 s32 aQMgr_actor_check_limit(QuestRegistration* registration) {
     QuestBase* quest = registration->questInfo;
@@ -356,7 +368,20 @@ void aQMgr_talk_quest_clear_quest(Quest_Manager* manager) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_8091A308_jp.s")
+void func_8091A308_jp(Quest_Manager* manager) {
+    s32 freeIndex;
+    QuestBase* info = manager->target.freeData;
+    s32 index;
+    if (manager->registIdx != -1) {
+        aQMgr_talk_quest_clear_quest(manager);
+        manager->clearRegist(manager->registrations, 35);
+    }
+    if (info != NULL) {
+        index = 0;
+        freeIndex = manager->target.freeDataIdx;
+        manager->registerQuest(manager, &index, info, freeIndex);
+    }
+}
 
 void aQMgr_talk_quest_start_choice_random(s32* dest, s32 start, s32 count) {
     *dest = start + mQst_GetRandom(count);

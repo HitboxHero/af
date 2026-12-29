@@ -61,7 +61,7 @@ void aPOL_actor_init(Actor* thisx, Game_Play* game_play);
 void aPOL_actor_move(Actor* thisx, Game_Play* game_play);
 void aPOL_actor_draw(Actor* thisx, Game_Play* game_play);
 void aPOL_set_request_act(Npc_Police* actor, u8 idx);
-void func_809C14D0_jp(Npc_Police* actor, Game_Play* game_play);
+void func_809C14D0_jp(Npc* nactor, Game_Play* game_play);
 void aPOL_think_init_proc(Npc_Police* actor, Game_Play* game_play);
 void aPOL_think_proc(Actor* thisx, Game_Play* game_play, s32 idx);
 void aPOL_schedule_proc(Actor* thisx, Game_Play* game_play, s32 idx);
@@ -148,7 +148,19 @@ void aPOL_set_request_act(Npc_Police* actor, u8 idx) {
     mem_copy((u8*)actor->act_args, (u8*)args, sizeof(args));
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police/ac_npc_police/func_809C14D0_jp.s")
+void func_809C14D0_jp(Npc* nactor, Game_Play* play) {
+    Npc_Police* actor = (Npc_Police*)nactor;
+    if (actor->act_step == 0xFF) {
+        u8 idx = 0;
+        actor->move_angle = 0;
+        if (actor->actor.shape.rot.y != 0) {
+            idx = 3;
+        }
+        chase_f(&actor->actor.world.pos.x, actor->actor.home.pos.x, 0.1f);
+        chase_f(&actor->actor.world.pos.z, actor->actor.home.pos.z, 0.1f);
+        aPOL_set_request_act(actor, idx);
+    }
+}
 
 void aPOL_think_init_proc(Npc_Police* actor, Game_Play* game_play) {
     aPOL_set_request_act(actor, 0);
