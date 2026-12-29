@@ -736,7 +736,15 @@ void aSHM_think_main_proc(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
         actor->turn_angle = 0x1000;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6DFA0_jp.s")
+void func_80A6DFA0_jp(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
+    Npc_Shop_Mastersp* self = actor;
+    lbRTC_time_c time = common_data.time.rtcTime;
+
+    self->actor.colStatus.mass = 0xFE;
+    self->hide_request = FALSE;
+    aSHM_set_start_think(self, game_play);
+    self->month = time.month;
+}
 
 void aSHM_normal_wait_init(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
     aSHM_set_request_act(actor, 4, 0, 2, 1, 0, 0);
