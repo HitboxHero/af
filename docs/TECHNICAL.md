@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 29, 2026 11:15 UTC:** 57.75% (1,452,956/2,515,744 standard matched bytes; 11,073/14,406 functions), conservative C 57.20% (1,439,008). One furniture ownership choice procedure matched (+420 bytes), followed by separate evidence-backed name commit. Matching aaf21f044cc214e67fbc82a68f204f24b74bc90c; rename 3d7e283713e861d14478f2d542e0d1f00f894b62. Both original ROMs exact in stage/main, independently verified native delta 1/1, zero exceptions/inline ASM, identical object streams. Four candidates deferred without credit; see blocked register.
+
 On December 29, 2026 10:45 UTC, four Birth_Control candidate bodies were attempted in isolated staging. None matched exactly; all original fallbacks and original headers were restored. Standard **1,452,536 / 2,515,744 (57.74%)**, 11,072 / 14,406 functions; conservative C bodies **1,438,588 bytes (57.18%)**, unchanged. See blocked-candidate register for differing instruction counts and evidence needed to revisit. No matching or naming credit claimed. Latest full audit Dec29 06:15 UTC.
 
 On December 29, 2026 10:15 UTC, **the native post office item constructor (72 instruction bytes)** matched in source cdc175f761dd. Standard **1,452,536 / 2,515,744 (57.74%)**, 11,072 / 14,406 functions; conservative C bodies **1,438,588 bytes (57.18%)**. Both stock ROMs exact stage/main, one removed/verified, zero exceptions/inline ASM; object instruction/relocation streams identical. The existing constructor already uses the corroborated GameCube name; no rename needed. Draw candidate retained native assembly after three attempts. Latest full audit Dec29 06:15 UTC.

@@ -109,3 +109,11 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 80935FA8: native 532/C528, best 74 differing words after changing result-local initialization, nested switch branch layout and profile indexing unresolved. Retain ASM.
 - 8093629C: native 556/C552, 80 differing words, current-play pointer variant unchanged; profile-table addressing and moving-actor bitfield lifetime unresolved. Retain ASM.
 - All trial-only header refinements were reverted; original fallbacks and source unchanged.
+
+## Dec 29 11:15 UTC — My_Room furniture interaction
+
+- 80936B7C: 436 native / 440 C, 54 differing words; outer-scope declarations and explicit layer load reached 436/20; restoring conditional layer load and scoped bit local returned to 440/54. Needs native 64-bit temporary lifetime and aggregate position scheduling evidence.
+- 8093A530: 436 native/C, initial four differing words in callback output stack slots (+0x54/+0x5A native, +0x58/+0x5C trial). Moving output locals to function scope resulted in 23 differences; moving to outer inner-loop scope resulted in eight (including frame size). Retain ASM pending native stack-local ordering/lifetime evidence.
+- 80938D44: 428 native / 440 C, 83 differences, then pointer traversal 436/84. Need exact bank allocation statement order and end-pointer relocation plus original rodata ownership; retain fallback.
+- 80941DC8: 472 native / 484 C, 112 differences, direct halfword access 468/88. Need typed native halfword fields and precise branch scheduling; no speculative shared layout edits.
+- 80939350: 420 bytes exact after declaration lifetime/order refinement; separately named aMR_MsgControlOwnerExistItem following native table and ownership-transfer behavior. No other candidates accepted.
