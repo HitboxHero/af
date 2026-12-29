@@ -13,11 +13,14 @@
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 #include "m_name_table.h"
+#define bPI_outPutData func_808EB720_jp
+#define bPI_draw_item_loop func_808EBB4C_jp
+
 void bPI_actor_move(Actor* thisx, Game_Play* game_play);
 void bPI_actor_draw(Actor* thisx, Game_Play* game_play);
 void func_808EB854_jp(BgPoliceDrawTable* table, BgPoliceBlock* block, u16* starts);
 void func_808EB954_jp(BgPoliceItem* this, BgPoliceDrawTable* table, BgPoliceBlock* block);
-void func_808EBB4C_jp(void);
+void bPI_draw_item_loop(void);
 void func_808EBC7C_jp(void);
 
 extern s32 func_8008B200_jp(void), func_8008B300_jp(void);
@@ -39,7 +42,7 @@ ActorProfile BgPoliceItem_Profile = {
 };
 #endif
 
-void func_808EB720_jp(u16* starts, BgPoliceDrawPos** output,
+void bPI_outPutData(u16* starts, BgPoliceDrawPos** output,
                       u16* count, s32 type, BgPoliceBlock* block,
                       s32 idx) {
     extern f32 D_FLT_808EBE6C_jp[];
@@ -62,7 +65,7 @@ void func_808EB720_jp(u16* starts, BgPoliceDrawPos** output,
 }
 
 
-extern void func_808EB720_jp(u16*, BgPoliceDrawPos**, u16*,
+extern void bPI_outPutData(u16*, BgPoliceDrawPos**, u16*,
                              s32, BgPoliceBlock*, s32);
 
 void func_808EB854_jp(BgPoliceDrawTable* table,
@@ -80,7 +83,7 @@ void func_808EB854_jp(BgPoliceDrawTable* table,
             item = common_data.save.policeKeepItems[*fg - 0xF10A];
 
             if (item != 0) {
-                func_808EB720_jp(
+                bPI_outPutData(
                     starts, &output, &count,
                     mNT_get_itemTableNo(item) - 1, block, i);
             }
@@ -133,7 +136,7 @@ void bPI_actor_move(Actor* thisx, Game_Play* play) {
     }
 }
 
-void func_808EBB4C_jp(void) {
+void bPI_draw_item_loop(void) {
     extern BgPoliceDrawWork B_808EBEE0_jp;
     BgPoliceDrawPos* pos =
         B_808EBEE0_jp.table->positions + B_808EBEE0_jp.startIndex;
@@ -167,7 +170,7 @@ void func_808EBC7C_jp(void) {
             B_808EBEE0_jp.startIndex = *starts;
             B_808EBEE0_jp.material = D_808EBD94_jp[i];
             B_808EBEE0_jp.model = D_808EBE00_jp[i];
-            func_808EBB4C_jp();
+            bPI_draw_item_loop();
         }
     }
 }
