@@ -41,7 +41,37 @@ ActorProfile Windmill_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Windmill/ac_windmil/func_80A9C3C0_jp.s")
+extern BaseSkeletonR* D_80A9CB80_jp[2];
+extern BaseAnimationR* D_80A9CC28_jp[2];
+extern ActorFunc D_80A9CC30_jp[];
+void func_80A9C77C_jp(Actor*, s32);
+
+/* Native windmill constructor; foreground ID selects the palette before structure setup. */
+void func_80A9C3C0_jp(Actor* thisx, Game_Play* play UNUSED) {
+    StructureActor* windmill = (StructureActor*)thisx;
+    s32 winter = common_data.time.season == 3;
+    SkeletonInfoR* skeleton = &windmill->skeletonInfo;
+
+    windmill->unk_2B8 = thisx->fgName - 0x583B;
+    windmill->structurePalette = windmill->unk_2B8 + 0x52;
+    windmill->structureType = STRUCTURE_TYPE_WINDMILL;
+
+    SegmentBaseAddress[6] =
+        (u32)common_data.clip.structureClip
+            ->getObjectSegment(STRUCTURE_TYPE_WINDMILL)
+        + 0x80000000U;
+
+    cKF_SkeletonInfo_R_ct(skeleton, D_80A9CB80_jp[winter],
+                          NULL, windmill->jointTable,
+                          windmill->morphTable);
+    func_80A9C554_jp(thisx, 1);
+    windmill->unk_2BC = 0xEAAA;
+    windmill->unk_2C0 = 0;
+    windmill->unk_2C8 = 12.0f;
+    func_80A9C77C_jp(thisx, 0);
+    windmill->unk_174 = cKF_SkeletonInfo_R_play(skeleton);
+}
+
 
 void aWIN_actor_dt(Actor* thisx, Game_Play* play) {
     StructureActor* windmill = (StructureActor*)thisx;
@@ -79,7 +109,21 @@ void func_80A9C754_jp(Actor* thisx, Game_Play* play) {
     windmill->unk_2C0 = (s32)((u32)windmill->unk_2C0 + (u32)(s32)windmill->unk_2C8);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Windmill/ac_windmil/func_80A9C77C_jp.s")
+/* Native windmill animation and process setup; sibling structure actors assign process first. */
+void func_80A9C77C_jp(Actor* thisx, s32 action) {
+    StructureActor* windmill = (StructureActor*)thisx;
+    s32 winter = common_data.time.season == 3;
+
+    cKF_SkeletonInfo_R_init(
+        &windmill->skeletonInfo,
+        windmill->skeletonInfo.skeleton,
+        D_80A9CC28_jp[winter],
+        1.0f, 61.0f, 1.0f, 0.0f, 0.0f,
+        ANIMATION_REPEAT, NULL);
+    windmill->process = D_80A9CC30_jp[action];
+    windmill->unk_2B4 = action;
+}
+
 
 /* Native structure segment setup and update dispatch. */
 void func_80A9C81C_jp(Actor* thisx, Game_Play* play) {
