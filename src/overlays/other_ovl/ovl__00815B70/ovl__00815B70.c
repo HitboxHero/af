@@ -14,10 +14,19 @@
 #include "overlays/actors/ovl_Quest_Manager/ac_quest_manager.h"
 #include "sys_math.h"
 #include "m_msg_main.h"
+#include "6B3DC0.h"
+#include "m_lib.h"
+#include "m_string.h"
 
 extern s32 B_80921DF4_jp;
 extern s32 B_80921DF8_jp;
 extern u16 B_80921DFC_jp[];
+extern char B_80921E08_jp[];
+void func_8091D904_jp(char* buffer, u32 value, s32 index);
+void func_8091D954_jp(lbRTC_year_t year, s32 index);
+void func_8091D9B8_jp(lbRTC_month_t month, s32 index);
+void func_8091DA1C_jp(lbRTC_day_t day, s32 index);
+void func_8091EB3C_jp(Anmmem_c* memory);
 typedef s32 (*QuestItemSelectFunc)(u16* item);
 typedef void (*QuestItemAmountFunc)(Animal_c* animal);
 
@@ -74,11 +83,40 @@ s32 func_8091DC1C_jp(Quest_Manager* manager);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D7B0_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D868_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D8A8_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D904_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D954_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D9B8_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DA1C_jp.s")
+void func_8091D8A8_jp(s32 value, s32 index) {
+    mFont_UnintToString(B_80921E08_jp, value, 10, 1, 0);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), index,
+                      B_80921E08_jp, 10);
+}
+void func_8091D904_jp(char* buffer, u32 value, s32 index) {
+    mFont_UnintToString(buffer, value, 10, 1, 0);
+    mMsg_Set_item_str(mMsg_Get_base_window_p(), index,
+                      buffer, 10);
+}
+void func_8091D954_jp(lbRTC_year_t year, s32 index) {
+    s32 len;
+
+    mem_clear((u8*)B_80921E08_jp, 10, 0x20);
+    len = mString_Load_YearStringFromRom(B_80921E08_jp, year);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), index,
+                      B_80921E08_jp, len);
+}
+void func_8091D9B8_jp(lbRTC_month_t month, s32 index) {
+    s32 len;
+
+    mem_clear((u8*)B_80921E08_jp, 10, 0x20);
+    len = mString_Load_MonthStringFromRom(B_80921E08_jp, month);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), index,
+                      B_80921E08_jp, len);
+}
+void func_8091DA1C_jp(lbRTC_day_t day, s32 index) {
+    s32 len;
+
+    mem_clear((u8*)B_80921E08_jp, 10, 0x20);
+    len = mString_Load_DayStringFromRom(B_80921E08_jp, day);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), index,
+                      B_80921E08_jp, len);
+}
 s32 func_8091DA80_jp(void) {
     s32 idx = mPr_GetPossessionItemIdxFGTypeWithCond_cancel(common_data.privateInfo, 1, mPr_ITEM_COND_NORMAL);
     if (idx == -1) {
@@ -427,7 +465,15 @@ Anmplmail_c* func_8091E65C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E960_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E9FC_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EA94_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EB3C_jp.s")
+void func_8091EB3C_jp(Anmmem_c* memory) {
+    mLd_SetFreeStrLandMuraName(memory->memoryPlayerId.landName, 0xE);
+    mMsg_Set_free_str(mMsg_Get_base_window_p(), 0xF,
+                      memory->memoryPlayerId.playerName, PLAYER_NAME_LEN);
+    mLd_SetFreeStrLandMuraName(memory->land.name, 0x10);
+    func_8091D954_jp(memory->lastSpeakTime.year, 0x11);
+    func_8091D9B8_jp(memory->lastSpeakTime.month, 0x12);
+    func_8091DA1C_jp(memory->lastSpeakTime.day, 0x13);
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EBB8_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EC58_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091ED64_jp.s")
