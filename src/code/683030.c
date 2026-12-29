@@ -1002,9 +1002,21 @@ s32 Camera2_MoveDistancePosAndSpeedVParam(Game_Play* play, f32 goal) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062510_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062644_jp.s")
+void func_80062644_jp(Game_Play* play) {
+    s32 main = CAMERA(play)->nowMainIndex;
+    u32* flags = &CAMERA(play)->mainData.normal.flags;
+    if (main == 1) {
+        *flags |= 1;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062668_jp.s")
+void func_80062668_jp(Game_Play* play) {
+    s32 main = CAMERA(play)->nowMainIndex;
+    u32* flags = &CAMERA(play)->mainData.normal.flags;
+    if (main == 1) {
+        *flags &= ~1U;
+    }
+}
 
 s32 Camera2_request_main_normal(Game_Play* play, s32 flags, s32 priority) {
     if (func_80060554_jp(play, priority) > 0) {

@@ -192,7 +192,18 @@ s32 func_80AB0970_jp(lbRTC_time_c* growTime, lbRTC_time_c* now) {
     return spoil;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB09EC_jp.s")
+s32 func_80AB09EC_jp(lbRTC_time_c* time) {
+    lbRTC_month_t month = time->month;
+    lbRTC_day_t day = time->day;
+    s32 result = 1;
+
+    if ((month == 2 && day >= 25) ||
+        (month >= 3 && month < 12) ||
+        (month == 12 && day < 10)) {
+        result = 0;
+    }
+    return result;
+}
 
 /* GameCube aAGrw_GrowFlower; native includes seasonal withering. */
 s32 func_80AB0A3C_jp(u16* item, s32 winter) {

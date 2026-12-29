@@ -208,7 +208,15 @@ s32 mEv_spread_rumor(s32 type) {
     rumor_table[n_rumor++] = type;
     return n_rumor;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_80081460_jp.s")
+s32 func_80081460_jp(void) {
+    u32 count = n_rumor;
+    u32 index;
+    if (count == 0) {
+        return 0;
+    }
+    index = (u32)gamePT->frameCounter % count;
+    return rumor_table[index] | 0x60000000;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A3340/func_800814B8_jp.s")
 s32 mEv_LivePlayer(u32 player) {
     if (mEv_CheckTitleDemo()) {

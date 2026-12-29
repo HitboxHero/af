@@ -195,7 +195,13 @@ void func_809E6AF4_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6B54_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Ev_Pumpkin/ac_ev_pumpkin/func_809E6BE0_jp.s")
+void func_809E6BE0_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
+    if ((mPlib_get_player_actor_main_index(game_play) == 0x63) != FALSE) {
+        func_809E6E58_jp(actor, 9);
+    } else {
+        func_800B2B60_jp(game_play, 0x2411, 0);
+    }
+}
 
 void func_809E6C38_jp(Ev_Pumpkin* actor, Game_Play* game_play) {
     if ((mPlib_get_player_actor_main_index(game_play) == 0x63) == FALSE) {

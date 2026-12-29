@@ -161,7 +161,16 @@ s32 mSP_CountElementInClothList(s32* selected) {
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6E3240/func_800BFC00_jp.s")
+s32 func_800BFC00_jp(u16* items, s32 count, u16* list) {
+    s32 i;
+    if (list == NULL) {
+        for (i = 0; i < count; i++, items++) {
+            *items = 0;
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void mSP_SetDummyItem(u16* item_table, s32 count, s32 kind) {
     s32 i;

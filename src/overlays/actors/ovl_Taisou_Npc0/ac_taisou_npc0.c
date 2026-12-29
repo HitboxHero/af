@@ -121,7 +121,16 @@ void aTS0_actor_init(Actor* thisx, Game_Play* game_play) {
     common_data.clip.unk_040->unk_CC(thisx, game_play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Taisou_Npc0/ac_taisou_npc0/func_809E3750_jp.s")
+void func_809E3750_jp(Taisou_Npc0* actor) {
+    s8 action = actor->action;
+    s32 dir = actor->anime_dir;
+    f32 progress = actor->measure_progress - actor->current_ratio;
+    f32 start = actor->start_frame;
+    f32 end = actor->end_frame;
+    f32 frame = ((end - start) * (progress - D_809E4640_jp[action][dir]) /
+                           D_FLT_809E46B8_jp[action][dir & 1]) + start;
+    actor->current_frame = frame;
+}
 
 void func_809E37C4_jp(Taisou_Npc0* actor, s32 action) {
     common_data.clip.unk_040->animation_init_proc(&actor->actor, D_809E4750_jp[action] + (actor->anime_dir & 1), 0);

@@ -119,6 +119,7 @@ ActorProfile Npc_Conv_Master_Profile = {
 #define aNSC_set_talk_info_goodbye_wait func_809A8D08_jp
 #define aNSC_say_goodbye func_809A8DD4_jp
 #define aNSC_sell_check_before_init func_809A9218_jp
+#define aNSC_sell_answer0 func_809A86A0_jp
 #define aNSC_sell_answer0_init func_809A9250_jp
 #define aNSC_sell_item_init func_809A9360_jp
 #define aNSC_init_proc func_809A9518_jp
@@ -1162,7 +1163,55 @@ void aNSC_sell_check(Npc_Conv_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Conv_Master/ac_npc_conv_master/func_809A86A0_jp.s")
+extern s32 func_8009E94C_jp(MessageWindow*);
+extern s32 D_809A9DCC_jp[];
+extern s32 D_809A9DA8_jp[];
+
+void aNSC_sell_answer0(Npc_Conv_Master* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+    if (order) {
+        MessageWindow* window = mMsg_Get_base_window_p();
+
+        if (func_8009E94C_jp(window) == TRUE) {
+            s32 next = 0;
+
+            if (!aNSC_money_check(self->itemPrice)) {
+                next = 3;
+            } else {
+                s32 slot = mPr_GetPossessionItemIdx(
+                    common_data.privateInfo, 0);
+                if (slot == -1) {
+                    next = 4;
+                } else {
+                    u16 item = self->offeredItem;
+                    mPr_SetPossessionItem(common_data.privateInfo,
+                                          slot, item, 0);
+                    if (aNSC_check_item_with_ticket(item) == TRUE) {
+                        u16 ticket = common_data.time.rtcTime.month * 8
+                                     + 0x2BF8;
+                        if (aNSC_check_same_month_ticket(ticket) == TRUE) {
+                            next = 1;
+                        } else {
+                            aNSC_setup_ticket_remain();
+                            next = 2;
+                        }
+                    } else {
+                        switch (item) {
+                            case 0x2200: next = 5; break;
+                            case 0x2201: next = 6; break;
+                            case 0x2202: next = 7; break;
+                            case 0x2203: next = 8; break;
+                        }
+                    }
+                }
+            }
+            aNSC_Set_continue_msg_num(window, self,
+                aNSC_get_msg_no(D_809A9DCC_jp[next]));
+            mDemo_Set_OrderValue(4, 9, 0);
+            aNSC_setupAction(self, play, D_809A9DA8_jp[next]);
+        }
+    }
+}
 
 void aNSC_sell_item_with_ticket(Npc_Conv_Master* self, Game_Play* play) {
     s32 order = mDemo_Get_OrderValue(4, 9);

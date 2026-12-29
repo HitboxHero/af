@@ -300,7 +300,13 @@ void func_809A4EDC_jp(Halloween_Npc* actor, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4F3C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4FE4_jp.s")
+void func_809A4FE4_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    if ((mPlib_get_player_actor_main_index(game_play) == 0x63) != FALSE) {
+        func_809A5178_jp(actor, 9);
+    } else {
+        func_800B2B60_jp(game_play, 0x2411, 0);
+    }
+}
 
 /* GameCube aHWN_trick_chg_cloth_end_wait_talk_proc; preserve native N64 constants and flow. */
 void func_809A503C_jp(Halloween_Npc* actor, Game_Play* game_play) {

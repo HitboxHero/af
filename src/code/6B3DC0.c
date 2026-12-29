@@ -118,7 +118,18 @@ s32 func_8009028C_jp(s32 code, s32 cut) {
     return 12 - adjustment;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/mFont_GetStringWidth.s")
+s32 mFont_GetStringWidth(char* str, s32 len, s32 cut) {
+    s32 i;
+    s32 width = 0;
+    for (i = 0; i < len; ++i) {
+        s32 glyphWidth = func_8009028C_jp((u8)str[i], cut);
+        width += glyphWidth;
+    }
+    if (width & 1) {
+        width++;
+    }
+    return width;
+}
 
 /* GameCube mFont_CodeSize_get; native control prefix and tag. */
 s32 func_8009034C_jp(u8* str) {

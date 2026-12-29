@@ -1,3 +1,4 @@
+#include "m_std_dma.h"
 #include "evw_anime.h"
 #include "gfx.h"
 #include "m_rcp.h"
@@ -62,7 +63,17 @@ s32 func_80A81950_jp(Actor* actor, Game_Play* play) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A819E0_jp.s")
+extern u8 D_60061B0[], D_60066B8[], D_6000000[], D_1871000[];
+const char RO_STR_80A824C0_jp[] = "../ac_gyo_kage.c";
+
+void func_80A819E0_jp(u8* dst, Gyo_Kage* fish) {
+    uintptr_t start = (uintptr_t)D_60061B0;
+    uintptr_t offset = start - (uintptr_t)D_6000000;
+    size_t size = ((uintptr_t)D_60066B8 - start + 7) & ~0xF;
+    DmaMgr_RequestSyncDebug(dst, (RomOffset)D_1871000 + offset + 8, size,
+                            RO_STR_80A824C0_jp, 159);
+    fish->segment = (u8*)((uintptr_t)dst - offset - 8);
+}
 
 void func_80A81A6C_jp(Actor* actor, Game_Play* play) {
     Gyo_Kage* fish = (Gyo_Kage*)actor;
