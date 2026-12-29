@@ -1,15 +1,11 @@
 # Animal Forest N64 matching decompilation: agent rules
 
-These rules apply to all agents working in this repository. The original Japanese N64 binary is the authority for matching. Keep localization and enhancement experiments separate.
+Prioritize rapid, genuine matching C across the whole engine. The original Japanese N64 binary decides matching; GameCube is a reference for logic and established names. Keep localization and enhancement experiments separate.
 
-## Required workflow
+- Use larger, flexible multi-file passes and compile independent candidate groups in staging; prefer high-yield bytes and use Codex for research in tandem. Do not spend the pass exclusively on tiny isolated wrappers if more promising candidates exist.
+- Accept ordinary compiler-generated C only. No artificial matching tricks, embedded instructions, checksum changes, weakened verification, fabricated names or unsafe source solely to obtain a match.
+- Use supported names and types during matching when evidence is sufficient. Defer comprehensive renaming and semantic cleanup until surrounding context warrants it; a separate rename commit is optional. Keep a lightweight record of meaningful blockers and avoid blind retries.
+- Verify the consolidated pass against its actual starting commit, with both Japanese ROMs byte-identical and the independent delta verifier passing. Reject failures and preserve original assembly. Full historical audits once or twice daily, not for every pass or intermediate trial.
+- Push verified source and report actual matched bytes and percentage, uncertainties and checks. No progress credit for renaming or neutral extraction. Maintain distinct standard and strict C-body metrics. No commercial ROMs, extracted proprietary assets or private reference material in the public repository.
 
-1. Work in small batches: one file or one family of similar functions.
-2. Use the GameCube code as a first draft and hint, never as proof. The N64 assembly decides.
-3. After a few failed attempts, log the function in [research/blocked-candidates.md](research/blocked-candidates.md) and move on (at least until we go through functions again). Record the native address, attempted approaches, observed mismatch, and what fresh evidence would justify reopening it. Keep the original assembly fallback; do not repeatedly try unchanged variants.
-4. Do matching and renaming in separate commits. Write matching C against existing native symbols first; only after that batch independently passes, rename in a separate commit when justified by native evidence. Renaming is not matching progress. Rebuild and verify a rename separately.
-5. Before committing, do a checked Japanese ROM build, then run `python3 tools/verify_decomp_delta.py BASE_COMMIT`, using the commit where the batch started. If either fails, do not count the batch as done. Record the actual base commit before starting, verify the original decompressed and compressed ROMs byte-for-byte, and require zero verification exceptions or added inline assembly. Neutral extraction is a separate zero-credit batch, not a substitute for matching verification.
-6. Never change checksums or verification tools to make a failure pass. Do not weaken checks, alter matching metrics, use fabricated C or artificial padding, or suppress newly introduced ABI warnings. If a neutral split legitimately needs verifier baseline registration, do that as separate documented infrastructure work before the matching batch, with exact ROM verification and no matching credit.
-7. Push, then report what matched, what was renamed, what's uncertain, and the actual check results. Verify the remote head and distinguish the standard progress metric from conservative matched C-body bytes.
-
-Keep code readable and use known native types and conventions. No fabricated semantic names; record uncertainty and revisit when the surrounding subsystem provides evidence. Maintain existing full-audit cadence of once or twice per day, with lightweight checked builds and delta verification for every batch. Do not publish commercial ROMs, extracted assets or private reference material.
+Target approximately 85% new matching / 15% semantic maintenance, adjusting naturally. The 70% year-end objective is a stretch, never a reason to compromise quality. No additional paid Codex usage.
