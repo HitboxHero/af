@@ -20,7 +20,7 @@ extern f32 func_80088018_jp(void);
 extern s32 mFI_LposInBKtoWpos(xyz_t*, xyz_t, s32, s32);
 
 extern f32 func_8005FB18_jp(Game_Play*);
-extern void func_8005FF3C_jp(Game_Play*, f32, s32);
+extern f32 func_8005FF3C_jp(Game_Play*, f32, s32);
 extern void func_80060214_jp(Game_Play*, f32*, s_xyz*);
 
 
@@ -529,7 +529,22 @@ void func_8005FF04_jp(Game_Play* play, f32 end, s32 force) {
     *distance = end;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8005FF3C_jp.s")
+/* GameCube Camera2_MoveDistancePosAndSpeed; native frame constants. */
+f32 func_8005FF3C_jp(Game_Play* play, f32 end, s32 force) {
+    NativeCamera2* camera = CAMERA(play);
+    f32* distance = &camera->focusDistance;
+    f32* velocity = &camera->focusDistanceVelocity;
+    f32 result = 0.0f;
+    if (force) {
+        *distance = end;
+        *velocity = 0.0f;
+    } else {
+        f32 previous = *distance;
+        result = add_calc(distance, end, 0.25f, 17.5f, 0.5f);
+        *velocity = *distance - previous;
+    }
+    return result;
+}
 
 /* GameCube: Camera2_Get_PosBlockRatio. */
 void func_8005FFCC_jp(Game_Play* play, xyz_t* pos, f32* x_ratio, f32* z_ratio) {
@@ -558,7 +573,20 @@ void func_8005FFCC_jp(Game_Play* play, xyz_t* pos, f32* x_ratio, f32* z_ratio) {
     if (*z_ratio < -1.0f) *z_ratio = -1.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060154_jp.s")
+/* GameCube Camera2_Normal_Swing; native angular scale. */
+void func_80060154_jp(Game_Play* play, f32* distance, s_xyz* direction) {
+    f32 xRatio;
+    f32 zRatio;
+    Player* player = get_player_actor_withoutCheck(play);
+    xyz_t* pos = &player->actor.eye.pos;
+    s32 blockX;
+    s32 blockZ;
+    func_8005FFCC_jp(play, pos, &xRatio, &zRatio);
+    mFI_Wpos2BlockNum(&blockX, &blockZ, *pos);
+    if (blockZ == 1 && zRatio < 0.0f) {
+        direction->x += (s16)(500.0f * zRatio);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80060214_jp.s")
 
