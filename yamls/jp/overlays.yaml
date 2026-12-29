@@ -853,9 +853,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x7E3990, asm, overlays/other_ovl/ovl__007E3990/ovl__007E3990]
+      - [0x7E3990, c, overlays/other_ovl/ovl__007E3990/ovl__007E3990]
       - [0x7E4010, data, overlays/other_ovl/ovl__007E3990/ovl__007E3990]
-      - [0x7E4030, rodata, overlays/other_ovl/ovl__007E3990/ovl__007E3990]
+      - [0x7E4030, .rodata, overlays/other_ovl/ovl__007E3990/ovl__007E3990]
   - name: ovl__007E3990_reloc
     type: code
     start: 0x7E4070
