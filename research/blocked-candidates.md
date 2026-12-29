@@ -1,3 +1,9 @@
+# Blocked matching candidates
+
+See [AGENTS.md](../AGENTS.md) for the bounded-attempt rule. Keep old observations as history; check the current fallback status before reopening any entry. Add native address, best observed mismatch, evidence tried and revisit trigger. Never count a blocked candidate as matching. The [technical-debt register](../docs/DECOMP_TECHNICAL_DEBT.md) contains earlier detailed pass histories.
+
+## Earlier observations (historical; may since be resolved)
+
 ac_reserve func_80A0940C_jp: reverted after 2 attempts; final asm-differ score 105.
 ac_ride_off_demo aROD_actor_move: left in assembly; action pointer at actor+0x17C remains undeclared; 0 attempts.
 ac_ride_off_demo func_80953C90_jp: left in assembly; state/action pointer at actor+0x174/0x17C remain undeclared; 0 attempts.
@@ -31,3 +37,9 @@ ac_t_umbrella func_80A1ED4C_jp: B, 252 bytes; 0 attempts; undeclared umbrella ac
 ac_t_umbrella aTUMB_actor_draw: B, 448 bytes; 0 attempts; undeclared umbrella scale vectors +0x1D4/+0x1E0; original assembly retained.
 ac_yatai func_80A76F50_jp: B (unverified local field value), 528 bytes; 0 attempts; xyz_t pos.y at sp+0x7C is passed without initialization; matching C would require forbidden undefined behavior; original assembly retained.
 ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 (stack/register allocation); original assembly retained.
+
+## Current carry-forward (Dec 29, 2026 UTC)
+
+- Quest 8091B7FC: 272 native / 276 candidate bytes after switch-order refinement; callback spill and branch layout still differ. Revisit when native callback lifetime is understood.
+- Room 8093BFF4: 128/112 bytes; native parameter spill. 809421A8: 84/104, shared upper relocation for contiguous vector table. 809467F0: 104/104, six register/unsigned-field differences. 809452BC: 116/116, four floating-point instruction differences. 80946C58: 164/164, 24 graphics frame/register differences. Revisit only with new native type, relocation, or lifetime evidence.
+- First-job 8091CBE8: 160/160, two frame-size instructions (0x48 native vs 0x40 compiled); no invented padding. Revisit on new local-lifetime evidence. 8091D3E0: not attempted, native letter offset 0x2A versus shared header 0x32. 8091D594: not attempted, shared callback return type inconsistent with native dispatcher; review native consumers before editing.
