@@ -1,3 +1,4 @@
+#define aMR_MsgControlOwnerExistItem func_80939350_jp
 #define aMR_RegistMoveBg func_809381FC_jp
 #define aMR_SetSwitchStepData func_80937FB0_jp
 #define aMR_HaniwaSwitchOn func_80937EEC_jp
@@ -1240,7 +1241,7 @@ void aMR_MsgControlOwnerNoItem(My_Room* room, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809392E8_jp.s")
 
-void func_80939350_jp(My_Room* room, Game_Play* play) {
+void aMR_MsgControlOwnerExistItem(My_Room* room, Game_Play* play) {
     RoomFurnitureEntry* entry;
     s32 choice;
     u16 item;
