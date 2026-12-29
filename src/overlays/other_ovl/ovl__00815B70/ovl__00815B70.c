@@ -1,4 +1,31 @@
 #include "global.h"
+#include "m_common_data.h"
+#include "m_npc.h"
+#include "m_private.h"
+#include "m_land.h"
+#include "m_quest.h"
+#include "overlays/actors/ovl_Quest_Manager/ac_quest_manager.h"
+#include "sys_math.h"
+
+s32 func_8091DAF4_jp(void);
+s32 func_8091DB1C_jp(void);
+s32 func_8091DCB8_jp(PersonalID_c* pid, Anmmem_c* memory);
+s32 func_8091DD04_jp(Anmmem_c* memory, PersonalID_c* pid);
+Anmmem_c* func_8091DD98_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt);
+s32 func_8091DE8C_jp(Anmmem_c* memory, PersonalID_c* pid);
+Anmmem_c* func_8091DF4C_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt);
+s32 func_8091E04C_jp(Anmmem_c* memory, PersonalID_c* pid);
+Anmmem_c* func_8091E110_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt);
+Anmmem_c* func_8091E200_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt);
+Anmplmail_c* func_8091E33C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem);
+Anmplmail_c* func_8091E484_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem);
+Anmplmail_c* func_8091E51C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem);
+Anmplmail_c* func_8091E65C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem);
+Anmplmail_c* func_8091E7BC_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem);
+s32 func_8091DA80_jp(void);
+s32 func_8091DB68_jp(void);
+s32 func_8091DBBC_jp(s32 (*check)(void), s32 base_msg, s32* item_idx, s32 msg_count);
+s32 func_8091DC1C_jp(Quest_Manager* manager);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D7B0_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D868_jp.s")
@@ -7,24 +34,350 @@
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D954_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D9B8_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DA1C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DA80_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DAF4_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DB1C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DB68_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DBBC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DC1C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DCB8_jp.s")
+s32 func_8091DA80_jp(void) {
+    s32 idx = mPr_GetPossessionItemIdxFGTypeWithCond_cancel(common_data.privateInfo, 1, mPr_ITEM_COND_NORMAL);
+    if (idx == -1) {
+        idx = mPr_GetPossessionItemIdxItem1CategoryWithCond_cancel(common_data.privateInfo, 6, mPr_ITEM_COND_NORMAL);
+        if (idx == -1) {
+            idx = mPr_GetPossessionItemIdxItem1CategoryWithCond_cancel(common_data.privateInfo, 7, mPr_ITEM_COND_NORMAL);
+        }
+    }
+    return idx;
+}
+s32 func_8091DAF4_jp(void) {
+    return mPr_GetPossessionItemIdx(common_data.privateInfo, 0);
+}
+s32 func_8091DB1C_jp(void) {
+    s32 idx = func_8091DAF4_jp();
+
+    if (idx != -1 && common_data.privateInfo->inventory.wallet < 3000) {
+        idx = -1;
+    }
+
+    return idx;
+}
+s32 func_8091DB68_jp(void) {
+    PrivateInfo* priv = common_data.privateInfo;
+    s32 idx = mPr_GetPossessionItemIdxItem1CategoryWithCond_cancel(priv, 0xD, mPr_ITEM_COND_NORMAL);
+    if (idx == -1) {
+        idx = mPr_GetPossessionItemIdxItem1CategoryWithCond_cancel(priv, 3, mPr_ITEM_COND_NORMAL);
+    }
+    return idx;
+}
+s32 func_8091DBBC_jp(s32 (*check)(void), s32 base_msg, s32* item_idx, s32 msg_count) {
+    s32 msg = -1;
+    s32 idx = check();
+    if (idx != -1) {
+        msg = base_msg + mQst_GetRandom(msg_count);
+        *item_idx = idx;
+    }
+    return msg;
+}
+s32 func_8091DC1C_jp(Quest_Manager* manager) {
+    Actor* client = *manager->client;
+    Animal_c* client_animal = ((Npc*)client)->npcInfo.animal;
+    Animal_c* animal = common_data.save.animals;
+    s32 i;
+    s32 res = FALSE;
+    for (i = 0; i < ANIMAL_NUM_MAX; i++) {
+        if (mNpc_CheckCmpAnimalPersonalID(&animal->id, &client_animal->id) == TRUE) {
+            break;
+        }
+        animal++;
+    }
+    if (i == common_data.save.removeAnimalIdx) {
+        res = TRUE;
+    }
+    return res;
+}
+s32 func_8091DCB8_jp(PersonalID_c* pid, Anmmem_c* memory) {
+    s32 res = FALSE;
+
+    if (!mNpc_CheckFreeAnimalMemory(memory) && !mPr_CheckCmpPersonalID(pid, &memory->memoryPlayerId)) {
+        res = TRUE;
+    }
+
+    return res;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DD04_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DD98_jp.s")
+Anmmem_c* func_8091DD98_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
+    Anmmem_c* mem_p = memory;
+    Anmmem_c* ret_mem = NULL;
+    s32 mem_cnt = 0;
+    s32 idx;
+    s32 i;
+
+    for (i = 0; i < cnt; i++) {
+        if (func_8091DD04_jp(memory, pid) == TRUE) {
+            mem_cnt++;
+        }
+
+        memory++;
+    }
+
+    if (mem_cnt > 0) {
+        memory = mem_p;
+        idx = RANDOM(mem_cnt);
+
+        for (i = 0; i < cnt; i++) {
+            if (func_8091DD04_jp(memory, pid) == TRUE) {
+                if (idx <= 0) {
+                    ret_mem = memory;
+                    break;
+                }
+
+                idx--;
+            }
+
+            memory++;
+        }
+    }
+
+    return ret_mem;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DE8C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DF4C_jp.s")
+Anmmem_c* func_8091DF4C_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
+    Anmmem_c* ret_mem = NULL;
+    s32 idx;
+    Anmmem_c* mem_p = memory;
+    s32 mem_cnt = 0;
+    s32 i;
+
+    for (i = 0; i < cnt; i++) {
+        if (func_8091DE8C_jp(memory, pid) == TRUE) {
+            mem_cnt = 1;
+            ret_mem = memory;
+            break;
+        }
+
+        memory++;
+    }
+
+    if (mem_cnt > 0) {
+        idx = RANDOM(mem_cnt);
+        memory = mem_p;
+
+        for (i = 0; i < cnt; i++) {
+            if (func_8091DE8C_jp(memory, pid) == TRUE) {
+                if (idx <= 0) {
+                    ret_mem = memory;
+                    break;
+                }
+
+                idx--;
+            }
+
+            memory++;
+        }
+    }
+
+    return ret_mem;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E04C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E110_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E200_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E33C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E484_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E51C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E65C_jp.s")
+Anmmem_c* func_8091E110_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
+    Anmmem_c* ret_mem = NULL;
+    Anmmem_c* mem_p = memory;
+    s32 idx;
+    s32 mem_cnt = 0;
+    s32 i;
+
+    for (i = 0; i < cnt; i++) {
+        if (func_8091E04C_jp(memory, pid) == TRUE) {
+            mem_cnt++;
+        }
+
+        memory++;
+    }
+
+    if (mem_cnt > 0) {
+        idx = RANDOM(mem_cnt);
+        memory = mem_p;
+
+        for (i = 0; i < cnt; i++) {
+            if (func_8091E04C_jp(memory, pid) == TRUE) {
+                if (idx <= 0) {
+                    ret_mem = memory;
+                    break;
+                }
+
+                idx--;
+            }
+
+            memory++;
+        }
+    }
+
+    return ret_mem;
+}
+Anmmem_c* func_8091E200_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
+    Anmmem_c* mem_p = memory;
+    Anmmem_c* ret_mem = NULL;
+
+    s32 mem_cnt = 0;
+    s32 idx;
+    s32 i;
+
+    for (i = 0; i < cnt; i++) {
+
+
+        if (func_8091DCB8_jp(pid, memory) == TRUE && !mLd_NullCheckLandName(memory->land.name) && mLd_CheckId(memory->land.id) == TRUE) {
+            mem_cnt++;
+        }
+
+        memory++;
+    }
+
+    memory = mem_p;
+    if (mem_cnt > 0) {
+        idx = RANDOM(mem_cnt);
+
+        for (i = 0; i < cnt; i++) {
+
+
+            if (func_8091DCB8_jp(pid, memory) == TRUE && !mLd_NullCheckLandName(memory->land.name) && mLd_CheckId(memory->land.id) == TRUE) {
+                if (idx == 0) {
+                    ret_mem = memory;
+                    break;
+                }
+
+                idx--;
+            }
+
+            memory++;
+        }
+    }
+
+    return ret_mem;
+}
+Anmplmail_c* func_8091E33C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem) {
+    PersonalID_c* pid = &player_mem->memoryPlayerId;
+    Anmplmail_c* ret_mail = NULL;
+    Anmmem_c* mem_p = memory;
+    s32 mail_cnt = 0;
+    s32 idx;
+    s32 i;
+
+    for (i = 0; i < cnt; i++) {
+        if (!mNpc_CheckFreeAnimalMemory(memory) && !mPr_CheckCmpPersonalID(pid, &memory->memoryPlayerId) && memory->letterInfo.exists == TRUE) {
+            mail_cnt++;
+        }
+
+        memory++;
+    }
+
+    if (mail_cnt > 0) {
+        memory = mem_p;
+        idx = RANDOM(mail_cnt);
+
+        for (i = 0; i < cnt; i++) {
+            if (!mNpc_CheckFreeAnimalMemory(memory) && !mPr_CheckCmpPersonalID(pid, &memory->memoryPlayerId) && memory->letterInfo.exists == TRUE) {
+                if (idx <= 0) {
+                    ret_mail = &memory->letter;
+                    *sel_mem_pp = memory;
+                    break;
+                }
+
+                idx--;
+            }
+
+            memory++;
+        }
+    }
+
+    return ret_mail;
+}
+Anmplmail_c* func_8091E484_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem) {
+    PersonalID_c* pid = &player_mem->memoryPlayerId;
+    Anmplmail_c* ret_mail = NULL;
+    s32 idx = mNpc_GetAnimalMemoryBestFriend(memory, cnt);
+
+    if (idx != -1) {
+        memory = &memory[idx];
+
+        if (memory->letterInfo.exists == TRUE && !mPr_CheckCmpPersonalID(pid, &memory->memoryPlayerId)) {
+            ret_mail = &memory->letter;
+            *sel_mem_pp = memory;
+        }
+    }
+
+    return ret_mail;
+}
+Anmplmail_c* func_8091E51C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem) {
+    Anmplmail_c* ret_mail = NULL;
+    Anmmem_c* mem_p = memory;
+    s8 friendship = 0;
+    s32 mem_cnt = 0;
+    s32 i;
+
+    if (player_mem != NULL) {
+        friendship = player_mem->friendship;
+    }
+
+    for (i = 0; i < cnt; i++) {
+        if (!mNpc_CheckFreeAnimalMemory(memory) && memory->friendship > friendship && memory->letterInfo.exists == TRUE) {
+            mem_cnt++;
+        }
+
+        memory++;
+    }
+
+    if (mem_cnt > 0) {
+        memory = mem_p;
+        mem_cnt = RANDOM(mem_cnt);
+
+        for (i = 0; i < cnt; i++) {
+            if (!mNpc_CheckFreeAnimalMemory(memory) && memory->friendship > friendship && memory->letterInfo.exists == TRUE) {
+                if (mem_cnt <= 0) {
+                    ret_mail = &memory->letter;
+                    *sel_mem_pp = memory;
+                    break;
+                }
+
+                mem_cnt--;
+            }
+
+            memory++;
+        }
+    }
+
+    return ret_mail;
+}
+Anmplmail_c* func_8091E65C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem) {
+    PersonalID_c* pid = &player_mem->memoryPlayerId;
+    Anmplmail_c* ret_mail = NULL;
+    Anmmem_c* mem_p = memory;
+    s32 mem_cnt = 0;
+    s32 i;
+
+    for (i = 0; i < cnt; i++) {
+        if (!mNpc_CheckFreeAnimalMemory(memory) && !mPr_CheckCmpPersonalID(pid, &memory->memoryPlayerId) && memory->friendship >= 80 && memory->letterInfo.exists == TRUE) {
+            mem_cnt++;
+        }
+
+        memory++;
+    }
+
+    if (mem_cnt > 0) {
+        memory = mem_p;
+        mem_cnt = RANDOM(mem_cnt);
+
+        for (i = 0; i < cnt; i++) {
+            if (!mNpc_CheckFreeAnimalMemory(memory) && !mPr_CheckCmpPersonalID(pid, &memory->memoryPlayerId) && memory->friendship >= 80 && memory->letterInfo.exists == TRUE) {
+                if (mem_cnt == 0) {
+                    ret_mail = &memory->letter;
+                    *sel_mem_pp = memory;
+                    break;
+                }
+
+                mem_cnt--;
+            }
+
+            memory++;
+        }
+    }
+
+    return ret_mail;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E7BC_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E960_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E9FC_jp.s")
