@@ -979,9 +979,42 @@ s32 mPlib_check_player_open_umbrella(Game_Play* play) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3534_jp.s")
+typedef struct PlayerOutdoorState {
+    s32 isDemo;
+} PlayerOutdoorState;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B3588_jp.s")
+typedef struct PlayerDemoWaitState {
+    s32 effectId;
+    u32 label;
+} PlayerDemoWaitState;
+
+/* GameCube mPlib_check_player_outdoor_start; native demo-state test. */
+s32 func_800B3534_jp(Game_Play* play) {
+    if ((mPlib_get_player_actor_main_index(play) == 0x11) != FALSE) {
+        Player* player = get_player_actor_withoutCheck(play);
+        PlayerOutdoorState* state =
+            (PlayerOutdoorState*)&player->mainIndexData;
+
+        if (state->isDemo) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/* GameCube mPlib_check_label_player_demo_wait; native demo label. */
+s32 func_800B3588_jp(Game_Play* play, void* label) {
+    if ((mPlib_get_player_actor_main_index(play) == 0x49) != FALSE) {
+        Player* player = get_player_actor_withoutCheck(play);
+        PlayerDemoWaitState* state =
+            (PlayerDemoWaitState*)&player->mainIndexData;
+
+        if (state->label == (u32)label) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 void mPlib_Set_goal_player_demo_walk(f32 goalX, f32 goalZ, f32 speed) {
     mDemo_Set_OrderValue(0, 2, (s32)goalX);

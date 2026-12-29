@@ -3613,7 +3613,33 @@ void aNPC_action_proc(Actor* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097C088_jp.s")
+/* Native NPC umbrella request and weather handling. */
+void func_8097C088_jp(Npc* npc) {
+    if (npc->talkCondition == 0 &&
+        !(npc->demoFlags & 0x40)) {
+        NpcControl* ctrl = (NpcControl*)D_80981970_jp;
+
+        if (common_data.weather == 1) {
+            if (npc->rightHandItemType != 1 &&
+                !npc->forceCallFlag &&
+                !npc->umbrellaDisabled) {
+                if (npc->requestUmbFlag == 1) {
+                    npc->rightHandRequestType = 1;
+                } else if (ctrl->umbrellaOpenActor == NULL &&
+                           ctrl->umbrellaOpenTimer == 0) {
+                    npc->rightHandRequestType = 1;
+                    ctrl->umbrellaOpenActor = &npc->actor;
+                    npc->requestUmbFlag = FALSE;
+                }
+            }
+        } else {
+            if (npc->rightHandItemType == 1) {
+                npc->rightHandRequestType = 3;
+            }
+            npc->requestUmbFlag = FALSE;
+        }
+    }
+}
 
 s32 aNPC_check_obj_crs_player(Npc* npc) {
     s32 ret = FALSE;
@@ -3895,7 +3921,25 @@ void aNPC_think_in_block_chg_native_info(Actor* actor, f32 x, f32 z) {
     actor->blockZ = bz;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097E158_jp.s")
+/* Native NPC block setup completion; shared block-center calculation. */
+void aNPC_think_in_block_setup_end(Npc* npc) {
+    npc->demoFlags = 0;
+    npc->thinkEnd = TRUE;
+    npc->collisionCheckKind = 3;
+    npc->palActorIgnoreTimer = 0;
+    npc->actionStep = 0xFF;
+
+    aNPC_think_in_block_chg_native_info(
+        &npc->actor, npc->actor.world.pos.x,
+        npc->actor.world.pos.z);
+
+    {
+        f32 half = 0.5f;
+        f32 size = 640.0f;
+        npc->rangeCenterX = (npc->actor.blockX + half) * size;
+        npc->rangeCenterZ = (npc->actor.blockZ + half) * size;
+    }
+}
 
 void func_8097E1E4_jp(Npc* npc) {
     if (npc->actionStep == 0xFF) {

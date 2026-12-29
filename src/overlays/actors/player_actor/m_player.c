@@ -1229,7 +1229,15 @@ s16 func_808B54B8_jp(Game* game) {
     return angle;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B54FC_jp.s")
+/* GameCube Player_actor_Get_DiffWorldAngleToControllerAngle; native signed angular difference. */
+s32 func_808B54FC_jp(Actor* actor) {
+    s32 angleY = actor->world.rot.y;
+    s16 controllerY = 0x4000 + Player_actor_GetController_move_angle();
+    s32 diff = (s16)(angleY - controllerY);
+    s32 result;
+    result = diff >= 0 ? diff : -diff;
+    return result;
+}
 
 void func_808B5544_jp(s32 slot, u16 item) {
     if (slot >= 0) {
