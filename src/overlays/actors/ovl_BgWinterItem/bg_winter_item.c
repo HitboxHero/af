@@ -24,6 +24,18 @@
 #include "libc64/qrand.h"
 #include "bg_item_common.h"
 #include "bg_item_native_clip.h"
+
+#include "6E3240.h"
+
+typedef struct BgItemFruitDrop {
+    u16 sourceTree;
+    u16 droppedItem;
+    u16 replacementTree;
+    s16 count;
+} BgItemFruitDrop;
+typedef char BgItemFruitDropSizeCheck[(sizeof(BgItemFruitDrop) == 8) ? 1 : -1];
+extern BgItemFruitDrop D_809008A8_jp[13];
+extern s32 func_808F9230_jp(u16, s32, s32, s16, xyz_t*, Actor*);
 #include "m_field_item_table.h"
 #include "libc/math.h"
 #include "sys_matrix.h"
@@ -199,7 +211,7 @@ extern s32 season_rand_pos(xyz_t*, xyz_t*);
 extern s32 season_coin(xyz_t*, s16);
 
 extern s32 season_fruit_set(
-    u16, void*, xyz_t*, s16
+    u16, s32, s32, s16
 );
 
 extern s32 season_fade(u16, xyz_t*);
@@ -748,14 +760,62 @@ s32 bIT_actor_drop_entry_main(BgItemActionEntry* drop,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F9230_jp.s")
 
-s32 func_808F978C_jp(u16 item, void* data, xyz_t* position, s16 angle) {
-    extern s32 func_808F9230_jp(u16, void*, xyz_t*, s16, xyz_t*, s32);
+s32 func_808F978C_jp(u16 item, s32 utX, s32 utZ, s16 count) {
+    extern s32 func_808F9230_jp(u16, s32, s32, s16, xyz_t*, Actor*);
     xyz_t result;
 
-    return func_808F9230_jp(item, data, position, angle, &result, 0);
+    return func_808F9230_jp(item, utX, utZ, count, &result, NULL);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F97C8_jp.s")
+#define drop_fruit func_808F97C8_jp
+void drop_fruit(u16 tree, s32 utX, s32 utZ,
+                      xyz_t* result, Actor* parent) {
+    xyz_t treePos;
+    s32 i;
+    u16 selected;
+
+    for (i = 0; i < 13; i++) {
+        if (tree == D_809008A8_jp[i].sourceTree) {
+            u16 item = D_809008A8_jp[i].droppedItem;
+
+            if (item == 0x1088) {
+                s32 list = 8;
+
+                if (common_data.privateInfo->destiny.type == 5) {
+                    if (fqrand() >= 0.5f) {
+                        list = 3;
+                    } else {
+                        list = 5;
+                    }
+                }
+
+                mSP_SelectRandomItem_New(NULL, &selected, 1,
+                                        NULL, 0, 0, list);
+
+                func_808F9230_jp(selected, utX, utZ, D_809008A8_jp[i].count,
+                                 result, parent);
+            } else {
+                u16 dropItem = item;
+
+                if (tree == 0x69 &&
+                    common_data.privateInfo->destiny.type == 4) {
+                    dropItem = 0x2100;
+                }
+
+                func_808F9230_jp(dropItem, utX, utZ, D_809008A8_jp[i].count,
+                                 result, parent);
+            }
+
+            mFI_UtNum2CenterWpos(&treePos, utX, utZ);
+            treePos.y =
+                mCoBG_GetBgY_OnlyCenter_FromWpos2(treePos, -1.0f);
+
+            mFI_SetFG_common(D_809008A8_jp[i].replacementTree, treePos, TRUE);
+            break;
+        }
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgWinterItem/bg_winter_item/func_808F9984_jp.s")
 

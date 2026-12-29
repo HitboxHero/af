@@ -20,7 +20,7 @@ typedef struct NativeSeasonClip {
     void* unk_24;
     s32 (*randPos)(xyz_t*, xyz_t*);
     s32 (*coin)(xyz_t*, s16);
-    s32 (*fruitSet)(u16, void*, xyz_t*, s16);
+    s32 (*fruitSet)(u16, s32, s32, s16);
     void (*fly)(u16, xyz_t*, s16);
     void (*fruitDrop)(u16, s32, s32, xyz_t*);
     s32 (*playerDrop)(struct Game_Play*, u16, s32, s32);
