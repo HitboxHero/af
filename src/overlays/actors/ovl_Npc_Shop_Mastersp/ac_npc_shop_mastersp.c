@@ -1,3 +1,4 @@
+#define aSHM_think_init_proc func_80A6DFA0_jp
 #include "ac_npc_shop_mastersp.h"
 #include "m_lib.h"
 #include "macros.h"
@@ -736,7 +737,7 @@ void aSHM_think_main_proc(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
         actor->turn_angle = 0x1000;
 }
 
-void func_80A6DFA0_jp(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
+void aSHM_think_init_proc(Npc_Shop_Mastersp* actor, Game_Play* game_play) {
     Npc_Shop_Mastersp* self = actor;
     lbRTC_time_c time = common_data.time.rtcTime;
 
