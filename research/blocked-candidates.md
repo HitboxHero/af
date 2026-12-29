@@ -85,3 +85,9 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 808EA778: native 288 / C 284 bytes, 45 differing words in random-angle subtraction, integer register choice and branch layout. Explicit offset-local refinement unchanged. Retain fallback and reopen with native angle temporary lifetime evidence.
 - 808EA584: native 500 / C 484 bytes, 80 differing words in stack pointer placement, reaction float store scheduling and counter paths. Explicit world-position pointer refinement still 484 bytes/80 differences. Retain fallback and reopen with native local lifetime / reaction constant scheduling evidence.
 - 808EA448 remains untouched.
+
+## Dec 29 09:15 UTC — cockroach behavior overlay 007E4130
+
+- 808EB350: native 336 / C 332 bytes, 43 differing words initially, 46 after local order and explicit angle assignment. Native 0x20 frame, player spill and random-angle subtraction scheduling remain unresolved; retain fallback until fresh local-lifetime evidence.
+- 808EAA60: native and candidate 556 bytes, 72 differing instruction words; explicit iterator advancement unchanged. Native five-position search, loop-end materialization, register allocation and stack layout need further evidence. Retain fallback.
+- 808EACD0 and 808EAE0C remain untouched.
