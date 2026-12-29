@@ -379,7 +379,7 @@ void func_80A5C234_jp(GraphicsContext* graph,
     tex1 = D_80A5C918_jp[ctrl->timer][1];
 
     if (ctrl->fish_flags & 0x100) {
-        s32 alpha = (*(s32*)&ctrl->unk_214[0] - 10) * 6;
+        s32 alpha = (ctrl->countdown - 10) * 6;
 
         if (alpha <= 0) {
             alpha = 0;

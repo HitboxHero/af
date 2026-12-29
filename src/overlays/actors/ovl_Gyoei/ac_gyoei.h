@@ -8,28 +8,40 @@
 
 struct Game_Play;
 struct Gyoei;
+struct Uki;
+struct GyoeiCtrl;
+typedef void (*GyoeiCtrlMoveProc)(struct GyoeiCtrl*, struct Game_Play*);
 
 typedef void (*GyoeiActionFunc)(struct Gyoei*, struct Game_Play*);
 
 typedef struct GyoeiCtrl {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ u8 unk_174[0x58];
+    /* 0x174 */ u8 unk_174[0x54];
+    /* 0x1C8 */ struct Uki* uki;
     /* 0x1CC */ s32 exist;
     /* 0x1D0 */ s32 draw_type;
     /* 0x1D4 */ s32 fish_type;
-    /* 0x1D8 */ u8 unk_1D8[0xC];
+    /* 0x1D8 */ s16 size;
+    /* 0x1DA */ u8 unk_1DA[2];
+    /* 0x1DC */ s32 action;
+    /* 0x1E0 */ GyoeiCtrlMoveProc move;
     /* 0x1E4 */ s32 animeFrame;
     /* 0x1E8 */ f32 acceleration;
     /* 0x1EC */ f32 target_speed;
     /* 0x1F0 */ f32 radius;
     /* 0x1F4 */ u8* segment;
     /* 0x1F8 */ ClObjPipe collider;
-    /* 0x214 */ u8 unk_214[0x16];
+    /* 0x214 */ s32 countdown;
+    /* 0x218 */ u8 unk_218[0xC];
+    /* 0x224 */ f32 phase;
+    /* 0x228 */ s16 work228;
     /* 0x22A */ s16 timer;
     /* 0x22C */ s16 swork2;
-    /* 0x22E */ u8 unk_22E[0xE];
+    /* 0x22E */ s16 targetYaw;
+    /* 0x230 */ u8 unk_230[0xA];
+    /* 0x23A */ s16 work23A;
     /* 0x23C */ u16 fish_flags;
-    /* 0x23E */ u8 unk_23E;
+    /* 0x23E */ u8 swimMode;
     /* 0x23F */ u8 escape_flag;
     /* 0x240 */ u8 unk_240[4];
     /* 0x244 */ u8* overlay;

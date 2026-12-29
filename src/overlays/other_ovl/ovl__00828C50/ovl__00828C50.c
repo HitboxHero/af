@@ -9,39 +9,11 @@
 #include "overlays/gamestates/ovl_play/m_play.h"
 #include "overlays/actors/ovl_Uki/ac_uki.h"
 
-typedef struct Fish Fish;
-typedef void (*FishInitProc)(Fish*);
-typedef void (*FishMoveProc)(Fish*, Game_Play*);
-struct Fish {
-    Actor actor;
-    u8 unk_174[0x54];
-    Uki* uki;
-    s32 exist;
-    s32 draw_type;
-    s32 fish_type;
-    s16 size;
-    u8 unk_1DA[2];
-    s32 action;
-    FishMoveProc move;
-    u8 unk_1E4[0xC];
-    f32 radius;
-    u8 unk_1F4[0x20];
-    s32 countdown;
-    u8 unk_218[0xC];
-    f32 phase;
-    s16 work228;
-    s16 timer;
-    s16 swork2;
-    s16 targetYaw;
-    u8 unk_230[0xA];
-    s16 work23A;
-    u16 fish_flags;
-    u8 swimMode;
-    u8 escape_flag;
-    u8 unk_240[8];
-};
-typedef char FishSizeCheck[(sizeof(Fish)==0x248)?1:-1];
-typedef char FishActionCheck[(offsetof(Fish,action)==0x1DC)?1:-1];
+#include "overlays/actors/ovl_Gyoei/ac_gyoei.h"
+
+typedef void (*FishInitProc)(GyoeiCtrl*);
+typedef char FishSizeCheck[(sizeof(GyoeiCtrl)==0x248)?1:-1];
+typedef char FishActionCheck[(offsetof(GyoeiCtrl,action)==0x1DC)?1:-1];
 typedef struct {
     s16 size;
     s16 detectionClass;
@@ -52,64 +24,64 @@ extern f32 D_FLT_80933A80_jp[6],D_FLT_80933ABC_jp[6],D_FLT_80933AD4_jp[6];
 extern f32 D_FLT_80933AEC_jp[5],D_FLT_80933B00_jp[5],D_FLT_80933B2C_jp[6];
 extern s16 D_80933B44_jp[2];
 extern FishInitProc D_80933B78_jp[7];
-extern FishMoveProc D_80933B94_jp[7];
+extern GyoeiCtrlMoveProc D_80933B94_jp[7];
 extern s32 func_800B3A74_jp(void);
 extern s32 func_800B3A84_jp(xyz_t*);
 extern s32 func_800B3C14_jp(xyz_t*);
 extern u32 func_80070D28_jp(xyz_t,s8*);
-extern void func_80931B88_jp(Fish*,Game_Play*,s32);
-void func_809318E4_jp(Fish* fish);
-void func_809318FC_jp(Fish* fish, f32 value);
-void func_80931918_jp(Fish* fish, s16 angle);
+extern void func_80931B88_jp(GyoeiCtrl*,Game_Play*,s32);
+void func_809318E4_jp(GyoeiCtrl* fish);
+void func_809318FC_jp(GyoeiCtrl* fish, f32 value);
+void func_80931918_jp(GyoeiCtrl* fish, s16 angle);
 s32 func_80931DC4_jp(f32 range);
-s32 func_80931E10_jp(Fish* fish, s16 target, s16 step);
+s32 func_80931E10_jp(GyoeiCtrl* fish, s16 target, s16 step);
 f32 func_80931EF4_jp(f32 amplitude, s16 angle);
-void func_80931F30_jp(Fish* fish);
-s32 func_80931FAC_jp(Fish* fish, f32 target,
+void func_80931F30_jp(GyoeiCtrl* fish);
+s32 func_80931FAC_jp(GyoeiCtrl* fish, f32 target,
                     f32 step, f32 amplitude);
-s32 func_80932024_jp(Fish* fish, f32 target,
+s32 func_80932024_jp(GyoeiCtrl* fish, f32 target,
                     f32 step, f32 amplitude);
-s16 func_8093214C_jp(Fish* fish);
-s16 func_80932188_jp(Fish* fish);
-void func_809321B8_jp(Fish* fish);
+s16 func_8093214C_jp(GyoeiCtrl* fish);
+s16 func_80932188_jp(GyoeiCtrl* fish);
+void func_809321B8_jp(GyoeiCtrl* fish);
 f32 func_80932238_jp(xyz_t pos);
-void func_8093382C_jp(Fish* fish, s32 action);
-void func_809317D0_jp(Fish* fish, Game_Play* play);
-void func_8093353C_jp(Fish* fish);
-void func_80933674_jp(Fish* fish);
-void func_809336AC_jp(Fish* fish);
-void func_809336E0_jp(Fish* fish);
-void func_8093371C_jp(Fish* fish);
-void func_80933790_jp(Fish* fish);
-void func_8093380C_jp(Fish* fish);
-void func_809328A8_jp(Fish* fish, Game_Play* play);
-void func_80932994_jp(Fish* fish, Game_Play* play);
-void func_809334A8_jp(Fish* fish, Game_Play* play);
-s32 func_809325CC_jp(Fish* fish);
-s32 func_809327AC_jp(Fish* fish);
-s32 func_80932814_jp(Fish* fish);
-s32 func_809326A0_jp(Fish* fish);
-s32 func_80932298_jp(Fish* fish, Game_Play* play);
-void func_80932B1C_jp(Fish* fish, Game_Play* play);
-s32 func_80931EA4_jp(Fish* fish);
-s32 func_8093246C_jp(Fish* fish, Game_Play* play);
-void func_80931CDC_jp(Fish* fish, Game_Play* play, s16 type);
+void func_8093382C_jp(GyoeiCtrl* fish, s32 action);
+void func_809317D0_jp(GyoeiCtrl* fish, Game_Play* play);
+void func_8093353C_jp(GyoeiCtrl* fish);
+void func_80933674_jp(GyoeiCtrl* fish);
+void func_809336AC_jp(GyoeiCtrl* fish);
+void func_809336E0_jp(GyoeiCtrl* fish);
+void func_8093371C_jp(GyoeiCtrl* fish);
+void func_80933790_jp(GyoeiCtrl* fish);
+void func_8093380C_jp(GyoeiCtrl* fish);
+void func_809328A8_jp(GyoeiCtrl* fish, Game_Play* play);
+void func_80932994_jp(GyoeiCtrl* fish, Game_Play* play);
+void func_809334A8_jp(GyoeiCtrl* fish, Game_Play* play);
+s32 func_809325CC_jp(GyoeiCtrl* fish);
+s32 func_809327AC_jp(GyoeiCtrl* fish);
+s32 func_80932814_jp(GyoeiCtrl* fish);
+s32 func_809326A0_jp(GyoeiCtrl* fish);
+s32 func_80932298_jp(GyoeiCtrl* fish, Game_Play* play);
+void func_80932B1C_jp(GyoeiCtrl* fish, Game_Play* play);
+s32 func_80931EA4_jp(GyoeiCtrl* fish);
+s32 func_8093246C_jp(GyoeiCtrl* fish, Game_Play* play);
+void func_80931CDC_jp(GyoeiCtrl* fish, Game_Play* play, s16 type);
 void func_80933870_jp(Actor* actor, Game_Play* play);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809317D0_jp.s")
 
-void func_809318E4_jp(Fish* fish) {
+void func_809318E4_jp(GyoeiCtrl* fish) {
     fish->actor.speed = 0.0f;
     fish->actor.terminalVelocity = 0.0f;
 }
 
-void func_809318FC_jp(Fish* fish, f32 value) {
+void func_809318FC_jp(GyoeiCtrl* fish, f32 value) {
     fish->actor.scale.x = value;
     fish->actor.scale.y = value;
     fish->actor.scale.z = value;
 }
 
-void func_80931918_jp(Fish* fish, s16 angle) {
+void func_80931918_jp(GyoeiCtrl* fish, s16 angle) {
     fish->actor.world.rot.y = angle;
     fish->actor.shape.rot.y = angle;
 }
@@ -135,7 +107,7 @@ s32 func_80931DC4_jp(f32 range) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80931E10_jp.s")
 
-s32 func_80931EA4_jp(Fish* fish) {
+s32 func_80931EA4_jp(GyoeiCtrl* fish) {
     Uki* uki = fish->uki;
 
     if (func_800B3A74_jp()) {
@@ -151,7 +123,7 @@ f32 func_80931EF4_jp(f32 amplitude, s16 angle) {
     return sin_s(angle) * amplitude;
 }
 
-void func_80931F30_jp(Fish* fish) {
+void func_80931F30_jp(GyoeiCtrl* fish) {
     fish->actor.world.pos.x +=
         D_FLT_80933B2C_jp[fish->size] *
         sin_s(fish->actor.world.rot.y);
@@ -161,7 +133,7 @@ void func_80931F30_jp(Fish* fish) {
         cos_s(fish->actor.world.rot.y);
 }
 
-s32 func_80931FAC_jp(Fish* fish, f32 target,
+s32 func_80931FAC_jp(GyoeiCtrl* fish, f32 target,
                     f32 step, f32 amplitude) {
     s32 done = chase_f(&fish->phase, target, step);
 
@@ -171,7 +143,7 @@ s32 func_80931FAC_jp(Fish* fish, f32 target,
     return done;
 }
 
-s32 func_80932024_jp(Fish* fish, f32 target,
+s32 func_80932024_jp(GyoeiCtrl* fish, f32 target,
                     f32 step, f32 amplitude) {
     s32 done = chase_f(&fish->phase, target, step);
     s16 angle = fish->phase * 182.0444489f;
@@ -192,14 +164,14 @@ s32 func_80932024_jp(Fish* fish, f32 target,
     return done;
 }
 
-s16 func_8093214C_jp(Fish* fish) {
+s16 func_8093214C_jp(GyoeiCtrl* fish) {
     xyz_t flow;
 
     mCoBG_GetWaterFlow(&flow, fish->actor.colCheck.colResult.unk5);
     return atans_table(flow.z, flow.x);
 }
 
-s16 func_80932188_jp(Fish* fish) {
+s16 func_80932188_jp(GyoeiCtrl* fish) {
     return func_8093214C_jp(fish) + 0x8000;
 }
 
@@ -216,7 +188,7 @@ f32 func_80932238_jp(xyz_t pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809325CC_jp.s")
 
-s32 func_809326A0_jp(Fish* fish) {
+s32 func_809326A0_jp(GyoeiCtrl* fish) {
     u32 attr;
     Uki* uki = fish->uki;
     attr = func_80070D28_jp(fish->actor.world.pos, NULL);
@@ -251,7 +223,7 @@ s32 func_809326A0_jp(Fish* fish) {
     return 1;
 }
 
-s32 func_809327AC_jp(Fish* fish) {
+s32 func_809327AC_jp(GyoeiCtrl* fish) {
     if (fish->action == 5 || fish->action == 6) {
         return 1;
     }
@@ -267,7 +239,7 @@ s32 func_809327AC_jp(Fish* fish) {
     return 1;
 }
 
-s32 func_80932814_jp(Fish* fish) {
+s32 func_80932814_jp(GyoeiCtrl* fish) {
     Uki* uki = fish->uki;
     f32 y = fish->actor.world.pos.y;
     f32 previousY = fish->actor.prevPos.y;
@@ -305,7 +277,7 @@ s32 func_80932814_jp(Fish* fish) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809334A8_jp.s")
 
-void func_8093353C_jp(Fish* fish) {
+void func_8093353C_jp(GyoeiCtrl* fish) {
     switch (fish->swimMode) {
         case 0:
             fish->swork2 = 0;
@@ -343,52 +315,52 @@ void func_8093353C_jp(Fish* fish) {
     func_809318E4_jp(fish);
 }
 
-void func_80933674_jp(Fish* fish) {
+void func_80933674_jp(GyoeiCtrl* fish) {
     fish->fish_flags |= 2;
     fish->actor.speed = D_FLT_80933A80_jp[fish->size];
     fish->actor.terminalVelocity = 12.0f;
 }
 
-void func_809336AC_jp(Fish* fish) {
+void func_809336AC_jp(GyoeiCtrl* fish) {
     fish->countdown = 0;
     fish->work23A = 5;
     fish->radius = 12.0f;
     func_809318E4_jp(fish);
 }
 
-void func_809336E0_jp(Fish* fish) {
+void func_809336E0_jp(GyoeiCtrl* fish) {
     fish->countdown = D_80933960_jp[fish->fish_type].interactionTimer;
     fish->work228 = 3;
     func_809318E4_jp(fish);
 }
 
-void func_8093371C_jp(Fish* fish) {
+void func_8093371C_jp(GyoeiCtrl* fish) {
     fish->swork2 = (s16)(fqrand() * 3.0f) + 1;
     fish->targetYaw = (s16)(fqrand2() * 10.0f) + 15;
     func_809318E4_jp(fish);
 }
 
-void func_80933790_jp(Fish* fish) {
+void func_80933790_jp(GyoeiCtrl* fish) {
     fish->fish_flags &= ~2;
     fish->countdown = (s32)(fqrand() * 30.0f) + 100;
     fish->actor.speed = fqrand2() * 0.2f + -0.15f;
     fish->actor.terminalVelocity = 0.0f;
 }
 
-void func_8093380C_jp(Fish* fish) {
+void func_8093380C_jp(GyoeiCtrl* fish) {
     fish->work228 = 0;
     fish->countdown = 50;
     fish->actor.speed = 2.0f;
 }
 
-void func_8093382C_jp(Fish* fish, s32 action) {
+void func_8093382C_jp(GyoeiCtrl* fish, s32 action) {
     fish->action = action;
     fish->move = D_80933B94_jp[action];
     D_80933B78_jp[action](fish);
 }
 
 void func_80933870_jp(Actor* actor, Game_Play* play) {
-    Fish* fish = (Fish*)actor;
+    GyoeiCtrl* fish = (GyoeiCtrl*)actor;
 
     fish->actor.world.pos.y =
         func_80932238_jp(fish->actor.world.pos);
