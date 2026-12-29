@@ -96,3 +96,8 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 
 - 808EBA24: native and C 104 bytes, five differing instruction words in draw-flag clear, block count fetch and table/iterator setup. Pointer local plus guarded do-while refinements unchanged; three attempts. Retain native fallback until fresh native scheduling evidence.
 - 808EBB4C matched after standard opaque-display macro and direct native work-context expression. 808EB720 matched first attempt.
+
+## Dec 29 10:15 UTC — post office item actor
+
+- bPTI_actor_draw (808EBFD8): native 364 / C 368 bytes, 72 differing words using an unsigned field pointer. Direct cast of existing signed byte members produced 364 bytes/26 differences; native opaque-display macro reduced to 364 bytes/10 differences, chiefly count and position-table register allocation. Retain original fallback after three attempts; reopen with fresh native local-lifetime evidence.
+- bPTI_actor_ct matched on the first attempt.
