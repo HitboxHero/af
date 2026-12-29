@@ -74,3 +74,8 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 808E8D70: 684/692, 101 differences in placement table loop, frame and registers. Revisit with native cached position and weather-check dataflow.
 - 808E9614: 796/784, 180 differences in global player/light state and local allocation. Revisit after surrounding light callbacks are understood.
 - All five retained original fallbacks. 901C became exact by restoring native alpha-store sequence across three attempts.
+
+## Dec 29 08:15 UTC — cicada behavior overlay 007E3170
+
+- 808E9C2C: 276/276 bytes, three differing instruction words in native gravity-clamp store scheduling; alternate conditional branch and ternary attempts both 280 bytes/53 differences. Retain native fallback. Reopen on fresh evidence for original clamp local lifetime and countdown read scheduling; similar pattern to neighboring butterfly/firefly/insect routines.
+- 808E9AA0 and 808E9D40 remain untouched.
