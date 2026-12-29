@@ -19,6 +19,8 @@ extern QuestStepProc D_8091C708_jp[];
 #include "overlays/actors/ovl_Npc/ac_npc.h"
 extern s32 func_800BB634_jp(s32,s32);
 extern s32 D_8091C6B4_jp[];
+#define aQMgr_talk_quest_open_menu func_8091BA84_jp
+#define aQMgr_talk_quest_contest_hoka_or_normal func_8091C1A4_jp
 #define aQMgr_actor_check_fin_step func_809185E4_jp
 #define aQMgr_actor_check_limit func_80918660_jp
 #define aQMgr_actor_get_errand_next func_80918858_jp
@@ -443,7 +445,47 @@ void func_8091B9F4_jp(Quest_Manager* manager) {
     manager->subTalkState = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_8091BA84_jp.s")
+void aQMgr_talk_quest_open_menu(Quest_Manager* manager) {
+    s32 itemIdx;
+    Submenu* submenu = manager->submenu;
+    itemIdx = manager->target.itemIdx;
+
+    if (manager->target.questInfo.questType == 2) {
+        switch (manager->target.questInfo.questKind) {
+            case 4:
+                mSM_open_submenu(submenu, 1, 8, 1);
+                break;
+
+            case 5:
+                mSM_open_submenu(submenu, 1, 8, 2);
+                break;
+
+            default:
+                mSM_open_submenu_new2(
+                    submenu, 1, 4, itemIdx, 0, 1);
+                break;
+        }
+    } else {
+        u16 item = manager->target.item;
+        s32 flag;
+
+        if (((item & 0xF000) >> 12) == 2 &&
+            ((item & 0x0F00) >> 8) == 4) {
+            flag = 0;
+        } else {
+            flag = 1;
+        }
+
+        mSM_open_submenu_new2(
+            submenu, 1, 4, itemIdx, 0, flag);
+    }
+
+    manager->talkStep = 22;
+    manager->subTalkState = 4;
+
+    manager->talkCommon(manager, 2);
+    func_8009DBA4_jp(mMsg_Get_base_window_p(), manager->message);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_8091BBBC_jp.s")
 
@@ -473,7 +515,52 @@ void aQMgr_actor_talk_after_reward_thanks(Quest_Manager* manager) {
     func_8009DBA4_jp(mMsg_Get_base_window_p(), manager->message);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_8091C1A4_jp.s")
+void aQMgr_talk_quest_contest_hoka_or_normal(Quest_Manager* manager) {
+    QuestRegistration* regist =
+        &manager->registrations[manager->registIdx];
+
+    if (manager->choice.action == 0) {
+        QuestContest* contest;
+
+        func_8091A660_jp();
+        manager->target.freeData = NULL;
+
+        mMsg_Set_free_str(
+            mMsg_Get_base_window_p(), 12,
+            ((QuestContest*)regist->questInfo)->playerId.playerName, PLAYER_NAME_LEN);
+
+        contest = (QuestContest*)regist->questInfo;
+
+        if (contest->base.questType == 2 &&
+            contest->base.questKind == 6) {
+            if (mPr_CheckCmpPersonalID(
+                    &contest->playerId,
+                    &common_data.privateInfo->playerId) == FALSE) {
+                manager->categoryStart = aQMgr_talk_quest_get_contest_hoka_msg_no(
+                    (QuestContest*)regist->questInfo,
+                    ((Npc*)*manager->client)->npcInfo.animal);
+            } else {
+                manager->categoryStart = 0x1B05;
+            }
+        } else {
+            manager->categoryStart = aQMgr_talk_quest_get_contest_hoka_msg_no(
+                contest, ((Npc*)*manager->client)->npcInfo.animal);
+            manager->target.freeData = NULL;
+            func_8091A308_jp(manager);
+        }
+
+        manager->choice.action = -1;
+
+        func_8009E9C0_jp(mMsg_Get_base_window_p());
+
+        manager->talkCommon(manager, 2);
+        func_8009DBA4_jp(mMsg_Get_base_window_p(), manager->message);
+    } else {
+        aQMgr_talk_quest_change_normal_or_hint(manager);
+    }
+
+    manager->subTalkState = 0;
+}
 
 void aQMgr_talk_quest_change_wait(Quest_Manager* manager) {
     manager->subTalkState = 0;
