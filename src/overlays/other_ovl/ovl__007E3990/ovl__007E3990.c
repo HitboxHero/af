@@ -9,6 +9,12 @@
 #include "overlays/actors/player_actor/m_player.h"
 #include "overlays/actors/ovl_Insect/ac_insect.h"
 
+#define aIKB_actor_init func_808EA2C0_jp
+#define aIKB_anime_proc func_808EA404_jp
+#define aIKB_wait_init func_808EA898_jp
+#define aIKB_setupAction func_808EA8AC_jp
+#define aIKB_actor_move func_808EA8F8_jp
+
 typedef struct Ovl007E3990 Ovl007E3990;
 typedef void (*Ovl007E3990Proc)(Ovl007E3990*, Game_Play*);
 
@@ -81,21 +87,21 @@ extern f32 D_FLT_808EA944_jp[2];
 extern Ovl007E3990Proc D_808EA94C_jp[2];
 extern Ovl007E3990Proc D_808EA954_jp[2];
 
-void func_808EA2C0_jp(Actor* actor, Game_Play* play);
-void func_808EA404_jp(Ovl007E3990* insect);
+void aIKB_actor_init(Actor* actor, Game_Play* play);
+void aIKB_anime_proc(Ovl007E3990* insect);
 void func_808EA448_jp(Ovl007E3990* insect, Game_Play* play);
 void func_808EA584_jp(Ovl007E3990* insect, Game_Play* play);
 void func_808EA778_jp(Ovl007E3990* insect, Game_Play* play);
-void func_808EA898_jp(Ovl007E3990* insect, Game_Play* play);
-void func_808EA8AC_jp(Ovl007E3990* insect, s32 action,
+void aIKB_wait_init(Ovl007E3990* insect, Game_Play* play);
+void aIKB_setupAction(Ovl007E3990* insect, s32 action,
                       Game_Play* play);
-void func_808EA8F8_jp(Actor* actor, Game_Play* play);
+void aIKB_actor_move(Actor* actor, Game_Play* play);
 
 
-void func_808EA2C0_jp(Actor* actor, Game_Play* play) {
+void aIKB_actor_init(Actor* actor, Game_Play* play) {
     Ovl007E3990* insect = (Ovl007E3990*)actor;
 
-    actor->update = func_808EA8F8_jp;
+    actor->update = aIKB_actor_move;
 
     switch (insect->type) {
         case 0x13:
@@ -138,16 +144,16 @@ void func_808EA2C0_jp(Actor* actor, Game_Play* play) {
         actor->world.pos.z += 15.0f;
         actor->shape.drawShadow = 0;
 
-        func_808EA8AC_jp(insect, 1, play);
+        aIKB_setupAction(insect, 1, play);
 
         actor->shape.rot.x = 0x4000;
         insect->unk_240 = actor->shape.rot.y;
     } else {
-        func_808EA8AC_jp(insect, 0, play);
+        aIKB_setupAction(insect, 0, play);
     }
 }
 
-void func_808EA404_jp(Ovl007E3990* insect) {
+void aIKB_anime_proc(Ovl007E3990* insect) {
     insect->unk_1DC += 1.0f;
 
     if (insect->unk_1DC >= 2.0f) {
@@ -161,18 +167,18 @@ void func_808EA404_jp(Ovl007E3990* insect) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__007E3990/ovl__007E3990/func_808EA778_jp.s")
 
-void func_808EA898_jp(Ovl007E3990* insect, Game_Play* play) {
+void aIKB_wait_init(Ovl007E3990* insect, Game_Play* play) {
     insect->actor.shape.rot.y = -0x8000;
 }
 
-void func_808EA8AC_jp(Ovl007E3990* insect, s32 action,
+void aIKB_setupAction(Ovl007E3990* insect, s32 action,
                       Game_Play* play) {
     insect->action = action;
     insect->actionProc = D_808EA954_jp[action];
     D_808EA94C_jp[action](insect, play);
 }
 
-void func_808EA8F8_jp(Actor* actor, Game_Play* play) {
+void aIKB_actor_move(Actor* actor, Game_Play* play) {
     Ovl007E3990* insect = (Ovl007E3990*)actor;
 
     if (func_800B3B74_jp() != actor) {
