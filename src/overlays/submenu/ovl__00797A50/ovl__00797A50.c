@@ -504,7 +504,22 @@ void func_80895A60_jp(Submenu* submenu) {
     mBGMPsComp_pause(3);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_80895B04_jp.s")
+extern struct_func_8085D43C_jp_arg2 D_80895C1C_jp;
+extern NativeNoticeOverlay B_80895C50_jp;
+
+void func_80895B04_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+
+    if (overlay->noticeOverlay == NULL) {
+        submenu->unk_2C->unk_106CC(
+            submenu, &overlay->unk_10088[SUBMENU_PROGRAM_6].resources,
+            &D_80895C1C_jp);
+        overlay->noticeOverlay = &B_80895C50_jp;
+        func_80894FD0_jp(&overlay->unk_10088[SUBMENU_PROGRAM_6]);
+    }
+    func_80895A60_jp(submenu);
+    func_80895A30_jp(submenu);
+}
 
 /* GameCube mNT_notice_ovl_destruct; original native behavior retained. */
 void func_80895B9C_jp(Submenu* submenu) {

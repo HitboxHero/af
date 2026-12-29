@@ -53,7 +53,29 @@ void func_80899D84_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079C020/ovl__0079C020/func_80899DB4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079C020/ovl__0079C020/func_80899E34_jp.s")
+extern struct_func_8085D43C_jp_arg2 D_8089A148_jp;
+extern struct_func_8085D43C_jp_arg2 D_8089A150_jp;
+extern u8 B_8089A180_jp[];
+extern void* B_8089A1A4_jp;
+void func_80898F34_jp(MenuInfo*);
+void func_80899DB4_jp(Submenu*);
+
+void func_80899E34_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+
+    if (overlay->unk_10704 == NULL) {
+        submenu->unk_2C->unk_106CC(
+            submenu, &overlay->unk_10088[SUBMENU_PROGRAM_8].resources,
+            &D_8089A148_jp);
+        submenu->unk_2C->unk_106CC(
+            submenu, &B_8089A1A4_jp, &D_8089A150_jp);
+        overlay->unk_10704 = B_8089A180_jp;
+        func_80898F34_jp(&overlay->unk_10088[SUBMENU_PROGRAM_8]);
+    }
+    func_80899DB4_jp(submenu);
+    func_80899D84_jp(submenu);
+    mBGMPsComp_pause(2);
+}
 
 void func_80899F00_jp(Submenu* submenu) {
     submenu->unk_2C->unk_10704 = NULL;

@@ -279,7 +279,23 @@ void aHWN_menu_close_wait_talk_proc(Halloween_Npc* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Halloween_Npc/ac_halloween_npc/func_809A4DC8_jp.s")
+void func_809A4DC8_jp(Halloween_Npc* actor, Game_Play* game_play) {
+    if (common_data.clip.handoverClip->master == NULL) {
+        s32 next = 7;
+        u16 item = actor->received_item;
+        s32 msg = 0x98E;
+
+        if (((item & 0xF000) >> 12) == 2 &&
+            ((item & 0xF00) >> 8) == 2) {
+            mDemo_Set_OrderValue(4, 1, 0);
+            msg = 0x990;
+            next = 5;
+        }
+
+        func_809A4AF0_jp(actor, msg);
+        func_809A5178_jp(actor, next);
+    }
+}
 
 void func_809A4E58_jp(Halloween_Npc* actor, Game_Play* game_play) {
     if (mDemo_Get_OrderValue(4, 1) == 2) {

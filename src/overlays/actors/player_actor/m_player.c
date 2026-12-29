@@ -5660,7 +5660,19 @@ s32 Player_actor_CulcAnimation_Tumble(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2F88_jp.s")
+void func_808C2F88_jp(Actor* actor, Game* game, s32 calc) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* skeleton = &player->skeletonInfo0;
+    FrameControl* fc = &skeleton->frameControl;
+
+    if (func_808B5844_jp(fc, 15.0f) != FALSE) {
+        func_808C2D74_jp(actor, game, 1);
+    } else if (func_808B5844_jp(fc, 17.0f) != FALSE) {
+        common_data.clip.unk_090->unk_00(
+            0x36, actor->world.pos, 2, actor->world.rot.y,
+            game, 0xFFFF, actor->colCheck.colResult.unk5, 0);
+    }
+}
 
 void Player_actor_SearchAnimation_Tumble(Actor* actor, Game* game, s32 calc, f32 frame) {
     if (!func_808B5698_jp(actor, frame)) {

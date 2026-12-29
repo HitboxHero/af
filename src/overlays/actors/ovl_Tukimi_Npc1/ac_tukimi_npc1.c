@@ -9,6 +9,7 @@
 #include "m_common_data.h"
 #include "m_demo.h"
 #include "m_field_info.h"
+#include "m_msg_main.h"
 
 void aTM1_actor_ct(Actor* thisx, Game_Play* game_play);
 void aTM1_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -146,7 +147,25 @@ void func_809E04E8_jp(Tukimi_Npc1* npc, Game_Play* play) {
     common_data.clip.unk_040->unk_110(&npc->actor, play, 8, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Tukimi_Npc1/ac_tukimi_npc1/func_809E05CC_jp.s")
+void func_809E05CC_jp(Tukimi_Npc1* npc, Game_Play* game_play) {
+    Actor* thisx = &npc->actor;
+    Game_Play* play = game_play;
+    xyz_t* head_pos;
+    s16 yRot;
+
+    if (!common_data.clip.unk_040->unk_110(thisx, play, -1, 1)) {
+        common_data.clip.unk_040->unk_110(thisx, play, -1, 2);
+    }
+    if (npc->event_idx != 4 && npc->action_idx == 18) {
+        yRot = thisx->shape.rot.y;
+        head_pos = &npc->head_pos;
+        head_pos->x = sin_s(yRot) * 40.0f + thisx->eye.pos.x;
+        head_pos->y = thisx->eye.pos.y + 30.0f;
+        head_pos->z = cos_s(yRot) * 40.0f + thisx->eye.pos.z;
+        npc->head_priority = 3;
+        npc->head_type = 2;
+    }
+}
 
 void func_809E06D4_jp(Tukimi_Npc1* npc, Game_Play* play, s32 idx) {
     D_809E0A04_jp[idx](npc, play);

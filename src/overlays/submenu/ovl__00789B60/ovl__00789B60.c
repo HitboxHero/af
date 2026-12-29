@@ -114,7 +114,33 @@ void func_808826B8_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80882738_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80882778_jp.s")
+extern struct_func_8085D43C_jp_arg2 D_80882844_jp;
+void func_80882738_jp(Submenu*);
+
+typedef struct {
+    NativeMailboxTagState tag;
+    u8 unk_03[5];
+    s32 (*getLastMailIndex)(void);
+} MailboxOverlayView;
+
+/* Native mailbox prefix: callback at +0x08, remaining BSS words unresolved. */
+
+extern MailboxOverlayView B_80882850_jp;
+
+void func_80882778_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+
+    if (overlay->mailbox == NULL) {
+        submenu->unk_2C->unk_106CC(
+            submenu, &overlay->unk_10088[SUBMENU_PROGRAM_11].resources,
+            &D_80882844_jp);
+        overlay->mailbox = &B_80882850_jp.tag;
+        ((MailboxOverlayView*)submenu->unk_2C->mailbox)->getLastMailIndex =
+            func_80881EC0_jp;
+    }
+    func_80882738_jp(submenu);
+    func_808826B8_jp(submenu);
+}
 
 /* GameCube mMB_mailbox_ovl_destruct; original native behavior retained. */
 void func_80882818_jp(Submenu* submenu) {

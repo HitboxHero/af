@@ -450,7 +450,28 @@ void func_8088C344_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088C374_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088C4A0_jp.s")
+extern struct_func_8085D43C_jp_arg2 D_8088C8CC_jp;
+extern NativeAddressOverlay B_8088C8F0_jp;
+void func_8088C374_jp(Submenu*);
+void func_8088B920_jp(Submenu*);
+
+void func_8088C4A0_jp(Submenu* submenu) {
+    struct_8085E9B0* overlay = submenu->unk_2C;
+    s32 first = FALSE;
+
+    if (overlay->addressOverlay == NULL) {
+        submenu->unk_2C->unk_106CC(
+            submenu, &overlay->unk_10088[SUBMENU_PROGRAM_13].resources,
+            &D_8088C8CC_jp);
+        overlay->addressOverlay = &B_8088C8F0_jp;
+        first = TRUE;
+    }
+    func_8088C374_jp(submenu);
+    func_8088C344_jp(submenu);
+    if (first) {
+        func_8088B920_jp(submenu);
+    }
+}
 
 /* GameCube mAD_address_ovl_destruct; original native behavior retained. */
 void func_8088C548_jp(Submenu* submenu) {

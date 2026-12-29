@@ -180,7 +180,24 @@ s32 aNPS_setup_voice_option(void) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel/ac_npc_p_sel/func_809BE104_jp.s")
+void func_809BE104_jp(Npc_P_Sel* npc, Game_Play* play) {
+    if (func_8009E908_jp(mMsg_Get_base_window_p()) == 1) {
+        s32 action = -1;
+
+        switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+            case 0:
+                action = 5;
+                break;
+            case 1:
+                action = 1;
+                npc->afterVoice = 3;
+                break;
+        }
+        if (action != -1) {
+            func_809BE2EC_jp(npc, action);
+        }
+    }
+}
 
 void func_809BE194_jp(Npc_P_Sel* npc, Game_Play* play) {
     if (aNPS_setup_sound_option() == TRUE) {

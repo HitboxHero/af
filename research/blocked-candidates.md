@@ -178,3 +178,8 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 
 - Air tool transitions 808CABA8/808CB17C/808D1FF8/808DCA08 native/C272 best16 (stack and FP order); seasonal hole draw 80910660/80905250/808EF300/808FA260 native228/C220 52. Four short mPlib priority callbacks native96/C100 best8, talk native272/C276 39, wade native200/C204 31. Three conventional boolean forms not exact; do not repeat without new evidence.
 - Camera 800631EC native/C160 best2 frame words, 8006339C native/C204 best16 local copies, 800626E4 native124/C116 29. Dialogue 800A0DF4 native/C472 41; mushroom 800A456C native/C168 best2 stack offsets, 800A4DC8 native/C172 7, 800A4FD0 native220/C376 37. Map 8088E230 native512/C524 128; field 80087380 native/C160 14. Home 80094744 deferred pending save layout. No artificially added stack locals; retain fallbacks. Two native camera terrain probes 800615D4/800617F8 verified exact.
+
+## Dec 29 18:45 UTC — UI, travel and player candidates
+
+- Player 808C78D4 native236/C232 23 differences; 808C6AE4 native260/C248 48, 808D9DF8 native264/C260 24; 808C6014 native/C240 seven instruction schedules, 808C532C native/C236 23. Travel 80096330 native/C136 eight frame/parameter words; 800B0E48 native/C160 14. Halloween 809A536C native/C132 ten; Tukimi 809E0704 native/C284 best8, remaining register/stack order.
+- Fish resource 80A5B0DC native/C128 seven; UI 80896898 native160/C152 21, 808820F4 native164/C180 14. Police box 80A07C2C native/C180 sixteen, 80A07CE0 native/C220 two frame words; no artificial local padding. Save slot names 809BF070/809BF12C native/C188 21; four Majin location bodies 809B3770/809B43E8/809B5388/809B602C native276/C280 56, player state 800B5E30/800B5EA4 native116/C120 27. Revisit on fresh context.

@@ -10,6 +10,8 @@
 #include "m_cockroach.h"
 #include "6FD410.h"
 #include "6B8F20.h"
+#include "m_npc.h"
+#include "m_land.h"
 
 #define TRAVEL_SAVE_PAYLOAD_SIZE 0xF980
 
@@ -280,7 +282,34 @@ s32 func_800961B8_jp(s32 arg0, s32 arg1, PrivateInfo* arg2, void* arg3, s32* arg
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B8F20/func_800963B8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B8F20/func_80096440_jp.s")
+s32 func_80096440_jp(s32 arg0, s32 arg1, PrivateInfo* arg2,
+                     TravelInventoryBackup* backup,
+                     s32* flag, Save** ptr) {
+    PrivateInfo* priv;
+    s32 result = 0;
+
+    if (func_8008F8A0_jp(*ptr, 0x200) == 1) {
+        if (func_8008EE7C_jp(*ptr, TRAVEL_SAVE_PAYLOAD_SIZE) == 0) {
+            if (func_8008EEE8_jp(*ptr) == 1) {
+                func_8008F210_jp();
+                D_80107634_jp = 7;
+            } else {
+                result = 1;
+            }
+        } else {
+            result = 1;
+        }
+    } else {
+        result = 1;
+    }
+
+    priv = common_data.privateInfo;
+    if (priv != NULL && !mLd_PlayerManKindCheckNo(common_data.playerNumber)) {
+        priv->exists = 1;
+        mCD_ReplaceKeep(priv, backup);
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B8F20/func_80096524_jp.s")
 
