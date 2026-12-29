@@ -65,3 +65,12 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 808E85A0: 608 native/616 candidate, 77 differences in timer branch, absolute-value expression and register allocation; revisit with native movement boundary code.
 - 808E8868: 196/192 bytes; two attempts (31 then 20 instruction differences), gravity-store ordering improved; unresolved random yaw subtraction and reload, revisit with native angle arithmetic/local lifetime evidence.
 - All three retained original ASM. 808E844C intentionally not attempted.
+
+## Dec 29 07:45 UTC — firefly behavior overlay 007E2440
+
+- 808E90C4: 176/176 bytes, best three FP register differences, three attempts including reordered addition and direct expression (eight differences). Revisit with native floating-point local lifetime evidence.
+- 808E94F8: 188/184 bytes, 28 register/scheduling differences in escape initialization random yaw. Revisit with native release-angle arithmetic.
+- 808E9348: 432/432, 21 differences in stack and random steering temporary allocation. Revisit with native angle lifetime.
+- 808E8D70: 684/692, 101 differences in placement table loop, frame and registers. Revisit with native cached position and weather-check dataflow.
+- 808E9614: 796/784, 180 differences in global player/light state and local allocation. Revisit after surrounding light callbacks are understood.
+- All five retained original fallbacks. 901C became exact by restoring native alpha-store sequence across three attempts.
