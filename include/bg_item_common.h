@@ -65,7 +65,8 @@ struct BgItemActionEntry {
     /* 0x6F */ u8 unk_6F;
     /* 0x70 */ u16 targetItem;
     /* 0x72 */ u16 fadeProgress;
-    /* 0x74 */ u8 unk_74[4];
+    /* 0x74 */ u16 unk_74;
+    /* 0x76 */ u8 unk_76[2];
     /* 0x78 */ f32 unk_78;
     /* 0x7C */ s16 startDelay;
     /* 0x7E */ u8 unk_7E[2];
@@ -157,7 +158,8 @@ typedef struct BgItemCommonInfo {
     /* 0x00 */ void* drawPartTable;
     /* 0x04 */ void* typeDataTable;
     /* 0x08 */ f32* posTable;
-    /* 0x0C */ u8 unk_0C[0x20];
+    /* 0x0C */ u16* palettes[7];
+    /* 0x28 */ u8 unk_28[4];
 } BgItemCommonInfo;
 typedef char BgItemCommonInfoSizeCheck[(sizeof(BgItemCommonInfo) == 0x2C) ? 1 : -1];
 
@@ -246,5 +248,12 @@ typedef char BgItemShadowDescriptorCheck[
 
 typedef char BgItemShadowPartSizeCheck[
     (sizeof(BgItemShadowPartNative) == 0x20) ? 1 : -1];
+
+/* Native eight-byte drawing-table entry, confirmed against all seasons. */
+typedef struct BgItemDrawPartTable {
+    BgItemShadowPartNative* part;
+    u16 flags;
+} BgItemDrawPartTable;
+typedef char BgItemDrawPartTableSizeCheck[(sizeof(BgItemDrawPartTable) == 8) ? 1 : -1];
 
 #endif

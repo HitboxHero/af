@@ -43,6 +43,9 @@ extern s32 func_8090F630_jp(u16, s32, s32, s16, xyz_t*, Actor*);
 #include "683030.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
+#define bIT_actor_drop_move_plant func_80910E58_jp
+#define bg_item_common_draw_item func_809147CC_jp
+#define bg_item_common_draw func_80914A84_jp
 /* Shared source names, preserving the original N64 linker identities. */
 #define bit_cmn_single_draw_loop_type1 func_80911768_jp
 #define bg_item_common_draw_loop_type1 func_80914330_jp
@@ -132,6 +135,8 @@ void bIT_actor_move(Actor* thisx, Game_Play* game_play);
 void bIT_actor_draw(Actor* thisx, Game_Play* game_play);
 
 #include "gfx.h"
+#include "m_rcp.h"
+#include "gfxalloc.h"
 
 #if 0
 ActorProfile BgItem_Profile = {
@@ -676,7 +681,7 @@ void func_calc_spec_drop_time(f32 distance_xz, f32 distance_y, s16 drop_time, f3
     }
 }
 
-extern void func_80910E58_jp(BgItemActionEntry*);
+extern void bIT_actor_drop_move_plant(BgItemActionEntry*);
 extern void func_8091115C_jp(BgItemActionEntry*);
 extern void func_8090F28C_jp(BgItemActionEntry*);
 
@@ -968,7 +973,73 @@ s32 bIT_drop_entry_v1(u16 item, xyz_t* pos, xyz_t* targetPos) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910A24_jp.s")
+/* Native fly entry; the existing entry helper initializes the active record. */
+void season_fly(u16 item, xyz_t* pos, s16 angleY) {
+    f32 distY;
+    s32 itemType;
+    u16 flags;
+    xyz_t target;
+    BgItemActionEntry drop;
+    f32 distXZ;
+    xyz_t adjusted;
+    s16 dropTime;
+
+    target.x = 40.0f * sin_s(angleY) + pos->x;
+    target.z = 40.0f * cos_s(angleY) + pos->z;
+    target.y = pos->y;
+
+    if (item != 0 && item != 0xFFFF) {
+        mFI_SetFG_common(0, *pos, TRUE);
+    }
+
+    drop.item = item;
+    xyz_t_move(&drop.position, pos);
+    xyz_t_move(&drop.groundPosition, &target);
+
+    drop.unk_74 = 7;
+    drop.unk_78 = 0.25f;
+    drop.fadeStep = 35;
+
+    if (angleY > 0) {
+        flags = 0x74;
+    } else {
+        flags = 0x34;
+    }
+
+    drop.flags = flags;
+    if (flags & 0x200) {
+        drop.dropTime = 26;
+        drop.accelerationY = 0.15f;
+    } else {
+        drop.dropTime = 17;
+        drop.accelerationY = -1.2f;
+    }
+
+    drop.unk_6A = 0;
+    drop.linkedActor = NULL;
+    drop.startDelay = 0;
+
+    itemType = drop.item;
+    if ((itemType >= 8 && itemType <= 10) ||
+        (itemType >= 0x2514 && itemType <= 0x251B)) {
+        bIT_actor_rand_pos_get_plus(
+            drop.item, &adjusted, &drop.groundPosition);
+        xyz_t_move(&drop.groundPosition, &adjusted);
+    }
+
+    distXZ = search_position_distanceXZ(
+        &drop.groundPosition, &drop.position);
+    distY = drop.groundPosition.y - drop.position.y;
+    dropTime = drop.dropTime;
+    func_calc_spec_drop_time(
+        distXZ, distY,
+        dropTime, drop.accelerationY,
+        &drop.unk_5C, &drop.unk_60);
+
+    bIT_actor_drop_entry_main(
+        ((NativeSeasonClip*)common_data.clip.unk_074)->drop,
+        &drop);
+}
 
 extern s32 bIT_actor_drop_entry_main(BgItemActionEntry*, BgItemActionEntry*);
 
@@ -1049,7 +1120,40 @@ void bIT_actor_drop_destruct(BgItemActionEntry* entry) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80910E58_jp.s")
+/* Native sapling settling: preserve N64 damping and angular increment. */
+void bIT_actor_drop_move_plant(BgItemActionEntry* drop) {
+    f32 scale;
+    f32 x;
+    s16 last;
+    s16 now;
+
+    last = drop->unk_54;
+    drop->unk_54 += drop->unk_56;
+    now = drop->unk_54;
+
+    if (drop->flags & 1) {
+        scale = sinf_table(BINANG_TO_RAD(drop->unk_54)) * drop->unk_50;
+        x = 1.0f - scale;
+
+        scale += 1.0f;
+        drop->scale.x = x;
+        drop->scale.y = scale;
+        drop->scale.z = 1.0f;
+    }
+
+    if ((last < 0 && now >= 0) ||
+        ((u16)last < 0x7FFF && (u16)now >= 0x8000)) {
+        drop->unk_50 *= 0.4f;
+        drop->unk_56 += 3000;
+    }
+
+    if ((drop->unk_50 >= 0.0f ? drop->unk_50 : -drop->unk_50) < 0.02f) {
+        mFI_SetFG_common(drop->item, drop->position, TRUE);
+        drop->update = NULL;
+        drop->draw = NULL;
+        drop->action = NULL;
+    }
+}
 
 void bIT_actor_drop_move_bury_destruct(BgItemActionEntry* entry) {
     if (entry->update) {
@@ -1711,7 +1815,64 @@ void bg_item_common_draw_item_shadow(GraphicsContext* graph, Gfx** gfx,
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_809147CC_jp.s")
+/* Render opaque item bodies, then the matching shadow display list. */
+void bg_item_common_draw_item(Game_Play* play,
+                              BgItemDrawTableView* table,
+                              f32 shadowPos,
+                              Color_RGBA8* shadowColor,
+                              BgItemDrawPartTable* parts) {
+    BgItemDrawPosition* pos;
+    BgItemShadowPartNative* drawPart;
+    GraphicsContext* graph;
+    BgItemDrawPartTable* part;
+    u16* startIndex;
+    s32 i;
+    Gfx* gfx;
+    Gfx* startGfx;
+
+    graph = play->state.gfxCtx;
+    part = parts;
+    startIndex = table->startIndex;
+
+    OPEN_DISPS(graph);
+    gfx = POLY_OPA_DISP;
+
+    for (i = 0; i < table->drawTypeCount;
+         i++, startIndex++, part++) {
+        if (*startIndex != 0) {
+            drawPart = part->part;
+            pos = &table->position[*startIndex];
+            bg_item_common_draw_item_body(
+                graph, &gfx, &drawPart->body,
+                pos);
+        }
+    }
+
+    POLY_OPA_DISP = gfx;
+    startGfx = POLY_OPA_DISP;
+    gfx = gfxopen(startGfx);
+    gSPDisplayList(SHADOW_DISP++, gfx);
+
+    startIndex = table->startIndex;
+    part = parts;
+
+    for (i = 0; i < table->drawTypeCount;
+         i++, startIndex++, part++) {
+        if (*startIndex != 0) {
+            drawPart = part->part;
+            pos = &table->position[*startIndex];
+            bg_item_common_draw_item_shadow(
+                graph, &gfx, drawPart,
+                pos,
+                shadowPos, shadowColor);
+        }
+    }
+
+    gSPEndDisplayList(gfx++);
+    gfxclose(startGfx, gfx);
+    POLY_OPA_DISP = gfx;
+    CLOSE_DISPS(graph);
+}
 
 void bIT_actor_pit_draw_nrm(Game_Play* play, void* info, BgItemGroundEffect* pit, s32 before, s32 after, s32 color) {
     xyz_t scale;
@@ -1730,7 +1891,67 @@ void bIT_actor_pit_draw(Game_Play* play, void* info, BgItemGroundEffect* pit) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80914A84_jp.s")
+extern void func_80910660_jp(Game_Play*, void*, BgItemHoleEffect*);
+extern void func_8090E3E8_jp(Game_Play*, void*, BgItemRestoreEntry*, f32, Color_RGBA8*);
+/* Native foreground-item rendering and effect dispatch. */
+void bg_item_common_draw(Game_Play* play, BgItemCommonData* common, BgItemDrawPartTable* parts) {
+    Game* game = &play->state;
+    Kankyo* kankyo = &play->kankyo;
+    f32 shadowPos;
+    Color_RGBA8 shadowColor;
+    s32 i;
+    BgItemDrawTableView* drawTable;
+    Gfx* opa;
+    Gfx* xlu;
+
+    OPEN_DISPS(game->gfxCtx);
+    POLY_OPA_DISP =
+        texture_z_light_fog_prim_bb_pal_opa(POLY_OPA_DISP);
+    POLY_XLU_DISP =
+        texture_z_light_fog_prim_bb_pal_xlu(POLY_XLU_DISP);
+    SHADOW_DISP =
+        texture_z_fog_lod_alpha_shadow(SHADOW_DISP);
+    CLOSE_DISPS(game->gfxCtx);
+
+    shadowPos = kankyo->shadowPos;
+    shadowColor.a = kankyo->shadowAlpha;
+    shadowColor.r = kankyo->baseLight.shadowColor[0];
+    shadowColor.g = kankyo->baseLight.shadowColor[1];
+    shadowColor.b = kankyo->baseLight.shadowColor[2];
+
+    OPEN_DISPS(game->gfxCtx);
+    {
+        opa = POLY_OPA_DISP;
+        xlu = POLY_XLU_DISP;
+
+        bg_item_common_palload(&opa, common->commonInfo.palettes);
+        bg_item_common_palload(&xlu, common->commonInfo.palettes);
+
+        POLY_OPA_DISP = opa;
+        POLY_XLU_DISP = xlu;
+    }
+    CLOSE_DISPS(game->gfxCtx);
+
+    {
+        drawTable = common->drawTable;
+
+        for (i = 0; i < 4; i++, drawTable++) {
+            if (drawTable->drawFlag == TRUE) {
+                bg_item_common_draw_item(
+                    play, drawTable, shadowPos, &shadowColor, parts);
+            }
+        }
+    }
+
+    bIT_actor_drop_draw(play, &common->commonInfo, common->drop);
+    func_80910660_jp(
+        play, &common->commonInfo, common->hole);
+    bIT_actor_pit_draw(play, &common->commonInfo, common->pit);
+    func_8090E3E8_jp(
+        play, &common->commonInfo, common->tenCoin,
+        shadowPos, &shadowColor);
+    bIT_actor_fade_draw(play, &common->commonInfo, common->fade);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/bIT_actor_ct.s")
 
@@ -1772,9 +1993,9 @@ void bIT_actor_move(Actor* actor, Game_Play* play) {
 }
 
 void bIT_actor_draw(Actor* thisx, Game_Play* game_play) {
-    extern void func_80914A84_jp(Game_Play* game_play, void* data, void* table);
-    extern u8 D_8091684C_jp[];
+    extern void bg_item_common_draw(Game_Play*, BgItemCommonData*, BgItemDrawPartTable*);
+    extern BgItemDrawPartTable D_8091684C_jp[];
     BgItem* self = (BgItem*)thisx;
 
-    func_80914A84_jp(game_play, self->unk_00174, D_8091684C_jp);
+    bg_item_common_draw(game_play, (BgItemCommonData*)self->unk_00174, D_8091684C_jp);
 }

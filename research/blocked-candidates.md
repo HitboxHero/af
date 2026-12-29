@@ -197,3 +197,7 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 ## Dec 29 20:15 UTC — fish action refinement
 
 - River near 80932B1C native/C332 remains nine initial load-scheduling differences with genuine actor alias; fossil 80A9A0E0 native/C352 best22. Retain fallbacks rather than forcing source scheduling. Four touch/comeback bodies now independently matched and removed from the candidate queue; native bobber position and scale types confirmed.
+
+## Dec 29 20:45 UTC — four seasonal foreground-item families
+
+- Representative shine scan 80913404 (496 bytes) reached nine differing float-register allocation instructions with genuine block coordinate locals and exact stack/loop structure; retain native fallback, revisit only with new source evidence. Clip shadow 8090D65C (484 bytes) best 53 differences, native segment setup/vertex count/color scheduling; remaining single BT shadow 80911AE4 not staged pending BSS ownership and caller type proof. The four each sapling settling, fly-entry, draw-item and common draw siblings all match genuine C (16 total, 6,848 bytes). No artificial stack padding, header size changes, or unverified body retained.
