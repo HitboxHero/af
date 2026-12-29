@@ -736,6 +736,7 @@ void Player_actor_SetupRequestMainIndexPriority(Player* player) {
     }
 }
 
+extern s32 func_808D07F4_jp(Actor*, const xyz_t*, f32);
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3648_jp.s")
 
 void Player_actor_set_eye_pattern(Player* player, s32 value) {
@@ -9413,7 +9414,21 @@ s32 Player_actor_CatchSomethingCheck_Swing_net(Actor* actor) {
     return Player_actor_CatchSomethingCheck_common(actor, 6.0f);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CCA80_jp.s")
+/* Native net swing correction: hide a caught actor only for catch type zero. */
+void func_808CCA80_jp(Actor* actor) {
+    Player* player = (Player*)actor;
+    Actor* caught;
+    caught = (Actor*)player->netCatchLabel;
+
+    if (caught != NULL) {
+        s8 catchType = player->netCatchType;
+        if (catchType == 0) {
+            caught->isDrawn = FALSE;
+        }
+    }
+    func_808BDEF0_jp(actor, &player->netPos);
+}
+
 
 void Player_actor_Movement_Swing_net(Actor* actor) {
     func_808B3C10_jp(actor, 0.75f);
@@ -10759,7 +10774,27 @@ void Player_actor_BGcheck_Fill_scoop(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D106C_jp.s")
+/* Native scoop lean frame offset for action 0x59. */
+void func_808D106C_jp(Actor* actor) {
+    Player* player = (Player*)actor;
+    s32 special = player->unk_0DAC;
+    f32 frame;
+
+    switch (special) {
+        case 0x59:
+            special = TRUE;
+            break;
+        default:
+            special = FALSE;
+            break;
+    }
+
+    frame = special ? 7.0f : 0.0f;
+    func_808D07F4_jp(actor,
+                     &player->mainIndexData.scoopTarget,
+                     42.0f + frame);
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D10D8_jp.s")
 
