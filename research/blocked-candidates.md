@@ -49,3 +49,12 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 80A24A8C (636 native bytes): ordinary C with native placement subobject at manager +0x1C0, original home checks and 108001 counter; two compilations both 652 bytes, best 118 differing instruction words. Separate native cursor registers, conditional loads and stack lifetimes remain unresolved. Reopen when surrounding placement routines establish the dataflow or a new native compiler-lifetime hypothesis.
 - 80A2487C (528 native bytes): ordinary C with unsigned frame modulo 420, native walking dispatch and corrected candidate player-position argument; first compilation 528 bytes/103 differing words, refinement 524 bytes/122 differing words. Need native mask spill and cursor allocation/dispatch source structure. Reopen with fresh evidence only.
 - Existing 15 previously blocked manager candidates were reviewed but not retested unchanged. Original function fallbacks and shared header restored; no C credit or name changes.
+
+## Dec 29 06:45 UTC — dragonfly behavior overlay 007E08D0
+
+- 808E748C: 132/132 bytes, nine FP register/lifetime differences. Revisit with native ground-height expression dataflow.
+- 808E7690: 216/216, six instruction scheduling/store differences; revisit with native branch and speed-control lifetime context.
+- 808E7768: 344/344, 16 differences around collision-bit tests and dispatch. Revisit with shared collision helper context.
+- 808E78C0: 884 native/880 compiled, 58 word differences, native switch/action scheduling and local spill. Revisit after neighboring state routines are understood.
+- 808E7C34: 256/256, 26 register/store and branch differences. Revisit with original release/escape local lifetimes.
+- All five retained original ASM; 7510 became exact after reversing equivalent speed comparison operands to match native FP operand order. No invented padding or skipped verification.
