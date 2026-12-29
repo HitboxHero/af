@@ -101,3 +101,11 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 
 - bPTI_actor_draw (808EBFD8): native 364 / C 368 bytes, 72 differing words using an unsigned field pointer. Direct cast of existing signed byte members produced 364 bytes/26 differences; native opaque-display macro reduced to 364 bytes/10 differences, chiefly count and position-table register allocation. Retain original fallback after three attempts; reopen with fresh native local-lifetime evidence.
 - bPTI_actor_ct matched on the first attempt.
+
+## Dec 29 10:45 UTC — Birth_Control actor setup
+
+- 80935DF0: native/C 168 bytes, six differing words in initial block-coordinate loads vs independent actor-list index scheduling. s32 coordinate locals/ActorInfo pointer and GC-style last-block pointer refinements unchanged across three attempts. Retain ASM; revisit with fresh native scheduler evidence.
+- aBC_actor_move (809364C8): native 380/C376, 75 differing words around setup equality and stack-local coordinate pairs. Explicit setup-result local did not improve. Retain ASM; revisit once native state-field layout and call lifetime are understood.
+- 80935FA8: native 532/C528, best 74 differing words after changing result-local initialization, nested switch branch layout and profile indexing unresolved. Retain ASM.
+- 8093629C: native 556/C552, 80 differing words, current-play pointer variant unchanged; profile-table addressing and moving-actor bitfield lifetime unresolved. Retain ASM.
+- All trial-only header refinements were reverted; original fallbacks and source unchanged.
