@@ -91,3 +91,8 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 808EB350: native 336 / C 332 bytes, 43 differing words initially, 46 after local order and explicit angle assignment. Native 0x20 frame, player spill and random-angle subtraction scheduling remain unresolved; retain fallback until fresh local-lifetime evidence.
 - 808EAA60: native and candidate 556 bytes, 72 differing instruction words; explicit iterator advancement unchanged. Native five-position search, loop-end materialization, register allocation and stack layout need further evidence. Retain fallback.
 - 808EACD0 and 808EAE0C remain untouched.
+
+## Dec 29 09:45 UTC — police item actor
+
+- 808EBA24: native and C 104 bytes, five differing instruction words in draw-flag clear, block count fetch and table/iterator setup. Pointer local plus guarded do-while refinements unchanged; three attempts. Retain native fallback until fresh native scheduling evidence.
+- 808EBB4C matched after standard opaque-display macro and direct native work-context expression. 808EB720 matched first attempt.
