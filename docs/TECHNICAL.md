@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 29, 2026 12:15 UTC:** 57.79% (1,453,900/2,515,744 standard matched bytes; 11,090/14,406 functions), conservative C 57.24% (1,439,952). Sixteen quest inventory and handoff functions matched (+856 bytes), two descriptive native names separately verified. Matching bbe4e07ef194f158fd2ff961af057d46a88a34ea; rename c1ad583dd586c5dd0034a68ae920f6be0e045fc7. Both original ROMs exact in stage/main, individual native delta 16/16, no exceptions or added inline ASM, identical object streams. All candidates accepted.
+
 - **December 29, 2026 11:45 UTC:** 57.76% (1,453,044/2,515,744 standard matched bytes; 11,074/14,406 functions), conservative C 57.20% (1,439,096). Exact shop master RTC/initial think procedure (+88 bytes) and separate corroborated rename. Matching a718744bb0a092df6396b007f1ec62508d934e02; rename 36081d35014193a64cc0bd591e06f6663133114c. Stage/main original ROMs exact, native delta 1/1, no exceptions or added inline ASM; object streams identical. Five candidates deferred; existing unrelated callback-cast warning unchanged.
 
 - **December 29, 2026 11:15 UTC:** 57.75% (1,452,956/2,515,744 standard matched bytes; 11,073/14,406 functions), conservative C 57.20% (1,439,008). One furniture ownership choice procedure matched (+420 bytes), followed by separate evidence-backed name commit. Matching aaf21f044cc214e67fbc82a68f204f24b74bc90c; rename 3d7e283713e861d14478f2d542e0d1f00f894b62. Both original ROMs exact in stage/main, independently verified native delta 1/1, zero exceptions/inline ASM, identical object streams. Four candidates deferred without credit; see blocked register.
