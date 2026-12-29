@@ -10,6 +10,11 @@
 #include "overlays/gamestates/ovl_play/m_play.h"
 #include "overlays/actors/ovl_Insect/ac_insect.h"
 
+#define aISM_anime_proc func_808E9BE8_jp
+#define aISM_wait_init func_808EA13C_jp
+#define aISM_setupAction func_808EA150_jp
+#define aISM_actor_move func_808EA19C_jp
+
 typedef struct Ovl007E3170 Ovl007E3170;
 
 typedef void (*Ovl007E3170Proc)(
@@ -75,19 +80,19 @@ extern Ovl007E3170Proc D_808EA1EC_jp[2];
 extern Ovl007E3170Proc D_808EA1F4_jp[2];
 
 void func_808E9AA0_jp(Actor* actor, Game_Play* play);
-void func_808E9BE8_jp(Ovl007E3170* insect);
+void aISM_anime_proc(Ovl007E3170* insect);
 void func_808E9C2C_jp(Ovl007E3170* insect, Game_Play* play);
 void func_808E9D40_jp(Ovl007E3170* insect, Game_Play* play);
 void func_808EA020_jp(Ovl007E3170* insect, Game_Play* play);
-void func_808EA13C_jp(Ovl007E3170* insect, Game_Play* play);
-void func_808EA150_jp(Ovl007E3170* insect, s32 action,
+void aISM_wait_init(Ovl007E3170* insect, Game_Play* play);
+void aISM_setupAction(Ovl007E3170* insect, s32 action,
                       Game_Play* play);
-void func_808EA19C_jp(Actor* actor, Game_Play* play);
+void aISM_actor_move(Actor* actor, Game_Play* play);
 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__007E3170/ovl__007E3170/func_808E9AA0_jp.s")
 
-void func_808E9BE8_jp(Ovl007E3170* insect) {
+void aISM_anime_proc(Ovl007E3170* insect) {
     insect->unk_1DC += 1.0f;
 
     if (insect->unk_1DC >= 2.0f) {
@@ -131,11 +136,11 @@ void func_808EA020_jp(Ovl007E3170* insect, Game_Play* play) {
     actor->shape.drawShadow = 1;
 }
 
-void func_808EA13C_jp(Ovl007E3170* insect, Game_Play* play) {
+void aISM_wait_init(Ovl007E3170* insect, Game_Play* play) {
     insect->actor.shape.rot.y = -0x8000;
 }
 
-void func_808EA150_jp(Ovl007E3170* insect, s32 action,
+void aISM_setupAction(Ovl007E3170* insect, s32 action,
                       Game_Play* play) {
     insect->action = action;
     insect->actionProc = D_808EA1F4_jp[action];
@@ -143,7 +148,7 @@ void func_808EA150_jp(Ovl007E3170* insect, s32 action,
     D_808EA1EC_jp[action](insect, play);
 }
 
-void func_808EA19C_jp(Actor* actor, Game_Play* play) {
+void aISM_actor_move(Actor* actor, Game_Play* play) {
     Ovl007E3170* insect = (Ovl007E3170*)actor;
 
     if (func_800B3B74_jp() != actor) {
