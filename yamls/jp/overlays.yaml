@@ -753,9 +753,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x7DF180, asm, overlays/other_ovl/ovl__007DF180/ovl__007DF180]
+      - [0x7DF180, c, overlays/other_ovl/ovl__007DF180/ovl__007DF180]
       - [0x7E0680, data, overlays/other_ovl/ovl__007DF180/ovl__007DF180]
-      - [0x7E0750, rodata, overlays/other_ovl/ovl__007DF180/ovl__007DF180]
+      - [0x7E0750, .rodata, overlays/other_ovl/ovl__007DF180/ovl__007DF180]
   - name: ovl__007DF180_reloc
     type: code
     start: 0x7E0780
