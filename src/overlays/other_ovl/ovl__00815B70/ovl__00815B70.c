@@ -1,3 +1,6 @@
+/* Native quest inventory helper names; linker symbols remain unchanged. */
+#define mQst_SetPocketItemByIndex func_8091F214_jp
+#define mQst_ClearMatchingPocketItem func_8091F25C_jp
 #include "global.h"
 #include "m_common_data.h"
 #include "m_npc.h"
@@ -14,8 +17,8 @@ extern u16 B_80921DFC_jp[];
 
 extern void func_8009E9E8_jp(MessageWindow* window);
 
-void func_8091F214_jp(s32 index, s32 slot);
-void func_8091F25C_jp(s32 slot);
+void mQst_SetPocketItemByIndex(s32 index, s32 slot);
+void mQst_ClearMatchingPocketItem(s32 slot);
 void func_8091F534_jp(Quest_Manager* manager, s32 index, s32 slot);
 void func_80920A74_jp(Quest_Manager* manager, s32 index);
 
@@ -402,7 +405,7 @@ Anmplmail_c* func_8091E65C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EFDC_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F1AC_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F1E0_jp.s")
-void func_8091F214_jp(s32 index, s32 slot) {
+void mQst_SetPocketItemByIndex(s32 index, s32 slot) {
     if (slot != -1) {
         u16 item = B_80921DFC_jp[index];
         mPr_SetPossessionItem(common_data.privateInfo, slot,
@@ -410,7 +413,7 @@ void func_8091F214_jp(s32 index, s32 slot) {
                               mPr_ITEM_COND_NORMAL);
     }
 }
-void func_8091F25C_jp(s32 slot) {
+void mQst_ClearMatchingPocketItem(s32 slot) {
     if (slot != -1 &&
         common_data.privateInfo->inventory.pockets[slot] ==
             B_80921DFC_jp[0]) {
@@ -429,7 +432,7 @@ void func_8091F534_jp(Quest_Manager* manager, s32 index, s32 slot) {
     manager->talkCommon(manager, 6);
     manager->subTalkState = 11;
     func_8009E9E8_jp(mMsg_Get_base_window_p());
-    func_8091F214_jp(index, slot);
+    mQst_SetPocketItemByIndex(index, slot);
     manager->talkStep = 5;
 }
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F5B0_jp.s")
@@ -482,7 +485,7 @@ void func_8091F534_jp(Quest_Manager* manager, s32 index, s32 slot) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920A04_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920A30_jp.s")
 void func_80920A74_jp(Quest_Manager* manager, s32 index) {
-    func_8091F214_jp(index, B_80921DF8_jp);
+    mQst_SetPocketItemByIndex(index, B_80921DF8_jp);
     manager->target.item = B_80921DFC_jp[index];
     manager->talkCommon(manager, 6);
     func_8009E9E8_jp(mMsg_Get_base_window_p());
