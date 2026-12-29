@@ -75,6 +75,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 ## Fork progress provenance
 
 
+- **December 29, 23:45 UTC — native sibling matching:** two genuine C bodies, +680 native instruction bytes. Visitor-shop update (328 bytes) shares the native Tukimi movement and segment/animation logic with an additional event NPC flag. River-fish escape (352 bytes) shares the corresponding fossil-fish distance/action test and adds the native six-case size-based effect selection. Both exact on the first representative compilation using native types; full stage/main stock ROMs identical, actual base 4b3d731 delta 2/2, two identical affected object streams, six tests, zero exceptions, inline ASM or new ABI warnings. Standard 59.19% (1,488,944 / 2,515,744), strict C 58.63% (1,474,988), functions 11,307 / 14,406. The separate furniture root-cause investigation narrowed register-allocation and packet-scheduling issues but did not produce an exact new body; no credit.
+
+
 - **December 29, 23:15 UTC — player net and scoop callbacks:** two genuine C bodies, +168 native instruction bytes. Net swing correction (60 bytes) hides the caught actor only for native catch type zero, then updates the net-position matrix. Scoop lean (108 bytes) selects the original action-specific seven-frame offset and adds it to the 42-frame base. Native signed catch-type local, switch on the actual action and genuine frame temporary reproduce the original compiler output. Standard 59.16% (1,488,264 / 2,515,744), strict C 58.60% (1,474,308), functions 11,305 / 14,406. Both original ROMs exact stage/main; actual base 32cae14 delta 2/2, one identical affected object stream, six verifier tests, zero exceptions, inline ASM or new normalized ABI diagnostics. Other drafts restored, no credit.
 
 

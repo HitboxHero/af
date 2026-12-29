@@ -70,6 +70,7 @@ s32 func_8093246C_jp(GyoeiCtrl* fish, Game_Play* play);
 void func_80931CDC_jp(GyoeiCtrl* fish, Game_Play* play, s16 type);
 void func_80933870_jp(Actor* actor, Game_Play* play);
 
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809317D0_jp.s")
 
 void func_809318E4_jp(GyoeiCtrl* fish) {
@@ -236,7 +237,45 @@ f32 func_80932238_jp(xyz_t pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80932298_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_8093246C_jp.s")
+/* Native fish escape update; size selects the original effect variant. */
+s32 func_8093246C_jp(GyoeiCtrl* fish, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    f32 distance;
+    s16 angle;
+    xyz_t pos;
+
+    distance = search_position_distance(
+        &fish->actor.world.pos, &player->world.pos);
+    angle = search_position_angleY(
+        &fish->actor.world.pos, &player->world.pos);
+
+    if ((distance < 110.0f &&
+         mPlib_get_player_actor_main_index(play) == 10) ||
+        (distance < 150.0f &&
+         (func_800B3A84_jp(&pos) ||
+          func_800B3B24_jp(&pos) ||
+          func_800B3C14_jp(&pos))) ||
+        fish->escape_flag) {
+        func_80931918_jp(fish, angle + 0x8000);
+        switch (fish->size) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                func_80931CDC_jp(fish, play, 3);
+                break;
+
+            case 4:
+            case 5:
+                func_80931CDC_jp(fish, play, 2);
+                break;
+        }
+        func_80931B88_jp(fish, play, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809325CC_jp.s")
 

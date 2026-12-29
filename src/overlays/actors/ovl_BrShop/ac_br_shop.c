@@ -65,6 +65,7 @@ ActorProfile BrShop_Profile = {
 };
 #endif
 
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/aBRS_actor_ct.s")
 
 void aBRS_actor_dt(Actor* thisx, Game_Play* play) {
@@ -266,7 +267,35 @@ void func_809FF330_jp(Actor* thisx, s32 action) {
     ((BrShop*)thisx)->action = action;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF3EC_jp.s")
+/* Native visitor-shop update, including the local event NPC flag. */
+void func_809FF3EC_jp(Actor* thisx, Game_Play* game_play2) {
+    Game_Play* game_play = game_play2;
+    BrShop* this = (BrShop*)thisx;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(game_play);
+    s32 blockX;
+    s32 blockZ;
+    s32 playerBlockX;
+    s32 playerBlockZ;
+
+    mFI_Wpos2BlockNum(&blockX, &blockZ, thisx->world.pos);
+    mFI_Wpos2BlockNum(&playerBlockX, &playerBlockZ, player->world.pos);
+    if (!mDemo_Check(DEMO_TYPE_SCROLL, player) &&
+        !mDemo_Check(DEMO_TYPE_SCROLL2, player) &&
+        ((blockX != playerBlockX) || (blockZ != playerBlockZ))) {
+        Actor_delete(thisx);
+    } else {
+        SegmentBaseAddress[6] =
+            common_data.clip.structureClip->getObjectSegment(0x17) - 0x80000000;
+        this->keyframe_state = cKF_SkeletonInfo_R_play(&this->keyframe);
+        if (this->eventFlag == 0 &&
+            Actor_info_fgName_search(&game_play->actorInfo, 0x2D,
+                                     ACTOR_PART_NPC) != NULL) {
+            this->eventFlag = 1;
+        }
+        this->action_proc(thisx, game_play);
+    }
+}
+
 
 void aBRS_actor_init(Actor* thisx, Game_Play* play) {
     mFI_SetFG_common(0xF0F0, thisx->home.pos, 0);
