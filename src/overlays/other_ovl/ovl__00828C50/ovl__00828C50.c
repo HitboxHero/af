@@ -138,7 +138,19 @@ s32 func_80931DC4_jp(f32 range) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80931E10_jp.s")
+/* GameCube chase-s-angle counterpart; N64 returns a completion flag. */
+s32 func_80931E10_jp(GyoeiCtrl* fish, s16 target, s16 step) {
+    Actor* actor = &fish->actor;
+    s16 angle;
+    chase_angle(&actor->world.rot.y, target, step);
+    actor->shape.rot.y = actor->world.rot.y;
+    angle = ABS((s16)(actor->world.rot.y - target));
+    if (angle < step) {
+        fish->fish_flags &= ~0x80;
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 func_80931EA4_jp(GyoeiCtrl* fish) {
     Uki* uki = fish->uki;
@@ -303,9 +315,65 @@ s32 func_80932814_jp(GyoeiCtrl* fish) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809328A8_jp.s")
+void func_809328A8_jp(GyoeiCtrl* fish, Game_Play* play) {
+    GyoeiCtrl* gyo = fish;
+    f32 rnd = fqrand() * 3.0f;
+    func_809321B8_jp(gyo);
+    if (DECR(gyo->countdown) == 0) {
+        if (rnd < 1.0f) {
+            gyo->swimMode = 0;
+        } else if (rnd < 2.0f) {
+            gyo->swimMode = 1;
+        } else {
+            gyo->swimMode = 2;
+        }
+        func_8093382C_jp(gyo, 0);
+    }
+    if (func_8093246C_jp(gyo, play) == FALSE && func_80932298_jp(gyo, play) != FALSE) {
+        func_8093382C_jp(gyo, 3);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80932994_jp.s")
+void func_80932994_jp(GyoeiCtrl* fish, Game_Play* play) {
+    GyoeiCtrl* gyo = fish;
+    s32 wait = FALSE;
+    if (func_809325CC_jp(gyo) != FALSE) {
+        func_8093382C_jp(gyo, 2);
+    } else {
+        switch (gyo->swimMode) {
+            case 0:
+                wait = func_80931FAC_jp(gyo, 360.0f, 5.0f, 0.5f);
+                break;
+            case 1:
+                wait = func_80931FAC_jp(gyo, 180.0f, 5.0f, 0.5f);
+                if (wait) {
+                    fish->actor.world.rot.y = fish->actor.shape.rot.y;
+                }
+                break;
+            case 2:
+                if (gyo->fish_flags & 0x80) {
+                    func_80931E10_jp(gyo, gyo->targetYaw, 0x400);
+                } else {
+                    wait = func_80932024_jp(gyo, 180.0f, 5.0f, 1.0f);
+                }
+                break;
+            case 3:
+                if (gyo->fish_flags & 0x80) {
+                    func_80931E10_jp(gyo, gyo->targetYaw, 0x400);
+                } else {
+                    wait = func_80931FAC_jp(gyo, 180.0f, 5.0f, 1.5f);
+                }
+                break;
+        }
+        if (wait) {
+            func_8093382C_jp(gyo, 1);
+        } else {
+            if (func_8093246C_jp(gyo, play) == FALSE && func_80932298_jp(gyo, play)) {
+                func_8093382C_jp(gyo, 3);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80932B1C_jp.s")
 
@@ -315,7 +383,17 @@ s32 func_80932814_jp(GyoeiCtrl* fish) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80933254_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809334A8_jp.s")
+void func_809334A8_jp(GyoeiCtrl* fish, Game_Play* play) {
+    GyoeiCtrl* gyo = fish;
+    if ((gyo->fish_flags & 0x40) != 0 || func_809325CC_jp(gyo) == FALSE) {
+        if (DECR(gyo->countdown) == 0) {
+            gyo->fish_flags &= ~0x40;
+            func_8093382C_jp(gyo, 1);
+        } else {
+            chase_f(&fish->actor.speed, 0.0f, 0.04f);
+        }
+    }
+}
 
 void func_8093353C_jp(GyoeiCtrl* fish) {
     switch (fish->swimMode) {
