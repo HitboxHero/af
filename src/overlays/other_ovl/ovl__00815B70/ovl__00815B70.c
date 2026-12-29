@@ -1,3 +1,10 @@
+/* Native message-formatting helper names; original linker symbols retained. */
+#define mQst_SetNumberFreeString func_8091D8A8_jp
+#define mQst_SetNumberItemString func_8091D904_jp
+#define mQst_SetYearFreeString func_8091D954_jp
+#define mQst_SetMonthFreeString func_8091D9B8_jp
+#define mQst_SetDayFreeString func_8091DA1C_jp
+#define mQst_SetMemoryPlayerAndDateStrings func_8091EB3C_jp
 /* Native item/amount setup helpers; original linker symbols retained. */
 #define mQst_SetRandomAmountString func_8091F1AC_jp
 #define mQst_SetItemsAndAmount func_8091F1E0_jp
@@ -22,11 +29,11 @@ extern s32 B_80921DF4_jp;
 extern s32 B_80921DF8_jp;
 extern u16 B_80921DFC_jp[];
 extern char B_80921E08_jp[];
-void func_8091D904_jp(char* buffer, u32 value, s32 index);
-void func_8091D954_jp(lbRTC_year_t year, s32 index);
-void func_8091D9B8_jp(lbRTC_month_t month, s32 index);
-void func_8091DA1C_jp(lbRTC_day_t day, s32 index);
-void func_8091EB3C_jp(Anmmem_c* memory);
+void mQst_SetNumberItemString(char* buffer, u32 value, s32 index);
+void mQst_SetYearFreeString(lbRTC_year_t year, s32 index);
+void mQst_SetMonthFreeString(lbRTC_month_t month, s32 index);
+void mQst_SetDayFreeString(lbRTC_day_t day, s32 index);
+void mQst_SetMemoryPlayerAndDateStrings(Anmmem_c* memory);
 typedef s32 (*QuestItemSelectFunc)(u16* item);
 typedef void (*QuestItemAmountFunc)(Animal_c* animal);
 
@@ -35,7 +42,7 @@ extern s32 D_80921B30_jp[];
 extern s32 D_80921B3C_jp[];
 extern QuestItemAmountFunc D_80921C90_jp[];
 
-void func_8091D8A8_jp(s32 value, s32 index);
+void mQst_SetNumberFreeString(s32 value, s32 index);
 s32 func_8091EC58_jp(s32 min, s32 max, s32 round);
 s32 func_8091ED64_jp(u16* item);
 s32 func_8091EEB0_jp(u16* item);
@@ -83,17 +90,17 @@ s32 func_8091DC1C_jp(Quest_Manager* manager);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D7B0_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D868_jp.s")
-void func_8091D8A8_jp(s32 value, s32 index) {
+void mQst_SetNumberFreeString(s32 value, s32 index) {
     mFont_UnintToString(B_80921E08_jp, value, 10, 1, 0);
     mMsg_Set_free_str(mMsg_Get_base_window_p(), index,
                       B_80921E08_jp, 10);
 }
-void func_8091D904_jp(char* buffer, u32 value, s32 index) {
+void mQst_SetNumberItemString(char* buffer, u32 value, s32 index) {
     mFont_UnintToString(buffer, value, 10, 1, 0);
     mMsg_Set_item_str(mMsg_Get_base_window_p(), index,
                       buffer, 10);
 }
-void func_8091D954_jp(lbRTC_year_t year, s32 index) {
+void mQst_SetYearFreeString(lbRTC_year_t year, s32 index) {
     s32 len;
 
     mem_clear((u8*)B_80921E08_jp, 10, 0x20);
@@ -101,7 +108,7 @@ void func_8091D954_jp(lbRTC_year_t year, s32 index) {
     mMsg_Set_free_str(mMsg_Get_base_window_p(), index,
                       B_80921E08_jp, len);
 }
-void func_8091D9B8_jp(lbRTC_month_t month, s32 index) {
+void mQst_SetMonthFreeString(lbRTC_month_t month, s32 index) {
     s32 len;
 
     mem_clear((u8*)B_80921E08_jp, 10, 0x20);
@@ -109,7 +116,7 @@ void func_8091D9B8_jp(lbRTC_month_t month, s32 index) {
     mMsg_Set_free_str(mMsg_Get_base_window_p(), index,
                       B_80921E08_jp, len);
 }
-void func_8091DA1C_jp(lbRTC_day_t day, s32 index) {
+void mQst_SetDayFreeString(lbRTC_day_t day, s32 index) {
     s32 len;
 
     mem_clear((u8*)B_80921E08_jp, 10, 0x20);
@@ -465,14 +472,14 @@ Anmplmail_c* func_8091E65C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E960_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E9FC_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EA94_jp.s")
-void func_8091EB3C_jp(Anmmem_c* memory) {
+void mQst_SetMemoryPlayerAndDateStrings(Anmmem_c* memory) {
     mLd_SetFreeStrLandMuraName(memory->memoryPlayerId.landName, 0xE);
     mMsg_Set_free_str(mMsg_Get_base_window_p(), 0xF,
                       memory->memoryPlayerId.playerName, PLAYER_NAME_LEN);
     mLd_SetFreeStrLandMuraName(memory->land.name, 0x10);
-    func_8091D954_jp(memory->lastSpeakTime.year, 0x11);
-    func_8091D9B8_jp(memory->lastSpeakTime.month, 0x12);
-    func_8091DA1C_jp(memory->lastSpeakTime.day, 0x13);
+    mQst_SetYearFreeString(memory->lastSpeakTime.year, 0x11);
+    mQst_SetMonthFreeString(memory->lastSpeakTime.month, 0x12);
+    mQst_SetDayFreeString(memory->lastSpeakTime.day, 0x13);
 }
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EBB8_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EC58_jp.s")
@@ -482,7 +489,7 @@ void func_8091EB3C_jp(Anmmem_c* memory) {
 void mQst_SetRandomAmountString(s32 min, s32 max, s32 round) {
     s32 amount = func_8091EC58_jp(min, max, round);
     B_80921DF0_jp = amount;
-    func_8091D8A8_jp(amount, 0x13);
+    mQst_SetNumberFreeString(amount, 0x13);
 }
 void mQst_SetItemsAndAmount(QuestItemSelectFunc select, Animal_c* animal,
                       s32* table, s32 count, s32 flag,
