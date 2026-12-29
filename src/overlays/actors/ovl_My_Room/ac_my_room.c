@@ -727,7 +727,18 @@ void aMR_SetInfoFurnitureTable(u8 type, s32 idx, s32 id, s16 layer) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80937B84_jp.s")
+void func_80937B84_jp(RoomFurnitureEntry* entry, s32 index) {
+    extern u8 D_8094C278_jp[];
+    FurnitureActorProfile** profile = &B_8094E1F0_jp[entry->name];
+
+    if ((*profile)->unk38 == 3) {
+        entry->shapeType = D_8094C278_jp[index];
+        entry->originalShapeType = (*profile)->unk38;
+    } else {
+        entry->shapeType = (*profile)->unk38;
+        entry->originalShapeType = (*profile)->unk38;
+    }
+}
 
 void aMR_SetFirstScale(RoomFurnitureEntry* entry) {
     extern xyz_t D_8094CA24_jp;
@@ -1636,7 +1647,16 @@ void func_8093A7C4_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093A7F4_jp.s")
+s32 func_8093A7F4_jp(s32 playerNo) {
+    s32 result = FALSE;
+
+    if (common_data.unk_10001 == TRUE) {
+        result = TRUE;
+    } else {
+        result = FALSE;
+    }
+    return result;
+}
 
 void func_8093A824_jp(My_Room* room) {
     s32 playerNo = common_data.playerNumber;

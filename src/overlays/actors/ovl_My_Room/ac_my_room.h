@@ -126,7 +126,7 @@ typedef struct FurnitureActorProfile {
     /* 0x2C */ UNK_PTR unk2C; // tex_anim
     /* 0x30 */ f32 height;
     /* 0x34 */ f32 scale;
-    /* 0x38 */ UNK_TYPE1 unk38; // shape
+    /* 0x38 */ u8 unk38; // shape
     /* 0x39 */ UNK_TYPE1 unk39; // move_bg_type
     /* 0x3A */ UNK_TYPE1 unk3A; // check_rotation
     /* 0x3B */ UNK_TYPE1 unk3B; // kankyo_map
