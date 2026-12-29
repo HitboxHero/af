@@ -1,4 +1,7 @@
 #include "bg_post_item.h"
+#include "m_common_data.h"
+#include "m_time.h"
+
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -23,6 +26,19 @@ ActorProfile BgPostItem_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPostItem/bg_post_item/bPTI_actor_ct.s")
+void bPTI_actor_ct(Actor* thisx, Game_Play* game_play) {
+    BgPostItem* this = (BgPostItem*)thisx;
+    s32 type;
+
+    if (common_data.time.nowSec >= mTM_TIME_TO_SEC(19, 0, 0) ||
+        common_data.time.nowSec < mTM_TIME_TO_SEC(7, 0, 0)) {
+        type = 1;
+    } else {
+        type = 0;
+    }
+
+    common_data.unk10A6B = type;
+    this->unk_174[1] = TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPostItem/bg_post_item/bPTI_actor_draw.s")
