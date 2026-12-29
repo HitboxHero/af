@@ -1202,9 +1202,9 @@
     compress: False
     bss_size: 0x0
     subsegments:
-      - [0x828C50, asm, overlays/other_ovl/ovl__00828C50/ovl__00828C50]
+      - [0x828C50, c, overlays/other_ovl/ovl__00828C50/ovl__00828C50]
       - [0x82ADE0, data, overlays/other_ovl/ovl__00828C50/ovl__00828C50]
-      - [0x82B030, rodata, overlays/other_ovl/ovl__00828C50/ovl__00828C50]
+      - [0x82B030, .rodata, overlays/other_ovl/ovl__00828C50/ovl__00828C50]
   - name: ovl__00828C50_reloc
     type: code
     start: 0x82B0C0
