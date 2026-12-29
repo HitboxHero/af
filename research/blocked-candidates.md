@@ -193,3 +193,7 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 
 - Seasonal coin draw 8090E3E8 native580/C572 128 differences; equivalent upstream loop found, but native color interpolation, graphics pointer and register allocation not yet exact. Shop greeting 809CBDF4 native596/C592 best59; native HRA path, house bits, statue count and foreground actor ID identified, no speculative layout retained. Do not expand either replicated family until a representative genuinely matches.
 - Snowball label 808BB4D0/808BB520 native80/C72 seven, NPC talk animation 809747BC/80996D00 native200/C196 27 differences; partial type edits restored. Fish near 80932B1C native/C332 best9 (initial pointer/type table scheduling), 80A9A0E0 native/C352 best22; native fossil touch distance 25 or 15 confirmed. Fish position 80931934 and 80A990BC not staged because native returns a partially initialized position (Y unused by relevant upstream callers but not safe to guess). Eight other fish steering, wait, swim and escape variants matched exactly using existing actor and controller views.
+
+## Dec 29 20:15 UTC — fish action refinement
+
+- River near 80932B1C native/C332 remains nine initial load-scheduling differences with genuine actor alias; fossil 80A9A0E0 native/C352 best22. Retain fallbacks rather than forcing source scheduling. Four touch/comeback bodies now independently matched and removed from the candidate queue; native bobber position and scale types confirmed.

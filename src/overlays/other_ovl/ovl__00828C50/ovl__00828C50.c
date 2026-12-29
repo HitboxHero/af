@@ -377,11 +377,114 @@ void func_80932994_jp(GyoeiCtrl* fish, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80932B1C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80932C68_jp.s")
+extern s32 D_80933B48_jp[6];
+extern s16 D_80933AB0_jp[6];
+extern f32 D_FLT_80933A98_jp[6];
+s32 func_800B3780_jp(void);
+void func_80931A04_jp(GyoeiCtrl*, Game_Play*, s16);
+
+/* GameCube fish touch counterpart; native random timing and item selection. */
+void func_80932C68_jp(GyoeiCtrl* fish, Game_Play* play) {
+    GyoeiCtrl* gyo = fish;
+    Uki* uki = gyo->uki;
+
+    if (func_80931EA4_jp(gyo)) {
+        return;
+    }
+    gyo->uki->actor.world.rot.y = fish->actor.world.rot.y;
+    gyo->uki->actor.shape.rot.y = fish->actor.shape.rot.y;
+
+    if (DECR(gyo->countdown) == 0) {
+        f32 targetDist;
+        s16 angle;
+
+        fish->actor.speed = D_FLT_80933A80_jp[gyo->size];
+        angle = search_position_angleY(&fish->actor.world.pos, &gyo->uki->actor.world.pos);
+        func_80931918_jp(gyo, angle);
+        targetDist = search_position_distance(&fish->actor.world.pos, &gyo->uki->actor.world.pos);
+        if (targetDist < D_FLT_80933ABC_jp[gyo->size]) {
+            if ((func_80931DC4_jp(4.0f) != FALSE && func_80932814_jp(gyo) != FALSE) ||
+                DECR(gyo->work23A) == 0) {
+                if (uki->fishStatus == 2) {
+                    uki->fishCommand = 2;
+                    if (func_800B3780_jp() >= 0 && func_80931DC4_jp(20.0f) != FALSE) {
+                        gyo->fish_type = D_80933B48_jp[gyo->size];
+                    }
+                    uki->fishType = gyo->fish_type;
+                    uki->child = &fish->actor;
+                    func_8093382C_jp(gyo, 5);
+                }
+            } else {
+                uki->unk_260 = TRUE;
+                gyo->countdown = D_80933AB0_jp[gyo->size] + (s32)(fqrand2() * 30.0f);
+                fish->actor.speed = D_FLT_80933A98_jp[gyo->size] + fqrand2() * 0.2f;
+            }
+        }
+    }
+    if (uki->status == 6) {
+        uki->fishCommand = 0;
+        func_80931A04_jp(gyo, play, 0);
+        func_80931B88_jp(gyo, play, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80932EB4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80933254_jp.s")
+extern void sAdo_OngenTrgStart(u16, xyz_t*);
+
+/* GameCube fish comeback counterpart; native bobber state and scale. */
+void func_80933254_jp(GyoeiCtrl* fish, Game_Play* play) {
+    GyoeiCtrl* gyo = fish;
+    f32 scale;
+    Uki* uki = gyo->uki;
+    Actor* player;
+    xyz_t* pos = &fish->actor.world.pos;
+
+    *pos = uki->floatPos;
+    func_80931918_jp(gyo, gyo->uki->actor.world.rot.y);
+
+    if (uki->fishStatus == 3) {
+        func_80931F30_jp(gyo);
+        if (func_80931DC4_jp(10.0f)) {
+            func_80931CDC_jp(gyo, play, 0);
+        }
+    } else if (uki->fishStatus == 5) {
+        player = (Actor*)get_player_actor_withoutCheck(play);
+        if ((gyo->fish_flags & 4) == 0) {
+            if (gyo->fish_type == 0x20 || gyo->fish_type == 0x21 || gyo->fish_type == 0x22) {
+                func_80931B88_jp(gyo, play, 1);
+            }
+            gyo->swork4 = player->world.rot.y;
+            gyo->fish_flags |= 8;
+        }
+    } else if (uki->fishStatus == 6) {
+        gyo->fish_flags |= 0x200;
+        if (gyo->animeFrame == 1) {
+            sAdo_OngenTrgStart(0x11A, pos);
+        }
+    } else if (uki->fishStatus == 8) {
+        uki->fishStatus = 0;
+        func_80931C4C_jp(gyo, play);
+        gyo->fish_flags |= 0x20;
+    } else if (uki->fishStatus == 7) {
+        gyo->fish_flags |= 0x10;
+    } else if (uki->fishStatus == 0) {
+        uki->fishCommand = 0;
+        uki->child = NULL;
+        gyo->fish_flags &= ~2;
+        gyo->fish_flags |= 0x20;
+        return;
+    }
+    if (gyo->fish_flags & 0x10) {
+        scale = uki->fishScale / 100.0f;
+    } else if (gyo->draw_type == 1) {
+        scale = 0.01f;
+    } else {
+        scale = D_FLT_80933AD4_jp[gyo->size] * 0.02f;
+    }
+    func_809318FC_jp(gyo, scale);
+    uki->fishPos = *pos;
+}
 
 void func_809334A8_jp(GyoeiCtrl* fish, Game_Play* play) {
     GyoeiCtrl* gyo = fish;

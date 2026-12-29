@@ -38,7 +38,7 @@ typedef struct Uki {
     /* 0x264 */ s16 castTimer;
     s16 touchTimer;
     /* 0x268 */ xyz_t floatPos;
-    /* 0x274 */ u8 unk_274[0xC];
+    /* 0x274 */ xyz_t fishPos;
     /* 0x280 */ s16 angleX;
     /* 0x282 */ s16 angleY;
     /* 0x284 */ s16 angleZ;
@@ -46,7 +46,7 @@ typedef struct Uki {
     /* 0x288 */ s32 fishCommand;
     /* 0x28C */ s32 fishStatus;
     /* 0x290 */ s32 fishType;
-    /* 0x294 */ u8 unk_294[4];
+    /* 0x294 */ f32 fishScale;
     /* 0x298 */ s32 color[3];
     /* 0x2A4 */ u8 unk_2A4[0x10];
     /* 0x2B4 */ u8 coastFlag;
