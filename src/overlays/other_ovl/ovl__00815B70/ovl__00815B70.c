@@ -1,3 +1,6 @@
+/* Native transaction helper names; linker symbols retained. */
+#define mQst_DeductWalletAmount func_8091F2B0_jp
+#define mQst_DispatchTransaction func_80920DF4_jp
 /* Native message-formatting helper names; original linker symbols retained. */
 #define mQst_SetNumberFreeString func_8091D8A8_jp
 #define mQst_SetNumberItemString func_8091D904_jp
@@ -52,9 +55,9 @@ typedef struct {
 } QuestTransactionInfo;
 extern QuestTransactionInfo B_80921DE8_jp;
 extern s32 func_800B25F4_jp(Game_Play* play, u16 item, s32 mode, s32 present, s32 surface);
-void func_8091F2B0_jp(void);
+void mQst_DeductWalletAmount(void);
 void func_8091F2E0_jp(void);
-void func_80920DF4_jp(Quest_Manager* manager);
+void mQst_DispatchTransaction(Quest_Manager* manager);
 extern s32 D_80921B30_jp[];
 extern s32 D_80921B3C_jp[];
 extern QuestItemAmountFunc D_80921C90_jp[];
@@ -534,7 +537,7 @@ void mQst_ClearMatchingPocketItem(s32 slot) {
                               mPr_ITEM_COND_NORMAL);
     }
 }
-void func_8091F2B0_jp(void) {
+void mQst_DeductWalletAmount(void) {
     s32 money = common_data.privateInfo->inventory.wallet;
 
     money -= B_80921DF0_jp;
@@ -781,7 +784,7 @@ void func_80920DAC_jp(Quest_Manager* manager) {
 void func_80920DD4_jp(Quest_Manager* manager) {
     func_8091F4D4_jp(manager);
 }
-void func_80920DF4_jp(Quest_Manager* manager) {
+void mQst_DispatchTransaction(Quest_Manager* manager) {
     s32 index = manager->order[1];
 
     if (index > 0 && index < 23) {
