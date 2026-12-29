@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 29, 2026 12:45 UTC:** 57.81% (1,454,432/2,515,744 standard matched bytes; 11,097/14,406 functions), conservative C 57.26% (1,440,484). Seven quest eligibility and selection wrappers matched (+532 bytes), all first attempt. Matching fa804fec688f47f3179d4dba3fa40219ede70299. Both original ROMs exact in stage/main, individual native delta 7/7, no exceptions or added inline ASM, identical object streams. No renames or deferred candidates.
+
 - **December 29, 2026 12:15 UTC:** 57.79% (1,453,900/2,515,744 standard matched bytes; 11,090/14,406 functions), conservative C 57.24% (1,439,952). Sixteen quest inventory and handoff functions matched (+856 bytes), two descriptive native names separately verified. Matching bbe4e07ef194f158fd2ff961af057d46a88a34ea; rename c1ad583dd586c5dd0034a68ae920f6be0e045fc7. Both original ROMs exact in stage/main, individual native delta 16/16, no exceptions or added inline ASM, identical object streams. All candidates accepted.
 
 - **December 29, 2026 11:45 UTC:** 57.76% (1,453,044/2,515,744 standard matched bytes; 11,074/14,406 functions), conservative C 57.20% (1,439,096). Exact shop master RTC/initial think procedure (+88 bytes) and separate corroborated rename. Matching a718744bb0a092df6396b007f1ec62508d934e02; rename 36081d35014193a64cc0bd591e06f6663133114c. Stage/main original ROMs exact, native delta 1/1, no exceptions or added inline ASM; object streams identical. Five candidates deferred; existing unrelated callback-cast warning unchanged.
