@@ -125,3 +125,10 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 80A6DEAC: native 84/C80, 14 differences; explicit TRUE comparison 88/13; reversed equality and branches 84/7. Need native boolean materialization and branch polarity evidence; retain.
 - 80A6CD68: native/C 180 bytes, three then two differing words (common-data base scheduling around two counter initializations). Declaration/initialization order refinements failed; retain pending native loop scheduling evidence.
 - 80A6DFA0: native/C 88 bytes exact with typed actor alias before RTC aggregate copy, after two differing stack-slot instructions on second attempt. Separate aSHM_think_init_proc rename supported by equivalent GameCube routine and native callback/offsets.
+
+## Dec 29 14:45 UTC — quest transaction handlers
+
+- 8091F2E0: native 128/C132, 28 differing words; separate sum with refreshed private pointer C136/30, direct common-data sum C136/30. Preserve ASM pending evidence for native private pointer lifetime and v1/v0 sum split.
+- 8091F360: native/C156, seven differing words in final manager reloads, byte stores and epilogue after exact earlier shared-base/pocket operations. Defer rather than induce reloads with artificial volatility or casts; revisit with actual state-field layout/source evidence.
+- 8091F3FC: native/C92, seven differing words in same final manager reload/store sequence; retain ASM for same reason.
+- 8091F2B0, 8091F458, 8091F4D4 and 80920DF4: 336 bytes accepted; original fallbacks preserved in private audit archive.
