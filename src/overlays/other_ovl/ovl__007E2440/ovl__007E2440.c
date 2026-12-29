@@ -13,6 +13,12 @@
 #include "overlays/actors/ovl_Insect/ac_insect.h"
 #include "overlays/actors/ovl_Tools/ac_tools.h"
 
+#define aIHT_anime_proc func_808E901C_jp
+#define aIHT_avoid func_808E9174_jp
+#define aIHT_BGcheck func_808E9258_jp
+#define aIHT_fly_init func_808E95B4_jp
+#define aIHT_setupAction func_808E95C8_jp
+
 typedef struct Ovl007E2440 Ovl007E2440;
 
 typedef void (*Ovl007E2440Proc)(Ovl007E2440*, Game_Play*);
@@ -90,20 +96,20 @@ extern Ovl007E2440Proc D_808E99D0_jp[2];
 
 
 void func_808E8D70_jp(Actor* thisx, Game_Play* game_play);
-void func_808E901C_jp(Ovl007E2440* this);
+void aIHT_anime_proc(Ovl007E2440* this);
 void func_808E90C4_jp(Ovl007E2440* this, s32 arg1);
-void func_808E9174_jp(Ovl007E2440* this, Game_Play* game_play);
-void func_808E9258_jp(Ovl007E2440* this);
+void aIHT_avoid(Ovl007E2440* this, Game_Play* game_play);
+void aIHT_BGcheck(Ovl007E2440* this);
 void func_808E9348_jp(Ovl007E2440* this, Game_Play* game_play);
 void func_808E94F8_jp(Ovl007E2440* this, Game_Play* game_play);
-void func_808E95B4_jp(Ovl007E2440* this, Game_Play* game_play);
-void func_808E95C8_jp(Ovl007E2440* this, s32 action, Game_Play* game_play);
+void aIHT_fly_init(Ovl007E2440* this, Game_Play* game_play);
+void aIHT_setupAction(Ovl007E2440* this, s32 action, Game_Play* game_play);
 void func_808E9614_jp(Actor* thisx, Game_Play* game_play);
 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__007E2440/ovl__007E2440/func_808E8D70_jp.s")
 
-void func_808E901C_jp(Ovl007E2440* this) {
+void aIHT_anime_proc(Ovl007E2440* this) {
     if (this->unk_224 > 0) {
         this->unk_224--;
 
@@ -133,7 +139,7 @@ void func_808E901C_jp(Ovl007E2440* this) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__007E2440/ovl__007E2440/func_808E90C4_jp.s")
 
-void func_808E9174_jp(Ovl007E2440* this, Game_Play* game_play) {
+void aIHT_avoid(Ovl007E2440* this, Game_Play* game_play) {
     Actor* actor = &this->tool.actor;
 
     func_808E90C4_jp(this, 1);
@@ -164,7 +170,7 @@ void func_808E9174_jp(Ovl007E2440* this, Game_Play* game_play) {
     }
 }
 
-void func_808E9258_jp(Ovl007E2440* this) {
+void aIHT_BGcheck(Ovl007E2440* this) {
     Actor* actor = &this->tool.actor;
 
     if ((actor->colCheck.colResult.hitWall & 2) ||
@@ -193,12 +199,12 @@ void func_808E9258_jp(Ovl007E2440* this) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__007E2440/ovl__007E2440/func_808E94F8_jp.s")
 
-void func_808E95B4_jp(Ovl007E2440* this, Game_Play* game_play) {
+void aIHT_fly_init(Ovl007E2440* this, Game_Play* game_play) {
     this->unk_230 = 0;
     this->tool.actor.world.rot.x = 0;
 }
 
-void func_808E95C8_jp(Ovl007E2440* this, s32 action,
+void aIHT_setupAction(Ovl007E2440* this, s32 action,
                       Game_Play* game_play) {
     this->action = action;
     this->actionProc = D_808E99D0_jp[action];
