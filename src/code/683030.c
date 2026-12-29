@@ -830,7 +830,27 @@ s32 func_800614E8_jp(Game_Play* play UNUSED, s32 leftX,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800615D4_jp.s")
+/* GameCube Camera2_Talk_CheckCliffLR; native forward terrain probe. */
+s32 func_800615D4_jp(void* context, xyz_t* pos) {
+    s32 leftX;
+    s32 rightX;
+    s32 utX;
+    s32 utZ;
+
+    mFI_Wpos2UtNum(&utX, &utZ, *pos);
+    leftX = utX - 4;
+    if (leftX < 0) {
+        leftX = 0;
+    }
+    rightX = utX + 4;
+
+    if (func_800614E8_jp(context, leftX, rightX, utZ, pos->y) ||
+        func_800614E8_jp(context, leftX, rightX, utZ + 3, pos->y) ||
+        func_800614E8_jp(context, leftX, rightX, utZ + 6, pos->y)) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 /* Native conversation camera checks lower terrain and adjacent cliff units. */
 s32 func_800616C0_jp(Game_Play* play UNUSED, s32 leftX,
@@ -861,7 +881,27 @@ s32 func_800616C0_jp(Game_Play* play UNUSED, s32 leftX,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800617F8_jp.s")
+/* Native complementary backward terrain probe. */
+s32 func_800617F8_jp(void* context, xyz_t* pos) {
+    s32 leftX;
+    s32 rightX;
+    s32 utX;
+    s32 utZ;
+
+    mFI_Wpos2UtNum(&utX, &utZ, *pos);
+    leftX = utX - 5;
+    if (leftX < 0) {
+        leftX = 0;
+    }
+    rightX = utX + 5;
+
+    if (func_800616C0_jp(context, leftX, rightX, utZ, pos->y) ||
+        func_800616C0_jp(context, leftX, rightX, utZ - 3, pos->y) ||
+        func_800616C0_jp(context, leftX, rightX, utZ - 6, pos->y)) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 s32 func_800618E4_jp(Game_Play* play) {
     struct Player* player = get_player_actor_withoutCheck(play);

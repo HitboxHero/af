@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 29, 17:45 UTC — camera terrain probes:** 2 native C bodies +472 exact instruction bytes; forward and backward terrain checks for camera placement. Standard 58.44% (1,470,096 / 2,515,744), strict C 57.88% (1,456,140), functions 11,237 / 14,406. Both Japanese ROMs exact stage/main, actual base de5b493 delta 2/2, zero exceptions or inline ASM, one identical affected object instruction stream, six verifier tests, zero new ABI diagnostics. Native probe offsets and direction independently confirmed; the forward routine corresponds to GameCube Camera2_Talk_CheckCliffLR. Other near matches retained as original ASM. No feature changes.
+
 
 - **December 29, 17:15 UTC — camera, fishing visuals and shop pricing:** 8 native C bodies +1,272 exact instruction bytes across seven translation units; three native visual effect registrations, two river-direction routines, one water-surface visual effect, camera morph distance and the Mamedanuki buy-check initialization. Standard 58.42% (1,469,624 / 2,515,744), strict C 57.86% (1,455,668), functions 11,235 / 14,406. Matched original shop sale-value word and split the native three-entry price table into its own real data symbol, with unchanged original ROM contents. Both Japanese ROMs exact stage/main; actual base 6bb24f3 delta 8/8, zero exceptions/inline ASM, seven identical affected object instruction streams, six verifier tests, zero new ABI diagnostics. Rejected 532-byte furniture renderer family drafts (existing siblings contain an unexplained padding local and empty conditional; no such devices introduced). No feature changes.
 
