@@ -117,3 +117,11 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 80938D44: 428 native / 440 C, 83 differences, then pointer traversal 436/84. Need exact bank allocation statement order and end-pointer relocation plus original rodata ownership; retain fallback.
 - 80941DC8: 472 native / 484 C, 112 differences, direct halfword access 468/88. Need typed native halfword fields and precise branch scheduling; no speculative shared layout edits.
 - 80939350: 420 bytes exact after declaration lifetime/order refinement; separately named aMR_MsgControlOwnerExistItem following native table and ownership-transfer behavior. No other candidates accepted.
+
+## Dec 29 11:45 UTC — shop master schedule and lottery tickets
+
+- 80A6E094 and 80A6E0E0: native/C 76 bytes each, seven differing register words; explicit route index local changed to nine, explicit coordinate widening returned to seven. Retain native fallback pending argument expression and temporary allocation evidence.
+- 80A6E13C: native/C 92 bytes, best ten differences including coordinate subtraction; index local and widening failed. Same family as previous two; retain.
+- 80A6DEAC: native 84/C80, 14 differences; explicit TRUE comparison 88/13; reversed equality and branches 84/7. Need native boolean materialization and branch polarity evidence; retain.
+- 80A6CD68: native/C 180 bytes, three then two differing words (common-data base scheduling around two counter initializations). Declaration/initialization order refinements failed; retain pending native loop scheduling evidence.
+- 80A6DFA0: native/C 88 bytes exact with typed actor alias before RTC aggregate copy, after two differing stack-slot instructions on second attempt. Separate aSHM_think_init_proc rename supported by equivalent GameCube routine and native callback/offsets.
