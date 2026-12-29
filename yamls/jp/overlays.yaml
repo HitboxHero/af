@@ -1042,7 +1042,7 @@
     compress: True
     bss_size: 0xB0
     subsegments:
-      - [0x814FA0, asm, overlays/other_ovl/ovl__00814FA0/ovl__00814FA0]
+      - [0x814FA0, c, overlays/other_ovl/ovl__00814FA0/ovl__00814FA0]
       - [0x815A80, data, overlays/other_ovl/ovl__00814FA0/ovl__00814FA0]
       - { start: 0x815AD0, type: bss, vram: 0x8091D660, name: overlays/other_ovl/ovl__00814FA0/ovl__00814FA0 }
   - name: ovl__00814FA0_reloc
