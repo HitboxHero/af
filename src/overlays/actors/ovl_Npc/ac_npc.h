@@ -92,7 +92,9 @@ typedef struct Npc {
     /* 0x81A */ u8 pitfallFlag;
     /* 0x81B */ UNK_TYPE1 unk_81B;
     /* 0x81C */ u32 actorStateSave;
-    /* 0x820 */ UNK_TYPE1 unk_820[0xC];
+    /* 0x820 */ Actor* nearestNpc;
+    /* 0x824 */ Actor* nearestMale;
+    /* 0x828 */ Actor* nearestNonMale;
     /* 0x82C */ s8* friendship;
     /* 0x830 */ s32 overFriendship;
     /* 0x834 */ u16* underFg;

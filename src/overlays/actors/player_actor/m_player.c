@@ -4397,6 +4397,14 @@ typedef char PlayerSnowballCrash_offset[(offsetof(PlayerSnowballView, crashSnowb
 #define Player_actor_main_Wash_car func_808D7CE8_jp
 #define Player_actor_settle_main func_808DD9B4_jp
 /* Original overlapping requested-action fields at 0xD58. */
+typedef struct PlayerTalkRequest {
+    Actor* talkActor;
+    s32 turnFlag;
+    f32 morphSpeed;
+    s32 umbrellaFlag;
+} PlayerTalkRequest;
+typedef char PlayerTalkRequestSizeCheck[(sizeof(PlayerTalkRequest) == 0x10) ? 1 : -1];
+
 typedef struct PlayerRequestView {
     Actor actor;
     u8 unk_0174[0xD58 - 0x174];
@@ -4409,12 +4417,7 @@ typedef struct PlayerRequestView {
             s32 umbrellaFlag;
             s32 label;
         } demoWait;
-        struct {
-            Actor* talkActor;
-            s32 turnFlag;
-            f32 morphSpeed;
-            s32 umbrellaFlag;
-        } talk;
+        PlayerTalkRequest talk;
         PlayerReceiveRequest receive;
         PlayerGiveRequest give;
         s32 noticeNetAlreadyCollected;
@@ -5309,7 +5312,26 @@ void Player_actor_request_main_wait_from_submenu(Actor* actor, Game* game) {
     Player_actor_request_main_wait_all(game, -5.0f, 0, 31);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C1118_jp.s")
+/* GameCube Player_actor_setup_main_Wait; native N64 state and animation values. */
+void func_808C1118_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerLocomotionRequest* req =
+        &((PlayerRequestView*)actor)->request.locomotion;
+    f32 speed = req->morphSpeed;
+    s32 flags = req->flags;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B846C_jp(actor, 0, -(speed >= 0.0f ? speed : -speed),
+                     &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0, animIndex,
+                     1.0f, 1.0f, 1.0, speed, partTableIndex);
+
+    if (flags & 1) {
+        func_808B90C8_jp(actor, game);
+    }
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Wait(Actor* actor) {
     func_808B3C10_jp(actor, 0.55f);
@@ -5456,7 +5478,27 @@ s32 Player_actor_request_main_run_all(Game* game, f32 morphSpeed, s32 flags, s32
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C1EDC_jp.s")
+/* GameCube Player_actor_setup_main_Run_common; native N64 state and animation values. */
+void func_808C1EDC_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerLocomotionRequest* req =
+        &((PlayerRequestView*)actor)->request.locomotion;
+    f32 speed = req->morphSpeed;
+    s32 flags = req->flags;
+    f32 frame = player->skeletonInfo0.frameControl.currentFrame;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B856C_jp(actor, 3, 1.0f, -(speed >= 0.0f ? speed : -speed),
+                     &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 3, animIndex,
+                     frame, 1.0f, 1.0, speed, partTableIndex);
+
+    if (flags & 1) {
+        func_808B90C8_jp(actor, game);
+    }
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_setup_main_Run(Actor* actor, Game* game) {
     Player_actor_setup_main_Run_common(actor, game);
@@ -5522,7 +5564,27 @@ s32 Player_actor_request_main_dash_all(Game* game, f32 morphSpeed, s32 flags, s3
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2380_jp.s")
+/* GameCube Player_actor_setup_main_Dash; native N64 state and animation values. */
+void func_808C2380_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerLocomotionRequest* req =
+        &((PlayerRequestView*)actor)->request.locomotion;
+    f32 speed = req->morphSpeed;
+    s32 flags = req->flags;
+    f32 frame = player->skeletonInfo0.frameControl.currentFrame;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    func_808B856C_jp(actor, 0x13, 1.0f, -(speed >= 0.0f ? speed : -speed),
+                     &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0x13, animIndex,
+                     frame, 1.0f, 1.0, speed, partTableIndex);
+
+    if (flags & 1) {
+        func_808B90C8_jp(actor, game);
+    }
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_CulcAnimation_Dash(Actor* actor, f32 speed, f32* frame) {
     Player_actor_CulcAnimation_Run(actor, speed, frame);
@@ -5641,7 +5703,21 @@ void func_808C2D74_jp(Actor* actor, Game* game, s16 arg) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C2E10_jp.s")
+/* GameCube Player_actor_setup_main_Tumble; native N64 state and animation values. */
+void func_808C2E10_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    s32 kind = Player_actor_Get_ItemKind(
+        actor, player->requestedMainIndex);
+    s32 animIndex =
+        Player_actor_Get_PlayerAnimeIndex_fromItemKind_Tumble(kind);
+
+    func_808C2C8C_jp(actor, game, kind, -5.0f);
+    func_808B4A44_jp(actor, game, animIndex, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_sound_Tumble(actor);
+    func_808C2D74_jp(actor, game, 0);
+}
 
 s32 Player_actor_Movement_Tumble(Actor* actor) {
     return func_808B3C10_jp(actor, 0.35f);
@@ -5745,7 +5821,20 @@ s32 Player_actor_Get_PlayerAnimeIndex_fromItemKind_Tumble_getup(s32 kind) {
     return 0x22;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C32F4_jp.s")
+/* GameCube Player_actor_setup_main_Tumble_getup; native N64 state and animation values. */
+void func_808C32F4_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    s32 kind = Player_actor_Get_ItemKind(
+        actor, player->requestedMainIndex);
+    s32 animIndex =
+        Player_actor_Get_PlayerAnimeIndex_fromItemKind_Tumble_getup(kind);
+
+    func_808C320C_jp(actor, game, kind, -5.0f);
+    func_808B4A44_jp(actor, game, animIndex, animIndex,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, 0);
+    func_808B3828_jp(actor);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_request_proc_index_fromTumble_getup(Actor* actor, Game* game, s32 calc) {
     if (calc) {
@@ -11311,7 +11400,25 @@ void Player_actor_Set_Item_Get_scoop(Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3384_jp.s")
+/* GameCube Player_actor_request_proc_index_fromGet_scoop; native N64 state and animation values. */
+void func_808D3384_jp(Actor* actor, Game* game, s32 control) {
+    Player* player = (Player*)actor;
+    PlayerGetScoopState* state =
+        (PlayerGetScoopState*)&player->mainIndexData;
+
+    switch (control) {
+        case 0x3E:
+            if (Player_actor_request_main_putaway_scoop_all(
+                    game, &state->target, state->item,
+                    state->submenuFlag, 21)) {
+                return;
+            }
+            break;
+        case 0x3F:
+            func_808D2458_jp(game, &state->target, 0, 21);
+            break;
+    }
+}
 
 void Player_actor_main_Get_scoop(Actor* actor, Game* game) {
     f32 frame;
@@ -11346,7 +11453,31 @@ s32 func_808D34C0_jp(Game* game, Actor* talkActor, s32 turnFlag, f32 morphSpeed,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3544_jp.s")
+/* GameCube Player_actor_setup_main_Talk; native N64 state and animation values. */
+void func_808D3544_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerTalkRequest* request = &((PlayerRequestView*)actor)->request.talk;
+    Player_MainTalk* state =
+        (Player_MainTalk*)&player->mainIndexData;
+    f32 speed = request->morphSpeed;
+    s32 animIndex;
+    s32 partTableIndex;
+
+    if (request->umbrellaFlag) {
+        player->unk_0E64 = TRUE;
+    }
+
+    state->talkActor = request->talkActor;
+    state->turnFlag = request->turnFlag;
+    state->feelType = 0;
+
+    func_808B846C_jp(actor, 0,
+                     -(speed >= 0.0f ? speed : -speed),
+                     &animIndex, &partTableIndex);
+    func_808B4924_jp(actor, game, 0, animIndex,
+                     1.0f, 1.0f, 1.0, speed, partTableIndex);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_settle_main_Talk(Actor* actor, Game* game) {
     Player* player = (Player*)actor;
@@ -11576,7 +11707,37 @@ s32 func_808D3E08_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainInd
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D3EA0_jp.s")
+/* GameCube Player_actor_setup_main_Recieve_stretch; native N64 state and animation values. */
+void func_808D3EA0_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerReceiveRequest* req =
+        &((PlayerRequestView*)actor)->request.receive;
+    PlayerReceiveRequest* state =
+        (PlayerReceiveRequest*)&player->mainIndexData;
+    u16 item = req->item;
+    s32 anim0;
+    s32 anim1;
+    s32 part;
+
+    state->talkActor = req->talkActor;
+    state->turnFlag = req->turnFlag;
+    state->prevMainIndex = req->prevMainIndex;
+    state->item = item;
+    state->surfaceFlag = req->surfaceFlag;
+
+    if (func_808B9248_jp(item)) {
+        anim0 = 0x5B;
+    } else if (state->surfaceFlag) {
+        anim0 = 0x6A;
+    } else {
+        anim0 = 0xA;
+    }
+
+    func_808B846C_jp(actor, anim0, -5.0f, &anim1, &part);
+    func_808B4A44_jp(actor, game, anim0, anim1,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, part);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void Player_actor_Movement_Recieve_stretch(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
@@ -11635,7 +11796,39 @@ s32 func_808D40F4_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainInd
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D418C_jp.s")
+/* GameCube Player_actor_setup_main_Recieve; native N64 state and animation values. */
+void func_808D418C_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerReceiveRequest* req =
+        &((PlayerRequestView*)actor)->request.receive;
+    PlayerReceiveRequest* state =
+        (PlayerReceiveRequest*)&player->mainIndexData;
+    u16 item = req->item;
+    s32 anim0;
+    s32 anim1;
+    s32 part;
+
+    state->talkActor = req->talkActor;
+    state->turnFlag = req->turnFlag;
+    state->prevMainIndex = req->prevMainIndex;
+    state->item = item;
+    state->surfaceFlag = req->surfaceFlag;
+
+    if (func_808B9248_jp(item)) {
+        anim0 = 0x5C;
+    } else if (state->surfaceFlag) {
+        anim0 = 0x6B;
+    } else {
+        anim0 = 0x15;
+    }
+
+    func_808B846C_jp(actor, anim0, -5.0f, &anim1, &part);
+    func_808B4A44_jp(actor, game, anim0, anim1,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, part);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_Change_ItemParent(actor);
+    Player_actor_Set_item_matrix_set(player);
+}
 
 void Player_actor_Movement_Recieve(Actor* actor) {
     func_808B3D28_jp(actor, FALSE);
@@ -11650,7 +11843,25 @@ void Player_actor_ObjCheck_Recieve(Actor* actor, Game* game) {
     func_808B4DAC_jp(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D42E4_jp.s")
+/* GameCube Player_actor_request_proc_index_fromRecieve; native N64 state and animation values. */
+void func_808D42E4_jp(Actor* actor, Game* game, s32 end) {
+    if (end) {
+        u8 afterMode = COMMON_GET(clip).handoverClip->after_mode;
+        PlayerReceiveView* player = (PlayerReceiveView*)actor;
+        PlayerReceiveRequest* state = &player->receive;
+        Actor* talkActor = state->talkActor;
+        s32 turnFlag = state->turnFlag;
+        s32 prevMainIndex = state->prevMainIndex;
+        u16 item = state->item;
+
+        func_808B3648_jp(actor);
+        if (afterMode == 7) {
+            func_808D4410_jp(game, talkActor, turnFlag,
+                             prevMainIndex, item,
+                             state->surfaceFlag, 19);
+        }
+    }
+}
 
 void Player_actor_main_Recieve(Actor* actor, Game* game) {
     s32 end;
@@ -11683,7 +11894,39 @@ s32 func_808D4410_jp(Game* game, Actor* talkActor, s32 turnFlag, s32 prevMainInd
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D44A8_jp.s")
+/* GameCube Player_actor_setup_main_Recieve_putaway; native N64 state and animation values. */
+void func_808D44A8_jp(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    PlayerReceiveRequest* req =
+        &((PlayerRequestView*)actor)->request.receive;
+    Player_MainGiveWait* state =
+        (Player_MainGiveWait*)&player->mainIndexData;
+    u16 item = req->item;
+    s32 anim0;
+    s32 anim1;
+    s32 part;
+
+    state->talkActor = req->talkActor;
+    state->turnFlag = req->turnFlag;
+    state->prevMainIndex = req->prevMainIndex;
+    state->surfaceFlag = req->surfaceFlag;
+
+    if (func_808B9248_jp(item)) {
+        anim0 = 0x5D;
+    } else if (state->surfaceFlag) {
+        anim0 = 0x6C;
+    } else {
+        anim0 = 0xC;
+    }
+
+    func_808B846C_jp(actor, anim0, -5.0f, &anim1, &part);
+    func_808B4A44_jp(actor, game, anim0, anim1,
+                     1.0f, 1.0f, 1.0, -5.0f, 0, part);
+    func_808B3BD0_jp(player, (Game_Play*)game);
+    Player_actor_CHange_TradingItemMode(actor, 7);
+    Player_actor_Set_item_matrix_set(player);
+    Player_actor_sound_GASAGOSO(actor);
+}
 
 void Player_actor_settle_main_Recieve_putaway(Actor* actor, Game* game) {
     Player_actor_Unset_item_matrix_set((Player*)actor);
@@ -14215,7 +14458,25 @@ s32 Player_actor_CulcAnimation_Stung_bee(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DAA6C_jp.s")
+/* GameCube Player_actor_ChangeAnimation_Stung_bee; native N64 state and animation values. */
+void func_808DAA6C_jp(Actor* actor, Game* game, s32 end) {
+    Player* player = (Player*)actor;
+
+    s32 now;
+    s32 animIndex;
+    s32 partTableIndex;
+    if (end) {
+        now = player->unk_0DAC;
+        if (now == 0x77) {
+
+            func_808B846C_jp(actor, 0x78, -5.0f,
+                             &animIndex, &partTableIndex);
+            func_808B4A44_jp(actor, game, 0x78, animIndex,
+                             1.0f, 1.0f, 1.0, -5.0f,
+                             0, partTableIndex);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808DAAFC_jp.s")
 

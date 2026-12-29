@@ -101,6 +101,7 @@ struct NpcFollowTimerView;
 #include "sys_math_atan.h"
 #include "sys_matrix.h"
 #include "ac_npc2.h"
+#include "overlays/actors/ovl_Npc/ac_npc.h"
 #include "m_lib.h"
 #include "m_scene.h"
 #include "m_malloc.h"
@@ -4358,7 +4359,48 @@ void func_805453b8(Actor* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_809A0E50_jp.s")
+/* Assign the nearest visible NPC in each native sex category. */
+void func_809A0E50_jp(Game_Play* play) {
+    ActorListEntry* list = &play->actorInfo.actorLists[ACTOR_PART_NPC];
+    s32 count = list->unk_0;
+    Npc* target = (Npc*)list->head;
+
+    for (; count > 0; target = (Npc*)target->actor.next) {
+        s32 remaining = list->unk_0 - 1;
+        Actor* male = NULL;
+        Actor* other = NULL;
+        f32 maleDistance = 3840.0f;
+        f32 otherDistance = 3840.0f;
+        Npc* npc = (Npc*)list->head;
+
+        while (remaining != 0) {
+            if (npc != target && npc->hideFlag == FALSE) {
+                f32 distance = search_position_distance(&target->actor.world.pos, &npc->actor.world.pos);
+
+                if (mNpc_GetNpcSex(&npc->actor) == NPC_SEX_MALE) {
+                    if (distance < maleDistance) {
+                        maleDistance = distance;
+                        male = &npc->actor;
+                    }
+                } else if (distance < otherDistance) {
+                    otherDistance = distance;
+                    other = &npc->actor;
+                }
+            }
+            remaining--;
+            npc = (Npc*)npc->actor.next;
+        }
+        target->nearestMale = male;
+        target->nearestNonMale = other;
+        if (maleDistance < otherDistance) {
+            target->nearestNpc = male;
+        } else {
+            target->nearestNpc = other;
+        }
+        count--;
+    }
+}
+
 
 s32 aNPC_check_cond_to_greeting(NpcActionView* npc) {
     int ret = TRUE;

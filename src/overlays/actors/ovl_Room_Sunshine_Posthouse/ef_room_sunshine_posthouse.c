@@ -109,7 +109,28 @@ void Ef_Room_Sunshine_PosthouseR_actor_move(Actor* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Room_Sunshine_Posthouse/ef_room_sunshine_posthouse/func_809669D0_jp.s")
+void func_809669D0_jp(Actor* actor, Game_Play* play) {
+
+    OPEN_DISPS(play->state.gfxCtx);
+    Matrix_translate(actor->world.pos.x, actor->world.pos.y, actor->world.pos.z, MTXMODE_NEW);
+    Matrix_scale(actor->scale.x, actor->scale.y, actor->scale.z, MTXMODE_APPLY);
+    gDPPipeSync(POLY_XLU_DISP++);
+    gSPMatrix(POLY_XLU_DISP++, _Matrix_to_Mtx_new(play->state.gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    {
+        u8* color;
+        s32 calc;
+        if (common_data.time.nowSec >= 14400 && common_data.time.nowSec < 72000) {
+            color = play->kankyo.baseLight.sunColorWindow;
+        } else {
+            color = play->kankyo.baseLight.moonColorWindow;
+        }
+        calc = func_80966788_jp() * mKK_windowlight_alpha_get();
+        gDPSetPrimColor(POLY_XLU_DISP++, 0, (u8)calc, color[0], color[1], color[2], 255);
+    }
+    CLOSE_DISPS(play->state.gfxCtx);
+}
+
 
 void func_80966B40_jp(Actor* actor, Game_Play* play) {
     GraphicsContext* graph;
