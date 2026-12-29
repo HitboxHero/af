@@ -6,6 +6,29 @@
 #include "m_common_data.h"
 #include "m_private.h"
 
+#include "m_land.h"
+#include "m_event.h"
+#include "m_item_name.h"
+#include "6B3DC0.h"
+#include "6E3240.h"
+#include "libc64/qrand.h"
+extern void func_800BA7E8_jp(QuestBase*, QuestBase*);
+extern s32 func_800BAA7C_jp(QuestBase*);
+extern void func_800BB6A0_jp(u16, s32);
+extern void func_8009D820_jp(MessageWindow*, s32, char*, s32, s32);
+extern u16 D_8091C4D0_jp[10];
+void func_809190F0_jp(s32, QuestFlowerWork*, Animal_c*);
+void func_80919864_jp(QuestTarget*, AnmPersonalID_c*);
+void func_809198DC_jp(QuestTarget*, AnmPersonalID_c*);
+void func_80919A30_jp(QuestTarget*);
+
+typedef char QuestTargetLimitCheck[
+    offsetof(QuestTarget, limit) == 0x28 ? 1 : -1];
+typedef char QuestTargetWorkCheck[
+    offsetof(QuestTarget, work) == 0x40 ? 1 : -1];
+typedef char QuestTargetSizeCheck[
+    sizeof(QuestTarget) == 0x4C ? 1 : -1];
+
 extern s32 func_800BAAA4_jp(QuestBase*);
 extern void func_8009DBA4_jp(MessageWindow*, s32);
 extern void func_8009E9C0_jp(MessageWindow*);
@@ -104,11 +127,25 @@ s32 aQMgr_actor_check_limit(QuestRegistration* registration) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918698_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918794_jp.s")
+s32 func_80918794_jp(Quest_Manager* manager) {
+    s32 result = FALSE;
+    if (((Npc*)*manager->client)->npcInfo.list->questInfo.questType != 3) {
+        result = TRUE;
+    }
+    return result;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_809187C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918814_jp.s")
+void func_80918814_jp(u8* next, QuestRegistration* registration,
+                      u8 kind) {
+    s32 index = func_809187C8_jp(registration);
+    if (index >= 0 && index < 5) {
+        next[index] = kind;
+    }
+}
+
 
 s32 aQMgr_actor_get_errand_next(QuestRegistration* registration, u8* flags) {
     s32 index;
@@ -130,43 +167,175 @@ s32 aQMgr_actor_check_free_quest(QuestBase* quest) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_809188C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918A48_jp.s")
+void func_80918A48_jp(Quest_Manager* manager) {
+    func_800BA7E8_jp(
+        &((Npc*)*manager->client)->npcInfo.list->questInfo,
+        &manager->target.questInfo);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918A7C_jp.s")
+
+void func_80918A7C_jp(Quest_Manager* manager) {
+    func_800BA7E8_jp(
+        &manager->target.questInfo,
+        &((Npc*)*manager->client)->npcInfo.list->questInfo);
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918AB0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918B7C_jp.s")
+s32 func_80918B7C_jp(s32 type, s32 kind) {
+    NpcList* list = common_data.npclist;
+    s32 i;
+    s32 result = -1;
+
+    for (i = 0; i < 15; i++, list++) {
+        if (func_800BAA7C_jp(&list->questInfo) == FALSE &&
+            list->questInfo.questType == type &&
+            list->questInfo.questKind == kind) {
+            result = i;
+            break;
+        }
+    }
+    return result;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918C20_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918EF4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919054_jp.s")
+void func_80919054_jp(u16* item) {
+    *item = D_8091C4D0_jp[(s32)(fqrand() * 10.0f)];
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_809190A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_809190F0_jp.s")
+void func_809190A4_jp(u16* item, u16 excludeItem) {
+    mSP_SelectRandomItem_New(NULL, item, 1, &excludeItem, 1, 2, 8);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919140_jp.s")
+
+void func_809190F0_jp(s32 kind, QuestFlowerWork* work,
+                      Animal_c* animal) {
+    switch (kind) {
+        case 3:
+            work->existing = func_800BB634_jp(
+                animal->homeInfo.blockX, animal->homeInfo.blockZ);
+            work->goal = work->existing + 4;
+            work->remaining = 4;
+            break;
+    }
+}
+
+
+void func_80919140_jp(Quest_Manager* manager) {
+    QuestTarget* target = &manager->target;
+    QuestBase* quest = &target->questInfo;
+
+    switch (quest->questType) {
+        case 2:
+            func_809190F0_jp(
+                quest->questKind, &target->work,
+                ((Npc*)*manager->client)->npcInfo.animal);
+            break;
+        case 0:
+        case 1:
+            break;
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_809191A0_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919544_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919864_jp.s")
+void func_80919864_jp(QuestTarget* target, AnmPersonalID_c* from) {
+    mQst_delivery_c* delivery = target->freeData;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_809198DC_jp.s")
+    func_800BA7E8_jp(&delivery->base, &target->questInfo);
+    mNpc_CopyAnimalPersonalID(&delivery->sender, from);
+    mNpc_CopyAnimalPersonalID(&delivery->recipient, target->toId);
+    delivery->base.timeLimit = target->limit;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919A30_jp.s")
+
+void func_809198DC_jp(QuestTarget* target, AnmPersonalID_c* from) {
+    QuestErrand* errand = target->freeData;
+    AnmPersonalID_c* ids = errand->info.chain.usedId;
+    s32 i;
+
+    func_800BA7E8_jp(&errand->base, &target->questInfo);
+    mNpc_CopyAnimalPersonalID(&errand->sender, from);
+    mNpc_CopyAnimalPersonalID(&errand->recipient, target->toId);
+    errand->base.timeLimit = target->limit;
+    errand->item = target->item;
+    errand->pocketIdx = target->itemIdx;
+    errand->errandType = target->errandType;
+
+    switch (target->errandType) {
+        case 1:
+            if (target->questInfo.questKind == 0) {
+                for (i = 0; i < 3; i++) {
+                    mNpc_ClearAnimalPersonalID(&ids[i]);
+                    errand->info.chain.usedNum = 0;
+                }
+            }
+            for (i = 0; i < 3; i++, ids++) {
+                if (mNpc_CheckFreeAnimalPersonalID(ids) == TRUE) {
+                    mNpc_CopyAnimalPersonalID(ids, from);
+                    break;
+                }
+            }
+            errand->info.chain.usedNum++;
+            break;
+    }
+}
+
+
+void func_80919A30_jp(QuestTarget* target) {
+    QuestContest* contest = target->freeData;
+
+    func_800BA7E8_jp(&contest->base, &target->questInfo);
+    contest->base.timeLimit = target->limit;
+    contest->requestedItem = target->item;
+
+    switch (target->questInfo.questKind) {
+        case 1:
+        case 2:
+            break;
+        case 3:
+            contest->type = 1;
+            contest->requiredCount = target->work.goal;
+            break;
+        case 6:
+            contest->type = 2;
+            contest->requiredCount = 0;
+            contest->letterPresent = 0;
+            break;
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919AE0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919B94_jp.s")
+void func_80919B94_jp(Quest_Manager* manager) {
+    mQst_ClearQuestInfo(
+        &((Npc*)*manager->client)->npcInfo.list->questInfo);
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919BC4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919D44_jp.s")
+void func_80919D44_jp(QuestTarget* target) {
+    char str[10];
+
+    if (target->rewardKind == 5) {
+        mFont_UnintToString(str, target->pay, 10, TRUE, FALSE);
+        mMsg_Set_free_str(mMsg_Get_base_window_p(), 9, str, 10);
+    } else {
+        func_800BB6A0_jp(target->reward, 0);
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919DBC_jp.s")
 
@@ -203,7 +372,21 @@ void func_8091A600_jp(Quest_Manager* manager) {
     choice->action = -1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_8091A660_jp.s")
+void func_8091A660_jp(void) {
+    QuestErrand* errand = mQst_GetFirstJobData();
+    u32 event = 0x20000002 + common_data.playerNumber;
+
+    if (mLd_PlayerManKindCheck() == FALSE &&
+        func_8007D318_jp(event) == TRUE &&
+        errand != NULL &&
+        errand->base.questType == 1 &&
+        errand->base.questKind == 13 &&
+        errand->base.progress == 2 &&
+        errand->errandType == 2) {
+        errand->base.progress = 0;
+    }
+}
+
 
 void func_8091A724_jp(Quest_Manager* manager) {
     manager->category = 13;

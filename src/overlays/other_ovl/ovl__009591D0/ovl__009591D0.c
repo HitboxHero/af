@@ -10,6 +10,19 @@
 #include "overlays/actors/ovl_Uki/ac_uki.h"
 #include "overlays/actors/ovl_Gyoei/ac_gyoei.h"
 
+#include "m_actor_dlftbls.h"
+#include "m_common_data.h"
+#include "libc/math.h"
+extern u32 func_800725C4_jp(xyz_t);
+extern s32 func_8007620C_jp(u32);
+extern s32 func_800B3A84_jp(xyz_t*);
+extern s32 func_800B3C14_jp(xyz_t*);
+extern f32 D_FLT_80A9AE70_jp[5];
+extern f32 D_FLT_80A9AE84_jp[5];
+void func_80A992D8_jp(GyoeiCtrl*, Game_Play*, u8);
+void func_80A9939C_jp(GyoeiCtrl*, Game_Play*);
+void func_80A9942C_jp(GyoeiCtrl*, Game_Play*, s16);
+
 typedef void (*GyoKasekiInitProc)(GyoeiCtrl*);
 typedef char GyoKasekiSizeCheck[(sizeof(GyoeiCtrl)==0x248)?1:-1];
 typedef char GyoKasekiActionCheck[(offsetof(GyoeiCtrl,action)==0x1DC)?1:-1];
@@ -76,7 +89,29 @@ void aGKK_escape_init(GyoeiCtrl* fish);
 void aGKK_setupAction(GyoeiCtrl* fish, s32 action);
 void aGKK_actor_move(Actor* actor, Game_Play* play);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A98F60_jp.s")
+void func_80A98F60_jp(Actor* actor, Game_Play* play) {
+    GyoeiCtrl* fish = (GyoeiCtrl*)actor;
+    f32 scale;
+    u32 attr;
+
+    attr = func_800725C4_jp(actor->world.pos);
+    if (func_8007620C_jp(attr)) {
+        actor->world.pos.y =
+            aGKK_Get_water_surface_position_y(actor->world.pos);
+    }
+
+    fish->size = D_80A9AD50_jp[fish->fish_type].size;
+    fish->action = 0;
+    fish->timer = 19;
+    scale = fish->fish_type == 0x1F ? 0.016f : 0.01f;
+    aGKK_set_scale(fish, scale);
+    aGKK_speed_reset(fish);
+    actor->update = aGKK_actor_move;
+    aGKK_set_angle(fish, aGKK_Get_flow_angle_rv(fish));
+    actor->shape.drawShadow = FALSE;
+    aGKK_setupAction(fish, 1);
+}
+
 
 void aGKK_speed_reset(GyoeiCtrl* fish) {
     fish->actor.speed = 0.0f;
@@ -98,11 +133,43 @@ void aGKK_set_angle(GyoeiCtrl* fish, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A9918C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A992D8_jp.s")
+void func_80A992D8_jp(GyoeiCtrl* fish, Game_Play* play, u8 state) {
+    f32 height;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A9939C_jp.s")
+    if (state == 0) {
+        fish->fish_flags |= 0x20;
+    }
+    height = aGKK_Get_water_surface_position_y(fish->actor.world.pos);
+    Actor_info_make_actor(
+        &play->actorInfo, play, ACTOR_GYO_KAGE,
+        fish->actor.world.pos.x, height, fish->actor.world.pos.z,
+        0, 0, 0, play->unk_00E4, play->unk_00E5,
+        -1, 0, fish->size, -1, 3);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A9942C_jp.s")
+
+void func_80A9939C_jp(GyoeiCtrl* fish, Game_Play* play) {
+    fish->uki->child = Actor_info_make_actor(
+        &play->actorInfo, play, ACTOR_GTO_RELEASE,
+        fish->actor.world.pos.x, fish->actor.world.pos.y,
+        fish->actor.world.pos.z,
+        0, fish->swork4, 0,
+        play->unk_00E4, play->unk_00E5,
+        -1, 0, 0x2300 + fish->fish_type, -1, 3);
+}
+
+
+void func_80A9942C_jp(GyoeiCtrl* fish, Game_Play* play, s16 type) {
+    xyz_t pos = fish->actor.world.pos;
+    f32 height = mCoBG_GetWaterHeight_File(
+        fish->actor.world.pos, "../ac_gyo_kaseki.c", 383);
+    s16 angle = aGKK_Get_flow_angle(fish);
+
+    pos.y = height;
+    common_data.clip.unk_090->unk_00(
+        0x45, pos, 1, angle, &play->state, 0, type, 0);
+}
+
 
 s32 aGKK_random_check(f32 range) {
     u8 result = 0;
@@ -192,7 +259,32 @@ f32 aGKK_Get_water_surface_position_y(xyz_t pos) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A999D0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A99B84_jp.s")
+s32 func_80A99B84_jp(GyoeiCtrl* fish, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    f32 distance;
+    s16 angle;
+    xyz_t pos;
+
+    distance = search_position_distance(
+        &fish->actor.world.pos, &player->world.pos);
+    angle = search_position_angleY(
+        &fish->actor.world.pos, &player->world.pos);
+
+    if ((distance < 110.0f &&
+         mPlib_get_player_actor_main_index(play) == 10) ||
+        (distance < 150.0f &&
+         (func_800B3A84_jp(&pos) ||
+          func_800B3B24_jp(&pos) ||
+          func_800B3C14_jp(&pos))) ||
+        fish->escape_flag) {
+        aGKK_set_angle(fish, angle + 0x8000);
+        func_80A9942C_jp(fish, play, 2);
+        func_80A992D8_jp(fish, play, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A99CAC_jp.s")
 

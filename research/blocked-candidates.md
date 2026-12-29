@@ -132,3 +132,16 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 8091F360: native/C156, seven differing words in final manager reloads, byte stores and epilogue after exact earlier shared-base/pocket operations. Defer rather than induce reloads with artificial volatility or casts; revisit with actual state-field layout/source evidence.
 - 8091F3FC: native/C92, seven differing words in same final manager reload/store sequence; retain ASM for same reason.
 - 8091F2B0, 8091F458, 8091F4D4 and 80920DF4: 336 bytes accepted; original fallbacks preserved in private audit archive.
+
+## Dec 29 15:15 UTC — broad pass
+
+- 8091D7B0 weighted selector: native 184/C204, 38 mismatches, pointer traversal/late counter init 204/43. Needs native byte counter allocation and stack lifetime evidence.
+- Math3DPlane (800DC154): native 276/C268, 63 differing words. GC vector formula compared; original split BSS float references and late-rodata scheduling differ.
+- padmgr_PakConnectCheck (800D6B8C): native 252/C240, 51 differing words; GC loop with N64 state/round robin differs in global index/pointer allocation.
+- mFM_RenewalReserve (800878D4): native/C220, 27 differences; explicit stride second draft 220/32. Native loop-local register allocation unresolved.
+- mMsg_Set_free_str (8009D6D0): native/C336, 26 differing words; GC-style bounded substitution loop has different compiler register allocation. mMsg_Set_item_str (8009D88C): native/C280, 47 differences; same issue.
+- 8008EA5C field treasure placement: native580/C584, 143 differences; pointer and stack allocation, overlapping data labels.
+- 80A999D0 fossil bobber search: native/C436, 58 differences; local width, saved position and table relocations.
+- 809188C8 quest slot scan: native384/C388, 91 differences; stack allocation and native loop data flow.
+- 80919AE0 quest record dispatch: native180/C176, 12 differences on both direct and explicit slot local; native branch scheduling and result register.
+- 80919BC4 quest string substitution: native/C384, 19 differences, native stack buffer arrangement and pointer spill unresolved.

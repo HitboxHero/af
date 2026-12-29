@@ -31,6 +31,12 @@ typedef struct QuestSetData {
     /* 0x14 */ s32 messageStart[13];
 } QuestSetData; // size = 0x48
 
+typedef struct QuestFlowerWork {
+    s32 goal;
+    s32 existing;
+    s32 remaining;
+} QuestFlowerWork;
+
 typedef struct QuestTarget {
     /* 0x00 */ QuestBase questInfo;
     /* 0x0C */ AnmPersonalID_c* fromId;
@@ -42,13 +48,13 @@ typedef struct QuestTarget {
     /* 0x20 */ u16 reward;
     /* 0x22 */ u8 unk22[2];
     /* 0x24 */ s32 pay;
-    /* 0x28 */ u8 unk28[8];
+    /* 0x28 */ lbRTC_time_c limit;
     /* 0x30 */ QuestSetData* setData;
     /* 0x34 */ s32 freeDataIdx;
     /* 0x38 */ void* freeData;
-    /* 0x3C */ u8 errandType;
+    /* 0x3C */ s8 errandType;
     /* 0x3D */ u8 unk3D[3];
-    /* 0x40 */ u8 work[12];
+    /* 0x40 */ QuestFlowerWork work;
 } QuestTarget; // size = 0x4C
 
 typedef struct QuestChoice {

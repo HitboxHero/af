@@ -11,6 +11,8 @@
 
 #include "overlays/actors/ovl_Gyoei/ac_gyoei.h"
 
+#include "m_actor_dlftbls.h"
+
 typedef void (*FishInitProc)(GyoeiCtrl*);
 typedef char FishSizeCheck[(sizeof(GyoeiCtrl)==0x248)?1:-1];
 typedef char FishActionCheck[(offsetof(GyoeiCtrl,action)==0x1DC)?1:-1];
@@ -29,7 +31,7 @@ extern s32 func_800B3A74_jp(void);
 extern s32 func_800B3A84_jp(xyz_t*);
 extern s32 func_800B3C14_jp(xyz_t*);
 extern u32 func_80070D28_jp(xyz_t,s8*);
-extern void func_80931B88_jp(GyoeiCtrl*,Game_Play*,s32);
+extern void func_80931B88_jp(GyoeiCtrl*,Game_Play*,u8);
 void func_809318E4_jp(GyoeiCtrl* fish);
 void func_809318FC_jp(GyoeiCtrl* fish, f32 value);
 void func_80931918_jp(GyoeiCtrl* fish, s16 angle);
@@ -90,9 +92,31 @@ void func_80931918_jp(GyoeiCtrl* fish, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80931A04_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80931B88_jp.s")
+void func_80931B88_jp(GyoeiCtrl* fish, Game_Play* play, u8 state) {
+    f32 height;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80931C4C_jp.s")
+    if (state == 0) {
+        fish->fish_flags |= 0x20;
+    }
+    height = func_80932238_jp(fish->actor.world.pos);
+    Actor_info_make_actor(
+        &play->actorInfo, play, ACTOR_GYO_KAGE,
+        fish->actor.world.pos.x, height, fish->actor.world.pos.z,
+        0, 0, 0, play->unk_00E4, play->unk_00E5,
+        -1, 0, fish->size, -1, 3);
+}
+
+
+void func_80931C4C_jp(GyoeiCtrl* fish, Game_Play* play) {
+    fish->uki->child = Actor_info_make_actor(
+        &play->actorInfo, play, ACTOR_GTO_RELEASE,
+        fish->actor.world.pos.x, fish->actor.world.pos.y,
+        fish->actor.world.pos.z,
+        0, fish->swork4, 0,
+        play->unk_00E4, play->unk_00E5,
+        -1, 0, 0x2300 + fish->fish_type, -1, 3);
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_80931CDC_jp.s")
 
