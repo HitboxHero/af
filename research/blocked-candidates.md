@@ -79,3 +79,9 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 
 - 808E9C2C: 276/276 bytes, three differing instruction words in native gravity-clamp store scheduling; alternate conditional branch and ternary attempts both 280 bytes/53 differences. Retain native fallback. Reopen on fresh evidence for original clamp local lifetime and countdown read scheduling; similar pattern to neighboring butterfly/firefly/insect routines.
 - 808E9AA0 and 808E9D40 remain untouched.
+
+## Dec 29 08:45 UTC — beetle behavior overlay 007E3990
+
+- 808EA778: native 288 / C 284 bytes, 45 differing words in random-angle subtraction, integer register choice and branch layout. Explicit offset-local refinement unchanged. Retain fallback and reopen with native angle temporary lifetime evidence.
+- 808EA584: native 500 / C 484 bytes, 80 differing words in stack pointer placement, reaction float store scheduling and counter paths. Explicit world-position pointer refinement still 484 bytes/80 differences. Retain fallback and reopen with native local lifetime / reaction constant scheduling evidence.
+- 808EA448 remains untouched.
