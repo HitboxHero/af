@@ -180,7 +180,11 @@ void func_80A0AB08_jp(Actor* thisx, Game_Play* play) {
     if (!mDemo_Check(7, thisx)) func_80A0AB44_jp(thisx, SHRINE_ACTION_WAIT);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shrine/ac_shrine/func_80A0AB44_jp.s")
+void func_80A0AB44_jp(Actor* thisx, s32 action) {
+    Shrine* shrine = (Shrine*)thisx;
+    shrine->action_proc = D_80A0B260_jp[action];
+    shrine->action = action;
+}
 
 void func_80A0AB64_jp(Actor* thisx, f32 speed) {
     Shrine* shrine = (Shrine*)thisx;

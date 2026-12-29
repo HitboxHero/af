@@ -9,6 +9,15 @@ typedef char field_combo_info_size[(sizeof(FieldMakeComboInfo) == 6) ? 1 : -1];
 typedef char field_combo_info_type[(offsetof(FieldMakeComboInfo, blockType) == 4) ? 1 : -1];
 #endif
 
+typedef struct {
+    u8* types;
+    s32 count;
+} RandomFieldTraceData;
+extern RandomFieldTraceData* l_cliff_start_table[];
+s32 func_80922A08_jp(u8*, s32, s32);
+void func_80922BF4_jp(u8*);
+s32 func_80922D54_jp(u8*, s32, s32);
+
 extern u8 keep_blocks[], challenge_flag[];
 /* Native signed halfword region tables, named after the equivalent GC arrays. */
 #define mRF_river_left_right_info B_80925350_jp
@@ -130,7 +139,25 @@ void func_809229C8_jp(u8* dst, u8* src) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80922D54_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80922E48_jp.s")
+s32 func_80922E48_jp(u8* blocks) {
+    s32 z;
+    s32 start;
+    s32 idx;
+    start = mRF_GetRandom(3);
+    z = start + 3;
+    idx = mRF_GetRandom(l_cliff_start_table[start]->count);
+
+    blocks[func_80922840_jp(1, z)] =
+        l_cliff_start_table[start]->types[idx];
+    blocks[func_80922840_jp(0, z)] = 0x3D;
+    func_80922A08_jp(blocks, 1, z);
+    func_80922BF4_jp(blocks);
+    if (func_80922D54_jp(blocks, 1, z)) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80922F24_jp.s")
 

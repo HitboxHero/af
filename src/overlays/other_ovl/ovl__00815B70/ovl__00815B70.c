@@ -140,6 +140,27 @@ Anmplmail_c* func_8091E7BC_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, 
 s32 func_8091DA80_jp(void);
 s32 func_8091DB68_jp(void);
 s32 func_8091DBBC_jp(s32 (*check)(void), s32 base_msg, s32* item_idx, s32 msg_count);
+extern u8 D_80921930_jp[];
+extern s32 D_80921950_jp[], D_80921968_jp[];
+extern s32 D_80921AD0_jp[], D_80921AE8_jp[];
+extern s32 D_80921B00_jp[], D_80921B18_jp[];
+extern s32 D_80921C18_jp[];
+extern s32 D_80921D2C_jp[], D_80921D4C_jp[];
+extern QuestMessageSelectFunc D_80921BE0_jp[];
+typedef void (*QuestItemLabelSetupFunc)(void);
+extern QuestItemLabelSetupFunc D_80921D78_jp[];
+extern QuestTransactionFunc D_80921DB0_jp[];
+s32 func_8091E9FC_jp(Quest_Manager*, s32, s32, s32, s32);
+void func_809203E8_jp(s32*, s32, s32);
+void func_80920FFC_jp(char*, s32, s32, f32);
+void func_8009E9E8_jp(MessageWindow*);
+void func_8009E9F8_jp(MessageWindow*);
+void func_8009E9C0_jp(MessageWindow*);
+s32 func_8009D510_jp(MessageWindow*);
+s32 func_8009D620_jp(MessageWindow*);
+
+#include "m_submenu.h"
+
 s32 func_8091DC1C_jp(Quest_Manager* manager);
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091D7B0_jp.s")
@@ -609,8 +630,15 @@ void func_8091F534_jp(Quest_Manager* manager, s32 index, s32 slot) {
     mQst_SetPocketItemByIndex(index, slot);
     manager->talkStep = 5;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F5B0_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F5F4_jp.s")
+s32 func_8091F5B0_jp(Quest_Manager* manager, s32 index) {
+    return func_8091E9FC_jp(manager, D_80921968_jp[index], 6, 2, 2);
+}
+
+s32 func_8091F5F4_jp(Quest_Manager* manager, s32 index) {
+    s32 base = D_80921950_jp[index];
+    return RANDOM(10) + base;
+}
+
 s32 func_8091F644_jp(Quest_Manager* manager, s32 index) {
     return func_8091DBBC_jp(func_8091DAF4_jp, D_80921980_jp[index],
                             &B_80921DF8_jp, 3);
@@ -623,13 +651,38 @@ s32 func_8091F6DC_jp(Quest_Manager* manager, s32 index) {
     return func_8091DBBC_jp(func_8091DB1C_jp, D_809219B0_jp[index],
                             &B_80921DF8_jp, 3);
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F728_jp.s")
+s32 func_8091F728_jp(Quest_Manager* manager, s32 index) {
+    s32 result;
+
+    result = D_80921BE0_jp[func_8091D7B0_jp(D_80921930_jp, 5)](
+        manager, index);
+    if (result == -1) {
+        result = D_80921BE0_jp[0](manager, index);
+    }
+    return result;
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F7A4_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F994_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091FA90_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091FAE0_jp.s")
+s32 func_8091FA90_jp(Quest_Manager* manager, s32 index) {
+    s32 base = D_80921AD0_jp[index];
+    return RANDOM(10) + base;
+}
+
+s32 func_8091FAE0_jp(Quest_Manager* manager, s32 index) {
+    return func_8091E9FC_jp(manager, D_80921AE8_jp[index], 6, 2, 2);
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091FB24_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091FBC0_jp.s")
+s32 func_8091FBC0_jp(Quest_Manager* manager, s32 index) {
+    s32 month = common_data.time.rtcTime.month - 1;
+
+    if (month < 0 || month >= 12) {
+        month = 0;
+    }
+    return D_80921B18_jp[index] + D_80921C18_jp[month];
+}
+
 s32 func_8091FC10_jp(Quest_Manager* manager, s32 index) {
     return D_80921C48_jp[func_8091D7B0_jp(D_8092194C_jp, 4)](
         manager, index);
@@ -694,7 +747,18 @@ s32 func_80920258_jp(Quest_Manager* manager, s32 index) {
 
     return result;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809202E0_jp.s")
+s32 func_809202E0_jp(Quest_Manager* manager, s32 index) {
+    s32 result;
+
+    if (!mLd_PlayerManKindCheck() &&
+        func_8091DC1C_jp(manager) == 1) {
+        result = func_8091FE8C_jp(manager, index);
+    } else {
+        result = func_80920258_jp(manager, index);
+    }
+    return result;
+}
+
 s32 func_80920348_jp(Quest_Manager* manager, s32 index) {
     return D_80921C80_jp[func_8091D7B0_jp(D_8092193C_jp, 2)](
         manager, index);
@@ -703,10 +767,27 @@ s32 func_80920398_jp(Quest_Manager* manager, s32 index) {
     return D_80921C88_jp[func_8091D7B0_jp(D_80921938_jp, 2)](
         manager, index);
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809203E8_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920408_jp.s")
+void func_809203E8_jp(s32* message, s32 hint, s32 index) {
+    *message = index * 10 + hint + 0x841;
+}
+
+s32 func_80920408_jp(s32 index) {
+    s32 hint;
+    s32 message = -1;
+
+    hint = mPr_GetFirstJobHintTime(common_data.privateInfo);
+    func_809203E8_jp(&message, hint, index);
+    return message;
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092044C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809204F0_jp.s")
+void func_809204F0_jp(Quest_Manager* manager) {
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+    func_8009D510_jp(mMsg_Get_base_window_p());
+    manager->subTalkState = 1;
+    manager->talkStep = 7;
+}
+
 void func_80920540_jp(Animal_c* animal) {
     mQst_SetItemsAndAmount(func_8091ED64_jp, animal, D_80921B30_jp,
                      3, 0, 100, 3000, 1);
@@ -868,26 +949,98 @@ void mQst_DispatchTransaction(Quest_Manager* manager) {
         D_80921CD4_jp[index](manager);
     }
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920E38_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920E88_jp.s")
+void func_80920E38_jp(Quest_Manager* manager) {
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+    func_8009D510_jp(mMsg_Get_base_window_p());
+    manager->subTalkState = 1;
+    manager->talkStep = 2;
+}
+
+void func_80920E88_jp(Quest_Manager* manager) {
+    s32 amount = manager->order[1];
+    Anmmem_c* memory = *manager->memory;
+
+    if (amount > 100) {
+        amount = 100 - amount;
+    }
+    if (memory != NULL) {
+        mNpc_AddFriendship(memory, amount);
+    }
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920ECC_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920F20_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920FAC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920FFC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092106C_jp.s")
+void func_80920FAC_jp(Quest_Manager* manager) {
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+    func_8009D510_jp(mMsg_Get_base_window_p());
+    manager->subTalkState = 1;
+    manager->talkStep = 6;
+}
+
+void func_80920FFC_jp(char* buffer, s32 index, s32 base, f32 count) {
+    mString_Load_StringFromRom(buffer, 10,
+        (s32)(fqrand() * count) + base);
+    mMsg_Set_item_str(mMsg_Get_base_window_p(), index, buffer, 10);
+}
+
+void func_8092106C_jp(void) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        func_80920FFC_jp(B_80921E08_jp, i, D_80921D2C_jp[i], 32.0f);
+    }
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809210E8_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809211D8_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809212A8_jp.s")
+void func_809212A8_jp(void) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        func_80920FFC_jp(B_80921E08_jp, i, D_80921D4C_jp[i], 32.0f);
+    }
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921324_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921464_jp.s")
+void func_80921464_jp(Quest_Manager* manager) {
+    s32 index = manager->order[1] - 1;
+    D_80921D78_jp[index]();
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092149C_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809215E4_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921618_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921704_jp.s")
+void func_80921704_jp(Quest_Manager* manager) {
+    mSM_open_submenu(manager->submenu, 9, 0, 0);
+    manager->subTalkState = 4;
+    manager->talkStep = 3;
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092174C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809217A8_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921808_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921858_jp.s")
+void func_809217A8_jp(Quest_Manager* manager) {
+    func_8009E9F8_jp(mMsg_Get_base_window_p());
+    func_8009E9C0_jp(mMsg_Get_base_window_p());
+    func_8009D620_jp(mMsg_Get_base_window_p());
+    manager->subTalkState = 7;
+    manager->talkStep = 1;
+}
+
+void func_80921808_jp(Quest_Manager* manager) {
+    manager->talkCommon(manager, 6);
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+    manager->subTalkState = 6;
+    manager->talkStep = 5;
+}
+
+void func_80921858_jp(Quest_Manager* manager) {
+    manager->subTalkState = 7;
+    manager->talkStep = 1;
+}
+
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921870_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809218AC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809218E8_jp.s")
+void func_809218E8_jp(Quest_Manager* manager) {
+    s32 index = manager->talkStep;
+    D_80921DB0_jp[index](manager);
+    manager->talkState = 1;
+}

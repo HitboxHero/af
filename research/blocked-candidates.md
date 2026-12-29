@@ -145,3 +145,10 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 809188C8 quest slot scan: native384/C388, 91 differences; stack allocation and native loop data flow.
 - 80919AE0 quest record dispatch: native180/C176, 12 differences on both direct and explicit slot local; native branch scheduling and result register.
 - 80919BC4 quest string substitution: native/C384, 19 differences, native stack buffer arrangement and pointer spill unresolved.
+
+## Dec 29 15:45 UTC — seasonal and replacement trials
+
+- Four seasonal burial bodies 8090EED4/808EDB74/808F8AD4/80903AC4: native/C452, best two words differ in non-glowing-hole branch and delay slot; alternate early returns worsened. Retain pending exact native common-exit control flow.
+- Seasonal cut counters 8090FD84/808EEA24/808F9984/80904974 native236/C248, 53 differences; fruit drop 8090FE70/808EEB10/808F9A70/80904A60 native/C332, best17 differences in split data operand materialization; hole effect 80910660/808EF300/808FA260/80905250 native228/C220, 52 differences, alternate loop C232/54; shadow 809118F0/808F0590/808FB4F0/809064E0 native/C500, 35 differences; type 80911CD8/808F0978/808FB8D8/809068C8 native/C436, 74 differences; body 80911F58/808F0BF8/808FBB58/80906B48 native232/C224, 55 differences. Native shared families remain fallback until compiler and layout evidence; no redundant seasonal trials.
+- 809E7628 native/C76 seven register differences; 809671D8 native/C84 best ten comparisons/returns; 80961274 native60/C64 best13 branch differences; 80A18170 native72/C192, loop unrolling; 80A1902C native64/C64 best10; 80942688 native/C60 eight; 80945028 native/C92 best7; 80938C24 native80/C76 best19; retain fallbacks.
+- 800959AC native128/C124 16 differences; 80060D78 native/C48 six; 8007D3F0 native/C24 three; 808BE8C4 native164/C156 29; 808BED44 native/C32 best4; 8091E9FC native152/C156 27; 8091FB24 native/C156 29. Defer until native stack/branch or source evidence.

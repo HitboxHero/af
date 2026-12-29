@@ -252,7 +252,19 @@ void func_809FF2FC_jp(Actor* thisx, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF330_jp.s")
+void func_809FF330_jp(Actor* thisx, s32 action) {
+    extern ActorFunc D_809FF9EC_jp[];
+    extern BaseAnimationR* D_809FF9FC_jp[];
+    extern f32 D_FLT_809FFA04_jp[], D_FLT_809FFA14_jp[], D_FLT_809FFA24_jp[];
+    s32 winter = common_data.time.season == 3;
+
+    cKF_SkeletonInfo_R_init(&((BrShop*)thisx)->keyframe, ((BrShop*)thisx)->keyframe.skeleton,
+        D_809FF9FC_jp[winter], D_FLT_809FFA04_jp[action],
+        D_FLT_809FFA14_jp[action], D_FLT_809FFA04_jp[action], D_FLT_809FFA24_jp[action],
+        0.0f, ANIMATION_STOP, NULL);
+    ((BrShop*)thisx)->action_proc = D_809FF9EC_jp[action];
+    ((BrShop*)thisx)->action = action;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BrShop/ac_br_shop/func_809FF3EC_jp.s")
 

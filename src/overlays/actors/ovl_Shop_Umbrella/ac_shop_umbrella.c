@@ -92,7 +92,14 @@ RomOffset func_80A797BC_jp(s32 idx) {
     return func_80A79780_jp(idx) + (RomOffset)D_13F3000;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/func_80A797E8_jp.s")
+s32 func_80A797E8_jp(s32 idx) {
+    s32 size;
+    if (idx >= 0 && idx < 32) {
+        size = D_80A7A2A0_jp[idx].end - D_80A7A2A0_jp[idx].start;
+        return size - 8;
+    }
+    return 0;
+}
 
 void aShopUmbrella_UmbrellaCt(Actor* thisx) {
     Shop_Umbrella* shop = (Shop_Umbrella*)thisx;
