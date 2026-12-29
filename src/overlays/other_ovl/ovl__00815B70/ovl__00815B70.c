@@ -14,6 +14,25 @@
 extern s32 B_80921DF4_jp;
 extern s32 B_80921DF8_jp;
 extern u16 B_80921DFC_jp[];
+typedef s32 (*QuestItemSelectFunc)(u16* item);
+typedef void (*QuestItemAmountFunc)(Animal_c* animal);
+
+extern s32 B_80921DF0_jp;
+extern s32 D_80921B30_jp[];
+extern s32 D_80921B3C_jp[];
+extern QuestItemAmountFunc D_80921C90_jp[];
+
+void func_8091D8A8_jp(s32 value, s32 index);
+s32 func_8091EC58_jp(s32 min, s32 max, s32 round);
+s32 func_8091ED64_jp(u16* item);
+s32 func_8091EEB0_jp(u16* item);
+void func_8091EFDC_jp(QuestItemSelectFunc select, Animal_c* animal,
+                      s32* table, s32 count, s32 flag);
+
+void func_8091F1AC_jp(s32 min, s32 max, s32 round);
+void func_8091F1E0_jp(QuestItemSelectFunc select, Animal_c* animal,
+                      s32* table, s32 count, s32 flag,
+                      s32 min, s32 max, s32 round);
 extern s32 D_80921980_jp[];
 extern s32 D_80921998_jp[];
 extern s32 D_809219B0_jp[];
@@ -410,8 +429,17 @@ Anmplmail_c* func_8091E65C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091ED64_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EEB0_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EFDC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F1AC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F1E0_jp.s")
+void func_8091F1AC_jp(s32 min, s32 max, s32 round) {
+    s32 amount = func_8091EC58_jp(min, max, round);
+    B_80921DF0_jp = amount;
+    func_8091D8A8_jp(amount, 0x13);
+}
+void func_8091F1E0_jp(QuestItemSelectFunc select, Animal_c* animal,
+                      s32* table, s32 count, s32 flag,
+                      s32 min, s32 max, s32 round) {
+    func_8091EFDC_jp(select, animal, table, count, flag);
+    func_8091F1AC_jp(min, max, round);
+}
 void mQst_SetPocketItemByIndex(s32 index, s32 slot) {
     if (slot != -1) {
         u16 item = B_80921DFC_jp[index];
@@ -494,24 +522,85 @@ s32 func_8091FD44_jp(Quest_Manager* manager, s32 index) {
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920408_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092044C_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809204F0_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920540_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920590_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809205E0_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920630_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920690_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809206DC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920728_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920778_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809207CC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920824_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092088C_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809208E0_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920930_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920980_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809209AC_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809209D8_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920A04_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80920A30_jp.s")
+void func_80920540_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 0, 100, 3000, 1);
+}
+void func_80920590_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 0, 1000, 5000, 1);
+}
+void func_809205E0_jp(Animal_c* animal) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 0, money, money, 0);
+}
+void func_80920630_jp(Animal_c* animal) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+
+    money /= 2;
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 0, money, money, 0);
+}
+void func_80920690_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 0, 3000, 3000, 0);
+}
+void func_809206DC_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 0, 1000, 1000, 0);
+}
+void func_80920728_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091EEB0_jp, animal, D_80921B3C_jp,
+                     3, 0, 100, 3000, 1);
+}
+void func_80920778_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 1, 100, 3000, 1);
+}
+void func_809207CC_jp(Animal_c* animal) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 1, money, money, 1);
+}
+void func_80920824_jp(Animal_c* animal) {
+    s32 money = common_data.privateInfo->inventory.wallet;
+
+    money /= 2;
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 1, money, money, 1);
+}
+void func_8092088C_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091EEB0_jp, animal, D_80921B3C_jp,
+                     3, 1, 100, 3000, 1);
+}
+void func_809208E0_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 0, 100, 500, 1);
+}
+void func_80920930_jp(Animal_c* animal) {
+    func_8091F1E0_jp(func_8091ED64_jp, animal, D_80921B30_jp,
+                     3, 0, 1000, 2000, 1);
+}
+void func_80920980_jp(Animal_c* animal) {
+    func_8091F1AC_jp(3000, 5000, 1);
+}
+void func_809209AC_jp(Animal_c* animal) {
+    func_8091F1AC_jp(2000, 2999, 1);
+}
+void func_809209D8_jp(Animal_c* animal) {
+    func_8091F1AC_jp(1000, 1999, 1);
+}
+void func_80920A04_jp(Animal_c* animal) {
+    func_8091F1AC_jp(100, 999, 1);
+}
+void func_80920A30_jp(Quest_Manager* manager) {
+    s32 index = manager->order[1] - 1;
+
+    D_80921C90_jp[index](((Npc*)*manager->client)->npcInfo.animal);
+}
 void func_80920A74_jp(Quest_Manager* manager, s32 index) {
     mQst_SetPocketItemByIndex(index, B_80921DF8_jp);
     manager->target.item = B_80921DFC_jp[index];
