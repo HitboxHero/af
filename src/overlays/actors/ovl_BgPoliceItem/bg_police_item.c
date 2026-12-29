@@ -39,7 +39,27 @@ ActorProfile BgPoliceItem_Profile = {
 };
 #endif
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/func_808EB720_jp.s")
+void func_808EB720_jp(u16* starts, BgPoliceDrawPos** output,
+                      u16* count, s32 type, BgPoliceBlock* block,
+                      s32 idx) {
+    extern f32 D_FLT_808EBE6C_jp[];
+    xyz_t pos;
+
+    if (type != 27) {
+        pos.x = D_FLT_808EBE6C_jp[idx & 0xF] + block->x;
+        pos.z = D_FLT_808EBE6C_jp[(idx & 0xF0) >> 4] + block->z;
+        pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos2(pos, 1.0f);
+
+        Matrix_translate(pos.x, pos.y, pos.z, MTXMODE_NEW);
+        Matrix_scale(0.01f, 0.01f, 0.01f, MTXMODE_APPLY);
+        Matrix_get(&(*output)->matrix);
+
+        (*output)->next = starts[type] - *count;
+        starts[type] = *count;
+        (*output)++;
+        (*count)++;
+    }
+}
 
 
 extern void func_808EB720_jp(u16*, BgPoliceDrawPos**, u16*,
@@ -113,7 +133,26 @@ void bPI_actor_move(Actor* thisx, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgPoliceItem/bg_police_item/func_808EBB4C_jp.s")
+void func_808EBB4C_jp(void) {
+    extern BgPoliceDrawWork B_808EBEE0_jp;
+    BgPoliceDrawPos* pos =
+        B_808EBEE0_jp.table->positions + B_808EBEE0_jp.startIndex;
+    Gfx* model = B_808EBEE0_jp.model;
+
+    OPEN_POLY_OPA_DISP(B_808EBEE0_jp.gfx);
+
+    gSPDisplayList(__polyOpa++, B_808EBEE0_jp.material);
+
+    for (; pos->next != 256; pos += pos->next) {
+        Matrix_put(&pos->matrix);
+        gDPPipeSync(__polyOpa++);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(B_808EBEE0_jp.gfx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(__polyOpa++, model);
+    }
+
+    CLOSE_POLY_OPA_DISP(B_808EBEE0_jp.gfx);
+}
 
 void func_808EBC7C_jp(void) {
     extern BgPoliceDrawWork B_808EBEE0_jp;
