@@ -58,3 +58,10 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 808E78C0: 884 native/880 compiled, 58 word differences, native switch/action scheduling and local spill. Revisit after neighboring state routines are understood.
 - 808E7C34: 256/256, 26 register/store and branch differences. Revisit with original release/escape local lifetimes.
 - All five retained original ASM; 7510 became exact after reversing equivalent speed comparison operands to match native FP operand order. No invented padding or skipped verification.
+
+## Dec 29 07:15 UTC — ladybug/mantis behavior overlay 007E18F0
+
+- 808E8220: 488/488 bytes, 27 instruction differences in pointer-end loop registers, frame and local dataflow; revisit with native iteration and local lifetime evidence.
+- 808E85A0: 608 native/616 candidate, 77 differences in timer branch, absolute-value expression and register allocation; revisit with native movement boundary code.
+- 808E8868: 196/192 bytes; two attempts (31 then 20 instruction differences), gravity-store ordering improved; unresolved random yaw subtraction and reload, revisit with native angle arithmetic/local lifetime evidence.
+- All three retained original ASM. 808E844C intentionally not attempted.
