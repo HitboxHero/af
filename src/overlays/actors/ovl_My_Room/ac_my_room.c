@@ -1240,7 +1240,56 @@ void aMR_MsgControlOwnerNoItem(My_Room* room, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809392E8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80939350_jp.s")
+void func_80939350_jp(My_Room* room, Game_Play* play) {
+    RoomFurnitureEntry* entry;
+    s32 choice;
+    u16 item;
+    s32 index;
+
+    choice = mChoice_Get_ChoseNum(
+        mChoice_Get_base_window_p());
+
+    mChoice_Clear_ChoseNum(mChoice_Get_base_window_p());
+
+    if (choice != -1) {
+        if (choice == 0) {
+            index = mPr_GetPossessionItemIdxWithCond(
+                common_data.privateInfo, 0, 0);
+            entry = func_8093919C_jp(room);
+
+            if (index != -1) {
+                item = entry->item;
+
+                entry->item = 0;
+                room->interactionState = 10;
+                mPr_SetPossessionItem(
+                    common_data.privateInfo, index, item, 0);
+                func_8009E9A4_jp(mMsg_Get_base_window_p());
+                func_8009E9F8_jp(mMsg_Get_base_window_p());
+            } else {
+                room->interactionState = 10;
+                func_8009DBA4_jp(
+                    mMsg_Get_base_window_p(), 0xA0E);
+                func_8009E9F8_jp(mMsg_Get_base_window_p());
+            }
+        } else if (choice == 1) {
+            room->interactionState = 10;
+            func_8009E9A4_jp(mMsg_Get_base_window_p());
+            func_8009E9F8_jp(mMsg_Get_base_window_p());
+        } else {
+            if (mSM_check_open_inventory_itemlist(9, 0) == FALSE) {
+                room->interactionState = 10;
+                func_8009DBA4_jp(
+                    mMsg_Get_base_window_p(), 0xA10);
+                func_8009E9F8_jp(mMsg_Get_base_window_p());
+            } else {
+                room->interactionState = 14;
+                func_8009E9A4_jp(mMsg_Get_base_window_p());
+                func_8009E9F8_jp(mMsg_Get_base_window_p());
+            }
+        }
+    }
+}
 
 void func_809394F4_jp(My_Room* room, Game_Play* play) {
     if (func_8009E990_jp(mMsg_Get_base_window_p())) {
