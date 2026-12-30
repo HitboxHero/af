@@ -419,7 +419,82 @@ void aQMgr_talk_quest_start_choice_random(s32* dest, s32 start, s32 count) {
     *dest = start + mQst_GetRandom(count);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_8091A3B4_jp.s")
+#define aQMgr_talk_quest_select_get_choice func_8091A3B4_jp
+void aQMgr_talk_quest_select_get_choice(Quest_Manager* manager) {
+    QuestChoice* choice = &manager->choice;
+    s32 step = manager->talkStep;
+    QuestTarget* target = &manager->target;
+    s32 type = target->questInfo.questType;
+    s32 kind = target->questInfo.questKind;
+    switch (step) {
+        case 5:
+            choice->ids[0] = 0x97;
+            choice->ids[1] = 0x32;
+            break;
+        case 14:
+            choice->ids[0] = 0x94;
+            if (type == 0) {
+                if (kind == 0) {
+                    choice->ids[0] = 0x94;
+                } else if (kind == 1) {
+                    choice->ids[0] = 0x95;
+                } else if (kind == 2) {
+                    choice->ids[0] = 0x95;
+                }
+            } else if (type == 1) {
+                if (kind != 2) {
+                    choice->ids[0] = 0x97;
+                }
+            } else if (type == 2) {
+                switch (kind) {
+                    case 0:
+                        choice->ids[0] = 0x96;
+                        break;
+                    case 4:
+                        choice->ids[0] = 0xEA;
+                        break;
+                    case 5:
+                        choice->ids[0] = 0xEB;
+                        break;
+                }
+            }
+            aQMgr_talk_quest_start_choice_random(&choice->ids[1], 0x89, 10);
+            break;
+        case 15:
+            if (type == 2) {
+                if (kind == 1) {
+                    choice->ids[0] = 0x98;
+                } else if (kind == 2) {
+                    choice->ids[0] = 0x99;
+                } else if (kind == 3) {
+                    choice->ids[0] = 0x9A;
+                }
+                choice->ids[1] = 0x9B;
+            }
+            break;
+        case 4:
+            if (type == 1) {
+                if (kind == 0) {
+                    choice->ids[0] = 0x97;
+                } else if (kind == 1) {
+                    choice->ids[0] = 0x97;
+                } else if (kind == 2) {
+                    choice->ids[0] = 0x97;
+                }
+            } else {
+                aQMgr_talk_quest_start_choice_random(&choice->ids[0], 0x7F, 10);
+            }
+            aQMgr_talk_quest_start_choice_random(&choice->ids[1], 0x89, 10);
+            break;
+        default:
+            aQMgr_talk_quest_start_choice_random(&choice->ids[0], 0x7F, 10);
+            aQMgr_talk_quest_start_choice_random(&choice->ids[1], 0x89, 10);
+            break;
+    }
+    aQMgr_talk_quest_start_choice_random(&choice->ids[2], 0x16A, 5);
+    choice->action = -1;
+    choice->count = 3;
+}
 
 void func_8091A600_jp(Quest_Manager* manager) {
     QuestChoice* choice = &manager->choice;

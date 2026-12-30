@@ -9,6 +9,7 @@
 #include "m_snowman.h"
 #include "m_malloc.h"
 #include "m_land.h"
+#include "m_event.h"
 #include "6DA460.h"
 #include "m_field_info.h"
 #include "m_player_lib.h"
@@ -169,7 +170,63 @@ void aSNOWMAN_Set_PSnowman_info(Snowman* snowman) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/aSMAN_actor_dt.s")
+extern s32 func_80080F0C_jp(s32, u8);
+extern s32 func_80080A50_jp(s32, u8);
+void aSMAN_actor_dt(Actor* thisx, Game_Play* play) {
+    Snowman* snowman = (Snowman*)thisx;
+
+    ClObjPipe_dt(play, &snowman->collider);
+    if (snowman->snowmanPart == 0) {
+
+        if (snowman->stateFlags & 0x20) {
+            if (snowman->stateFlags & 1) {
+                if (snowman->fgPos.x != 0.0f || snowman->fgPos.z != 0.0f) {
+                    aSNOWMAN_Set_PSnowman_info(snowman);
+                } else {
+                    mCoBG_SetPlussOffset(thisx->world.pos, 0, 100);
+                }
+            }
+            func_80080F0C_jp(0x11, 100);
+            func_80080A50_jp(0x11, 0);
+        } else {
+            if ((snowman->stateFlags & 8) || (snowman->stateFlags & 4) ||
+                !mRlib_Set_Position_Check(thisx)) {
+                func_80080F0C_jp(0x11, 100);
+                func_80080A50_jp(0x11, 0);
+            } else {
+                f32* moveDistance = func_800808E0_jp(0x11, 0);
+                if (moveDistance != NULL) {
+                    *moveDistance = snowman->moveDistance;
+                }
+            }
+        }
+    } else {
+
+        if (snowman->stateFlags & 0x20) {
+            if (snowman->stateFlags & 1) {
+                if (snowman->fgPos.x != 0.0f || snowman->fgPos.z != 0.0f) {
+                    aSNOWMAN_Set_PSnowman_info(snowman);
+                } else {
+                    mCoBG_SetPlussOffset(thisx->world.pos, 0, 100);
+                }
+            }
+            func_80080F0C_jp(0x11, 101);
+            func_80080A50_jp(0x11, 1);
+        } else {
+            if ((snowman->stateFlags & 8) || (snowman->stateFlags & 4) ||
+                !mRlib_Set_Position_Check(thisx)) {
+                func_80080F0C_jp(0x11, 101);
+                func_80080A50_jp(0x11, 1);
+            } else {
+                f32* moveDistance = func_800808E0_jp(0x11, 1);
+                if (moveDistance != NULL) {
+                    *moveDistance = snowman->moveDistance;
+                }
+            }
+        }
+    }
+    func_800814B8_jp(0x11, thisx);
+}
 
 extern u16 D_80971C88_jp[];
 void func_800B2BE0_jp(Game_Play* play);
@@ -484,7 +541,51 @@ void aSMAN_calc_objChkRange(Snowman* snowman) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_809700F4_jp.s")
+extern s32 func_800B5760_jp(void*);
+extern s32 func_800B2BA0_jp(Game_Play*, void*);
+extern void aSMAN_process_player_push_init(Snowman*, Game_Play*);
+extern void aSMAN_process_hole_init(Snowman*);
+extern void func_80970CAC_jp(Snowman*);
+#define aSMAN_Player_push_Request func_809700F4_jp
+s32 aSMAN_Player_push_Request(Snowman* snowman, Game_Play* play) {
+    Actor* actor = &snowman->actor;
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    f32 dist = actor->xzDistToPlayer;
+    f32 y = actor->world.pos.y - player->world.pos.y - (snowman->normalizedScale * 20.0f + 10.0f);
+    f32 movePercent = gamePT->controller.moveR;
+    s16 playerAngle = search_position_angleY(&player->world.pos, &actor->world.pos);
+    s16 moveAngle = gamePT->controller.moveAngle + 0x4000;
+    s16 diffAngle = moveAngle - playerAngle;
+
+    if (func_800B5760_jp(actor)) {
+        aSMAN_process_player_push_init(snowman, play);
+        return TRUE;
+    }
+
+    if (snowman->stateFlags & 8) {
+        aSMAN_process_hole_init(snowman);
+        return FALSE;
+    }
+    if (!actor->colCheck.colResult.onGround) {
+        func_80970CAC_jp(snowman);
+        return FALSE;
+    }
+    if (snowman->normalizedScale > 0.2f && dist < (snowman->normalizedScale * 20.0f + 10.0f) + 15.0f) {
+        s32 timer;
+        timer = snowman->timer;
+        if (snowman->timer >= 16) {
+            timer = 16;
+        } else {
+            snowman->timer++;
+        }
+        if (timer == 16 && y > -10.0f && y < 25.0f && movePercent > 0.0f && actor->speed < 3.0f) {
+            if ((diffAngle >= 0 ? diffAngle : -diffAngle) < 0x271C) {
+                func_800B2BA0_jp(play, actor);
+            }
+        }
+    }
+    return FALSE;
+}
 
 void aSMAN_process_normal_init(Snowman* snowman) {
     extern s32 aSMAN_process_normal(Snowman*, Game_Play*);
