@@ -6,7 +6,13 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009653D0/ovl__009653D0/func_80AA5260_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009653D0/ovl__009653D0/func_80AA54FC_jp.s")
+s32 func_80AA54FC_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
+         u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
+    if (jointIndex == 3 || jointIndex == 6) {
+        *dlist = NULL;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009653D0/ovl__009653D0/func_80AA5528_jp.s")
 

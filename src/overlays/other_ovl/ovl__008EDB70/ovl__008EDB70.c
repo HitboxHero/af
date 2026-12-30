@@ -14,4 +14,12 @@ void func_80A26160_jp(EffectInstance* e, Game_Play* play, void* ct_arg) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008EDB70/ovl__008EDB70/func_80A26178_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008EDB70/ovl__008EDB70/func_80A2621C_jp.s")
+extern Gfx D_60021D8[];
+
+void func_80A2621C_jp(EffectInstance* e, Game_Play* play) {
+    OPEN_DISPS(play->state.gfxCtx);
+    EC->auto_matrix_xlu_proc(&play->state, &e->position, &e->scale);
+    gDPSetEnvColor(POLY_XLU_DISP++, 255, 255, 0, 255);
+    gSPDisplayList(POLY_XLU_DISP++, D_60021D8);
+    CLOSE_DISPS(play->state.gfxCtx);
+}

@@ -25,7 +25,12 @@ void func_80A70300_jp(FurnitureActor* this, u8* data UNUSED) {
     cKF_SkeletonInfo_R_play(skeletonInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009305A0/ovl__009305A0/func_80A70394_jp.s")
+void func_80A70394_jp(FurnitureActor* this, Actor* myRoomActor, Game_Play* play, u8* data UNUSED) {
+    MyRoomClip* clip = common_data.clip.myRoomClip;
+    if (clip != NULL) {
+        clip->unk_34(this, myRoomActor, play, 1.0f, 10.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009305A0/ovl__009305A0/func_80A703DC_jp.s")
 

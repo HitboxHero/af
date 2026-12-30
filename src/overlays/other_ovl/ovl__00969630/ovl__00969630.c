@@ -39,7 +39,13 @@ void func_80AA9558_jp(FurnitureActor* this,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00969630/ovl__00969630/func_80AA95A0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00969630/ovl__00969630/func_80AA96E8_jp.s")
+s32 func_80AA96E8_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
+         u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
+    if (jointIndex == 1) {
+        *dlist = NULL;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00969630/ovl__00969630/func_80AA9708_jp.s")
 

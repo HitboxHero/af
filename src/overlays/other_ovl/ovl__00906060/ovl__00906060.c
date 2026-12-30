@@ -17,4 +17,11 @@ void func_80A3E5C0_jp(xyz_t pos, s32 prio, s16 angle,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00906060/ovl__00906060/func_80A3E6A0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00906060/ovl__00906060/func_80A3E6B0_jp.s")
+extern Gfx D_6001158[];
+
+void func_80A3E6B0_jp(EffectInstance* e, Game_Play* play) {
+    OPEN_DISPS(play->state.gfxCtx);
+    EC->auto_matrix_xlu_proc(&play->state, &e->position, &e->scale);
+    gSPDisplayList(POLY_XLU_DISP++, D_6001158);
+    CLOSE_DISPS(play->state.gfxCtx);
+}

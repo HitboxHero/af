@@ -20,4 +20,13 @@ void func_80A32010_jp(EffectInstance* e, Game_Play* play,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F98E0/ovl__008F98E0/func_80A3208C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F98E0/ovl__008F98E0/func_80A32160_jp.s")
+extern u8 D_6011DB0[];
+extern Gfx D_6011D18[];
+
+void func_80A32160_jp(EffectInstance* e, Game_Play* play) {
+    OPEN_DISPS(play->state.gfxCtx);
+    EC->auto_matrix_xlu_proc(&play->state, &e->position, &e->scale);
+    gSPSegment(POLY_XLU_DISP++, 8, Lib_SegmentedToVirtual(D_6011DB0));
+    gSPDisplayList(POLY_XLU_DISP++, D_6011D18);
+    CLOSE_DISPS(play->state.gfxCtx);
+}

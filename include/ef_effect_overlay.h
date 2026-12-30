@@ -19,7 +19,9 @@ typedef struct EffectClipView {
     /* 0x0C */ s16 (*random_first_speed_proc)(xyz_t*, f32, f32, f32);
     /* 0x10 */ void (*set_continious_env_proc)(EffectInstance*, s16, s16);
     /* 0x14 */ f32 (*calc_adjust_proc)(s16, s16, s16, f32, f32);
-    /* 0x18 */ u8 unk_18[0x10];
+    /* 0x18 */ void (*auto_matrix_xlu_proc)(struct Game*, xyz_t*, xyz_t*);
+    /* 0x1C */ void (*auto_matrix_xlu_offset_proc)(struct Game*, xyz_t*, xyz_t*, xyz_t*);
+    /* 0x20 */ u8 unk_20[8];
     /* 0x28 */ EffectInstance* (*make)(s16, xyz_t, xyz_t*, Game_Play*, void*, u16, s32, s16, s16);
     /* 0x2C */ u8 unk_2C[0xC];
     /* 0x38 */ s32 (*lookat)(xyz_t);
