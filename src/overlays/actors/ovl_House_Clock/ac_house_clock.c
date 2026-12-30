@@ -179,7 +179,68 @@ s32 func_80A9101C_jp(Game_Play* play UNUSED,
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_House_Clock/ac_house_clock/func_80A9106C_jp.s")
+extern xyz_t D_80A916C4_jp;
+
+s32 func_80A9106C_jp(Game_Play* play,
+                     SkeletonInfoR* skeleton UNUSED,
+                     s32 jointIndex,
+                     Gfx** dlist UNUSED,
+                     u8* displayBufferFlag UNUSED,
+                     void* arg,
+                     s_xyz* rotation UNUSED,
+                     xyz_t* translation UNUSED) {
+    House_Clock* clock = (House_Clock*)arg;
+    s16 idx = clock->clock.clockIndex;
+    xyz_t position;
+    xyz_t origin = D_80A916C4_jp;
+    GraphicsContext* gfx;
+    HouseClockDrawInfo* info = &D_80A91588_jp[idx];
+
+    if (jointIndex == info->hourJoint) {
+        gfx = play->state.gfxCtx;
+
+        Matrix_Position(&origin, &position);
+        Matrix_push();
+        Matrix_translate(position.x, position.y, position.z,
+                         MTXMODE_NEW);
+        Matrix_RotateZ(0x4000 - common_data.time.radHour,
+                       MTXMODE_APPLY);
+        Matrix_scale(0.01f, 0.01f, 0.01f, MTXMODE_APPLY);
+
+        gSPMatrix(gfx->polyOpa.p++,
+                  _Matrix_to_Mtx_new(play->state.gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        Matrix_pull();
+
+        gSPDisplayList(gfx->polyOpa.p++,
+                       Lib_SegmentedToVirtual(info->hourModel));
+
+    } else if (jointIndex == info->minuteJoint) {
+        OPEN_DISPS(play->state.gfxCtx);
+
+        Matrix_Position(&origin, &position);
+        Matrix_push();
+        Matrix_translate(position.x, position.y, position.z,
+                         MTXMODE_NEW);
+        Matrix_RotateZ(0x4000 - common_data.time.radMin,
+                       MTXMODE_APPLY);
+        Matrix_scale(0.01f, 0.01f, 0.01f, MTXMODE_APPLY);
+
+        gSPMatrix(POLY_OPA_DISP++,
+                  _Matrix_to_Mtx_new(play->state.gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        Matrix_pull();
+
+        gSPDisplayList(POLY_OPA_DISP++,
+                       Lib_SegmentedToVirtual(info->minuteModel));
+
+        CLOSE_DISPS(play->state.gfxCtx);
+    }
+
+    return TRUE;
+}
 
 extern s32 func_80A9106C_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**, u8*, void*, s_xyz*, xyz_t*);
 void aHC_DrawClock(Actor* thisx, Game_Play* play) {
