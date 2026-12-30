@@ -1,4 +1,7 @@
 #include "global.h"
+#include "gfx.h"
+#include "color.h"
+#include "sys_math3d.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 
@@ -42,4 +45,33 @@ void func_80A28D90_jp(EffectInstance* e, Game_Play* play) {
     e->scale.y = e->scale.z = e->scale.x;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F0730/ovl__008F0730/func_80A28E2C_jp.s")
+extern Gfx D_60021D8[];
+
+void func_80A28E2C_jp(EffectInstance* e, Game_Play* play) {
+    OPEN_DISPS(play->state.gfxCtx);
+
+    EC->auto_matrix_xlu_proc(&play->state,
+                             &e->position, &e->scale);
+
+    switch (e->arg0) {
+        case 0:
+            gDPSetEnvColor(POLY_XLU_DISP++, 255, 255, 0, 255);
+            break;
+
+        case 1:
+            gDPSetEnvColor(POLY_XLU_DISP++, 200, 255, 255, 255);
+            break;
+
+        case 2:
+            gDPSetEnvColor(POLY_XLU_DISP++, 255, 100, 100, 255);
+            break;
+
+        default:
+            gDPSetEnvColor(POLY_XLU_DISP++, 100, 255, 100, 255);
+            break;
+    }
+
+    gSPDisplayList(POLY_XLU_DISP++, D_60021D8);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}
