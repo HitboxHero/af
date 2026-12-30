@@ -9,7 +9,12 @@ void func_80A328A0_jp(xyz_t pos, s32 prio, s16 angle,
     EC->make(0x16, pos, NULL, play, &args,
              item_name, prio, 0, 0);
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FA340/ovl__008FA340/func_80A32934_jp.s")
+/* GameCube visual-effect counterpart: ef_pun.c:constructor. Native values retained. */
+void func_80A32934_jp(EffectInstance* e,
+                      Game_Play* play, void* ct_arg) {
+    e->specific[0] = *(s16*)ct_arg;
+    e->timer = 12;
+}
 void func_80A32950_jp(EffectInstance* effect, Game_Play* play) {
     EC->set_continious_env_proc(effect, 12, 22);
     if (effect->state == 1) {
