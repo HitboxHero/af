@@ -1,4 +1,5 @@
 #include "global.h"
+#include "gfx.h"
 #include "m_lib.h"
 #include "src/overlays/actors/ovl_My_Room/ac_my_room.h"
 #include "m_common_data.h"
@@ -27,7 +28,21 @@ void func_80A7F0E0_jp(FurnitureActor* this, u8* data UNUSED) {
     skeletonInfo->frameControl.speed = 1.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0093F380/ovl__0093F380/func_80A7F178_jp.s")
+Gfx* func_80A7F178_jp(Game_Play* play,
+                      u8 r, u8 g, u8 b, u8 a,
+                      u8 lod,
+                      u8 envR, u8 envG,
+                      u8 envB, u8 envA) {
+    Gfx* gfx = GRAPH_ALLOC_NO_ALIGN(
+        play->state.gfxCtx, sizeof(Gfx) * 4);
+
+    gDPPipeSync(gfx);
+    gDPSetPrimColor(gfx + 1, 0, lod, r, g, b, a);
+    gDPSetEnvColor(gfx + 2, envR, envG, envB, envA);
+    gSPEndDisplayList(gfx + 3);
+
+    return gfx;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0093F380/ovl__0093F380/func_80A7F230_jp.s")
 
