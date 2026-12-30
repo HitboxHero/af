@@ -795,7 +795,70 @@ s32 func_8091F728_jp(Quest_Manager* manager, s32 index) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F7A4_jp.s")
+extern Anmmem_c* (*D_80921BF4_jp[3])(
+    PersonalID_c*, Anmmem_c*, s32);
+extern s32 D_80921A58_jp[];
+
+s32 func_8091F7A4_jp(Quest_Manager* manager, s32 index) {
+    Actor* client = *manager->client;
+    PersonalID_c* pid = &common_data.privateInfo->playerId;
+    Animal_c* animal = ((Npc*)client)->npcInfo.animal;
+    Anmmem_c* memory = animal->memories;
+    Anmmem_c* selected;
+    s32 result = -1;
+    s32 choice = RANDOM(3);
+
+    selected = D_80921BF4_jp[choice](
+        pid, memory, ANIMAL_MEMORY_NUM);
+
+    if (selected != NULL) {
+        result = D_80921A58_jp[index] + choice * 2;
+
+        if (!selected->letterInfo.exists) {
+            result++;
+        } else {
+            B_80921DE8_jp.mail = &selected->letter;
+        }
+    } else {
+        selected = func_8091E200_jp(
+            pid, memory, ANIMAL_MEMORY_NUM);
+
+        if (selected != NULL) {
+            result = 6;
+            result += D_80921A58_jp[index];
+
+            if (!selected->letterInfo.exists) {
+                result++;
+            } else {
+                B_80921DE8_jp.mail = &selected->letter;
+            }
+        } else {
+            s32 memoryIndex;
+
+            selected = NULL;
+            memoryIndex = mNpc_GetAnimalMemoryIdx(
+                pid, memory, ANIMAL_MEMORY_NUM);
+
+            if (memoryIndex != -1 &&
+                memory[memoryIndex].friendship > 80) {
+                result = 8;
+                result += D_80921A58_jp[index];
+            }
+        }
+    }
+
+    B_80921DE8_jp.memory = selected;
+
+    if (result == -1) {
+        result = func_8091FD90_jp(manager, index);
+        B_80921DE8_jp.memory = NULL;
+        B_80921DE8_jp.mail = NULL;
+    } else if (selected != NULL) {
+        mQst_SetMemoryPlayerAndDateStrings(selected);
+    }
+
+    return result;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F994_jp.s")
 s32 func_8091FA90_jp(Quest_Manager* manager, s32 index) {
     s32 base = D_80921AD0_jp[index];
@@ -1211,7 +1274,42 @@ void func_80921464_jp(Quest_Manager* manager) {
     D_80921D78_jp[index]();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092149C_jp.s")
+extern void func_8009DBA4_jp(MessageWindow*, s32);
+
+void func_8092149C_jp(Quest_Manager* manager) {
+    Actor* client = *manager->client;
+    Animal_c* animal = ((Npc*)client)->npcInfo.animal;
+    s32 looks = mNpc_GetNpcLooks(client);
+    u32 playerEvent;
+    s32 message;
+
+    func_8009E9F8_jp(mMsg_Get_base_window_p());
+    func_8091D868_jp(&B_80921DE8_jp);
+
+    manager->subTalkState = 7;
+    manager->talkStep = 1;
+
+    playerEvent = 0x20000002 + common_data.playerNumber;
+    func_8091EA94_jp(manager);
+
+    if (!mLd_PlayerManKindCheck() &&
+        ((mEv_CheckFirstJob() == TRUE &&
+          !func_8007D318_jp(playerEvent)) ||
+         mPr_CheckFirstJobHint(common_data.privateInfo) != TRUE)) {
+        message = func_80920408_jp(looks);
+        mPr_AddFirstJobHint(common_data.privateInfo);
+    } else {
+        if (animal->mood == 1) {
+            message = func_8091F728_jp(manager, looks);
+        } else {
+            message = func_80920398_jp(manager, looks);
+        }
+    }
+
+    manager->message = message;
+    func_8009DBA4_jp(mMsg_Get_base_window_p(), manager->message);
+    func_8009E9C0_jp(mMsg_Get_base_window_p());
+}
 void func_809215E4_jp(Quest_Manager* manager) {
     s32 index = manager->order[0];
     D_80921D88_jp[index](manager);

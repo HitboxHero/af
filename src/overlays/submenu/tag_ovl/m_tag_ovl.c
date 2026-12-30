@@ -1448,7 +1448,55 @@ s32 func_80875434_jp(
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875610_jp.s")
+extern s32* D_8087938C_jp[4];
+
+s32 func_80875610_jp(Submenu* submenu, u16 item, s32 index) {
+    InventoryOverlay* inv = submenu->unk_2C->inventory;
+    u32 cond = mPr_GET_ITEM_COND(
+        common_data.privateInfo->inventory.item_conditions, index);
+    s32 type = (item & 0xF000) >> 12;
+    s32 category = (item & 0xF00) >> 8;
+    s32 result;
+
+    if (cond & mPr_ITEM_COND_PRESENT) {
+        result = 11;
+    } else if (cond & mPr_ITEM_COND_QUEST) {
+        result = 8;
+    } else if (1 == ((item & 0xF000) >> 12)) {
+        result = D_8087938C_jp[common_data.unk_10001][4];
+    } else {
+        if (category == 12 && (item & 7) + 1 == 1) {
+            category = 5;
+        }
+        result = D_8087938C_jp[common_data.unk_10001][category];
+    }
+
+    if (inv != NULL) {
+        if (type == 2 && category == 3 && inv->releaseFlag == TRUE) {
+            result = 7;
+        } else if (common_data.privateInfo->equipment == 0x2202 &&
+                   inv->shovelFlag == TRUE &&
+                   !(type == 2 && category == 13)) {
+            if (result == 1) {
+                result = 2;
+            } else if (result == 3) {
+                result = 4;
+            } else if (result == 5) {
+                result = 6;
+            } else if (result == 31) {
+                result = 32;
+            }
+        }
+    }
+
+    if (mEv_CheckFirstJob()) {
+        if (result == 9) {
+            result = 10;
+        }
+    }
+
+    return result;
+}
 
 s32 mTG_select_tag_decide_item(Submenu* submenu, Menu* menu, TagInfo* tag) {
     s32 index = func_8086F910_jp(tag);
@@ -1634,7 +1682,45 @@ void func_80876A94_jp(Submenu* submenu, Menu* menu, TagInfo* tag) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80876B18_jp.s")
+void func_80876B18_jp(Submenu* submenu, TagInfo* tag) {
+    InventoryOverlay* inv = submenu->unk_2C->inventory;
+
+    inv->removeTimer--;
+    if (inv->removeTimer == 0) {
+        s32 index = func_8086F910_jp(tag);
+
+        if (tag->table == 0) {
+            u32 cond = mPr_GET_ITEM_COND(
+                common_data.privateInfo->inventory.item_conditions,
+                index);
+
+            if (cond & mPr_ITEM_COND_PRESENT) {
+                common_data.privateInfo->inventory.item_conditions =
+                    (common_data.privateInfo->inventory.item_conditions &
+                     ~((u32)mPr_ITEM_COND_NUM << ((u32)index << 1))) |
+                    ((u32)mPr_ITEM_COND_NORMAL << ((u32)index << 1));
+
+                inv->itemScaleType[index] = 0;
+            } else {
+                u8* scale = inv->itemScaleType;
+                s32 i;
+
+                mPr_SetPossessionItem(common_data.privateInfo,
+                                      (u32)index, 0,
+                                      mPr_ITEM_COND_NORMAL);
+
+                for (i = 0; i < 15; i++, scale++) {
+                    *scale = 0;
+                }
+            }
+
+            func_8086FD3C_jp(submenu);
+        } else {
+            mMl_clear_mail(mTG_get_mail_pointer(submenu, NULL));
+            func_8086FD3C_jp(submenu);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80876C50_jp.s")
 

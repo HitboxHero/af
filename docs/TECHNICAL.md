@@ -74,6 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 30, 14:15 UTC:** four native inventory and quest dialogue engine functions (+1,572 exact instruction bytes): item tag selection 80875610 (436), timed item/mail deletion 80876B18 (312), normal quest dialogue selection 8092149C (328), and remembered-player dialogue 8091F7A4 (496). GameCube counterparts confirm shared logic, with original N64 condition flags, message control, data ownership and callback behavior retained. The calendar dialogue is two instructions away but remains assembly pending native ABI evidence; five other drafts also withheld. Both original ROMs exact main/stage, actual starting-base delta 4/4, two identical changed object streams, six verifier tests, no new ABI warnings, exceptions or inline ASM. Standard 61.14% (1,538,180 / 2,515,744), strict C 60.58% (1,524,124), 11,495 / 14,406 functions. No feature or localization changes.
+
+
 - **December 30, 13:45 UTC:** recovered two native NPC placement and movement routines (+380 exact instruction bytes): 809C2230 police zone movement (168, GameCube aPOL2_get_next_zone_move_z counterpart; explicit integer zone local reproduces native operand order) and 80A23688 event-structure foreground scan (212, retains native table ownership and explicit coordinates). Ten other candidates remain original assembly. Both Japanese ROMs exact main/stage, actual starting-base delta 2/2, two identical changed object streams, six verifier tests, no new ABI warnings, exceptions or inline ASM. Standard 61.08% (1,536,608 / 2,515,744), strict C 60.52% (1,522,552), 11,491 / 14,406 functions. No feature changes.
 
 
