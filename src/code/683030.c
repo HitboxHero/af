@@ -1549,7 +1549,36 @@ void func_80063E94_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80063F9C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80064028_jp.s")
+void func_80063EF0_jp(Game_Play*, Actor*, Actor*, f32, f32);
+void func_80063F9C_jp(Game_Play*, Actor*, Actor*, f32, s_xyz*);
+void func_80064028_jp(Game_Play* play) {
+    CameraMainData* data = &CAMERA(play)->mainData;
+    Actor* speaker = data->custTalk.speaker;
+    Actor* listener = data->custTalk.listener;
+
+    if (speaker != NULL || listener != NULL) {
+        f32 distance;
+        s_xyz direction;
+        f32 ratio = data->custTalk.centerRatio;
+
+        if (speaker == NULL || listener == NULL) {
+            distance = 0.0f;
+        } else {
+            distance = search_position_distance(
+                &speaker->world.pos, &listener->world.pos);
+        }
+
+        func_80063EF0_jp(play, speaker, listener,
+                          distance, ratio);
+
+        func_80063F9C_jp(play, speaker, listener,
+                          distance, &direction);
+
+        func_8005F814_jp(play, &direction, FALSE);
+        func_8005F6E0_jp(play);
+        func_8005F9B4_jp(play);
+    }
+}
 
 /* GameCube Camera2_Cust_Talk_AddCullTimer */
 void func_800640FC_jp(Game_Play* play) {
@@ -1630,7 +1659,29 @@ void func_8006447C_jp(Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_800644FC_jp.s")
+void func_800643D4_jp(Game_Play*, f32);
+void func_8005F3DC_jp(Game_Play*);
+void func_800644FC_jp(Game_Play* play) {
+    f32 t;
+    CameraMainData* data = &CAMERA(play)->mainData;
+    s32 now = data->inter.nowDelta;
+    s32 max = data->inter.maxDelta;
+    f32 slope0 = data->inter.slope0;
+    f32 slope1 = data->inter.slope1;
+
+    if (max != 0) {
+        t = cKF_HermitCalc((f32)now / max, 1.0f,
+                           0.0f, 1.0f, slope0, slope1);
+    } else {
+        t = 0.0f;
+    }
+
+    func_800643D4_jp(play, t);
+    func_80064444_jp(play, t);
+    func_8006447C_jp(play);
+    func_8005F3DC_jp(play);
+    func_8005F9B4_jp(play);
+}
 
 /* GameCube Camera2_main_Inter */
 void func_800645B0_jp(Game_Play* play) {
