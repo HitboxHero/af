@@ -259,3 +259,8 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 ## Dec 30 02:15 UTC — quest payment and letter viewer
 
 - Letter message selection 8091F994: typed shared memory/mail fields confirmed by exact viewer 80921618; GC declaration order recovers initial native stack/register allocation, best native252/C248, 16 differences remaining in final BSS/load/store and branch-likely scheduling. Reward handoff 80919F04 native296/C292, best34 differences; original target/pocket/wallet fields mapped, but target parameter spills and branch scheduling differ. Both restored; six other functions passed the exact gates.
+
+
+## Dec 30 03:15 UTC — native dual-pipeline clock renderers
+
+- 80A9D548 native/C860, 207 instruction differences, original 0x28 frame vs C0x20. 80A48D28 and 80A42DE8 native/C820, 198 differences, native 0x20 vs C0x28 or 0x30 with real keyframe/matrix locals. Both opaque and translucent texture/palette macro sequences mapped, but frame-index lifetime and register scheduling differ. Restored all three. Eight other clock draw routines and 30 other clock controls/lifecycle functions independently exact. One standard OPEN_DISPS scope with play->state.gfxCtx directly was crucial to matching six 492/512-byte variants; real pointer locals recovered animated segment 80AA7AF8. This is new evidence for older blocked furniture rendering families, but no automatic credit.

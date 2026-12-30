@@ -5,9 +5,30 @@
 #include "src/overlays/actors/ovl_My_Room/ac_my_room.h"
 #include "src/overlays/gamestates/ovl_play/m_play.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00910440/ovl__00910440/func_80A489A0_jp.s")
+void func_80A489A0_jp(SkeletonInfoR* skeleton, BaseAnimationR* animation, f32 speed) {
+    cKF_SkeletonInfo_R_init_standard_stop(skeleton, Lib_SegmentedToVirtual(animation), NULL);
+    skeleton->frameControl.speed = speed;
+    cKF_SkeletonInfo_R_play(skeleton);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00910440/ovl__00910440/func_80A489E8_jp.s")
+/* This clock has a signed state field after the shared skeleton and matrices. */
+typedef struct ClockFurnitureActor {
+    FurnitureActor base;
+    u8 unk_710[0x1A];
+    s16 state;
+} ClockFurnitureActor;
+typedef char ClockStateCheck[(offsetof(ClockFurnitureActor, state) == 0x72A) ? 1 : -1];
+extern BaseSkeletonR D_6001284;
+extern BaseAnimationR D_600093C;
+void func_80A489E8_jp(FurnitureActor* furniture, u8* data) {
+    SkeletonInfoR* skeleton = &furniture->skeletonInfo;
+    s_xyz* joint = furniture->jointTable;
+    s_xyz* morph = furniture->morphTable;
+    cKF_SkeletonInfo_R_ct(skeleton, Lib_SegmentedToVirtual(&D_6001284),
+        Lib_SegmentedToVirtual(&D_600093C), joint, morph);
+    func_80A489A0_jp(skeleton, &D_600093C, 1.0f);
+    ((ClockFurnitureActor*)furniture)->state = 0;
+}
 
 extern Gfx D_6001038[];
 extern Gfx D_6000E50[];
@@ -51,10 +72,18 @@ s32 func_80A48A60_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointInde
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00910440/ovl__00910440/func_80A48CFC_jp.s")
+s32 func_80A48CFC_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
+        u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
+    if (jointIndex == 7 || jointIndex == 8) {
+        *dlist = NULL;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00910440/ovl__00910440/func_80A48D28_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00910440/ovl__00910440/func_80A4905C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00910440/ovl__00910440/func_80A49280_jp.s")
+/* No teardown is needed for this clock's resident skeleton. */
+void func_80A49280_jp(FurnitureActor* furniture, u8* data) {
+}

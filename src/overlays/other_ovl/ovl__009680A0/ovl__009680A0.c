@@ -47,9 +47,27 @@ s32 func_80AA7F30_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointInde
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009680A0/ovl__009680A0/func_80AA81CC_jp.s")
+s32 func_80AA81CC_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
+        u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
+    if (jointIndex == 3 || jointIndex == 4) {
+        *dlist = NULL;
+    }
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009680A0/ovl__009680A0/func_80AA81F8_jp.s")
+extern u8 cKF_ds_tol_keitai_1_keitai_off1_tbl[];
+extern u8 D_6000000[];
+void func_80AA81F8_jp(FurnitureActor* furniture, Actor* room, Game_Play* play, u8* data) {
+    s32 frame = play->state.frameCounter & 1;
+    OPEN_DISPS(play->state.gfxCtx);
+    gDPPipeSync(POLY_OPA_DISP++);
+    gDPLoadTextureBlockS(POLY_OPA_DISP++, cKF_ds_tol_keitai_1_keitai_off1_tbl, G_IM_FMT_I, G_IM_SIZ_8b,
+        64, 64, 0, G_TX_MIRROR, G_TX_MIRROR, 7, 7, G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadTLUT_pal16(POLY_OPA_DISP++, 15, D_6000000);
+    CLOSE_DISPS(play->state.gfxCtx);
+    cKF_Si3_draw_R_SV(play, &furniture->skeletonInfo, furniture->matrix[frame],
+        func_80AA81CC_jp, func_80AA7F30_jp, furniture);
+}
 
 extern BaseSkeletonR D_6000F74;
 extern BaseAnimationR D_600084C;
@@ -64,6 +82,10 @@ void func_80AA83F8_jp(FurnitureActor* furniture, u8* data) {
     skeletonInfo->frameControl.speed = 1.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009680A0/ovl__009680A0/func_80AA8490_jp.s")
+void func_80AA8490_jp(FurnitureActor* furniture, Actor* room, Game_Play* play, u8* data) {
+    cKF_SkeletonInfo_R_play(&furniture->skeletonInfo);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009680A0/ovl__009680A0/func_80AA84C4_jp.s")
+/* No teardown is needed for this clock's resident skeleton. */
+void func_80AA84C4_jp(FurnitureActor* furniture, u8* data) {
+}

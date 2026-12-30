@@ -47,9 +47,34 @@ s32 func_80AA7830_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointInde
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009679A0/ovl__009679A0/func_80AA7ACC_jp.s")
+s32 func_80AA7ACC_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
+        u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
+    if (jointIndex == 4 || jointIndex == 3) {
+        *dlist = NULL;
+    }
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009679A0/ovl__009679A0/func_80AA7AF8_jp.s")
+extern u8 int_sum_clchest03_hikiura_txt[];
+extern u8 D_6000000[];
+extern void* D_80AA7E3C_jp[];
+void func_80AA7AF8_jp(FurnitureActor* furniture, Actor* room, Game_Play* play, u8* data) {
+    s32 frame;
+    s32 switchFrame = ((u32)play->state.frameCounter / 30) & 1;
+    SkeletonInfoR* skeleton = &furniture->skeletonInfo;
+    Mtx* matrix;
+    frame = play->state.frameCounter & 1;
+    OPEN_DISPS(play->state.gfxCtx);
+    gDPPipeSync(POLY_OPA_DISP++);
+    gDPLoadTextureBlockS(POLY_OPA_DISP++, int_sum_clchest03_hikiura_txt, G_IM_FMT_I, G_IM_SIZ_8b,
+        64, 64, 0, G_TX_MIRROR, G_TX_MIRROR, 7, 7, G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadTLUT_pal16(POLY_OPA_DISP++, 15, D_6000000);
+    gSPSegment(POLY_OPA_DISP++, 8, Lib_SegmentedToVirtual(D_80AA7E3C_jp[switchFrame]));
+    CLOSE_DISPS(play->state.gfxCtx);
+    matrix = furniture->matrix[frame];
+    cKF_Si3_draw_R_SV(play, skeleton, matrix,
+        func_80AA7ACC_jp, func_80AA7830_jp, furniture);
+}
 
 extern BaseSkeletonR D_60012BC;
 extern BaseAnimationR D_600094C;
@@ -64,6 +89,10 @@ void func_80AA7D48_jp(FurnitureActor* furniture, u8* data) {
     skeletonInfo->frameControl.speed = 1.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009679A0/ovl__009679A0/func_80AA7DE0_jp.s")
+void func_80AA7DE0_jp(FurnitureActor* furniture, Actor* room, Game_Play* play, u8* data) {
+    cKF_SkeletonInfo_R_play(&furniture->skeletonInfo);
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009679A0/ovl__009679A0/func_80AA7E14_jp.s")
+/* No teardown is needed for this clock's resident skeleton. */
+void func_80AA7E14_jp(FurnitureActor* furniture, u8* data) {
+}

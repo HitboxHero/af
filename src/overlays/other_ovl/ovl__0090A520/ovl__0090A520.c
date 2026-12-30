@@ -60,10 +60,20 @@ s32 func_80A42B18_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointInde
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090A520/ovl__0090A520/func_80A42DB4_jp.s")
+s32 func_80A42DB4_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
+        u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
+    if (jointIndex == 5) {
+        *dlist = NULL;
+    } else if (jointIndex == 7) {
+        *dlist = NULL;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090A520/ovl__0090A520/func_80A42DE8_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090A520/ovl__0090A520/func_80A4311C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090A520/ovl__0090A520/func_80A43218_jp.s")
+/* No teardown is needed for this clock's resident skeleton. */
+void func_80A43218_jp(FurnitureActor* furniture, u8* data) {
+}

@@ -47,6 +47,18 @@ s32 func_80A469C0_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointInde
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090E460/ovl__0090E460/func_80A46C5C_jp.s")
+s32 func_80A46C5C_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
+        u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
+    if (jointIndex == 3) {
+        *dlist = NULL;
+    } else if (jointIndex == 4) {
+        *dlist = NULL;
+    }
+    return TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090E460/ovl__0090E460/func_80A46C90_jp.s")
+void func_80A46C90_jp(FurnitureActor* furniture, Actor* room, Game_Play* play, u8* data) {
+    s32 frame = play->state.frameCounter & 1;
+    cKF_Si3_draw_R_SV(play, &furniture->skeletonInfo, furniture->matrix[frame],
+        func_80A46C5C_jp, func_80A469C0_jp, furniture);
+}
