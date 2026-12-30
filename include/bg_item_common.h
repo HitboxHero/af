@@ -3,6 +3,7 @@
 
 #include "m_actor.h"
 #include "libc/stddef.h"
+#include "m_field_item_table.h"
 
 typedef struct BgItemTimedEffect {
     /* 0x00 */ xyz_t position;
@@ -142,7 +143,10 @@ typedef struct BgItemDrawTableView {
     u16 drawTypeCount;
     u16 unk_484E;
     s16 drawFlag;
+    s8 blockX;
+    s8 blockZ;
 } BgItemDrawTableView;
+typedef char BgItemDrawTableSizeCheck[(sizeof(BgItemDrawTableView) == 0x4854) ? 1 : -1];
 
 typedef struct BgItemTypeData {
     s8 unk_00;
@@ -166,7 +170,7 @@ typedef char BgItemCommonInfoSizeCheck[(sizeof(BgItemCommonInfo) == 0x2C) ? 1 : 
 typedef struct BgItemCommonData {
     BgItemDrawTableView drawTable[4];
     /* 0x12150 */ u8 blockInfo[0x404];
-    /* 0x12554 */ u8 itemTable[0x44];
+    /* 0x12554 */ mFIItemTable itemTable;
     BgItemCommonInfo commonInfo;
     BgItemGroundEffect pit[13];
     BgItemActionEntry drop[3];
@@ -177,7 +181,10 @@ typedef struct BgItemCommonData {
     s32 (*talkDisplayLimitCheck)(s32);
     Actor* actor;
     u16 flags;
-} BgItemCommonData; // known native prefix through flags at 0x12B10
+    u8 unk_12B12[0x12];
+    s32 drawOrder[4];
+} BgItemCommonData; // native prefix through draw-table order
+typedef char BgItemCommonOrderOffsetCheck[(offsetof(BgItemCommonData, drawOrder) == 0x12B24) ? 1 : -1];
 
 typedef char BgItemCommonInfoOffsetCheck[(offsetof(BgItemCommonData, commonInfo) == 0x12598) ? 1 : -1];
 typedef char BgItemCommonTalkOffsetCheck[(offsetof(BgItemCommonData, talkDisplayLimitCheck) == 0x12B08) ? 1 : -1];

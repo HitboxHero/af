@@ -1560,13 +1560,90 @@ void bg_item_common_set_draw_tbl(Game_Play* play, BgItemDrawTableView* table, vo
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_80913404_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgItem/bg_item/func_809135F4_jp.s")
+extern s32 func_8008ACBC_jp(s32 index);
+extern void func_80913404_jp(BgItemCommonData* common, s32 count);
+void func_809135F4_jp(Game_Play* play, BgItemCommonData* common, s32 flags) {
+    s32 count;
+    s32* order;
+    s32 changed;
+    BgItemTypeData** typeData = common->commonInfo.typeDataTable;
+    u8 clear;
+    s32 old[4];
+    s32 next[4];
+    s32 used[4];
+    s32 i;
+    s32 j;
+    s32 rebuildFlags;
+
+    order = common->drawOrder;
+    count = common->itemTable.count;
+    for (i = 0; i < 4; i++, order++) {
+        common->drawTable[*order].drawFlag = FALSE;
+    }
+    rebuildFlags = flags & 3;
+    if (rebuildFlags) {
+        bIT_actor_shin_effect_check(common->shine);
+    }
+    for (i = 0; i < 4; i++) {
+        old[i] = -2;
+        next[i] = -2;
+        used[i] = FALSE;
+    }
+    if (flags & 2) {
+        for (i = 0; i < count; i++) {
+            old[i] = func_8008ACBC_jp(i);
+            if (old[i] >= 0) {
+                next[i] = common->drawOrder[old[i]];
+                used[next[i]] = TRUE;
+            }
+        }
+        for (i = 0; i < count; i++) {
+            if (old[i] < 0) {
+                for (j = 0; j < 4; j++) {
+                    if (used[j] == FALSE) {
+                        used[j] = TRUE;
+                        next[i] = j;
+                        common->drawTable[j].blockX = common->itemTable.blocks[i].blockX;
+                        common->drawTable[j].blockZ = common->itemTable.blocks[i].blockZ;
+                        break;
+                    }
+                }
+            }
+        }
+        changed = FALSE;
+        for (i = 0; i < count; i++) {
+            common->drawOrder[i] = next[i];
+            if (old[i] < 0) {
+                changed = TRUE;
+            }
+            common->drawTable[common->drawOrder[i]].drawFlag = TRUE;
+        }
+        clear = (u8)common_data.unk_107B4;
+        if (changed || clear != 0) {
+            for (i = 0; i < count; i++) {
+                if (old[i] < 0 || (clear & (1 << i)) != 0) {
+                    bg_item_common_set_draw_tbl(play, &common->drawTable[common->drawOrder[i]],
+                        &common->itemTable.blocks[i], typeData, common->commonInfo.drawPartTable);
+                }
+            }
+        }
+    }
+    if (flags & 1) {
+        for (i = 0; i < count; i++) {
+            bg_item_common_set_draw_tbl(play, &common->drawTable[common->drawOrder[i]],
+                &common->itemTable.blocks[i], typeData, common->commonInfo.drawPartTable);
+        }
+    }
+    if (rebuildFlags) {
+        func_80913404_jp(common, count);
+    }
+}
 
 void bg_item_common_renew_draw_and_crs_data_perfect(Game_Play* play, BgItemCommonData* common, s32 flags) {
     extern void func_809135F4_jp(Game_Play*, BgItemCommonData*, s32);
     Actor* player = (Actor*)get_player_actor_withoutCheck(play);
     if (player != NULL) {
-        m_GetCItTable_TreeTblChk((bg_item_block_info_tbl_c*)common->blockInfo, (mFIItemTable*)common->itemTable, player->world.pos);
+        m_GetCItTable_TreeTblChk((bg_item_block_info_tbl_c*)common->blockInfo, &common->itemTable, player->world.pos);
     }
     func_809135F4_jp(play, common, flags);
 }
