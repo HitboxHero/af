@@ -3918,9 +3918,68 @@ s32 func_8097C180_jp(Npc* npc, Game_Play* play) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097C1E8_jp.s")
+s32 func_8097C1E8_jp(Npc* npc) {
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097C3EC_jp.s")
+    if ((npc->thinkInterruptFlags & 8) &&
+        npc->entranceFlag == 2) {
+        if (!aNPC_check_obj_crs_player(npc)) {
+            u16 args[6];
+            u8 index = 1;
+            xyz_t pos;
+
+            bzero(args, sizeof(args));
+            mFI_UtNum2CenterWpos(
+                &pos, npc->utX, npc->utZ + 1);
+
+            args[2] = pos.x;
+            args[3] = pos.z;
+
+            if (ABS(npc->actor.shape.rot.y) >= 0x1000) {
+                index = 3;
+            }
+
+            aNPC_set_request_act(npc, 2, index, 3, args);
+            npc->rangeType = 0;
+        } else {
+            aNPC_set_request_act(
+                npc, 2, 0, 0, D_80981940_jp);
+        }
+
+        result = TRUE;
+    }
+
+    return result;
+}
+
+void func_8097C3EC_jp(Npc* npc, s32 angleAdd) {
+    if (npc->actionIndex != 3 ||
+        npc->actionStep == 0xFF) {
+        u16 args[6];
+        Actor* actor = &npc->actor;
+        s16 angle = actor->world.rot.y;
+        xyz_t pos;
+        u8 priority = 1;
+
+        bzero(args, sizeof(args));
+
+        angle += angleAdd;
+
+        pos.x = (s32)(sin_s(angle) * 40.0f +
+                      actor->world.pos.x);
+        pos.z = (s32)(cos_s(angle) * 40.0f +
+                      actor->world.pos.z);
+
+        args[2] = pos.x;
+        args[3] = pos.z;
+
+        if (npc->actionPriority > 0) {
+            priority = npc->actionPriority;
+        }
+
+        aNPC_set_request_act(npc, priority, 3, 0, args);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097C61C_jp.s")
 

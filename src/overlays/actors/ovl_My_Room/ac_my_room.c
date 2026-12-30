@@ -2846,7 +2846,70 @@ void func_809425D8_jp(Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80942688_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_809426C4_jp.s")
+extern u8 D_8094D0A4_jp[];
+
+s32 func_809426C4_jp(s32 from, s32 to,
+                     u16 furniture, u16 direction) {
+    FurnitureActorProfile* profile =
+        B_8094E1F0_jp[furniture];
+
+    if (profile != NULL) {
+        u8 shape = profile->unk38;
+
+        if (shape == 3) {
+            shape = D_8094D0A4_jp[direction];
+        }
+
+        if (aMR_JudgeFurnitureMove(shape, to)) {
+            if (((u16)profile->unk3E >> 4) & 1) {
+                return TRUE;
+            }
+
+            switch (shape) {
+                case 4:
+                    if (to != from) {
+                        return TRUE;
+                    }
+                    break;
+
+                case 0:
+                    if (to != from) {
+                        s32 next = from + 16;
+                        if (to != next) return TRUE;
+                    }
+                    break;
+
+                case 1:
+                    if (to != from) {
+                        s32 next = from + 1;
+                        if (to != next) return TRUE;
+                    }
+                    break;
+
+                case 2:
+                    if (to != from && to + 16 != from) {
+                        return TRUE;
+                    }
+                    break;
+
+                case 3:
+                    if (to != from && to + 1 != from) {
+                        return TRUE;
+                    }
+                    break;
+
+                case 5:
+                    if (to != from && to + 1 != from &&
+                        to + 16 != from && to + 17 != from) {
+                        return TRUE;
+                    }
+                    break;
+            }
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80942824_jp.s")
 

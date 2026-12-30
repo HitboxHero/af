@@ -2157,7 +2157,41 @@ s32 Player_actor_Check_LeftFootMark_AnimeFrame_fromAnimeIndex(
         D_808DEF6C_jp, D_808DF174_jp);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B93F4_jp.s")
+s32 func_808B93F4_jp(Actor* actor, Game* game,
+                     s32 disableEffect) {
+    Player* player = (Player*)actor;
+    FrameControl* frame = &player->skeletonInfo0.frameControl;
+    PlayerDrawWashView* draw = (PlayerDrawWashView*)actor;
+    f32 current = frame->currentFrame;
+    f32 speed = frame->speed;
+    f32 end = frame->end;
+    s32 index = player->unk_0DAC;
+    s32 result = FALSE;
+
+    if (Player_actor_Check_RightFootMark_AnimeFrame_fromAnimeIndex(
+            current, speed, end, index)) {
+        if (!disableEffect) {
+            common_data.clip.unk_090->unk_00(
+                0x2C, draw->rightFootPosition, 2,
+                draw->rightFootAngle.y, game, 0xFFFF,
+                actor->colCheck.colResult.unk5, 0);
+        }
+        result = TRUE;
+    }
+
+    if (Player_actor_Check_LeftFootMark_AnimeFrame_fromAnimeIndex(
+            current, speed, end, index)) {
+        result = TRUE;
+        if (!disableEffect) {
+            common_data.clip.unk_090->unk_00(
+                0x2C, draw->leftFootPosition, 2,
+                draw->leftFootAngle.y, game, 0xFFFF,
+                actor->colCheck.colResult.unk5, 0);
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B9568_jp.s")
 
