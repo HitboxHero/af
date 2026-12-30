@@ -17,7 +17,8 @@ typedef struct EffectClipView {
     /* 0x04 */ ClipEffectKillProc kill;
     /* 0x08 */ u8 unk_08[8];
     /* 0x10 */ void (*set_continious_env_proc)(EffectInstance*, s16, s16);
-    /* 0x14 */ u8 unk_14[0x14];
+    /* 0x14 */ f32 (*calc_adjust_proc)(s16, s16, s16, f32, f32);
+    /* 0x18 */ u8 unk_18[0x10];
     /* 0x28 */ EffectInstance* (*make)(s16, xyz_t, xyz_t*, Game_Play*, void*, u16, s32, s16, s16);
     /* 0x2C */ u8 unk_2C[0xC];
     /* 0x38 */ s32 (*lookat)(xyz_t);

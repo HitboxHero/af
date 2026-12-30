@@ -10,6 +10,22 @@ void func_80A328A0_jp(xyz_t pos, s32 prio, s16 angle,
              item_name, prio, 0, 0);
 }
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FA340/ovl__008FA340/func_80A32934_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FA340/ovl__008FA340/func_80A32950_jp.s")
+void func_80A32950_jp(EffectInstance* effect, Game_Play* play) {
+    EC->set_continious_env_proc(effect, 12, 22);
+    if (effect->state == 1) {
+        s16 timer = 22 - effect->timer;
+        if (timer == 0) {
+            effect->specific[1] = (s32)(fqrand() * 100.0f) & 1;
+        }
+        if (timer == 4) {
+            EC->spawn(23, effect->position, effect->prio, effect->specific[0], (Game*)play,
+                      effect->item_name, effect->specific[1], 0);
+            effect->specific[1]++;
+            effect->specific[1] &= 1;
+            EC->spawn(24, effect->position, effect->prio, effect->specific[0], (Game*)play,
+                      effect->item_name, 0, 0);
+        }
+    }
+}
 void func_80A32AD8_jp(EffectInstance* effect, Game_Play* play) {
 }
