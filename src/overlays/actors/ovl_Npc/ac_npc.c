@@ -517,6 +517,93 @@ s32 func_80974184_jp(Npc* npc) {
     return mood;
 }
 
+#include "code_variables.h"
+
+typedef struct NpcAnimEffectView {
+    u8 unk_00[4];
+    void* data;
+} NpcAnimEffectView;
+
+typedef struct NpcAnimDataView {
+    BaseAnimationR animation;        /* 00 */
+    f32 startFrame;                  /* 14 */
+    f32 endFrame;                    /* 18 */
+    AnimationMode mode;              /* 1C */
+    f32 morphCounter;                /* 20 */
+    void* eyeSequence;               /* 24 */
+    s16 eyeType;                     /* 28 */
+    s16 eyeStop;                     /* 2A */
+    void* mouthSequence;             /* 2C */
+    s16 mouthType;                   /* 30 */
+    s16 mouthStop;                   /* 32 */
+    s16 effectFrame;                 /* 34 */
+    s16 effectType;                  /* 36 */
+    NpcAnimEffectView* effect;        /* 38 */
+    void* unk_3C;                    /* 3C */
+} NpcAnimDataView;
+
+typedef struct NpcAnimFaceView {
+    NpcFaceSequence sequence;
+    void* fixedSequence;
+} NpcAnimFaceView;
+
+typedef struct NpcAnimActorView {
+    Actor actor;                     /* 000 */
+    u8 unk_174[0x10];
+    s32 mainFrame;                   /* 184 */
+    s32 mainState;                   /* 188 */
+    s32 frameChanged;                /* 18C */
+    s32 subState0;                   /* 190 */
+    s32 subState1;                   /* 194 */
+    SkeletonInfoR main;              /* 198 */
+    u8 unk_208[0x144];
+    u8* mainData;                    /* 34C */
+    s8 mainBank;                     /* 350 */
+    u8 unk_351[3];
+    SkeletonInfoR sub0;              /* 354 */
+    u8 unk_3C4[0x144];
+    u8* subData0;                    /* 508 */
+    s8 subBank0;                     /* 50C */
+    u8 unk_50D[3];
+    SkeletonInfoR sub1;              /* 510 */
+    u8 unk_580[0x144];
+    u8* subData1;                    /* 6C4 */
+    s8 subBank1;                     /* 6C8 */
+    u8 unk_6C9[0x3B];
+    s32 animationId;                 /* 704 */
+    u8 unk_708[4];
+    NpcAnimFaceView face[2];         /* 70C */
+    u8 unk_724[5];
+    u8 subAnimType;                  /* 729 */
+    u8 unk_72A[2];
+    s16 effectFrame;                 /* 72C */
+    s16 effectType;                  /* 72E */
+    NpcAnimEffectView* effect;        /* 730 */
+    u8 unk_734[8];
+    f32 frameSpeed;                  /* 73C */
+    u8 unk_740[0x1E8];
+    u8 talkType;                     /* 928 */
+} NpcAnimActorView;
+
+typedef char NpcAnimMainCheck[
+    offsetof(NpcAnimActorView, main) == 0x198 ? 1 : -1];
+
+typedef char NpcAnimSub0Check[
+    offsetof(NpcAnimActorView, sub0) == 0x354 ? 1 : -1];
+
+typedef char NpcAnimSub1Check[
+    offsetof(NpcAnimActorView, sub1) == 0x510 ? 1 : -1];
+
+typedef char NpcAnimFaceCheck[
+    offsetof(NpcAnimActorView, face) == 0x70C ? 1 : -1];
+
+typedef char NpcAnimTalkCheck[
+    offsetof(NpcAnimActorView, talkType) == 0x928 ? 1 : -1];
+
+typedef char NpcAnimDataCheck[
+    offsetof(NpcAnimDataView, effect) == 0x38 ? 1 : -1];
+
+
 typedef struct NpcAnimationBank {
     s16 id;
     s8 useCount;
@@ -637,7 +724,10 @@ u8* func_809744A0_jp(NpcAnimationBanksView* actor, s32 slot, s32 part) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80974610_jp.s")
 
-typedef struct NpcAnimationBankRequest NpcAnimationBankRequest;
+typedef struct NpcAnimationBankRequest {
+    NpcAnimDataView* animation;
+    s32 id;
+} NpcAnimationBankRequest;
 
 s8 func_80974610_jp(NpcAnimationBanksView* actor, NpcAnimationBankRequest* request, u8** data);
 
@@ -669,7 +759,143 @@ void func_80974734_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80974884_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_809749D0_jp.s")
+extern NpcAnimationBankRequest D_80981974_jp[];
+extern NpcAnimationBankRequest D_809820C4_jp;
+extern s32 D_809821A4_jp[];
+
+extern s32 func_809747BC_jp(Actor*, s32);
+extern void func_80974884_jp(Actor*, NpcAnimDataView*);
+
+void func_809749D0_jp(Actor* actor, s32 seqNo, s32 talkFlag) {
+    NpcAnimActorView* npc = (NpcAnimActorView*)actor;
+    NpcAnimationBanksView* ctrl =
+        (NpcAnimationBanksView*)D_80981970_jp;
+    NpcAnimationBankRequest* mainInfo;
+    NpcAnimationBankRequest* subInfo0;
+    NpcAnimationBankRequest* subInfo1;
+    NpcAnimDataView* mainAnim;
+    NpcAnimDataView* anim0;
+    NpcAnimDataView* anim1;
+    f32 current;
+
+    seqNo = func_809747BC_jp(actor, seqNo);
+    mainInfo = &D_80981974_jp[seqNo];
+
+    if (npc->subAnimType == 0) {
+        subInfo0 = mainInfo;
+    } else {
+        subInfo0 =
+            &D_80981974_jp[D_809821A4_jp[npc->subAnimType]];
+    }
+
+    if (npc->talkType == 0) {
+        subInfo1 = mainInfo;
+    } else {
+        subInfo1 = &D_809820C4_jp;
+    }
+
+    func_809746BC_jp(
+        ctrl, (NpcAnimationSlotsView*)actor,
+        mainInfo, subInfo0, subInfo1);
+
+    SegmentBaseAddress[6] =
+        (u32)npc->mainData + 0x80000000U;
+
+    mainAnim = Lib_SegmentedToVirtual(mainInfo->animation);
+
+    current = seqNo == npc->animationId
+        ? npc->main.frameControl.currentFrame
+        : mainAnim->startFrame;
+
+    cKF_SkeletonInfo_R_init(
+        &npc->main, npc->main.skeleton,
+        &mainAnim->animation,
+        mainAnim->startFrame, mainAnim->endFrame,
+        current, npc->frameSpeed,
+        mainAnim->morphCounter, mainAnim->mode, NULL);
+
+    if (mainAnim->eyeSequence != NULL) {
+        npc->face[0].fixedSequence =
+            Lib_SegmentedToVirtual(mainAnim->eyeSequence);
+    } else {
+        npc->face[0].fixedSequence = NULL;
+    }
+
+    npc->face[0].sequence.type = mainAnim->eyeType;
+    npc->face[0].sequence.stoppedTexture = mainAnim->eyeStop;
+
+    if (mainAnim->mouthSequence != NULL) {
+        npc->face[1].fixedSequence =
+            Lib_SegmentedToVirtual(mainAnim->mouthSequence);
+    } else {
+        npc->face[1].fixedSequence = NULL;
+    }
+
+    npc->face[1].sequence.type = mainAnim->mouthType;
+    npc->face[1].sequence.stoppedTexture = mainAnim->mouthStop;
+
+    if (npc->effectType != -1 &&
+        npc->effectType != mainAnim->effectType) {
+        common_data.clip.unk_090->effect_kill_proc(
+            npc->effectType, actor->fgName);
+    }
+
+    npc->effectType = mainAnim->effectType;
+    npc->effectFrame = mainAnim->effectFrame;
+
+    if (mainAnim->effect != NULL) {
+        npc->effect = Lib_SegmentedToVirtual(mainAnim->effect);
+    } else {
+        npc->effect = NULL;
+    }
+
+    SegmentBaseAddress[6] =
+        (u32)npc->subData0 + 0x80000000U;
+
+    anim0 = Lib_SegmentedToVirtual(subInfo0->animation);
+
+    cKF_SkeletonInfo_R_init(
+        &npc->sub0, npc->sub0.skeleton,
+        &anim0->animation,
+        anim0->startFrame, anim0->endFrame,
+        anim0->startFrame, npc->frameSpeed,
+        anim0->morphCounter, anim0->mode, NULL);
+
+    SegmentBaseAddress[6] =
+        (u32)npc->subData1 + 0x80000000U;
+
+    anim1 = Lib_SegmentedToVirtual(subInfo1->animation);
+
+    cKF_SkeletonInfo_R_init(
+        &npc->sub1, npc->sub1.skeleton,
+        &anim1->animation,
+        anim1->startFrame, anim1->endFrame,
+        anim1->startFrame, npc->frameSpeed,
+        anim1->morphCounter, anim1->mode, NULL);
+
+    {
+        f32 speed = 1.0f;
+
+        if (mainAnim->mouthType == 0 &&
+            mainAnim->mouthSequence == NULL &&
+            talkFlag != TRUE) {
+            npc->sub1.frameControl.currentFrame = 1.0f;
+            speed = 0.0f;
+        }
+
+        npc->sub1.frameControl.speed = speed;
+    }
+
+    npc->animationId = seqNo;
+    npc->mainState = 0;
+    npc->subState0 = 0;
+    npc->subState1 = 0;
+    npc->mainFrame = (s32)npc->main.frameControl.currentFrame;
+    npc->frameChanged = TRUE;
+
+    func_80974884_jp(actor, mainAnim);
+}
+
 
 typedef struct NpcSoundTiming {
     s32 count;
@@ -743,7 +969,36 @@ void func_80974F4C_jp(Actor* actor, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_80974FD8_jp.s")
+extern s8* D_80982994_jp[2][2];
+
+void func_80974FD8_jp(NpcAnimActorView* npc, Game_Play* play) {
+    FrameControl* fc = &npc->main.frameControl;
+    s32 lastCur = (s32)fc->currentFrame;
+    s32 mainData = (s32)npc->mainData;
+    s32 subData0 = (s32)npc->subData0;
+    s32 subData1 = (s32)npc->subData1;
+    s8* partTable =
+        D_80982994_jp[npc->subAnimType != 0][npc->talkType == 1];
+
+    cKF_SkeletonInfo_R_T_combine_play(
+        &npc->mainState,
+        &npc->subState0,
+        &npc->subState1,
+        &npc->main,
+        &npc->sub0,
+        &npc->sub1,
+        6, 6, 6,
+        mainData,
+        subData0,
+        subData1,
+        partTable);
+
+    npc->frameChanged = lastCur != (s32)fc->currentFrame;
+    npc->mainFrame = (s32)fc->currentFrame;
+
+    func_80974F4C_jp(&npc->actor, play);
+}
+
 
 typedef struct NpcTalkAnimationView {
     Actor actor;
@@ -1272,7 +1527,7 @@ extern s32 func_8097CA48_jp(Npc*);
 extern void func_8097DDBC_jp(Npc*, Game_Play*);
 extern s32 D_8098361C_jp[];
 extern u8 D_8098362C_jp[];
-extern void func_80974FD8_jp(Actor*, Game_Play*);
+extern void func_80974FD8_jp(NpcAnimActorView*, Game_Play*);
 s32 aNPC_set_request_act(Npc* npc, u8 priority, u8 idx, u8 type, u16* args);
 void aNPC_chk_request_act(Npc* npc, Game_Play* play);
 void aNPC_action_proc(Actor* actor, Game_Play* play);
@@ -1992,7 +2247,7 @@ void aNPC_actor_move_hide(Actor* actor, Game_Play* play) {
 }
 
 void aNPC_actor_move_show_before(Actor* actor, Game_Play* play) {
-    extern void func_80974FD8_jp(Actor*, Game_Play*);
+    extern void func_80974FD8_jp(NpcAnimActorView*, Game_Play*);
     extern void func_809757D0_jp(Actor*);
     extern void aNPC_position_move(Actor*);
     extern void func_80976B28_jp(Actor*, Actor*);
@@ -2000,7 +2255,7 @@ void aNPC_actor_move_show_before(Actor* actor, Game_Play* play) {
     extern void aNPC_circleRangeRevice(Npc*);
     extern void aNPC_set_condition_info(Npc*);
 
-    func_80974FD8_jp(actor, play);
+    func_80974FD8_jp((NpcAnimActorView*)actor, play);
     func_809757D0_jp(actor);
     aNPC_position_move(actor);
     func_80976B28_jp(actor, actor);
@@ -4379,7 +4634,7 @@ void aNPC_actor_init_common_proc(Npc* npc, Game_Play* play) {
     npc->mainMorphCounter = 0.0f;
     npc->subMorphCounter = 0.0f;
     npc->blendMorphCounter = 0.0f;
-    func_80974FD8_jp(&npc->actor, play);
+    func_80974FD8_jp((NpcAnimActorView*)&npc->actor, play);
 }
 
 void aNPC_actor_init_for_normal(Npc* npc, Game_Play* play) {
