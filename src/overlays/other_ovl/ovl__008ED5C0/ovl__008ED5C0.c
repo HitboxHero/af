@@ -1,4 +1,8 @@
 #include "global.h"
+#include "gfx.h"
+#include "m_field_info.h"
+#include "m_lib.h"
+#include "sys_math3d.h"
 #include "ef_effect_overlay.h"
 
 void func_80A25B20_jp(xyz_t pos, s32 prio, s16 angle,
@@ -41,6 +45,21 @@ s32 func_80A25BE0_jp(EffectInstance* e) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008ED5C0/ovl__008ED5C0/func_80A25C6C_jp.s")
+extern xyz_t D_80A25F90_jp[];
+
+void func_80A25C6C_jp(EffectInstance* e,
+                      Game_Play* play) {
+    if (e->timer & 1) {
+        s32 index = func_80A25BE0_jp(e);
+        xyz_t pos = D_80A25F90_jp[index];
+
+        pos.x += e->position.x - 50.0f;
+        pos.y += e->position.y;
+        pos.z += e->position.z + 50.0f;
+
+        EC->spawn(0x5D, pos, e->prio, 0,
+                  &play->state, e->item_name, 0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008ED5C0/ovl__008ED5C0/func_80A25D78_jp.s")

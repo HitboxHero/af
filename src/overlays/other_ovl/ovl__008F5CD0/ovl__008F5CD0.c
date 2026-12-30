@@ -1,4 +1,7 @@
 #include "global.h"
+#include "gfx.h"
+#include "m_field_info.h"
+#include "sys_math3d.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 
@@ -22,4 +25,31 @@ void func_80A2E2D4_jp(EffectInstance* e,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F5CD0/ovl__008F5CD0/func_80A2E300_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F5CD0/ovl__008F5CD0/func_80A2E34C_jp.s")
+extern f32 D_FLT_80A2E458_jp[];
+extern f32 D_FLT_80A2E460_jp[];
+extern void* D_80A2E468_jp[];
+extern Gfx D_6001348[];
+
+void func_80A2E34C_jp(EffectInstance* e,
+                      Game_Play* play) {
+    s16 index = e->timer & 1;
+    xyz_t* position = &e->position;
+    xyz_t* scale = &e->scale;
+    xyz_t* offset = &e->offset;
+
+    e->scale.x = D_FLT_80A2E458_jp[index];
+    e->scale.z = D_FLT_80A2E460_jp[index];
+
+    OPEN_DISPS(play->state.gfxCtx);
+
+    EC->auto_matrix_xlu_offset_proc(
+        &play->state, position, scale, offset);
+
+    gSPSegment(POLY_XLU_DISP++, 8,
+               Lib_SegmentedToVirtual(
+                   D_80A2E468_jp[index]));
+
+    gSPDisplayList(POLY_XLU_DISP++, D_6001348);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}
