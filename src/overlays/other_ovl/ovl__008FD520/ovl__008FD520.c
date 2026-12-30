@@ -16,6 +16,17 @@ void func_80A35A80_jp(xyz_t pos, s32 prio, s16 angle,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FD520/ovl__008FD520/func_80A35B1C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FD520/ovl__008FD520/func_80A35E64_jp.s")
+void func_80A35E64_jp(EffectInstance* e, Game_Play* play) {
+    e->specific[2] += 0xFFF;
+
+    xyz_t_add(&e->velocity, &e->acceleration,
+              &e->velocity);
+    xyz_t_add(&e->position, &e->velocity,
+              &e->position);
+
+    if (e->arg0 != 0) {
+        xyz_t_mult_v(&e->velocity, 0.8f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FD520/ovl__008FD520/func_80A35EE4_jp.s")
