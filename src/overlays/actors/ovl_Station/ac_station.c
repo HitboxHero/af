@@ -303,7 +303,13 @@ void aSTM_cardproc(Npc_Station_Master* master,
     func_80A0FE60_jp(master, D_80A0FFC0_jp[idx]);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Station/ac_station/func_80A0F424_jp.s")
+/* Native departure eligibility, including the two Controller Pak states. */
+s32 func_80A0F424_jp(void) {
+    if (common_data.playerNumber >= 4 && func_80079AAC_jp() != 3 && func_80079AAC_jp() != 4) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 void func_80A0F484_jp(Npc_Station_Master* master, Game_Play* play) {
     if (func_8009E908_jp(mMsg_Get_base_window_p()) == TRUE) {

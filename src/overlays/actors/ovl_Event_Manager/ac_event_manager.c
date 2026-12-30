@@ -286,7 +286,28 @@ void aEvMgr_ct(Actor* thisx, Game_Play* game_play UNUSED) {
 void aEvMgr_dt(Actor* thisx UNUSED, Game_Play* game_play UNUSED) {
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/aEvMgr_save.s")
+/* Native last-play date is a packed month/day halfword. */
+typedef union EventManagerDate {
+    struct {
+        u8 month;
+        u8 day;
+    } d;
+    u16 md;
+} EventManagerDate;
+
+void aEvMgr_save(Actor* thisx, Game_Play* game_play) {
+    lbRTC_time_c* rtc = &common_data.time.rtcTime;
+    EventManagerDate date;
+    extern void func_80081360_jp(void);
+
+    if ((mFI_GetFieldId() & 0xF000) == 0) {
+        func_80081360_jp();
+    }
+
+    date.d.month = rtc->month;
+    date.d.day = rtc->day;
+    *(u16*)&common_data.save.unk_0EE40[6] = date.md;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095BDE8_jp.s")
 
