@@ -239,7 +239,32 @@ void mFM_SetFG(FieldMakeFGInfo* info, FieldMakeFGData* data, u16 name) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80085A84_jp.s")
+/* GameCube mFM_SetFG2; original N64 field layout and behavior. */
+void func_80085A84_jp(u16* items,
+                FieldMakeFGData** data,
+                u16 fieldName,
+                s32 nameStart) {
+    u16 ownerName = common_data.houseOwnerName;
+
+    if (items != NULL &&
+        fieldName == 0x4000 &&
+        (ownerName & 0xF000) >> 12 == 0xE) {
+        s32 animalIdx = mNpc_SearchAnimalinfo(
+            SAVE_GET(animals), ownerName, ANIMAL_NUM_MAX);
+        s32 secondaryIdx = common_data.npclist[animalIdx].houseData.secondaryLayerId;
+        secondaryIdx -= nameStart;
+
+        if (secondaryIdx < 0) {
+            secondaryIdx = 0;
+        }
+
+        if (data[secondaryIdx] != NULL) {
+            mFM_FgUtDataSet(
+                items, data[secondaryIdx]->items[0]);
+        }
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80085B40_jp.s")
 
@@ -297,7 +322,54 @@ void mFM_SetCombiTable(FieldMakeCombination* dest, FieldMakeCombination* src, u8
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_8008640C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_800865D0_jp.s")
+/* GameCube mFM_SetFgDepositP; original N64 field layout and behavior. */
+void func_800865D0_jp(FieldMakeBlockInfo* blockInfo,
+                       u16 fieldId, s32 bxMax, s32 bzMax) {
+    s32 totalBlock;
+    s32 scene;
+    s32 bz;
+    s32 bx;
+    s32 fgBlocks;
+
+    scene = SAVE_GET(sceneNo);
+    totalBlock = bxMax * bzMax;
+
+    for (bz = 0; bz < totalBlock; bz++) {
+        blockInfo[bz].fgInfo.depositFlags = NULL;
+    }
+
+    if ((fieldId & 0xF000) == 0) {
+        fgBlocks = 0;
+
+        if (scene == SCENE_FG) {
+            for (bz = 0; bz < bzMax; bz++) {
+                for (bx = 0; bx < bxMax; bx++) {
+                    if (bx > 0 && bx < bxMax - 1 &&
+                        bz > 0 && bz < bzMax - 1) {
+                        blockInfo->fgInfo.depositFlags =
+                            SAVE_GET(deposit[fgBlocks++]);
+                    }
+
+                    blockInfo++;
+                }
+            }
+        } else {
+            for (bz = 0; bz < bzMax; bz++) {
+                for (bx = 0; bx < bxMax; bx++) {
+                    if (fgBlocks >= FG_BLOCK_X_NUM * FG_BLOCK_Z_NUM) {
+                        break;
+                    }
+
+                    blockInfo->fgInfo.depositFlags =
+                        SAVE_GET(deposit[fgBlocks]);
+                    blockInfo++;
+                    fgBlocks++;
+                }
+            }
+        }
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_800867F0_jp.s")
 
