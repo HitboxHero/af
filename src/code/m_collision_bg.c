@@ -1077,7 +1077,22 @@ void mCoBG_GetSpeedByWpos(f32* delta, Actor* actor) {
     delta[1] = actor->world.pos.z - actor->prevPos.z;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80069580_jp.s")
+/* GameCube counterpart: mCoBG_CarryOutReverse. */
+void func_80069580_jp(Actor* actor, xyz_t rev_pos, s16 type) {
+    if (type == 0) {
+        actor->world.pos.x += rev_pos.x;
+        actor->world.pos.y += rev_pos.y;
+        actor->world.pos.z += rev_pos.z;
+    }
+    if (actor->colCheck.colResult.unk5 >= mCoBG_ATTRIBUTE_WATER &&
+        actor->colCheck.colResult.unk5 <= mCoBG_ATTRIBUTE_RIVER_NE) {
+        xyz_t pos = actor->world.pos;
+        f32 water_height = mCoBG_GetWaterHeight_File(pos, "../m_collision_bg.c", 1584);
+        if (pos.y + B_FLT_80126CF8_jp.ground_dist <= water_height) {
+            actor->colCheck.colResult.inWater = TRUE;
+        }
+    }
+}
 
 void mCoBG_InitRevpos(xyz_t* pos) {
     pos->x = 0.0f;
