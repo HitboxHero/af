@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 30, 14:45 UTC:** six native inventory and quest routines (+1,476 exact instruction bytes): held-item eligibility 808747D0 (224), quest memory predicates 8091DD04/8091DE8C/8091E04C (148/192/196), quest letter selection 8091F994 (252), goods selection 8091EFDC (464). Three memory predicates preserve native common-data comparison operands; goods selection uses the N64 five-argument selector and existing BSS. Both original ROMs exact main/stage, actual starting-base delta 6/6, two identical changed objects, six verifier tests, no new ABI warnings or verification exceptions or inline ASM. Standard 61.20% (1,539,656 / 2,515,744), strict C 60.64% (1,525,600), 11,501 / 14,406 functions. No localization changes.
+
 - **December 30, 14:15 UTC:** four native inventory and quest dialogue engine functions (+1,572 exact instruction bytes): item tag selection 80875610 (436), timed item/mail deletion 80876B18 (312), normal quest dialogue selection 8092149C (328), and remembered-player dialogue 8091F7A4 (496). GameCube counterparts confirm shared logic, with original N64 condition flags, message control, data ownership and callback behavior retained. The calendar dialogue is two instructions away but remains assembly pending native ABI evidence; five other drafts also withheld. Both original ROMs exact main/stage, actual starting-base delta 4/4, two identical changed object streams, six verifier tests, no new ABI warnings, exceptions or inline ASM. Standard 61.14% (1,538,180 / 2,515,744), strict C 60.58% (1,524,124), 11,495 / 14,406 functions. No feature or localization changes.
 
 

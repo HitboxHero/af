@@ -1079,7 +1079,40 @@ s32 func_80874770_jp(u16 item) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808747D0_jp.s")
+s32 func_808747D0_jp(Submenu* submenu, s32 table) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+
+    if (hand->item == 0) {
+        if (table != 4) {
+            return TRUE;
+        }
+    } else if (hand->itemCondition != 0 ||
+               ((hand->item & 0xF000) >> 12) == 1) {
+        if (table == 0 || table == 1) {
+            return TRUE;
+        }
+    } else {
+        s32 category = (hand->item & 0xF00) >> 8;
+
+        if (table == 2) {
+            if (category == 1) {
+                return TRUE;
+            }
+        } else if (table == 4) {
+            if (category == 4) {
+                return TRUE;
+            }
+        } else if (table == 3) {
+            if (func_80874770_jp(hand->item)) {
+                return TRUE;
+            }
+        } else {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 s32 mTG_move_cursol_between_table_inventory_left(Submenu* submenu, TagInfo* tag) {
     if (tag->table == 1) {

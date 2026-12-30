@@ -283,7 +283,20 @@ s32 func_8091DCB8_jp(PersonalID_c* pid, Anmmem_c* memory) {
 
     return res;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DD04_jp.s")
+s32 func_8091DD04_jp(Anmmem_c* memory,
+                      PersonalID_c* pid) {
+    if (func_8091DCB8_jp(pid, memory) == TRUE &&
+        !mLd_NullCheckLandName(memory->land.name) &&
+        mLd_CheckId(memory->land.id) == TRUE &&
+        (!mLd_CheckCmpLandName(
+             common_data.save.landInfo.name,
+             memory->land.name) ||
+         common_data.save.landInfo.id != memory->land.id)) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
 Anmmem_c* func_8091DD98_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
     Anmmem_c* mem_p = memory;
     Anmmem_c* ret_mem = NULL;
@@ -319,7 +332,24 @@ Anmmem_c* func_8091DD98_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
 
     return ret_mem;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091DE8C_jp.s")
+s32 func_8091DE8C_jp(Anmmem_c* memory,
+                      PersonalID_c* pid) {
+    if (func_8091DCB8_jp(pid, memory) == TRUE &&
+        !mLd_NullCheckLandName(memory->land.name) &&
+        mLd_CheckId(memory->land.id) == TRUE &&
+        mLd_CheckCmpLandName(
+            common_data.save.landInfo.name,
+            memory->land.name) == TRUE &&
+        common_data.save.landInfo.id == memory->land.id &&
+        (!mLd_CheckCmpLandName(
+             common_data.save.landInfo.name,
+             memory->memoryPlayerId.landName) ||
+         common_data.save.landInfo.id != memory->memoryPlayerId.landId)) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
 Anmmem_c* func_8091DF4C_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
     Anmmem_c* ret_mem = NULL;
     s32 idx;
@@ -357,7 +387,24 @@ Anmmem_c* func_8091DF4C_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
 
     return ret_mem;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E04C_jp.s")
+s32 func_8091E04C_jp(Anmmem_c* memory,
+                      PersonalID_c* pid) {
+    if (func_8091DCB8_jp(pid, memory) == TRUE &&
+        !mLd_NullCheckLandName(memory->land.name) &&
+        mLd_CheckId(memory->land.id) == TRUE &&
+        mLd_CheckCmpLandName(
+            common_data.save.landInfo.name,
+            memory->land.name) == TRUE &&
+        common_data.save.landInfo.id == memory->land.id &&
+        mLd_CheckCmpLandName(
+            common_data.save.landInfo.name,
+            memory->memoryPlayerId.landName) == TRUE &&
+        common_data.save.landInfo.id == memory->memoryPlayerId.landId) {
+        return TRUE;
+    }
+
+    return FALSE;
+}
 Anmmem_c* func_8091E110_jp(PersonalID_c* pid, Anmmem_c* memory, s32 cnt) {
     Anmmem_c* ret_mem = NULL;
     Anmmem_c* mem_p = memory;
@@ -693,7 +740,61 @@ s32 func_8091EEB0_jp(u16* item) {
     }
     return result;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EFDC_jp.s")
+extern u16 B_80921DE0_jp[3];
+
+void func_800BB6A0_jp(u16 item, s32 stringNo);
+
+void func_800BC454_jp(u16* item, AnmPersonalID_c* pid,
+                      s32 category, u16* existing, s32 count);
+
+void func_8091EFDC_jp(QuestItemSelectFunc select,
+                      Animal_c* animal, s32* table,
+                      s32 count, s32 flag) {
+    u16 item;
+    s32 i;
+    s32 category;
+
+    B_80921DE8_jp.slot = select(&item);
+
+    if (B_80921DE8_jp.slot >= 0) {
+        func_800BB6A0_jp(item, 0);
+        B_80921DE8_jp.items[0] = item;
+    }
+
+    for (i = 0; i < count; i++, table++) {
+        category = *table;
+
+        if (category == 5) {
+            item = mFI_GetOtherFruit();
+        } else if (category == 2) {
+            bzero(B_80921DE0_jp, sizeof(B_80921DE0_jp));
+
+            B_80921DE0_jp[0] = B_80921DE8_jp.items[0];
+            B_80921DE0_jp[1] = B_80921DE8_jp.items[1];
+            B_80921DE0_jp[2] = common_data.privateInfo->cloth.item;
+
+            func_800BC454_jp(
+                &item, &animal->id, category,
+                B_80921DE0_jp, 3);
+        } else {
+            func_800BC454_jp(
+                &item, &animal->id, category,
+                B_80921DE8_jp.items, 2);
+        }
+
+        B_80921DE8_jp.items[i + 1] = item;
+        func_800BB6A0_jp(item, i + 1);
+    }
+
+    if (flag == 0) {
+        item = B_80921DE8_jp.items[RANDOM(count) + 1];
+    } else {
+        item = 0x2512;
+    }
+
+    B_80921DE8_jp.items[4] = item;
+    func_800BB6A0_jp(item, 4);
+}
 void mQst_SetRandomAmountString(s32 min, s32 max, s32 round) {
     s32 amount = func_8091EC58_jp(min, max, round);
     B_80921DF0_jp = amount;
@@ -859,7 +960,51 @@ s32 func_8091F7A4_jp(Quest_Manager* manager, s32 index) {
 
     return result;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091F994_jp.s")
+typedef Anmplmail_c* (*QuestMailSelectFunc)(
+    Anmmem_c**, Anmmem_c*, s32, Anmmem_c*);
+
+extern QuestMailSelectFunc D_80921C00_jp[6];
+extern s32 D_80921A40_jp[6];
+
+s32 func_8091F994_jp(Quest_Manager* manager, s32 index) {
+    Actor* client = *manager->client;
+    Animal_c* animal = ((Npc*)client)->npcInfo.animal;
+    Anmmem_c* memory = animal->memories;
+    s32 choice;
+    Anmplmail_c* mail;
+    s32 result = -1;
+
+    choice = mQst_GetRandom(6);
+
+    mail = D_80921C00_jp[choice](
+        &B_80921DE8_jp.memory, memory,
+        ANIMAL_MEMORY_NUM, *manager->memory);
+
+    if (mail == NULL) {
+        B_80921DE8_jp.memory = NULL;
+
+        if (choice != 0) {
+            mail = func_8091E33C_jp(
+                &B_80921DE8_jp.memory, memory,
+                ANIMAL_MEMORY_NUM, *manager->memory);
+            choice = 0;
+        }
+    }
+
+    if (mail != NULL) {
+        s32 base = D_80921A40_jp[index];
+
+        result = base + choice;
+        B_80921DE8_jp.mail = mail;
+
+        if (B_80921DE8_jp.memory != NULL) {
+            mQst_SetMemoryPlayerAndDateStrings(
+                B_80921DE8_jp.memory);
+        }
+    }
+
+    return result;
+}
 s32 func_8091FA90_jp(Quest_Manager* manager, s32 index) {
     s32 base = D_80921AD0_jp[index];
     return RANDOM(10) + base;
