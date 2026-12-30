@@ -340,7 +340,32 @@ s32 func_8095C2F0_jp(void) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C2FC_jp.s")
+s32 func_8095C2FC_jp(s32 kind) {
+    s32 result;
+    switch (kind) {
+        case 0x22:
+        case 0x3E:
+            result = 2;
+            break;
+        case 0x3F:
+            result = 1;
+            break;
+        case 0x3D:
+            result = 3;
+            break;
+        case 0x42:
+            result = 4;
+            break;
+        case 0x40:
+            result = 5;
+            break;
+        case 0x23:
+        default:
+            result = 0;
+            break;
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C37C_jp.s")
 
