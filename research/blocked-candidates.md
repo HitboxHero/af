@@ -254,3 +254,8 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 ## Dec 30 01:45 UTC — native quest and mailbox follow-up
 
 - Handbill header 80093B28: native 368/C360, first draft 53 differences; real declaration order recovers header/back offsets 0x3C/0x38 (native DMA buffer 29, header buffer 23), but C356, 52 differences in copy and tail scheduling. Mailbox item renderer 80882398 native548/C532, 118 differences, native original single-selection and scaling logic mapped, correct 0xB8 frame, differing register allocation and pointer lifetimes. Secret letter 8091E960 native156/C160, best14 differences; actual static GC signature and native split data symbols confirmed, real return local restores exact frame and header position but global-store scheduling remains. All three retained original assembly. Three other quest routines matched and verified.
+
+
+## Dec 30 02:15 UTC — quest payment and letter viewer
+
+- Letter message selection 8091F994: typed shared memory/mail fields confirmed by exact viewer 80921618; GC declaration order recovers initial native stack/register allocation, best native252/C248, 16 differences remaining in final BSS/load/store and branch-likely scheduling. Reward handoff 80919F04 native296/C292, best34 differences; original target/pocket/wallet fields mapped, but target parameter spills and branch scheduling differ. Both restored; six other functions passed the exact gates.

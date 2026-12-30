@@ -193,7 +193,31 @@ void func_80918A7C_jp(Quest_Manager* manager) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918AB0_jp.s")
+typedef struct {
+    s32* typeTable;
+    s32 typeCount;
+    s32* kindTable[3];
+    s32 kindCount[3];
+} QuestTypeInfo;
+extern QuestTypeInfo* D_8091C674_jp[];
+void func_80918AB0_jp(s32* type, s32* kind) {
+    QuestTypeInfo* table;
+    s32* kinds;
+    u32 event;
+    s32 typeIndex;
+    s32 choice = 1;
+    s32 kindIndex;
+    event = 0x20000002 + common_data.playerNumber;
+    if (mLd_PlayerManKindCheck() == FALSE && func_8007D318_jp(event) == TRUE) {
+        choice = 0;
+    }
+    table = D_8091C674_jp[choice];
+    typeIndex = mQst_GetRandom(table->typeCount);
+    *type = table->typeTable[typeIndex];
+    kinds = table->kindTable[*type];
+    kindIndex = mQst_GetRandom(table->kindCount[*type]);
+    *kind = kinds[kindIndex];
+}
 
 s32 func_80918B7C_jp(s32 type, s32 kind) {
     NpcList* list = common_data.npclist;
@@ -349,7 +373,15 @@ void func_80919D44_jp(QuestTarget* target) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919DBC_jp.s")
+extern f32 D_FLT_8091C67C_jp[];
+u32 func_80919DBC_jp(u32 basePay) {
+    f32 scale = 100.0f;
+    s32 direction = (s32)(fqrand() * 2.0f);
+    f32 percent = fqrand();
+    scale += D_FLT_8091C67C_jp[direction] * 10.0f * percent;
+    scale = ((f32)mPr_GetMoneyPower() + 100.0f) * scale / 10000.0f;
+    return basePay * scale;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80919F04_jp.s")
 

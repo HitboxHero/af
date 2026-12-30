@@ -27,6 +27,7 @@
 #include "m_msg_main.h"
 #include "6B3DC0.h"
 #include "m_lib.h"
+#include "m_mail.h"
 #include "m_string.h"
 #include "m_name_table.h"
 #include "lb_reki.h"
@@ -78,10 +79,10 @@ s32 func_80920398_jp(Quest_Manager* manager, s32 index);
 
 typedef void (*QuestTransactionFunc)(Quest_Manager* manager);
 extern QuestTransactionFunc D_80921CD4_jp[];
-/* Native shared-base access prefix; full extent and initial fields unknown. */
+/* Native shared quest transaction prefix; memory and mail confirmed by letter viewer. */
 typedef struct {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ u32 unk_04;
+    /* 0x00 */ Anmmem_c* memory;
+    /* 0x04 */ Anmplmail_c* mail;
     /* 0x08 */ s32 amount;
     /* 0x0C */ s32 slot;
     /* 0x10 */ s32 otherSlot;
@@ -176,8 +177,8 @@ void func_8091D868_jp(QuestTransactionInfo* info) {
     s32 i;
     info->slot = -1;
     info->otherSlot = -1;
-    info->unk_00 = 0;
-    info->unk_04 = 0;
+    info->memory = NULL;
+    info->mail = NULL;
     info->amount = 0;
     for (i = 0; i < 5; i++) {
         info->items[i] = 0;
@@ -1146,8 +1147,26 @@ void func_8092106C_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809210E8_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_809211D8_jp.s")
+/* Native random numeric item substitution; conversion precedes adding the minimum. */
+void func_809210E8_jp(char* str, s32 index, u32 min, u32 max) {
+    mQst_SetNumberItemString(str, (u32)(fqrand() * (max - min)) + min, index);
+}
+typedef struct {
+    char text[10];
+} QuestShopString;
+extern QuestShopString D_80921D40_jp;
+extern s32 func_800C165C_jp(void);
+void func_809211D8_jp(void) {
+    QuestShopString str = D_80921D40_jp;
+    s32 level;
+    func_809210E8_jp(B_80921E08_jp, 0, 1, 10);
+    func_809210E8_jp(B_80921E08_jp, 1, 10, 99);
+    func_809210E8_jp(B_80921E08_jp, 2, 0, 9);
+    level = func_800C165C_jp();
+    mString_Load_StringFromRom(str.text + 6, 4, 0x454 + level);
+    mMsg_Set_item_str(mMsg_Get_base_window_p(), 3, str.text, 10);
+    func_80920FFC_jp(B_80921E08_jp, 4, 0x434, 32.0f);
+}
 void func_809212A8_jp(void) {
     s32 i;
 
@@ -1156,7 +1175,37 @@ void func_809212A8_jp(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921324_jp.s")
+typedef struct {
+    u8 month;
+    u8 day;
+} QuestMonthDay;
+extern QuestMonthDay D_80921D58_jp[];
+extern s32 D_80921D70_jp[];
+void func_80921324_jp(void) {
+    PrivateBirthday* birthday = &common_data.privateInfo->birthday;
+    QuestMonthDay* date = D_80921D58_jp;
+    s32 constellation;
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        func_80920FFC_jp(B_80921E08_jp, i, D_80921D70_jp[i], 12.0f);
+    }
+    constellation = 0;
+    for (i = 0; i < 12; i++, date++) {
+        if (birthday->month < date->month ||
+            (birthday->month == date->month && birthday->day <= date->day)) {
+            constellation = i;
+            break;
+        }
+    }
+    constellation -= 3;
+    if (constellation < 0) {
+        constellation += 12;
+    }
+    mString_Load_StringFromRom(B_80921E08_jp, 10, 0x494 + constellation);
+    mMsg_Set_item_str(mMsg_Get_base_window_p(), 2, B_80921E08_jp, 10);
+    mQst_SetNumberItemString(B_80921E08_jp, birthday->month, 3);
+    mQst_SetNumberItemString(B_80921E08_jp, birthday->day, 4);
+}
 void func_80921464_jp(Quest_Manager* manager) {
     s32 index = manager->order[1] - 1;
     D_80921D78_jp[index]();
@@ -1167,7 +1216,28 @@ void func_809215E4_jp(Quest_Manager* manager) {
     s32 index = manager->order[0];
     D_80921D88_jp[index](manager);
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_80921618_jp.s")
+/* Native letter viewer. The separate BSS labels identify mailType and sender name. */
+extern Mail_c B_80921E90_jp;
+extern u8 B_80921EB8_jp;
+extern u8 B_80921EA2_jp[];
+void func_80921618_jp(Quest_Manager* manager) {
+    Submenu* submenu = manager->submenu;
+    Actor* client = *manager->client;
+    Animal_c* animal = ((Npc*)client)->npcInfo.animal;
+    mMl_clear_mail(&B_80921E90_jp);
+    if (B_80921DE8_jp.memory != NULL) {
+        mNpc_AnimalMail2Mail(&B_80921E90_jp, B_80921DE8_jp.mail, &(*manager->memory)->memoryPlayerId, &animal->id);
+        B_80921EB8_jp = 0;
+    } else {
+        mNpc_AnimalMail2Mail(&B_80921E90_jp, B_80921DE8_jp.mail, NULL, &animal->id);
+        B_80921EB8_jp = 0;
+        mem_clear(B_80921EA2_jp, PLAYER_NAME_LEN, 0x20);
+    }
+    mSM_open_submenu_new(submenu, 12, 1, 0, (s32)&B_80921E90_jp);
+    manager->subTalkState = 4;
+    manager->talkStep = 3;
+    func_8009E9E8_jp(mMsg_Get_base_window_p());
+}
 void func_80921704_jp(Quest_Manager* manager) {
     mSM_open_submenu(manager->submenu, 9, 0, 0);
     manager->subTalkState = 4;
