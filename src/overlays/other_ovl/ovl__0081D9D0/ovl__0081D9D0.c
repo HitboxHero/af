@@ -182,17 +182,74 @@ void func_8092680C_jp(s32* points, u16** layers, s32 ut_max) {
     *points += lucky * 777;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0081D9D0/ovl__0081D9D0/func_80926A08_jp.s")
+/* GameCube equivalent: mMkRm_EvaluateSetSeriesComplete. Native score and series limits retained. */
+s32 func_80926A08_jp(s32* points) {
+    s32 i;
+    s32 set_series_complete = FALSE;
+    for (i = 0; i < 55; i++) {
+        if (D_809283B0_jp[i].type == 3) {
+            s32 ftr_in_set = D_809283B0_jp[i].num_ftr;
+            if (ftr_in_set != 0) {
+                u32 perfect_bit = 0;
+                s32 j;
+                u32 complete_bit = B_80929750_jp[i];
+                s32 bits;
+                for (j = 0; j < ftr_in_set; j++) {
+                    perfect_bit |= 1 << j;
+                }
+                bits = complete_bit & perfect_bit;
+                if (perfect_bit == bits) {
+                    points[0] += ftr_in_set * 3000;
+                    D_80929628_jp |= 0x100000000ULL;
+                    set_series_complete = TRUE;
+                }
+            }
+        }
+    }
+    return set_series_complete;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0081D9D0/ovl__0081D9D0/func_80926B34_jp.s")
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0081D9D0/ovl__0081D9D0/func_80926FA0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0081D9D0/ovl__0081D9D0/func_8092726C_jp.s")
+/* GameCube equivalent: mMkRm_EvaluateNessBounos. Native score and series limits retained. */
+void func_8092726C_jp(s32* points) {
+    const s32 perfect_bit = 0x1F;
+    u32 total_necessities = 0;
+    s32 series;
+
+    for (series = 0; series < 55; series++) {
+        if (D_809283B0_jp[series].type == 1) {
+            u32 series_ftr = B_80929750_jp[series];
+
+            total_necessities |= series_ftr;
+
+            if ((series_ftr & perfect_bit) == perfect_bit) {
+                points[0] += 16000;
+                D_80929628_jp |= 0x2ULL;
+                return;
+            }
+        }
+    }
+
+    if ((total_necessities & perfect_bit) == perfect_bit) {
+        points[0] += 4400;
+        D_80929628_jp |= 0x1ULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0081D9D0/ovl__0081D9D0/func_809274F8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0081D9D0/ovl__0081D9D0/func_809277F8_jp.s")
+/* GameCube equivalent: mMkRm_InitSearchTable. Native score and series limits retained. */
+void func_809277F8_jp(void) {
+    u32* search_table_p = B_80929750_jp;
+    s32 series;
+    series = 55;
+    while (series--) {
+        *search_table_p++ = 0;
+    }
+}
 
 void func_80927820_jp(s32 series) {
     s32 i;
