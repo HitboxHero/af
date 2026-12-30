@@ -13,6 +13,22 @@ void func_80A52830_jp(xyz_t pos, s32 prio, s16 angle,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091A2D0/ovl__0091A2D0/func_80A528C4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091A2D0/ovl__0091A2D0/func_80A52AD4_jp.s")
+void func_80A52AD4_jp(EffectInstance* e, Game_Play* play) {
+    u16* fg = mFI_GetUnitFG(e->position);
+
+    if (e->scale.x < 0.021f) {
+        e->scale.x += 0.001f;
+        e->scale.z = e->scale.x;
+    }
+
+    if (e->specific[4] != 1 && fg != NULL &&
+        ((*fg >= 0x11 && *fg < 0x2A) || *fg == 0x5D)) {
+        e->specific[4] = 1;
+    }
+
+    if (e->specific[4] == 1 && e->timer >= 35) {
+        e->timer -= 35;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091A2D0/ovl__0091A2D0/func_80A52BAC_jp.s")

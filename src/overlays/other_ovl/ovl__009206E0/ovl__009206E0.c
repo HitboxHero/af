@@ -4,7 +4,23 @@
 #include "sys_matrix.h"
 #include "683030.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009206E0/ovl__009206E0/func_80A58C40_jp.s")
+void func_80A58C40_jp(xyz_t pos, s32 prio, s16 angle,
+                      Game_Play* play, u16 item_name,
+                      s16 arg0, s16 arg1) {
+    struct {
+        s16 arg0;
+        s16 angle;
+    } data;
+
+    data.arg0 = arg0;
+    data.angle = angle;
+
+    pos.x += 6.0f * sin_s(angle);
+    pos.z += 6.0f * cos_s(angle);
+
+    EC->make(0x43, pos, NULL, play, &data,
+             item_name, prio, 0, 0);
+}
 
 extern xyz_t D_FLT_80A591E8_jp[3];
 
