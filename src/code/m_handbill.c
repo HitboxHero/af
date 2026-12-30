@@ -236,7 +236,39 @@ s32 mHandbill_Put_String(u8* buf, s32 bufSize, s32 start, s32 len, s32 fillType)
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_80093B28_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_handbill/func_80093C98_jp.s")
+/* GameCube mHandbill_Load_PsStringFromRom; native stack DMA buffer and footer processing. */
+void func_80093C98_jp(u8* dst, s32 dstLen, s32 mailNo) {
+    extern void func_80093738_jp(s32, RomOffset*, u32*);
+    extern const char RO_STR_80117060_jp[];
+    RomOffset addr;
+    u32 size;
+    if (mailNo >= 0 && mailNo < 0x220) {
+        func_80093738_jp(mailNo, &addr, &size);
+        if (size == 0) {
+            mem_clear(dst, dstLen, ' ');
+        } else if (addr != 0) {
+            u8 buffer[40];
+            RomOffset aligned = addr & ~7;
+            s32 offset = addr - aligned;
+            s32 i;
+            s32 sizeCopy;
+            u32 dmaSize = (offset + size + 7) & ~7;
+            u8* p;
+            u8* src;
+            DmaMgr_RequestSyncDebug(buffer, aligned, dmaSize, RO_STR_80117060_jp, 0x4C6);
+            sizeCopy = size;
+            p = dst;
+            src = buffer + offset;
+            for (i = 0; i < sizeCopy; i++) {
+                *p++ = *src++;
+            }
+            for (; i < dstLen; i++) {
+                *p++ = ' ';
+            }
+            func_80093478_jp(dst, dstLen, size, 2);
+        }
+    }
+}
 
 extern void func_80093878_jp(s32, RomOffset*, u32*);
 extern const char RO_STR_80117070_jp[];

@@ -70,9 +70,49 @@ void func_808820AC_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveEnd(submenu, (struct_mSM_return_func_arg1*)menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_808820F4_jp.s")
+/* GameCube mMB_mailbox_ovl_move. */
+void func_808820F4_jp(Submenu* submenu) {
+    extern void (*D_80882830_jp[])(Submenu*, MenuInfo*);
+    struct_8085E9B0* ovl = submenu->unk_2C;
+    MenuInfo* menu;
+    menu = &ovl->unk_10088[SUBMENU_PROGRAM_11];
+    menu->unk_0C(submenu);
+    D_80882830_jp[menu->procStatus](submenu, menu);
+    switch (menu->procStatus) {
+        case 1:
+            ovl->animationFlag = TRUE;
+            break;
+        case 0:
+            ovl->animationFlag = FALSE;
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80882198_jp.s")
+/* Native mailbox backdrop, scrolling texture and optional indicator. */
+void func_80882198_jp(Submenu* submenu, GraphicsContext* gfx, MenuInfo* menu, f32 x, f32 y) {
+    extern Gfx D_C000DF0[], D_C000E88[], D_C004CB0[];
+    s32 s;
+    s32 t;
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
+    Matrix_translate(x, y, 140.0f, MTXMODE_APPLY);
+    {
+        OPEN_POLY_OPA_DISP(gfx);
+        gSPSegment(__polyOpa++, 0xC, menu->resources);
+        gSPDisplayList(__polyOpa++, D_C000DF0);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gDPTileSync(__polyOpa++);
+        s = (s32)(-submenu->unk_2C->unk_10670.unk_28 * 2.0f) & 0x7F;
+        t = (s32)(-submenu->unk_2C->unk_10670.unk_2C * 2.0f) & 0x7F;
+        gDPSetTileSize(__polyOpa++, G_TX_RENDERTILE, s, t, s + 124, t + 124);
+        gSPDisplayList(__polyOpa++, D_C000E88);
+        if (submenu->unk_2C->mailbox->displayFlag) {
+            Matrix_translate(20.0f, 10.0f, 0.0f, MTXMODE_APPLY);
+            gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList(__polyOpa++, D_C004CB0);
+        }
+        CLOSE_POLY_OPA_DISP(gfx);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00789B60/ovl__00789B60/func_80882398_jp.s")
 

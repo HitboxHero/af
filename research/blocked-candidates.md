@@ -244,3 +244,8 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 
 - River-fish splash 80931A04: GC switch emitted jump table (372 vs 388); native explicit comparisons 4 through 8 produce 388 with ten scheduling differences. Real linked-actor pointer introduced frame 0x58 vs 0x50, 17 differences; restored original. Fossil splash 80A9918C and river initialization 809317D0 accepted after exact checks.
 - Catalog paper 808A6730: real segmentOffset field rather than duplicate table dereference reduces to native/C292, 18 differences; frame 0x38 vs 0x28, segment symbol lifetime. Broker 809D8958: newly noticed exact atans_table prototype removes unintended double conversion, but native196/C192 and remaining register/argument schedule differences. Both retained as original assembly, no credit. Prior shrine constructor debt unchanged, no retry.
+
+
+## Dec 30 01:15 UTC — native handbill, mailbox and snowball
+
+- Snowball scoop search 800B3DD0: GameCube mPlib_Search_exist_snowball_forScoop confirms radius clamp and original snowball normalizedScale at 0x1D0. Native 352 / C344, 57 differing words; frame 0x70 vs 0x60, compiler reuses radius constant in a different register and delay slot. No artificial frame padding; restored original. Native handbill footer and two mailbox routines independently passed all gates.

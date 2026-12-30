@@ -75,6 +75,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 ## Fork progress provenance
 
 
+- **December 30, 01:15 UTC — native letter footer and mailbox UI:** three genuine C bodies, +948 exact instruction bytes. Handbill footer 80093C98 (272) implements native eight-byte DMA alignment, signed copy length and unsigned resource size, space filling and original token conversion; GameCube mHandbill_Load_PsStringFromRom supports semantics. Mailbox move 808820F4 (164) uses pre-move and dispatch table, original animation flag; declaration order matches native spills. Mailbox frame 80882198 (512) retains native segmented graphics, scrolling texture and indicator (GameCube mMB_set_frame_dl), exact on first trial. Both stage/main original Japanese ROMs exact, actual base e4f839b delta 3/3, two identical affected object streams, six verifier tests, zero exceptions, inline ASM or new ABI warnings. Standard 59.27% (1,491,108 / 2,515,744), strict C 58.72% (1,477,152), functions 11,314 / 14,406. Snowball scoop search retained original assembly.
+
+
 - **December 30, 00:45 UTC — native fish initialization and splash:** two genuine C bodies, +608 native instruction bytes. River-fish initialization 809317D0 (276) uses the original size-scaled initialization, water-height check, update and shadow flag. Fossil-fish splash 80A9918C (332) follows the native special type-6 branch, sets Y to water height and dispatches the exact effect. Both matched on first compiler trial using native types and GameCube evidence. Both stock stage/main ROMs exact, actual base 0d1e0d1 delta 2/2, two identical affected object streams, six tests, zero exceptions, inline ASM or new ABI warnings. Standard 59.23% (1,490,160 / 2,515,744), strict C 58.68% (1,476,204), functions 11,311 / 14,406. Rejected paper preview, broker steering and river splash drafts restored.
 
 
