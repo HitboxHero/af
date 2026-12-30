@@ -494,6 +494,38 @@ f32 func_800694DC_jp(xyz_t*, mCoBG_UnitInfo_c*);
 extern u8 D_8010432C_jp[]; // terrain action flags
 extern mCoBG_UnitInfo_c B_80124780_jp[50];
 
+extern xyz_t D_8010451C_jp;
+extern xyz_t D_80104528_jp;
+extern xyz_t D_801045C8_jp;
+extern xyz_t D_801045D4_jp;
+extern xyz_t D_801045E0_jp;
+extern xyz_t D_801045EC_jp;
+extern s_xyz D_80104688_jp;
+
+
+xyz_t func_800743EC_jp(Actor*, const xyz_t*, f32, f32,
+                        f32, f32);
+
+void func_80069580_jp(Actor*, xyz_t, s16);
+
+void func_80071064_jp(xyz_t*, mCoBG_ActorInf_c*, Actor*,
+                      f32, mCoBG_CheckResult*, s_xyz*, s16);
+
+void func_80070290_jp(Actor*, mCoBG_ActorInf_c*, s16,
+                      mCoBG_Check*);
+
+void func_8006D3B0_jp(mCoBG_column_c*, s32*,
+                      mCoBG_UnitInfo_c*, s32, s32, u16, u16);
+
+s32 func_80074D88_jp(xyz_t*, xyz_t, xyz_t);
+
+s32 func_8006DA1C_jp(xyz_t*, mCoBG_column_c*, s32,
+                     const xyz_t*, const xyz_t*);
+
+s32 func_8006DE00_jp(xyz_t*, mCoBG_column_c*, s32,
+                     const xyz_t*, const xyz_t*);
+
+
 extern xyz_t D_80104550_jp, D_801045BC_jp;
 s32 func_80067954_jp(xyz_t*, xyz_t, xyz_t, xyz_t, xyz_t, xyz_t);
 s32 func_800753B8_jp(xyz_t*, mCoBG_UnitInfo_c*, xyz_t, xyz_t);
@@ -3974,7 +4006,48 @@ u32 func_800741F4_jp(void) {
     return D_80104518_jp & 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80074208_jp.s")
+xyz_t func_80074208_jp(Actor* actor, f32 range, f32 ground_dist) {
+    s32 bx;
+    s32 bz;
+    xyz_t ret = D_8010451C_jp;
+
+    mCoBG_InitRevpos(&B_FLT_80126CF8_jp.rev_pos);
+    mCoBG_GetCurrentCenterPosition(
+        &B_FLT_80126CF8_jp.center_pos, actor);
+    mCoBG_GetOldCenterPosition(
+        &B_FLT_80126CF8_jp.old_center_pos, actor);
+    mCoBG_GetSpeedByWpos(
+        B_FLT_80126CF8_jp.speed_xz0, actor);
+
+    if (mFI_Wpos2BlockNum(
+            &bx, &bz, B_FLT_80126CF8_jp.old_center_pos)) {
+        xyz_t block_base = D_80104528_jp;
+
+        mCoBG_SetXyz_t(
+            &B_FLT_80126CF8_jp.rev_pos,
+            0.0f, 0.0f, 0.0f);
+
+        mFI_BkNum2WposXZ(
+            &block_base.x, &block_base.z, bx, bz);
+
+        if (func_800741F4_jp() == 1 &&
+            (mFI_BkNum2BlockKind(bx, bz) & 1) != 0) {
+            block_base.x += 40.0f;
+            block_base.z += 40.0f;
+
+            return func_800743EC_jp(
+                actor, &block_base, 560.0f, 560.0f,
+                range, ground_dist);
+        } else {
+            return func_800743EC_jp(
+                actor, &block_base, 640.0f, 640.0f,
+                range, ground_dist);
+        }
+    }
+
+    return ret;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_800743EC_jp.s")
 
@@ -4341,7 +4414,89 @@ void mCoBG_SetWallGroundReverse(xyz_t* rev, const xyz_t* wall_rev, const xyz_t* 
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80075B28_jp.s")
+s32 func_80075B28_jp(xyz_t* rev,
+                     xyz_t start_pos, xyz_t end_pos,
+                     u16 exclude_start, u16 exclude_end,
+                     s32 line_check_type) {
+    s32 result = 0;
+
+    bzero(B_80124780_jp, sizeof(B_80124780_jp));
+    bzero(&B_801250E0_jp, sizeof(B_801250E0_jp));
+
+    if (mCoBG_JudgeStartLineCheck(
+            rev, start_pos, end_pos)) {
+        xyz_t wall_rev = D_801045C8_jp;
+        xyz_t ground_rev = D_801045D4_jp;
+        xyz_t wall_col_rev = D_801045E0_jp;
+        xyz_t ground_col_rev = D_801045EC_jp;
+
+        mCoBG_MakeLineCheckCollisionData(
+            start_pos, end_pos);
+
+        func_8006D3B0_jp(
+            B_801250E0_jp.column,
+            &B_801250E0_jp.col_count,
+            B_80124780_jp, 3, FALSE,
+            exclude_start, exclude_end);
+
+        if (line_check_type & 1) {
+            if (func_80074D88_jp(
+                    &wall_rev, start_pos, end_pos)) {
+                result = 1;
+            }
+
+            mCoBG_PlusEqualPos(&end_pos, &wall_rev);
+
+            if (func_8006DA1C_jp(
+                    &wall_col_rev,
+                    B_801250E0_jp.column,
+                    B_801250E0_jp.col_count,
+                    &start_pos, &end_pos)) {
+                result |= 1;
+            }
+
+            mCoBG_PlusEqualPos(
+                &end_pos, &wall_col_rev);
+        }
+
+        if (line_check_type & 2) {
+            if (mCoBG_LineGroundCheck(
+                    &ground_rev, start_pos, end_pos)) {
+                result |= 2;
+            }
+
+            mCoBG_PlusEqualPos(
+                &end_pos, &ground_rev);
+
+            if (func_8006DE00_jp(
+                    &ground_col_rev,
+                    B_801250E0_jp.column,
+                    B_801250E0_jp.col_count,
+                    &start_pos, &end_pos)) {
+                result |= 2;
+            }
+
+            mCoBG_PlusEqualPos(
+                &end_pos, &ground_col_rev);
+        }
+
+        if (line_check_type & 4) {
+            if ((end_pos.y <= 21.0f &&
+                 start_pos.y >= 19.0f) ||
+                (start_pos.y <= 21.0f &&
+                 end_pos.y >= 19.0f)) {
+                result |= 4;
+            }
+        }
+
+        mCoBG_SetWallGroundReverse(
+            rev, &wall_rev, &ground_rev,
+            &wall_col_rev, &ground_col_rev);
+    }
+
+    return result;
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetWaterHeight_File.s")
 
@@ -4437,7 +4592,57 @@ void func_800764CC_jp(Actor* actor, f32 range, f32 groundDist) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_BgCheckControll.s")
+void mCoBG_BgCheckControll(
+    xyz_t* actor_revpos, Actor* actor,
+    f32 range, f32 ground_dist,
+    s16 attr_wall, s16 rev_type, s16 check_type) {
+    s_xyz angle = D_80104688_jp;
+    mCoBG_Check prev_check = actor->colCheck;
+
+    mCoBG_MoveActorWithMoveBg(actor);
+
+    mCoBG_InitRevpos(
+        &B_FLT_80126CF8_jp.rev_pos);
+
+    mCoBG_GetCurrentCenterPosition(
+        &B_FLT_80126CF8_jp.center_pos, actor);
+
+    mCoBG_GetOldCenterPosition(
+        &B_FLT_80126CF8_jp.old_center_pos, actor);
+
+    mCoBG_MakeActorInf(
+        &B_FLT_80126CF8_jp, actor,
+        range, ground_dist, check_type);
+
+    func_80070290_jp(
+        actor, &B_FLT_80126CF8_jp,
+        attr_wall, &prev_check);
+
+    actor->colCheck.colResult.unk8 =
+        B_FLT_80126CF8_jp.unk64;
+
+    func_80071064_jp(
+        &B_FLT_80126CF8_jp.rev_pos,
+        &B_FLT_80126CF8_jp,
+        actor, ground_dist,
+        &actor->colCheck.colResult,
+        &angle, attr_wall);
+
+    func_8006BD00_jp(
+        &B_FLT_80126CF8_jp.rev_pos,
+        &B_FLT_80126CF8_jp,
+        actor, &actor->colCheck.colResult, &angle);
+
+    func_80069580_jp(
+        actor, B_FLT_80126CF8_jp.rev_pos,
+        rev_type);
+
+    mCoBG_GiveRevposToActor(
+        actor_revpos, B_FLT_80126CF8_jp.rev_pos);
+
+    func_800764CC_jp(actor, range, ground_dist);
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80076778_jp.s")
 
