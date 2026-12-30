@@ -447,7 +447,59 @@ void aSMAN_position_move(Snowman* snowman) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F348_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F654_jp.s")
+extern u32 func_80070D28_jp(xyz_t, s8*);
+extern s32 func_80073680_jp(xyz_t*, s32);
+extern s32 mFI_Wpos2UtNum_inBlock(s32*, s32*, xyz_t);
+extern s32 func_80970468_jp(Snowman*, Game_Play*);
+extern void func_8097112C_jp(Snowman*, Game_Play*);
+extern void aSMAN_process_combine_body_init(Snowman*);
+#define aSMAN_snowman_hit_check func_8096F654_jp
+s32 aSMAN_snowman_hit_check(Snowman* snowman, Game_Play* play, Actor* otherActor) {
+    s32 utX;
+    s32 utZ;
+
+    snowman->collisionActor = otherActor;
+    if (otherActor->name == 0x1B) {
+        Snowman* other = (Snowman*)otherActor;
+        u32 attr;
+        xyz_t center;
+
+        if (snowman->actor.speed >= otherActor->speed) {
+            mFI_Wpos2UtCenterWpos(&center, otherActor->world.pos);
+        } else {
+            mFI_Wpos2UtCenterWpos(&center, snowman->actor.world.pos);
+        }
+        attr = func_80070D28_jp(center, NULL);
+        mFI_Wpos2UtNum_inBlock(&utX, &utZ, center);
+        if (attr == 7 || attr == 0x17 || func_80073680_jp(&center, FALSE) ||
+            utX == 0 || utX == 15 || utZ == 0 || utZ == 15 ||
+            (other->stateFlags & 8) != 0 || other->groundAngle.x != 0 ||
+            other->groundAngle.z != 0 || !aSNOWMAN_player_block_check(&snowman->actor, play)) {
+            return FALSE;
+        }
+
+        if (snowman->snowmanPart != other->snowmanPart &&
+            snowman->normalizedScale > 0.2f && other->normalizedScale > 0.2f) {
+            snowman->actor.colStatus.mass = 0xFE;
+            otherActor->colStatus.mass = 0xFE;
+            if (other->action == func_80970468_jp || snowman->action == func_80970468_jp) {
+                aSMAN_player_push_free(play);
+            }
+            if (snowman->actor.speed >= otherActor->speed) {
+                other->collisionActor = &snowman->actor;
+                func_8097112C_jp(snowman, play);
+                aSMAN_process_combine_body_init(other);
+            } else {
+                other->collisionActor = &snowman->actor;
+                aSMAN_process_combine_body_init(snowman);
+                func_8097112C_jp(other, play);
+            }
+            return TRUE;
+        }
+        return FALSE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8096F8C4_jp.s")
 
