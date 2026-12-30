@@ -177,7 +177,9 @@ typedef struct MyRoomClip {
     /* 0x28 */ Clip_unk_080_unk_28 unk_28;
     /* 0x2C */ UNK_TYPE1 unk_2C[0x34 - 0x2C];
     /* 0x34 */ Clip_unk_080_unk_34 unk_34; // open close proc
-    /* 0x38 */ s8 unk_38[0x5C - 0x38];
+    /* 0x38 */ s8 unk_38[0x54 - 0x38];
+    /* 0x54 */ void (*emuInteraction)(struct FurnitureActor*, struct My_Room*, struct Game_Play*, s32);
+    /* 0x58 */ s8 unk_58[4];
     /* 0x5C */ Clip_unk_080_unk_5C unk_5C;
     /* 0x60 */ UNK_TYPE1 unk_60[0x68 - 0x60];
     /* 0x68 */ Clip_unk_080_unk_68 unk_68;

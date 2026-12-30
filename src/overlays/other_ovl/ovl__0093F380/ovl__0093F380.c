@@ -31,6 +31,18 @@ void func_80A7F0E0_jp(FurnitureActor* this, u8* data UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0093F380/ovl__0093F380/func_80A7F230_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0093F380/ovl__0093F380/func_80A7F5F0_jp.s")
+typedef struct {
+    FurnitureActor base;
+    u8 unk_710[0x1A];
+    s16 state;
+} AnimatedFurnitureActor;
+typedef char AnimatedStateOffsetCheck[(offsetof(AnimatedFurnitureActor, state) == 0x72A) ? 1 : -1];
+
+void func_80A7F5F0_jp(FurnitureActor* furniture, Actor* room UNUSED, Game_Play* play UNUSED, u8* data UNUSED) {
+    SkeletonInfoR* skeleton = &furniture->skeletonInfo;
+    cKF_SkeletonInfo_R_play(skeleton);
+    skeleton->frameControl.speed = 1.0f;
+    ((AnimatedFurnitureActor*)furniture)->state++;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0093F380/ovl__0093F380/func_80A7F648_jp.s")
