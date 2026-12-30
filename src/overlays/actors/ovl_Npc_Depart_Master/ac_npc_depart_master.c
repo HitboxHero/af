@@ -1035,7 +1035,75 @@ void aNSC_buy_sum_check(Npc_Depart_Master* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Depart_Master/ac_npc_depart_master/func_809AC8A8_jp.s")
+#define aNSC_buy_check func_809AC8A8_jp
+#define mSP_PlusSales func_800C1498_jp
+void aNSC_buy_check(Npc_Depart_Master* self, Game_Play* play) {
+    extern void mSP_PlusSales(u32);
+    extern s32 func_8009E908_jp(MessageWindow*);
+    extern void func_8009E9C0_jp(MessageWindow*);
+    extern s32 D_809AE660_jp[3];
+    extern s32 D_809AE66C_jp[3];
+    extern u16 D_809AE678_jp[2];
+
+    MessageWindow* window = mMsg_Get_base_window_p();
+    s32 message = aNSC_get_msg_no(0x1B);
+    s32 next;
+
+    if (func_8009DBB0_jp(window) == message) {
+        if (func_8009E908_jp(window)) {
+            next = -1;
+
+            switch (mChoice_Get_ChoseNum(mChoice_Get_base_window_p())) {
+                case 0: {
+                    u32 bells = common_data.privateInfo->inventory.wallet;
+
+                    next = 1;
+                    bells += self->money;
+                    mSP_PlusSales(self->money / 2);
+
+                    if (self->counter == 1) {
+                        if (bells >= 50000) {
+                            bells -= 30000;
+                            next = 0;
+                        }
+                        mPr_SetPossessionItem(common_data.privateInfo, play->submenu.unk_DF, D_809AE678_jp[next], 0);
+                    } else {
+                        u32 counter = self->counter;
+                        PrivateInfo* priv = common_data.privateInfo;
+                        u16 item = priv->inventory.pockets[play->submenu.unk_DF];
+                        for (; counter != 0; counter--) {
+                            s32 exchange;
+                            s32 slot;
+
+                            if (bells >= 50000) {
+                                bells -= 30000;
+                                exchange = 0;
+                                next = 0;
+                            } else {
+                                exchange = 1;
+                            }
+                            slot = mPr_GetPossessionItemIdxWithCond(priv, item, 0);
+                            mPr_SetPossessionItem(priv, slot, D_809AE678_jp[exchange], 0);
+                        }
+                    }
+                    {
+                        PrivateInfo* priv = common_data.privateInfo;
+                        priv->inventory.wallet = bells;
+                    }
+                    break;
+                }
+                case 1:
+                    next = 2;
+                    break;
+            }
+            if (next != -1) {
+                func_8009E9C0_jp(window);
+                aNSC_Set_continue_msg_num(window, self, aNSC_get_msg_no(D_809AE660_jp[next]));
+                aNSC_setupAction(self, play, D_809AE66C_jp[next]);
+            }
+        }
+    }
+}
 
 void func_809ACAD0_jp(Npc_Depart_Master* self, Game_Play* play) {
     extern void aNSC_setupAction(Npc_Depart_Master*, Game_Play*, s32);
