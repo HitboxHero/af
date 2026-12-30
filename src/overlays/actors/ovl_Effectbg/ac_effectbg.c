@@ -11,6 +11,8 @@
 #include "m_object.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 #include "m_malloc.h"
+#include "m_field_info.h"
+#include "m_name_table.h"
 void Effectbg_actor_ct(Actor* thisx, Game_Play* game_play);
 void Effectbg_actor_dt(Actor* thisx, Game_Play* game_play);
 void Effectbg_actor_move(Actor* thisx, Game_Play* game_play);
@@ -66,9 +68,143 @@ void Effectbg_actor_dt(Actor* thisx, Game_Play* play UNUSED) {
     zelda_free(((Effectbg*)thisx)->segment);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1CDE4_jp.s")
+#define EfbgBgitemTreeCheck func_80A1CDE4_jp
+s32 EfbgBgitemTreeCheck(xyz_t pos) {
+    u16* fg = mFI_GetUnitFG(pos);
+    u16 item;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1D1A0_jp.s")
+    if (fg != NULL) {
+        item = *fg;
+    } else {
+        return FALSE;
+    }
+
+    /* Original tree classifier repeats the three money-tree stages, as in GameCube. */
+    if (((item == TREE_S0 ||
+        item == TREE_APPLE_S0 ||
+        item == TREE_ORANGE_S0 ||
+        item == TREE_PEACH_S0 ||
+        item == TREE_PEAR_S0 ||
+        item == TREE_CHERRY_S0 ||
+        item == TREE_1000BELLS_S0 ||
+        item == TREE_10000BELLS_S0 ||
+        item == TREE_30000BELLS_S0 ||
+        item == TREE_1000BELLS_S0 ||
+        item == TREE_10000BELLS_S0 ||
+        item == TREE_30000BELLS_S0 ||
+        item == TREE_100BELLS_S0 ||
+        item == TREE_S1 ||
+        item == TREE_APPLE_S1 ||
+        item == TREE_ORANGE_S1 ||
+        item == TREE_PEACH_S1 ||
+        item == TREE_PEAR_S1 ||
+        item == TREE_CHERRY_S1 ||
+        item == TREE_1000BELLS_S1 ||
+        item == TREE_10000BELLS_S1 ||
+        item == TREE_30000BELLS_S1 ||
+        item == TREE_1000BELLS_S1 ||
+        item == TREE_10000BELLS_S1 ||
+        item == TREE_30000BELLS_S1 ||
+        item == TREE_100BELLS_S1 ||
+        item == TREE_S2 ||
+        item == TREE_APPLE_S2 ||
+        item == TREE_ORANGE_S2 ||
+        item == TREE_PEACH_S2 ||
+        item == TREE_PEAR_S2 ||
+        item == TREE_CHERRY_S2 ||
+        item == TREE_1000BELLS_S2 ||
+        item == TREE_10000BELLS_S2 ||
+        item == TREE_30000BELLS_S2 ||
+        item == TREE_1000BELLS_S2 ||
+        item == TREE_10000BELLS_S2 ||
+        item == TREE_30000BELLS_S2 ||
+        item == TREE_100BELLS_S2 ||
+        item == TREE ||
+        item == TREE_APPLE_FRUIT ||
+        item == TREE_ORANGE_FRUIT ||
+        item == TREE_PEACH_FRUIT ||
+        item == TREE_PEAR_FRUIT ||
+        item == TREE_CHERRY_FRUIT ||
+        item == TREE_1000BELLS ||
+        item == TREE_10000BELLS ||
+        item == TREE_30000BELLS ||
+        item == TREE_100BELLS ||
+        item == TREE_APPLE_NOFRUIT_0 ||
+        item == TREE_ORANGE_NOFRUIT_0 ||
+        item == TREE_PEACH_NOFRUIT_0 ||
+        item == TREE_PEAR_NOFRUIT_0 ||
+        item == TREE_CHERRY_NOFRUIT_0 ||
+        item == TREE_APPLE_NOFRUIT_1 ||
+        item == TREE_ORANGE_NOFRUIT_1 ||
+        item == TREE_PEACH_NOFRUIT_1 ||
+        item == TREE_PEAR_NOFRUIT_1 ||
+        item == TREE_CHERRY_NOFRUIT_1 ||
+        item == TREE_APPLE_NOFRUIT_2 ||
+        item == TREE_ORANGE_NOFRUIT_2 ||
+        item == TREE_PEACH_NOFRUIT_2 ||
+        item == TREE_PEAR_NOFRUIT_2 ||
+        item == TREE_CHERRY_NOFRUIT_2 ||
+        item == 0x5E ||
+        item == 0x5F ||
+        item == 0x60 ||
+        item == 0x61 ||
+        item == 0x69) | (item > 0 && item < 5))) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+#define EffectBG_Make_Leafs func_80A1D1A0_jp
+void EffectBG_Make_Leafs(Game_Play* play, xyz_t pos, s16 count, s16 type) {
+    xyz_t effectPos;
+    u32 season = common_data.time.season;
+    s16 leafType;
+    s16 snowType;
+
+    if (type == 0 || type == 3 || type == 4) {
+        snowType = 1;
+        if (common_data.time.termIdx == 4) {
+            leafType = 6;
+        } else {
+            leafType = 4;
+        }
+    } else if (type == 2) {
+        snowType = 0;
+        if (common_data.time.termIdx == 4) {
+            leafType = 6;
+        } else {
+            leafType = 4;
+        }
+    } else {
+        if (common_data.time.termIdx == 4) {
+            leafType = 7;
+        } else {
+            leafType = 5;
+        }
+        snowType = 0;
+    }
+    while (count--) {
+        effectPos = pos;
+        if (type != 2) {
+            effectPos.x += fqrand2() * 40.0f;
+            effectPos.y += fqrand2() * 40.0f;
+            effectPos.z += fqrand2() * 40.0f;
+        } else {
+            effectPos.y += 60.0f;
+        }
+
+        if (type != 3) {
+            common_data.clip.unk_090->unk_00(0x33, effectPos, 2, 0, &play->state, 0xFFFF, 0, leafType);
+        }
+        if (season == 3) {
+            effectPos = pos;
+            effectPos.x += fqrand2() * 40.0f;
+            effectPos.y += fqrand2() * 40.0f;
+            effectPos.z += fqrand2() * 40.0f;
+            common_data.clip.unk_090->unk_00(0x34, effectPos, 2, 0, &play->state, 0xFFFF, 0, snowType);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1D47C_jp.s")
 
