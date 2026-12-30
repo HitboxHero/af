@@ -75,6 +75,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 ## Fork progress provenance
 
 
+- **December 30, 00:15 UTC — native quest letter and tag field checks:** two genuine C bodies, +608 native instruction bytes. Low-friendship letter selection (420 bytes) excludes the current player and best friend with native threshold 40, matching after the real selected-index local is declared before the temporary best-friend index. The 188-byte tag field check corresponds to GameCube mTG_check_free_2nd_layer; the N64 native room-item lookup uses an explicit tile index local. Corrected the missing native field conversion prototype before final verification. Both checked stage/main original ROMs exact, actual base a3ecf26 delta 2/2, two identical affected object streams, six tests, zero exceptions, inline ASM or new ABI warnings. Standard 59.21% (1,489,552 / 2,515,744), strict C 58.65% (1,475,596), functions 11,309 / 14,406.
+
+
 - **December 29, 23:45 UTC — native sibling matching:** two genuine C bodies, +680 native instruction bytes. Visitor-shop update (328 bytes) shares the native Tukimi movement and segment/animation logic with an additional event NPC flag. River-fish escape (352 bytes) shares the corresponding fossil-fish distance/action test and adds the native six-case size-based effect selection. Both exact on the first representative compilation using native types; full stage/main stock ROMs identical, actual base 4b3d731 delta 2/2, two identical affected object streams, six tests, zero exceptions, inline ASM or new ABI warnings. Standard 59.19% (1,488,944 / 2,515,744), strict C 58.63% (1,474,988), functions 11,307 / 14,406. The separate furniture root-cause investigation narrowed register-allocation and packet-scheduling issues but did not produce an exact new body; no credit.
 
 

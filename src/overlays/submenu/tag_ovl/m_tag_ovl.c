@@ -608,7 +608,27 @@ void mTG_get_unit_front_player(xyz_t* dst, const xyz_t* src, s16 angle) {
     dst->z = offset[1] + src->z;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80871CF8_jp.s")
+/* mTG_check_free_2nd_layer in the GameCube reference. */
+s32 func_80871CF8_jp(const xyz_t* pos_p) {
+    extern u16* func_8008A3BC_jp(s32 blockX, s32 blockZ);
+    extern s32 mFI_Wpos2UtNum_inBlock(s32* utX, s32* utZ, xyz_t wpos);
+    s32 bx;
+    s32 bz;
+    s32 ux;
+    s32 uz;
+    u16* fg_p;
+
+    if (mFI_Wpos2BlockNum(&bx, &bz, *pos_p) && mFI_Wpos2UtNum_inBlock(&ux, &uz, *pos_p)) {
+        fg_p = func_8008A3BC_jp(bx, bz);
+        if (fg_p != NULL) {
+            s32 unit = ux + (uz << 4);
+            if (fg_p[unit] == 0) {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
 
 void mTG_set_trade_cond(Submenu* submenu, Menu* menu,
                       s32 condition, u16 extra) {

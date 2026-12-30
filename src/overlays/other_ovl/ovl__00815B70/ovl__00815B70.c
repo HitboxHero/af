@@ -561,7 +561,47 @@ Anmplmail_c* func_8091E65C_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, 
 
     return ret_mail;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E7BC_jp.s")
+/* Native low-friendship letter selection; excludes the best friend. */
+Anmplmail_c* func_8091E7BC_jp(Anmmem_c** sel_mem_pp, Anmmem_c* memory, s32 cnt, Anmmem_c* player_mem) {
+    PersonalID_c* pid = &player_mem->memoryPlayerId;
+    Anmplmail_c* ret_mail = NULL;
+    Anmmem_c* mem_p = memory;
+    s32 mem_cnt = 0;
+    s32 mem_idx = -1;
+    s32 idx;
+    s32 i;
+
+    for (i = 0; i < cnt; i++) {
+        if (!mNpc_CheckFreeAnimalMemory(memory) && !mPr_CheckCmpPersonalID(pid, &memory->memoryPlayerId) && memory->friendship < 40 && memory->letterInfo.exists == TRUE) {
+            mem_cnt++;
+        }
+        memory++;
+    }
+    if (mem_cnt > 0) {
+        memory = mem_p;
+        mem_cnt = RANDOM(mem_cnt);
+        for (i = 0; i < cnt; i++) {
+            if (!mNpc_CheckFreeAnimalMemory(memory) && !mPr_CheckCmpPersonalID(pid, &memory->memoryPlayerId) && memory->friendship < 40 && memory->letterInfo.exists == TRUE) {
+                if (mem_cnt == 0) {
+                    ret_mail = &memory->letter;
+                    *sel_mem_pp = memory;
+                    mem_idx = i;
+                    break;
+                }
+                mem_cnt--;
+            }
+            memory++;
+        }
+    }
+    if (ret_mail != NULL) {
+        idx = mNpc_GetAnimalMemoryBestFriend(mem_p, cnt);
+        if (idx != -1 && idx == mem_idx) {
+            ret_mail = NULL;
+            *sel_mem_pp = NULL;
+        }
+    }
+    return ret_mail;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E960_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091E9FC_jp.s")
 void func_8091EA94_jp(Quest_Manager* manager) {
