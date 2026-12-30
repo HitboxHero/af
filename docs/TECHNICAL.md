@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 30, 10:45 UTC:** five native visual-effect routines (+568 exact instruction bytes): shivering and flushed-face registrations (164/172), steam registration with native signed argument array (168), original empty callback (16), and scale constructor (48). Original instruction and GameCube evidence retained; explicit component assignment and one-element argument array reproduce native compiler layout. Both ROMs exact main/stage, actual starting-base delta 5/5, five identical changed object streams, six verifier tests, zero new ABI/inline ASM/exceptions. Standard 60.87% (1,531,228 / 2,515,744); strict C 60.31% (1,517,172), 11,477 / 14,406 functions. Four larger shop candidates withheld; no feature changes.
+
 - **December 30, 10:15 UTC:** two genuine field-generation C functions (+732 exact instruction bytes): mFM_SetFG2 (188), secondary NPC-room foreground selection; mFM_SetFgDepositP (544), outdoor and other scene deposit pointer setup with the native boundary behavior. GameCube references and original N64 control flow/structural offsets support both. Separating the secondary layer index assignment and pointer/count advancement resolved compiler differences. Both original ROMs exact in stage/main, actual starting-base delta 2/2, identical changed object stream, six verifier tests, zero new ABI/inline ASM/exceptions. Standard 60.84% (1,530,652 / 2,515,744), strict C 60.28% (1,516,604), 11,472 / 14,406 functions. Four other candidates withheld; no feature changes.
 
 

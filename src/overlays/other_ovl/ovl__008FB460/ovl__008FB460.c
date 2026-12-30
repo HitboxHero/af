@@ -14,4 +14,6 @@ void func_80A33AC8_jp(EffectInstance* e,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FB460/ovl__008FB460/func_80A33AE8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FB460/ovl__008FB460/func_80A33BD8_jp.s")
+/* Original empty visual-effect callback. */
+void func_80A33BD8_jp(EffectInstance* ef, Game_Play* play) {
+}
