@@ -11019,9 +11019,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x91EC70, asm, overlays/other_ovl/ovl__0091EC70/ovl__0091EC70]
+      - [0x91EC70, c, overlays/other_ovl/ovl__0091EC70/ovl__0091EC70]
       - [0x91F330, data, overlays/other_ovl/ovl__0091EC70/ovl__0091EC70]
-      - [0x91F360, rodata, overlays/other_ovl/ovl__0091EC70/ovl__0091EC70]
+      - [0x91F360, .rodata, overlays/other_ovl/ovl__0091EC70/ovl__0091EC70]
   - name: ovl__0091EC70_reloc
     type: code
     start: 0x91F370
@@ -11039,9 +11039,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x91F3E0, asm, overlays/other_ovl/ovl__0091F3E0/ovl__0091F3E0]
+      - [0x91F3E0, c, overlays/other_ovl/ovl__0091F3E0/ovl__0091F3E0]
       - [0x91FAC0, data, overlays/other_ovl/ovl__0091F3E0/ovl__0091F3E0]
-      - [0x91FB00, rodata, overlays/other_ovl/ovl__0091F3E0/ovl__0091F3E0]
+      - [0x91FB00, .rodata, overlays/other_ovl/ovl__0091F3E0/ovl__0091F3E0]
   - name: ovl__0091F3E0_reloc
     type: code
     start: 0x91FB10
