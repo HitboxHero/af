@@ -74,6 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 30, 09:45 UTC:** six genuine visual-effect C functions (+900 exact instruction bytes): signed-angle registrations (148 each, IDs 0x67/0x6C/0x42), inspiration highlight registration (156), eating visual registration (160) and Halloween smoke constructor (140). Native timing, scale, position offset and launch expressions preserved. The native compiler emits zero assignments from the GameCube-style zero-magnitude sine/cosine expressions; original call sequence retained. Both original ROMs exact stage/main, actual starting-base delta 6/6, five identical object streams, six verifier tests, zero new ABI/inline ASM/exceptions. Standard 60.81% (1,529,920 / 2,515,744), strict C 60.26% (1,515,872), 11,470 / 14,406 functions. Four shop/terrain candidates withheld; see blocked register. No feature changes.
+
+
 - **December 30, 09:15 UTC:** fifteen reaction and particle overlays split without matching credit (6124a5f); eighteen native C functions (+1,156 exact instruction bytes), including two particle integration routines and a rotation variant (80/80/88), reaction and expression constructors, laughter registration, sparkle interpolation (192), steam rises (60 each) and eating visual counter. GameCube counterparts recorded where supported, native timing/scale/order retained. Direct argument load resolved Pun constructor; genuine local declaration order resolved the sparkle elapsed timer stack slot. Both original ROMs exact stage/main; actual split-base delta18/18, sixteen identical changed object streams, six verifier tests, zero new ABI/inline ASM/exceptions. Standard 60.78% (1,529,020 / 2,515,744), strict C 60.22% (1,514,972), 11,464 / 14,406 functions. One overlay split withheld because existing asm-processor rejected the late-rodata ratio; no verifier or extraction tooling changed. No feature changes.
 
 
