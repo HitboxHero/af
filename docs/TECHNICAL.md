@@ -75,6 +75,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 ## Fork progress provenance
 
 
+- **December 30, 00:45 UTC — native fish initialization and splash:** two genuine C bodies, +608 native instruction bytes. River-fish initialization 809317D0 (276) uses the original size-scaled initialization, water-height check, update and shadow flag. Fossil-fish splash 80A9918C (332) follows the native special type-6 branch, sets Y to water height and dispatches the exact effect. Both matched on first compiler trial using native types and GameCube evidence. Both stock stage/main ROMs exact, actual base 0d1e0d1 delta 2/2, two identical affected object streams, six tests, zero exceptions, inline ASM or new ABI warnings. Standard 59.23% (1,490,160 / 2,515,744), strict C 58.68% (1,476,204), functions 11,311 / 14,406. Rejected paper preview, broker steering and river splash drafts restored.
+
+
 - **December 30, 00:15 UTC — native quest letter and tag field checks:** two genuine C bodies, +608 native instruction bytes. Low-friendship letter selection (420 bytes) excludes the current player and best friend with native threshold 40, matching after the real selected-index local is declared before the temporary best-friend index. The 188-byte tag field check corresponds to GameCube mTG_check_free_2nd_layer; the N64 native room-item lookup uses an explicit tile index local. Corrected the missing native field conversion prototype before final verification. Both checked stage/main original ROMs exact, actual base a3ecf26 delta 2/2, two identical affected object streams, six tests, zero exceptions, inline ASM or new ABI warnings. Standard 59.21% (1,489,552 / 2,515,744), strict C 58.65% (1,475,596), functions 11,309 / 14,406.
 
 

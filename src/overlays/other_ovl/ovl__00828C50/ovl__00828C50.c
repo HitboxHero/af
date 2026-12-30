@@ -71,7 +71,29 @@ void func_80931CDC_jp(GyoeiCtrl* fish, Game_Play* play, s16 type);
 void func_80933870_jp(Actor* actor, Game_Play* play);
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00828C50/ovl__00828C50/func_809317D0_jp.s")
+/* Native river-fish initialization; sizes use the original scale table. */
+void func_809317D0_jp(GyoeiCtrl* fish, Game_Play* play) {
+    extern u32 func_800725C4_jp(xyz_t);
+    extern s32 func_8007620C_jp(u32);
+    xyz_t* pos = &fish->actor.world.pos;
+    f32 scale;
+    u32 attr;
+
+    attr = func_800725C4_jp(*pos);
+    if (func_8007620C_jp(attr)) {
+        fish->actor.world.pos.y = func_80932238_jp(*pos);
+    }
+    fish->size = D_80933960_jp[fish->fish_type].size;
+    fish->action = 0;
+    fish->timer = 19;
+    scale = D_FLT_80933AD4_jp[fish->size] * 0.02f;
+    func_809318FC_jp(fish, scale);
+    func_809318E4_jp(fish);
+    fish->actor.update = func_80933870_jp;
+    func_80931918_jp(fish, func_80932188_jp(fish));
+    fish->actor.shape.drawShadow = FALSE;
+    func_8093382C_jp(fish, 1);
+}
 
 void func_809318E4_jp(GyoeiCtrl* fish) {
     fish->actor.speed = 0.0f;

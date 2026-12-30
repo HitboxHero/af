@@ -131,7 +131,19 @@ void aGKK_set_angle(GyoeiCtrl* fish, s16 angle) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A990BC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009591D0/ovl__009591D0/func_80A9918C_jp.s")
+/* GameCube aGKK_effect_sibuki; native fossil fish uses the special type 6 splash. */
+void func_80A9918C_jp(GyoeiCtrl* fish, Game_Play* play, s16 type) {
+    extern xyz_t func_80A990BC_jp(xyz_t, Game_Play*, s16, f32, f32);
+    xyz_t pos = fish->actor.world.pos;
+    f32 height = mCoBG_GetWaterHeight_File(fish->actor.world.pos, "../ac_gyo_kaseki.c", 276);
+    s16 angle;
+    if (type == 6) {
+        pos = func_80A990BC_jp(fish->uki->actor.world.pos, play, fish->uki->actor.world.rot.y, 4.0f, 5.0f);
+    }
+    pos.y = height;
+    angle = aGKK_Get_flow_angle(fish);
+    common_data.clip.unk_090->unk_00(0x46, pos, 1, angle, &play->state, 0, type, 0);
+}
 
 void func_80A992D8_jp(GyoeiCtrl* fish, Game_Play* play, u8 state) {
     f32 height;
