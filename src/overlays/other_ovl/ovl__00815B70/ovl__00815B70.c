@@ -638,8 +638,60 @@ void func_8091EBB8_jp(s32 (*convert)(lbRTC_ymd_t*, const lbRTC_ymd_t*), s32 mont
     mQst_SetDayFreeString(out.day, dayIndex);
 }
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EC58_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091ED64_jp.s")
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EEB0_jp.s")
+/* Native random furniture, wallpaper or carpet from normal pockets. */
+s32 func_8091ED64_jp(u16* item) {
+    u16* pocket = common_data.privateInfo->inventory.pockets;
+    u32 count;
+    s32 selected;
+    s32 result = -1;
+    s32 i;
+    count = mPr_GetPossessionItemSumFGTypeWithCond_cancel(common_data.privateInfo, 1, mPr_ITEM_COND_NORMAL);
+    count = mPr_GetPossessionItemSumItemCategoryWithCond_cancel(common_data.privateInfo, 6, mPr_ITEM_COND_NORMAL) + count;
+    count = mPr_GetPossessionItemSumItemCategoryWithCond_cancel(common_data.privateInfo, 7, mPr_ITEM_COND_NORMAL) + count;
+    if (count > 0) {
+        selected = RANDOM(count);
+        for (i = 0; i < mPr_POCKETS_SLOT_COUNT; i++) {
+            if (mPr_GET_ITEM_COND(common_data.privateInfo->inventory.item_conditions, i) == mPr_ITEM_COND_NORMAL &&
+                (((*pocket & 0xF000) >> 12) == 1 || (((*pocket & 0xF000) >> 12) == 2 &&
+                (((*pocket & 0xF00) >> 8) == 6 || ((*pocket & 0xF00) >> 8) == 7)))) {
+                if (selected <= 0) {
+                    *item = *pocket;
+                    result = i;
+                    break;
+                }
+                selected--;
+            }
+            pocket++;
+        }
+    }
+    return result;
+}
+/* Native random fish or insect from normal pockets. */
+s32 func_8091EEB0_jp(u16* item) {
+    u16* pocket = common_data.privateInfo->inventory.pockets;
+    s32 selected;
+    u32 count;
+    s32 result = -1;
+    s32 i;
+    count = mPr_GetPossessionItemSumItemCategoryWithCond_cancel(common_data.privateInfo, 0xD, mPr_ITEM_COND_NORMAL);
+    count = mPr_GetPossessionItemSumItemCategoryWithCond_cancel(common_data.privateInfo, 3, mPr_ITEM_COND_NORMAL) + count;
+    if (count > 0) {
+        selected = RANDOM(count);
+        for (i = 0; i < mPr_POCKETS_SLOT_COUNT; i++) {
+            if (mPr_GET_ITEM_COND(common_data.privateInfo->inventory.item_conditions, i) == mPr_ITEM_COND_NORMAL &&
+                ((*pocket >= 0x2300 && *pocket <= 0x2320) || (*pocket >= 0x2D00 && *pocket <= 0x2D20))) {
+                if (selected <= 0) {
+                    *item = *pocket;
+                    result = i;
+                    break;
+                }
+                selected--;
+            }
+            pocket++;
+        }
+    }
+    return result;
+}
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8091EFDC_jp.s")
 void mQst_SetRandomAmountString(s32 min, s32 max, s32 round) {
     s32 amount = func_8091EC58_jp(min, max, round);
@@ -860,7 +912,22 @@ s32 func_80920408_jp(s32 index) {
     return message;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00815B70/ovl__00815B70/func_8092044C_jp.s")
+/* GameCube aQMgr_order_change_roof_color; native immediate outlook palette change. */
+void func_8092044C_jp(Quest_Manager* manager) {
+    extern s32 mHS_get_arrange_idx(s32);
+    u16* order = manager->order;
+    mHm_hs_c* home = NULL;
+    u8 color = 0;
+    if (order[1] > 0 && order[1] <= 16) {
+        color = order[1] - 1;
+    }
+    if (common_data.playerNumber < 4) {
+        home = &common_data.save.homes[mHS_get_arrange_idx(common_data.playerNumber)];
+    }
+    if (home != NULL) {
+        home->unk_024 = color;
+    }
+}
 void func_809204F0_jp(Quest_Manager* manager) {
     func_8009E9E8_jp(mMsg_Get_base_window_p());
     func_8009D510_jp(mMsg_Get_base_window_p());

@@ -249,3 +249,8 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 ## Dec 30 01:15 UTC — native handbill, mailbox and snowball
 
 - Snowball scoop search 800B3DD0: GameCube mPlib_Search_exist_snowball_forScoop confirms radius clamp and original snowball normalizedScale at 0x1D0. Native 352 / C344, 57 differing words; frame 0x70 vs 0x60, compiler reuses radius constant in a different register and delay slot. No artificial frame padding; restored original. Native handbill footer and two mailbox routines independently passed all gates.
+
+
+## Dec 30 01:45 UTC — native quest and mailbox follow-up
+
+- Handbill header 80093B28: native 368/C360, first draft 53 differences; real declaration order recovers header/back offsets 0x3C/0x38 (native DMA buffer 29, header buffer 23), but C356, 52 differences in copy and tail scheduling. Mailbox item renderer 80882398 native548/C532, 118 differences, native original single-selection and scaling logic mapped, correct 0xB8 frame, differing register allocation and pointer lifetimes. Secret letter 8091E960 native156/C160, best14 differences; actual static GC signature and native split data symbols confirmed, real return local restores exact frame and header position but global-store scheduling remains. All three retained original assembly. Three other quest routines matched and verified.
