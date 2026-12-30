@@ -3,7 +3,7 @@
 [gha]: https://github.com/zeldaret/af/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush
 [gha-badge]: https://img.shields.io/github/actions/workflow/status/zeldaret/af/ci.yml
 
-[Code jp Progress]: https://img.shields.io/badge/Code%20jp-61.22%25-blue
+[Code jp Progress]: https://img.shields.io/badge/Code%20jp-61.32%25-blue
 
 [discord]: https://discord.zelda.deco.mp/
 [discord-badge]: https://img.shields.io/discord/688807550715560050?color=%237289DA&logo=discord&logoColor=%23FFFFFF
@@ -13,7 +13,7 @@ There is a decompilation project for the GameCube versions (*Animal Crossing*, e
 
 This fork builds upon the original [zeldaret/af](https://github.com/zeldaret/af) project, with additional matching decompilation work and longer-term goals for localization, bug fixes, and improvements inspired by the GameCube releases.
 
-**Fork progress snapshot (December 30, 2026 UTC)** — 1,540,176 / 2,515,744 matched code bytes (61.22%) under the standard project metric. A separate conservative count of individually sized C-function bodies is 1,526,120 bytes (60.66%), including library C. Both original ROMs matched byte-for-byte in the latest incremental build on December 30 UTC. The latest full independent clean extraction/rebuild and aggregate audit was the December 30 06:15 UTC checkpoint at 60.37% (6,471 aggregate original function ranges, separate recovery and post-clock-split deltas, 569 source objects). The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance). The [matching and maintainability strategy](docs/DECOMP_MAINTAINABILITY.md) and [technical-debt register](docs/DECOMP_TECHNICAL_DEBT.md) track semantic work separately.
+**Fork progress snapshot (December 30, 2026 UTC)** — 1,542,780 / 2,515,744 matched code bytes (61.32%) under the standard project metric. A separate conservative count of individually sized C-function bodies is 1,528,724 bytes (60.77%), including library C. Both original ROMs matched byte-for-byte in the latest incremental build on December 30 UTC. The latest full independent clean extraction/rebuild and aggregate audit was the December 30 06:15 UTC checkpoint at 60.37% (6,471 aggregate original function ranges, separate recovery and post-clock-split deltas, 569 source objects). The build badge represents **upstream CI**. See [progress provenance](docs/TECHNICAL.md#fork-progress-provenance). The [matching and maintainability strategy](docs/DECOMP_MAINTAINABILITY.md) and [technical-debt register](docs/DECOMP_TECHNICAL_DEBT.md) track semantic work separately.
 
 ```diff
 - WARNING! -
