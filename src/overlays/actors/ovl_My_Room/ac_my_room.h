@@ -83,6 +83,56 @@ typedef struct My_Room {
     /* 0x4DC */ u8 unk_4DC[4];
 } My_Room; // size = 0x4E0
 
+typedef struct RoomFurnitureEdge {
+    f32 start[2];
+    f32 end[2];
+    f32 normal[2];
+    f32 height;
+    f32 edgeContactRatio;
+} RoomFurnitureEdge;
+
+typedef struct RoomFurnitureEntry {
+    u16 name;
+    u8 unk_002[2];
+    s32 slot;
+    xyz_t position;
+    xyz_t lastPosition;
+    xyz_t targetPosition;
+    u8 unk_02C[4];
+    f32 distance;
+    f32 angleY;
+    f32 targetAngleY;
+    s16 state;
+    u8 shapeType;
+    u8 originalShapeType;
+    xyz_t basePosition;
+    RoomFurnitureEdge edgeCollision[4];
+    s16 unk_0CC;
+    u8 unk_0CE[2];
+    s32 moveBgIndex;
+    s8 bgRegistration[0x28];
+    u8 bgContact[0x28];
+    u16 shortAngleY;
+    u8 unk_126[2];
+    f32 collisionScale;
+    u8 switchState;
+    u8 switchChanged;
+    s8 haniwaStep;
+    u8 unk_12F;
+    s16 haniwaState;
+    u8 unk_132[0x714 - 0x132];
+    xyz_t scale;
+    f32 birthScaleModifier;
+    s16 birthAnimCounter;
+    s16 birthAnimStep;
+    s16 stateTimer;
+    u8 unk_72A[0xE];
+    s16 layer;
+    u16 item;
+    s16 interaction;
+    s16 dustTimer;
+} RoomFurnitureEntry;
+
 typedef struct FurnitureActor {
     /* 0x000 */ u8 unk_000[4];
     /* 0x004 */ s32 slot;
