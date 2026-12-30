@@ -17,7 +17,29 @@ void func_80A25BB0_jp(EffectInstance* ef, Game_Play* play, void* data) {
     ef->specific[0] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008ED5C0/ovl__008ED5C0/func_80A25BE0_jp.s")
+s32 func_80A25BE0_jp(EffectInstance* e) {
+    s32 index = (s32)(fqrand() * 16.0f);
+    s32 bits = e->specific[0];
+    s32 occupied = bits & 0xFF;
+    s32 mask;
+    if (!occupied) {
+        do {
+            mask = bits;
+            mask &= 1 << index;
+            if (mask != 0) {
+                if (index >= 16) {
+                    index = 0;
+                } else {
+                    index++;
+                }
+            } else {
+                e->specific[0] = mask;
+                return index;
+            }
+        } while (occupied == 0);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008ED5C0/ovl__008ED5C0/func_80A25C6C_jp.s")
 
