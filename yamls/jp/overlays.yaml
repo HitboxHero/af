@@ -6979,7 +6979,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x90BB60, asm, overlays/other_ovl/ovl__0090BB60/ovl__0090BB60]
+      - [0x90BB60, c, overlays/other_ovl/ovl__0090BB60/ovl__0090BB60]
       - [0x90BBE0, data, overlays/other_ovl/ovl__0090BB60/ovl__0090BB60]
   - name: ovl__0090BB60_reloc
     type: code
@@ -8876,7 +8876,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x911910, asm, overlays/other_ovl/ovl__00911910/ovl__00911910]
+      - [0x911910, c, overlays/other_ovl/ovl__00911910/ovl__00911910]
       - [0x911D40, data, overlays/other_ovl/ovl__00911910/ovl__00911910]
   - name: ovl__00911910_reloc
     type: code
@@ -9912,7 +9912,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x915310, asm, overlays/other_ovl/ovl__00915310/ovl__00915310]
+      - [0x915310, c, overlays/other_ovl/ovl__00915310/ovl__00915310]
       - [0x9157F0, data, overlays/other_ovl/ovl__00915310/ovl__00915310]
   - name: ovl__00915310_reloc
     type: code
@@ -11149,7 +11149,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x91FDB0, asm, overlays/other_ovl/ovl__0091FDB0/ovl__0091FDB0]
+      - [0x91FDB0, c, overlays/other_ovl/ovl__0091FDB0/ovl__0091FDB0]
       - [0x9201D0, data, overlays/other_ovl/ovl__0091FDB0/ovl__0091FDB0]
   - name: ovl__0091FDB0_reloc
     type: code
@@ -11706,7 +11706,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x928D30, asm, overlays/other_ovl/ovl__00928D30/ovl__00928D30]
+      - [0x928D30, c, overlays/other_ovl/ovl__00928D30/ovl__00928D30]
       - [0x9290E0, data, overlays/other_ovl/ovl__00928D30/ovl__00928D30]
   - name: ovl__00928D30_reloc
     type: code
@@ -13283,7 +13283,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x9391E0, asm, overlays/other_ovl/ovl__009391E0/ovl__009391E0]
+      - [0x9391E0, c, overlays/other_ovl/ovl__009391E0/ovl__009391E0]
       - [0x939260, data, overlays/other_ovl/ovl__009391E0/ovl__009391E0]
   - name: ovl__009391E0_reloc
     type: code
@@ -13302,7 +13302,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x9392F0, asm, overlays/other_ovl/ovl__009392F0/ovl__009392F0]
+      - [0x9392F0, c, overlays/other_ovl/ovl__009392F0/ovl__009392F0]
       - [0x939370, data, overlays/other_ovl/ovl__009392F0/ovl__009392F0]
   - name: ovl__009392F0_reloc
     type: code
@@ -13321,7 +13321,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x939400, asm, overlays/other_ovl/ovl__00939400/ovl__00939400]
+      - [0x939400, c, overlays/other_ovl/ovl__00939400/ovl__00939400]
       - [0x939480, data, overlays/other_ovl/ovl__00939400/ovl__00939400]
   - name: ovl__00939400_reloc
     type: code
@@ -16950,7 +16950,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x96B010, asm, overlays/other_ovl/ovl__0096B010/ovl__0096B010]
+      - [0x96B010, c, overlays/other_ovl/ovl__0096B010/ovl__0096B010]
       - [0x96B090, data, overlays/other_ovl/ovl__0096B010/ovl__0096B010]
   - name: ovl__0096B010_reloc
     type: code
@@ -16969,7 +16969,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x96B120, asm, overlays/other_ovl/ovl__0096B120/ovl__0096B120]
+      - [0x96B120, c, overlays/other_ovl/ovl__0096B120/ovl__0096B120]
       - [0x96B1A0, data, overlays/other_ovl/ovl__0096B120/ovl__0096B120]
   - name: ovl__0096B120_reloc
     type: code
@@ -16988,7 +16988,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x96B230, asm, overlays/other_ovl/ovl__0096B230/ovl__0096B230]
+      - [0x96B230, c, overlays/other_ovl/ovl__0096B230/ovl__0096B230]
       - [0x96B2B0, data, overlays/other_ovl/ovl__0096B230/ovl__0096B230]
   - name: ovl__0096B230_reloc
     type: code
@@ -17104,7 +17104,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x96E8E0, asm, overlays/other_ovl/ovl__0096E8E0/ovl__0096E8E0]
+      - [0x96E8E0, c, overlays/other_ovl/ovl__0096E8E0/ovl__0096E8E0]
       - [0x96E960, data, overlays/other_ovl/ovl__0096E8E0/ovl__0096E8E0]
   - name: ovl__0096E8E0_reloc
     type: code
