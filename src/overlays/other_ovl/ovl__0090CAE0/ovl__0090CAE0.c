@@ -1,4 +1,6 @@
 #include "global.h"
+#include "sys_matrix.h"
+#include "m_rcp.h"
 #include "m_lib.h"
 #include "src/overlays/actors/ovl_My_Room/ac_my_room.h"
 #include "m_common_data.h"
@@ -27,4 +29,22 @@ void func_80A45040_jp(FurnitureActor* this, u8* data UNUSED) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090CAE0/ovl__0090CAE0/func_80A450D4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090CAE0/ovl__0090CAE0/func_80A45178_jp.s")
+extern u8 D_6000000[];
+extern u8 cKF_ds_tol_keitai_1_keitai_off1_tbl[];
+
+void func_80A45178_jp(FurnitureActor* furniture, Actor* room,
+                      Game_Play* play, u8* data) {
+    s32 frame = play->state.frameCounter & 1;
+
+    OPEN_DISPS(play->state.gfxCtx);
+    gDPLoadTextureBlockS(POLY_OPA_DISP++,
+        cKF_ds_tol_keitai_1_keitai_off1_tbl,
+        G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+        G_TX_MIRROR, G_TX_MIRROR, 7, 7,
+        G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadTLUT_pal16(POLY_OPA_DISP++, 15, D_6000000);
+    CLOSE_DISPS(play->state.gfxCtx);
+
+    cKF_Si3_draw_R_SV(play, &furniture->skeletonInfo,
+        furniture->matrix[frame], NULL, NULL, furniture);
+}

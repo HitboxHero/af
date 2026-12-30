@@ -1,4 +1,6 @@
 #include "global.h"
+#include "sys_matrix.h"
+#include "m_rcp.h"
 #include "m_lib.h"
 #include "src/overlays/actors/ovl_My_Room/ac_my_room.h"
 #include "m_common_data.h"
@@ -14,7 +16,40 @@ s32 func_80AA362C_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointInde
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009635E0/ovl__009635E0/func_80AA3658_jp.s")
+extern u8 D_6000000[];
+s32 func_80AA3390_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**, u8*, void*, s_xyz*, xyz_t*);
+
+void func_80AA3658_jp(FurnitureActor* furniture, Actor* room,
+                      Game_Play* play, u8* data) {
+    s32 frame = play->state.frameCounter & 1;
+
+    _texture_z_light_fog_prim(play->state.gfxCtx);
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+
+    OPEN_DISPS(play->state.gfxCtx);
+
+    gDPPipeSync(POLY_OPA_DISP++);
+    gDPLoadTextureBlockS(POLY_OPA_DISP++, D_6000000 + 0x40,
+        G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+        G_TX_MIRROR, G_TX_MIRROR, 7, 7,
+        G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadTLUT_pal16(POLY_OPA_DISP++, 15, D_6000000);
+
+    gDPSetPrimColor(POLY_XLU_DISP++, 0, 60,
+                    255, 255, 255, 70);
+    gDPPipeSync(POLY_XLU_DISP++);
+    gDPLoadTextureBlockS(POLY_XLU_DISP++, D_6000000 + 0x40,
+        G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+        G_TX_MIRROR, G_TX_MIRROR, 7, 7,
+        G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadTLUT_pal16(POLY_XLU_DISP++, 15, D_6000000);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+
+    cKF_Si3_draw_R_SV(play, &furniture->skeletonInfo,
+        furniture->matrix[frame],
+        func_80AA362C_jp, func_80AA3390_jp, furniture);
+}
 
 // Segment 6 denotes offsets within the current furniture object.
 extern BaseSkeletonR int_sum_hal_chest01_door_model;
