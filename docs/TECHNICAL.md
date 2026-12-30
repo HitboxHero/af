@@ -74,6 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **December 30, 13:45 UTC:** recovered two native NPC placement and movement routines (+380 exact instruction bytes): 809C2230 police zone movement (168, GameCube aPOL2_get_next_zone_move_z counterpart; explicit integer zone local reproduces native operand order) and 80A23688 event-structure foreground scan (212, retains native table ownership and explicit coordinates). Ten other candidates remain original assembly. Both Japanese ROMs exact main/stage, actual starting-base delta 2/2, two identical changed object streams, six verifier tests, no new ABI warnings, exceptions or inline ASM. Standard 61.08% (1,536,608 / 2,515,744), strict C 60.52% (1,522,552), 11,491 / 14,406 functions. No feature changes.
+
+
 - **December 30, 13:15 UTC:** one native visual-effect selection callback (80A25BE0, +140 exact instruction bytes) recovered, preserving the original bit-mask loop and boundary behavior. Eight geometry candidates and three other effect callbacks did not match and remain ASM; seven-word plane-intersection near-match is documented. Both original ROMs exact main/stage, actual starting-base delta 1/1, identical changed object stream, six verifier tests, no new ABI warnings, exceptions or inline ASM. Standard 61.06% (1,536,228 / 2,515,744), strict C 60.51% (1,522,172), 11,489 / 14,406 functions. No feature changes.
 
 

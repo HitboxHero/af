@@ -216,7 +216,40 @@ u8 aPOL2_get_zone(xyz_t pos) {
     return zone;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Police2/ac_npc_police2/func_809C2230_jp.s")
+u8 func_809C2230_jp(s32 dx, s32 dz, s32 sx, s32 sz) {
+    u8 ret;
+    s32 zone;
+
+    if (sx == 0 || sx == 3) {
+        if (sz < dz) {
+            ret = sx + (sz + 1) * 4;
+        } else {
+            ret = sx + (sz - 1) * 4;
+        }
+    } else if (sx == dx) {
+        if (sx == 1) {
+            zone = sx;
+            zone += sz * 4;
+            ret = zone - 1;
+        } else {
+            zone = sx;
+            zone += sz * 4;
+            ret = zone + 1;
+        }
+    } else {
+        if (sx < dx) {
+            zone = sx;
+            zone += sz * 4;
+            ret = zone + 1;
+        } else {
+            zone = sx;
+            zone += sz * 4;
+            ret = zone - 1;
+        }
+    }
+
+    return ret;
+}
 
 u8 aPOL2_get_next_zone_sub0(u8 dst, u8 src) {
     u8 ret;

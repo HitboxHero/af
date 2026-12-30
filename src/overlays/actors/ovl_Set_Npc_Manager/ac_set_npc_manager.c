@@ -229,7 +229,31 @@ void aSNMgr_get_safe_sp_event_structure_4x4(s32* outX, s32* outZ, s32 x, s32 z, 
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23688_jp.s")
+extern u16 D_80A25580_jp[4];
+
+void func_80A23688_jp(s32* outX, s32* outZ,
+                      s32 x, s32 z, u16* fg) {
+    s32 i;
+    s32 j;
+
+    *outX = x;
+    *outZ = z;
+
+    if (fg != NULL) {
+        for (i = 0; i < 256; i++) {
+            for (j = 0; j < 4; j++) {
+                if (*fg == D_80A25580_jp[j]) {
+                    aSNMgr_get_safe_sp_event_structure_4x4(
+                        outX, outZ, x, z, i & 0xF, i >> 4);
+                    i = 256;
+                    break;
+                }
+            }
+
+            fg++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A2375C_jp.s")
 
