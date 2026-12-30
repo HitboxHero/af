@@ -698,7 +698,41 @@ s32 mCoBG_GetDistPointAndLine2D_Norm(f32* dist, f32* line0,
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8006818C_jp.s")
+s32 func_8006818C_jp(f32* cross0, f32* cross1,
+                     f32* point, f32* vec,
+                     f32* center, f32 radius) {
+    f32 A = SQ(vec[0]) + SQ(vec[1]);
+    f32 B = 2.0f *
+        (vec[0] * point[0] -
+         vec[0] * center[0] +
+         vec[1] * point[1] -
+         vec[1] * center[1]);
+    f32 C = SQ(point[0] - center[0]) +
+            SQ(point[1] - center[1]) -
+            SQ(radius);
+    f32 R = SQ(B) - 4.0f * A * C;
+    f32 t;
+
+    if (R >= 0.0f) {
+        f32 zero = 0.0f;
+        f32 root = sqrtf(R) >= zero ? sqrtf(R) : -sqrtf(R);
+
+        if (A != zero) {
+            t = (-B + root) / (2.0f * A);
+
+            cross0[0] = point[0] + t * vec[0];
+            cross0[1] = point[1] + t * vec[1];
+            t = (-B - root) / (2.0f * A);
+            cross1[0] = point[0] + t * vec[0];
+            cross1[1] = point[1] + t * vec[1];
+
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
 
 s32 mCoBG_GetCrossCircleAndLine2DvectorPlaneXZ_Xyz(xyz_t* cross1, xyz_t* cross2, const xyz_t* point, const xyz_t* vec, const xyz_t* center, f32 radius) {
 
@@ -1046,7 +1080,26 @@ void func_80069750_jp(f32* old, f32* current, Actor* actor) {
     current[1] = actor->world.pos.z;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80069778_jp.s")
+void func_80069778_jp(f32* dst_xz, f32* src_xz) {
+    f32 zero = 0.0f;
+    f32 x_bias = (src_xz[0] >= zero ? src_xz[0] : -src_xz[0]) /
+        ((src_xz[0] >= zero ? src_xz[0] : -src_xz[0]) + (src_xz[1] >= zero ? src_xz[1] : -src_xz[1]));
+    f32 z_bias = 1.0f - x_bias;
+
+    if (src_xz[0] > zero) {
+        dst_xz[0] -= 0.2f * x_bias;
+    } else if (src_xz[0] < zero) {
+        dst_xz[0] += 0.2f * x_bias;
+    }
+
+    if (src_xz[1] > zero) {
+        dst_xz[1] -= 0.2f * z_bias;
+    } else if (src_xz[1] < zero) {
+        dst_xz[1] += 0.2f * z_bias;
+    }
+}
+
+
 
 u32 mCoBG_SearchAttribute(xyz_t wpos, s32 direct, s8* cant_dig) {
     xyz_t next_ut;
