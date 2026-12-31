@@ -2445,7 +2445,72 @@ void func_808B96C8_jp(Player* player, s32 index) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B96F8_jp.s")
+#define mCoBG_UtNum2UtCenterY_Keep func_80072530_jp
+extern f32 mCoBG_UtNum2UtCenterY_Keep(s32, s32);
+
+#define Player_actor_Set_EffectBgTree func_808B96F8_jp
+
+void Player_actor_Set_EffectBgTree(Game_Play* play, u16 item, s16 effectType, s32 utX, s32 utZ) {
+    xyz_t pos;
+
+    if (mFI_UtNum2CenterWpos(&pos, utX, utZ)) {
+        s16 variant;
+        pos.y = mCoBG_UtNum2UtCenterY_Keep(utX, utZ);
+
+        if ((item == 0x60) != FALSE) {
+            variant = 3;
+        } else if ((item == TREE_S0 ||
+                   item == TREE_APPLE_S0 ||
+                   item == TREE_ORANGE_S0 ||
+                   item == TREE_PEACH_S0 ||
+                   item == TREE_PEAR_S0 ||
+                   item == TREE_CHERRY_S0 ||
+                   item == TREE_1000BELLS_S0 ||
+                   item == TREE_10000BELLS_S0 ||
+                   item == TREE_30000BELLS_S0 ||
+                   item == TREE_1000BELLS_S0 ||
+                   item == TREE_10000BELLS_S0 ||
+                   item == TREE_30000BELLS_S0 ||
+                   item == TREE_100BELLS_S0) != FALSE) {
+            variant = -1;
+        } else if ((item == TREE_S1 ||
+                   item == TREE_APPLE_S1 ||
+                   item == TREE_ORANGE_S1 ||
+                   item == TREE_PEACH_S1 ||
+                   item == TREE_PEAR_S1 ||
+                   item == TREE_CHERRY_S1 ||
+                   item == TREE_1000BELLS_S1 ||
+                   item == TREE_10000BELLS_S1 ||
+                   item == TREE_30000BELLS_S1 ||
+                   item == TREE_1000BELLS_S1 ||
+                   item == TREE_10000BELLS_S1 ||
+                   item == TREE_30000BELLS_S1 ||
+                   item == TREE_100BELLS_S1) != FALSE) {
+            variant = 0;
+        } else if ((item == TREE_S2 ||
+                   item == TREE_APPLE_S2 ||
+                   item == TREE_ORANGE_S2 ||
+                   item == TREE_PEACH_S2 ||
+                   item == TREE_PEAR_S2 ||
+                   item == TREE_CHERRY_S2 ||
+                   item == TREE_1000BELLS_S2 ||
+                   item == TREE_10000BELLS_S2 ||
+                   item == TREE_30000BELLS_S2 ||
+                   item == TREE_1000BELLS_S2 ||
+                   item == TREE_10000BELLS_S2 ||
+                   item == TREE_30000BELLS_S2 ||
+                   item == TREE_100BELLS_S2) != FALSE) {
+            variant = 1;
+        } else {
+            variant = 2;
+        }
+
+        if (common_data.clip.make_effect_bg_proc != NULL) {
+            common_data.clip.make_effect_bg_proc(play, effectType, variant, &pos);
+        }
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B996C_jp.s")
 
