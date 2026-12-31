@@ -2491,7 +2491,59 @@ s32 aMR_CheckSlidePullJudgeType(RoomContactInfo* contact, FurnitureActorProfile*
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093EBF4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093EE40_jp.s")
+extern s32 func_80945ED8_jp(
+    u16*, s32*, s32, s32, s16);
+
+s32 func_8093EE40_jp(
+    xyz_t* pos,
+    xyz_t* target,
+    Actor* actor,
+    xyz_t offset,
+    s32 direction) {
+    u16* fg = aMR_GetLayerTopFg(0);
+    if (fg != NULL) {
+        s32 utX;
+        s32 utZ;
+        utX = (s32)(actor->world.pos.x / 40.0f);
+        utZ = (s32)(actor->world.pos.z / 40.0f);
+
+        if (aMR_Direct2PlussUnit(&utX, &utZ, direction)) {
+            if (fg[utZ * 16 + utX] == 0xFFFE) {
+                return TRUE;
+            }
+
+            {
+                u16 item;
+                s32 id;
+                func_80945ED8_jp(&item, &id, utX, utZ, 0);
+
+                if (((item >= 0x1000 && item < 0x1ECD) ||
+                     item == 0x1F27) &&
+                    id >= 0 && id < D_80947568_jp) {
+                    RoomFurnitureEntry* entry = &D_80947560_jp[id];
+                    FurnitureActorProfile* profile = B_8094E1F0_jp[entry->name];
+
+                    if (profile != NULL &&
+                        (((u16)profile->unk3E >> 4) & 1) == FALSE) {
+                        return TRUE;
+                    }
+                }
+            }
+        }
+
+        pos->x = actor->world.pos.x + offset.x;
+        pos->y = actor->world.pos.y + offset.y;
+        pos->z = actor->world.pos.z + offset.z;
+
+        target->x = pos->x;
+        target->y = pos->y;
+        target->z = pos->z;
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093F010_jp.s")
 

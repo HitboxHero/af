@@ -409,3 +409,9 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - Warning panel 80896D70 native/C668 best29 aligned differences using explicit opaque cursor; native frame0x58, C0x50, coordinate scheduling and spills differ.
 - Room placement 80872B54 native664/C660, best38 aligned differences; final floor-placement condition has native branch-likely and different scheduling. Proposed clip callback layout restored with original fallback.
 - Catalog model renderer resolved exact via explicit graphics context before branch and translucent-list cursor declarations; native +0x34 rotation field confirmed.
+
+## December 31, 12:15 UTC — seasonal drop physics and room placement
+- Drop flight 8091115C native/C1052 best33 differing aligned words: phase constant hoisting, FPR scheduling and native scale sp+0x30 vs C+0x34 plus bounce scheduling remain; signed +0x86 countdown evidence retained privately but header restored. Equivalent siblings 80905D4C/808EFDFC/808FAD5C not attempted after representative failed.
+- Money-rock entry 8090DDBC native908/C896 best78, typed iterator resolves saved register but frame 0x68 vs 0x60, tier switch paths and return allocation differ. Native signed hit counter +0x56 supported; proposed header restored. Siblings 809029AC/808ECA5C/808F79BC not attempted.
+- Room random unit selection 8093AD18 native/C652 best99 after explicit row pointer traversal; frame now exact, induction variables and table pointer spills still differ. Initial cockroach placement 8093B054 native/C484 best37 with separate X offset local; frame exact but limit branch, player pointer sp+0x70 vs C+0x74 and position sp+0x54 vs C+0x5C remain. Original fallback and proposed room callback member restored.
+- Insect furniture animation 80A450D4/80A7BEC4/80A7C3C4/80A7CDC4/80A7DEF4/80A7E3F4/80A7E8F4 excluded without attempt because dependent feedback return ABI is unresolved and audio-related. No source changes.
