@@ -5,13 +5,47 @@
 #include "683030.h"
 #include "evw_anime.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091B080/ovl__0091B080/func_80A535E0_jp.s")
-
 typedef struct {
     xyz_t velocity;
     xyz_t acceleration;
     f32 scale;
+    s16 unk_1C; /* Unused by the native constructor; also present in the GameCube data type. */
 } EffectMotionArgs;
+
+#define eTumbleDust_init func_80A535E0_jp
+void eTumbleDust_init(xyz_t pos, s32 prio, s16 angle,
+                      Game_Play* play, u16 item_name,
+                      s16 arg0, s16 arg1) {
+    EffectMotionArgs data;
+    f32 angleRad = angle * 9.587380191e-05f;
+
+    data.velocity.x = 0.0f;
+    data.velocity.y = 1.0f;
+
+    if (arg1 == 1) {
+        data.velocity.z = 7.5f;
+    } else if (arg1 == 5 || arg1 == 7) {
+        data.velocity.z = 11.0f;
+    } else if (arg1 == 6 || arg1 == 8) {
+        data.velocity.z = 11.0f;
+    } else if (arg1 == 9) {
+        data.velocity.z = 6.0f;
+    } else {
+        data.velocity.z = 7.0f;
+    }
+
+    data.acceleration.x = 0.0f;
+    data.acceleration.y = 0.2f;
+    data.acceleration.z = -0.2f;
+    data.scale = 0.005f;
+
+    EC->vector_rotate_y_proc(&data.velocity, angleRad);
+    EC->vector_rotate_y_proc(&data.acceleration, angleRad);
+    EC->make(0x38, pos, NULL, play, &data, item_name, prio, arg0, arg1);
+}
+
+
+
 
 void func_80A53790_jp(EffectInstance* e,
                       Game_Play* play UNUSED,
