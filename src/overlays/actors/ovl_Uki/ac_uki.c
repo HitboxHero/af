@@ -7,7 +7,11 @@
 #include "libc/stddef.h"
 #include "ac_uki.h"
 #include "libc/stddef.h"
+extern u32 func_80070D28_jp(xyz_t, s8*);
+
 typedef char Uki_touch_timer_check[(offsetof(Uki, touchTimer) == 0x266) ? 1 : -1];
+typedef char UkiRangeOffset[(offsetof(Uki, range) == 0x20C) ? 1 : -1];
+typedef char UkiCoastAngleOffset[(offsetof(Uki, unk_2B0) == 0x2B0) ? 1 : -1];
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "audio.h"
@@ -150,7 +154,57 @@ void func_80A64BDC_jp(s32* value, s32 goal, s32 step) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A64C34_jp.s")
+#define aUKI_BGcheck func_80A64C34_jp
+
+void aUKI_BGcheck(Actor* actor) {
+    Uki* uki = (Uki*)actor;
+    xyz_t* pos = &actor->world.pos;
+    f32 groundY;
+    f32 y;
+
+    if (func_80070D28_jp(*pos, NULL) == 0x18 ||
+        func_80070D28_jp(*pos, NULL) == 0x0B ||
+        func_80070D28_jp(*pos, NULL) == 0x16) {
+        f32 depth;
+
+        groundY = mCoBG_GetBgY_AngleS_FromWpos(
+            NULL, *pos, 0.0f);
+        depth = mCoBG_GetWaterHeight_File(
+            *pos, "../ac_uki_move.c", 215) - groundY;
+
+        uki->range = 0.0f;
+
+        if (depth < 10.0f) {
+            y = 0.0f;
+        } else {
+            y = -12.0f;
+        }
+
+        if (uki->action == 6 &&
+            depth < 20.0f) {
+            actor->world.rot.y += 0x8000;
+        }
+    } else {
+        if (uki->action == 4) {
+            if (uki->castTimer != 0) {
+                uki->range = 12.0f;
+                y = 0.0f;
+            } else {
+                chase_f(&uki->range, 40.0f, 0.1f);
+                y = -12.0f;
+            }
+        } else {
+            uki->range = 12.0f;
+            y = -12.0f;
+        }
+    }
+
+    if (uki->action == 0 || uki->action == 3 || uki->action == 5) {
+        mCoBG_BgCheckControll(NULL, actor, uki->range, y, TRUE, TRUE, 1);
+    } else {
+        mCoBG_BgCheckControll(NULL, actor, uki->range, y, TRUE, FALSE, 1);
+    }
+}
 
 s16 func_80A64EB4_jp(Actor* thisx) {
     Uki* uki = (Uki*)thisx;
@@ -229,7 +283,71 @@ void aUKI_movement(Actor* thisx, Game* game) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Uki/ac_uki/func_80A65234_jp.s")
+extern u32 func_800725C4_jp(xyz_t);
+
+#define aUKI_coast_wave func_80A65234_jp
+
+void aUKI_coast_wave(Actor* actor, Game* game) {
+    Uki* uki = (Uki*)actor;
+
+    if (func_80070D28_jp(actor->world.pos, NULL) == 0x0B) {
+        if (actor->xzDistToPlayer < 130.0f) {
+            switch (func_800725C4_jp(actor->world.pos)) {
+                case 0x19:
+                case 0x25:
+                    uki->unk_2B0 = -135.0f;
+                    break;
+
+                case 0x1A:
+                case 0x26:
+                    uki->unk_2B0 = 135.0f;
+                    break;
+
+                default:
+                    uki->unk_2B0 = 180.0f;
+            }
+
+            if (uki->coastFlag == FALSE) {
+                uki->coastFlag = TRUE;
+            }
+
+            chase_f(&actor->speed, 0.45f, 0.2f);
+
+            actor->velocity.x =
+                sin_s((s16)(uki->unk_2B0 *
+                            (65536.0f / 360.0f))) *
+                actor->speed;
+
+            actor->velocity.z =
+                cos_s((s16)(uki->unk_2B0 *
+                            (65536.0f / 360.0f))) *
+                actor->speed;
+        } else {
+            actor->speed = 0.8f;
+
+            actor->velocity.x =
+                sin_s(actor->yawTowardsPlayer) *
+                actor->speed;
+            actor->velocity.z =
+                cos_s(actor->yawTowardsPlayer) *
+                actor->speed;
+        }
+
+        Actor_position_move(actor);
+    } else if (func_80070D28_jp(
+                   actor->world.pos, NULL) == 0x16) {
+        actor->speed = 0.0f;
+        actor->velocity.x = 0.0f;
+        actor->velocity.z = 0.0f;
+
+        if (uki->coastFlag == FALSE) {
+            uki->coastFlag = TRUE;
+        }
+    } else {
+        aUKI_movement(actor, game);
+        Actor_position_move(actor);
+    }
+}
 
 void aUKI_parabola_init(Uki* uki, xyz_t* start,
                       xyz_t* end, s16 timer, u8 type) {

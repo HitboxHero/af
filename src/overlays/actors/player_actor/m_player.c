@@ -948,7 +948,7 @@ extern s32 func_80071DB4_jp(
 
 #define Player_actor_CheckAbleMoveWadeBG func_808B3E10_jp
 
-s32 Player_actor_CheckAbleMoveWadeBG(Game_Play* play, xyz_t* pos,
+s32 Player_actor_CheckAbleMoveWadeBG(Game_Play* play, const xyz_t* pos,
                       s32 direction, s32 checkNpc) {
     xyz_t target;
     xyz_t local = D_808DE25C_jp;
@@ -993,9 +993,156 @@ s32 Player_actor_CheckAbleMoveWadeBG(Game_Play* play, xyz_t* pos,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B400C_jp.s")
+extern s32 mFI_WpostoLposInBK(xyz_t*, xyz_t);
+extern s32 mFI_ScrollCheck(xyz_t, u8);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B4428_jp.s")
+extern u32 func_800741F4_jp(void);
+extern s32 func_800B21E0_jp(void);
+
+#define Player_actor_CheckAbleMoveWadeBlock func_808B400C_jp
+
+s32 Player_actor_CheckAbleMoveWadeBlock(
+    Game* game, const xyz_t* pos, s16 angleY,
+    f32 stickRange, s32 angleRange, s32 checkNpc) {
+    f32 movePercentX =
+        Player_actor_GetController_move_percentX();
+    f32 movePercentY =
+        Player_actor_GetController_move_percentY();
+    xyz_t localPos;
+
+    mFI_WpostoLposInBK(&localPos, *pos);
+
+    if (movePercentX > stickRange &&
+        (0x4000 - angleRange < angleY &&
+         angleY < 0x4000 + angleRange) &&
+        mFI_ScrollCheck(*pos, 1)) {
+        f32 borderX = 640.0f - 18.00001f;
+
+        if (func_800741F4_jp() == 1) {
+            borderX -= 40.0f;
+        }
+
+        if (localPos.x >= borderX) {
+            if (func_800B21E0_jp() == FALSE) {
+                if (Player_actor_CheckAbleMoveWadeBG(
+                        (Game_Play*)game, pos,
+                        1, checkNpc)) {
+                    return 1;
+                }
+            } else {
+                return 1;
+            }
+        }
+    } else if (movePercentX < -stickRange &&
+               (-0x4000 - angleRange < (s32)angleY &&
+                (s32)angleY < -0x4000 + angleRange) &&
+               mFI_ScrollCheck(*pos, 2)) {
+        f32 borderX = 18.00001f;
+
+        if (func_800741F4_jp() == 1) {
+            borderX += 40.0f;
+        }
+
+        if (localPos.x <= borderX) {
+            if (func_800B21E0_jp() == FALSE) {
+                if (Player_actor_CheckAbleMoveWadeBG(
+                        (Game_Play*)game, pos,
+                        2, checkNpc)) {
+                    return 2;
+                }
+            } else {
+                return 2;
+            }
+        }
+    } else if (movePercentY > stickRange &&
+               (0x8000 - angleRange < (s32)angleY ||
+                (s32)angleY < -0x8000 + angleRange) &&
+               mFI_ScrollCheck(*pos, 3)) {
+        f32 borderZ = 18.00001f;
+
+        if (func_800741F4_jp() == 1) {
+            borderZ += 40.0f;
+        }
+
+        if (localPos.z <= borderZ) {
+            if (func_800B21E0_jp() == FALSE) {
+                if (Player_actor_CheckAbleMoveWadeBG(
+                        (Game_Play*)game, pos,
+                        3, checkNpc)) {
+                    return 3;
+                }
+            } else {
+                return 3;
+            }
+        }
+    } else if (movePercentY < -stickRange &&
+               ((-angleRange < (s32)angleY &&
+                 (s32)angleY <= 0) ||
+                ((s32)angleY >= 0 &&
+                 (s32)angleY < angleRange)) &&
+               mFI_ScrollCheck(*pos, 4)) {
+        f32 borderZ = 640.0f - 18.00001f;
+
+        if (func_800741F4_jp() == 1) {
+            borderZ -= 40.0f;
+        }
+
+        if (localPos.z >= borderZ) {
+            if (func_800B21E0_jp() == FALSE) {
+                if (Player_actor_CheckAbleMoveWadeBG(
+                        (Game_Play*)game, pos,
+                        4, checkNpc)) {
+                    return 4;
+                }
+            } else {
+                return 4;
+            }
+        }
+    }
+
+    return 0;
+}
+
+#define Player_actor_CheckAbleMoveDemoWadeBlock func_808B4428_jp
+
+s32 Player_actor_CheckAbleMoveDemoWadeBlock(Actor* actor) {
+    if (actor->speed != 0.0f) {
+        xyz_t localPos;
+        s16 angleY = actor->shape.rot.y;
+        f32 dirX = sin_s(angleY);
+        f32 dirZ = cos_s(angleY);
+
+        mFI_WpostoLposInBK(&localPos, actor->world.pos);
+
+        if (dirX > 0.0f &&
+            localPos.x >= (640.0f - 18.00001f)) {
+            if (mFI_ScrollCheck(actor->world.pos, 1)) {
+                return 1;
+            }
+        }
+
+        if (dirX < 0.0f && localPos.x <= 18.00001f) {
+            if (mFI_ScrollCheck(actor->world.pos, 2)) {
+                return 2;
+            }
+        }
+
+        if (dirZ < 0.0f && localPos.z <= 18.00001f) {
+            if (mFI_ScrollCheck(actor->world.pos, 3)) {
+                return 3;
+            }
+        }
+
+        if (dirZ > 0.0f &&
+            localPos.z >= (640.0f - 18.00001f)) {
+            if (mFI_ScrollCheck(actor->world.pos, 4)) {
+                return 4;
+            }
+        }
+    }
+
+    return 0;
+}
 
 void func_808B4660_jp(Actor* actor) {
     extern void func_80074208_jp(xyz_t*, Actor*, f32, f32);
@@ -1723,15 +1870,18 @@ s32 func_808B8114_jp(Actor* actor, Game* game, s32 npcCheckFlag) {
 
 
 s32 func_808B81B4_jp(Actor* actor) {
-    extern Actor* func_808B4428_jp(Actor*);
-    Player* player = (Player*)actor;
-    Actor* target = func_808B4428_jp(actor);
+    PlayerWadeDirectionView* player =
+        (PlayerWadeDirectionView*)actor;
+    s32 direction =
+        Player_actor_CheckAbleMoveDemoWadeBlock(actor);
 
-    if (target != NULL) {
-        player->demoTargetActor = target;
-        mDemo_Request(5, actor, Player_actor_Init_ScrollDemo_forDemo_wade);
+    if (direction != 0) {
+        player->direction = direction;
+        mDemo_Request(
+            5, actor, Player_actor_Init_ScrollDemo_forDemo_wade);
         return TRUE;
     }
+
     return FALSE;
 }
 
