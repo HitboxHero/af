@@ -306,7 +306,7 @@ void aEvMgr_save(Actor* thisx, Game_Play* game_play) {
 
     date.d.month = rtc->month;
     date.d.day = rtc->day;
-    *(u16*)&common_data.save.unk_0EE40[6] = date.md;
+    common_data.save.eventDate = date.md;
 }
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095BDE8_jp.s")
@@ -373,7 +373,77 @@ s32 func_8095C2FC_jp(s32 kind) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C6C8_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095C994_jp.s")
+extern s32 func_80088F94_jp(s32, s32);
+extern s32 func_8008114C_jp(s32, EventManagerUnit);
+
+/* GameCube search_empty_unit; native Z/X and reservation handling retained. */
+#define search_empty_unit func_8095C994_jp
+s32 search_empty_unit(Event_Manager* manager,
+                     EventManagerControl* control,
+                     EventManagerPlace* place,
+                     EventManagerUnit* unit,
+                     s32 seed) {
+    EventManagerFieldInfo* field = &manager->fieldInfo;
+    lbRTC_time_c* rtc = &common_data.time.rtcTime;
+    EventManagerUnit ball;
+    EventManagerUnit block;
+    EventManagerUnit selected;
+    s32 x = field->bxMax - 2;
+    s32 z = field->bzMax - 3;
+    s32 n = x * z;
+    s32 cur;
+    s32 i;
+    s32 nseed;
+
+    for (i = 3; i > 0; i--) {
+        for (cur = n; cur > 0; cur--) {
+            nseed = rtc->sec + rtc->month * rtc->day +
+                    (rtc->hour + cur) * 7 - seed;
+
+            if (nseed < 0) {
+                nseed = -nseed;
+            }
+
+            nseed %= n;
+            block.coord1 = 1 + nseed % x;
+            block.coord0 = 2 + nseed / x;
+
+            if ((i < 2 ||
+                 func_80088F94_jp(block.coord1,
+                                  block.coord0) == FALSE) &&
+                (block.coord1 != manager->reserved8000.x ||
+                 block.coord0 != manager->reserved8000.z) &&
+                (block.coord1 != manager->reserved20.x ||
+                 block.coord0 != manager->reserved20.z) &&
+                (block.coord1 != manager->reserved4.x ||
+                 block.coord0 != manager->reserved4.z) &&
+                (block.coord1 != manager->reserved1.x ||
+                 block.coord0 != manager->reserved1.z) &&
+                (i < 3 ||
+                 func_8008114C_jp(control->type, block) == FALSE)) {
+
+                if (i < 3 ||
+                    mFI_Wpos2BlockNum(
+                        &ball.coord1, &ball.coord0,
+                        common_data.unk_10A6C) == FALSE ||
+                    block.coord1 != ball.coord1 ||
+                    block.coord0 != ball.coord0) {
+
+                    if (mNpc_GetMakeUtNuminBlock_hard_area(
+                            &selected.coord1, &selected.coord0,
+                            block.coord1, block.coord0, i)) {
+                        place->block = block;
+                        *unit = selected;
+                        i = 0;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    return cur;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_8095CC88_jp.s")
 
@@ -2125,4 +2195,132 @@ void schedule_init(Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Event_Manager/ac_event_manager/func_809618A4_jp.s")
+#include "m_demo.h"
+
+extern EventManagerControl* B_809623D8_jp[];
+extern s32 B_80962458_jp;
+
+extern void func_8095C37C_jp(void);
+extern void func_809612B0_jp(void);
+extern void func_80961380_jp(void);
+extern void func_80961654_jp(void);
+
+#ifndef CC_CHECK
+typedef char Save_eventResetPending_offset[(offsetof(Save, eventResetPending) == 0xEE41) ? 1 : -1];
+typedef char Save_eventDate_offset[(offsetof(Save, eventDate) == 0xEE46) ? 1 : -1];
+typedef char Save_eventChangedType_offset[(offsetof(Save, eventChangedType) == 0xEF4C) ? 1 : -1];
+typedef char Save_fruit_offset[(offsetof(Save, fruit) == 0xEF58) ? 1 : -1];
+typedef char Save_size_check[(sizeof(Save) == 0x10000) ? 1 : -1];
+#endif
+
+/* GameCube schedule_main; native event eligibility and seed arithmetic retained. */
+#define schedule_main func_809618A4_jp
+void schedule_main(Actor* actor) {
+    Actor* player =
+        (Actor*)get_player_actor_withoutCheck((Game_Play*)gamePT);
+    Game_Play* play = (Game_Play*)gamePT;
+    Event_Manager* manager = (Event_Manager*)actor;
+    lbRTC_time_c* now = &common_data.time.rtcTime;
+    Event* event = &play->event;
+    s32 month = mEv_GetMonth(event);
+    s32 day = mEv_GetDay(event);
+    s32 hour = mEv_GetHour(event);
+    s32 i;
+    s32 month_day;
+    s32 day_hour;
+    s32 change;
+    s32 waiting;
+    EventManagerUnit block;
+    EventManagerControl* control;
+    u32 player_no = common_data.playerNumber;
+
+    if (common_data.save.eventResetPending == 1) {
+        func_8095C37C_jp();
+        common_data.save.eventResetPending = 0;
+    }
+
+    if (mDemo_CheckDemo() == FALSE) {
+        month_day = (month << 8) + day;
+
+        if (month_day != manager->unk_200) {
+            if (mEv_ArbeitPlayer(player_no) == FALSE &&
+                mEv_LivePlayer(player_no) != FALSE) {
+                func_809612B0_jp();
+            }
+
+            manager->unk_200 = month_day;
+            func_80961380_jp();
+        }
+
+        day_hour = (day << 8) + hour;
+
+        if (day_hour != manager->unk_204) {
+            func_80961654_jp();
+            manager->unk_204 = day_hour;
+        }
+
+        if (mEv_ArbeitPlayer(player_no) == FALSE &&
+            mEv_LivePlayer(player_no) != FALSE) {
+            change = func_80081B98_jp(event);
+
+            if (change != manager->unk_208) {
+                waiting = 0;
+
+                for (i = 0; i < B_80962458_jp; i++) {
+                    control = B_809623D8_jp[i];
+
+                    if (event_at_oclock(manager, control) == FALSE) {
+                        waiting++;
+                    }
+                }
+
+                if (waiting == 0) {
+                    manager->unk_208 = change;
+                    common_data.save.eventChangedType = 0;
+                }
+            }
+        }
+    }
+
+    if (mEv_ArbeitPlayer(player_no) != FALSE ||
+        mEv_LivePlayer(player_no) == FALSE) {
+        return;
+    }
+
+    if ((mFI_GetFieldId() & 0xF000) == 0) {
+        mFI_Wpos2BlockNum(&block.coord1, &block.coord0,
+                          player->world.pos);
+
+        if (block.coord1 != manager->nextBlockX ||
+            block.coord0 != manager->nextBlockZ ||
+            mFI_CheckPlayerWade(1) == TRUE ||
+            mFI_CheckPlayerWade(2) == TRUE ||
+            mFI_CheckPlayerWade(3) == TRUE ||
+            play->unk_1EE0 != 0 ||
+            mEv_someone_died() != FALSE) {
+            waiting = 0;
+
+            for (i = 0; i < B_80962458_jp; i++) {
+                control = B_809623D8_jp[i];
+
+                if (event_at_wade(manager, control) == FALSE) {
+                    waiting++;
+                }
+            }
+
+            if (waiting == 0) {
+                mFI_GetNextBlockNum(&block.coord1, &block.coord0);
+                manager->nextBlockX = block.coord1;
+                manager->nextBlockZ = block.coord0;
+            }
+
+            B_809623D4_jp =
+                (u32)B_809623D4_jp * 2 +
+                (((u32)B_809623D4_jp & 0xD5FE46CFU) +
+                 (now->sec | 1)) * 9;
+        }
+    } else {
+        manager->nextBlockX = -1;
+        manager->nextBlockZ = -1;
+    }
+}

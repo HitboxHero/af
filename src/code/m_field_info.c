@@ -2325,7 +2325,110 @@ s32 mFI_GetWaveUtinBlock(s32* arg0, s32* arg1, s32 arg2, s32 arg3) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008DA4C_jp.s")
+extern u16 B_8013A2B0_jp[UT_Z_NUM];
+
+/* The only native caller supplies a full save.deposit row array. */
+#define mFI_ClearBlockItemRandom_common func_8008DA4C_jp
+s32 mFI_ClearBlockItemRandom_common(u16 item, s32 clear_num,
+                     u16* fg, u16* deposit,
+                     s32 delete_buried) {
+    u16* candidate = B_8013A2B0_jp;
+    u16* fg_start = fg;
+    u16* deposit_start = deposit;
+    s32 num = 0;
+    s32 selected;
+    s32 cleared = 0;
+    s32 z;
+    s32 x;
+
+    if (clear_num > 0 && clear_num <= UT_TOTAL_NUM) {
+        if (fg != NULL) {
+            bzero(B_8013A2B0_jp, sizeof(B_8013A2B0_jp));
+
+            for (z = 0; z < UT_Z_NUM; z++) {
+                for (x = 0; x < UT_X_NUM; x++) {
+                    if (*fg == item &&
+                        (delete_buried == TRUE ||
+                         (deposit != NULL &&
+                          mFI_GetLineDeposit(deposit, x) == FALSE))) {
+                        *candidate |= 1 << x;
+                        num++;
+                    }
+                    fg++;
+                }
+
+                deposit++;
+                candidate++;
+            }
+        }
+
+        if (num > 0) {
+            fg = fg_start;
+            deposit = deposit_start;
+
+            if (num <= clear_num) {
+                candidate = B_8013A2B0_jp;
+
+                for (z = 0; z < UT_Z_NUM; z++) {
+                    for (x = 0; x < UT_X_NUM; x++) {
+                        if (((*candidate >> x) & 1) == 1) {
+                            *fg = 0;
+
+                            if (delete_buried == TRUE &&
+                                deposit != NULL) {
+                                func_8008C3B0_jp(deposit, x);
+                            }
+                        }
+                        fg++;
+                    }
+
+                    deposit++;
+                    candidate++;
+                }
+
+                cleared = num;
+            } else {
+                while (clear_num != 0 && num != 0) {
+                    fg = fg_start;
+                    deposit = deposit_start;
+                    candidate = B_8013A2B0_jp;
+                    selected = (s32)(fqrand() * num);
+
+                    for (z = 0; z < UT_Z_NUM; z++) {
+                        for (x = 0; x < UT_X_NUM; x++) {
+                            if (((*candidate >> x) & 1) == 1) {
+                                if (selected <= 0) {
+                                    *fg = 0;
+
+                                    if (delete_buried == TRUE &&
+                                        deposit != NULL) {
+                                        func_8008C3B0_jp(deposit, x);
+                                    }
+
+                                    num--;
+                                    z = UT_Z_NUM;
+                                    break;
+                                }
+
+                                selected--;
+                            }
+
+                            fg++;
+                        }
+
+                        deposit++;
+                        candidate++;
+                    }
+
+                    clear_num--;
+                    cleared++;
+                }
+            }
+        }
+    }
+
+    return cleared;
+}
 
 void func_8008DCF8_jp(void) {
     extern s32 D_80106A3C_jp;

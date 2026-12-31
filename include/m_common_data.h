@@ -99,7 +99,15 @@ typedef struct Save {
     /* 0x0ED9A */ u16 kabuTradeMarket;
     /* 0x0ED9C */ lbRTC_time_c kabuUpdateTime;
     /* 0x0EDA4 */ EventSaveInfo eventSaveInfo;
-    /* 0x0EE40 */ u8 unk_0EE40[0x118];
+    /* 0x0EE40 */ u8 unk_0EE40;
+    /* 0x0EE41 */ u8 eventResetPending;
+    /* 0x0EE42 */ u8 unk_0EE42[4];
+    /* 0x0EE46 */ u16 eventDate;
+    /* 0x0EE48 */ u8 unk_0EE48[4];
+    /* 0x0EE4C */ u16 unk_0EE4C;
+    /* 0x0EE4E */ u8 unk_0EE4E[0xFE];
+    /* 0x0EF4C */ s32 eventChangedType;
+    /* 0x0EF50 */ u8 unk_0EF50[8];
     /* 0x0EF58 */ u16 fruit;
     /* 0x0EF5A */ u8 houseArrangement;
     /* 0x0EF5B */ UNK_TYPE1 unk_0EF5B;
@@ -140,6 +148,7 @@ typedef struct Save {
     /* 0X0F8B1 */ u8 haniwaScheduled;
     /* 0x0F8B2 */ UNK_TYPE1 unk_0F8B2[0x74E];
 } Save; // size = 0x10000
+
 
 typedef struct CommonData {
     /* 0x00000 */ Save save;

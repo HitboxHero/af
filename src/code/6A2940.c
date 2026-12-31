@@ -3,24 +3,18 @@
 #include "m_event.h"
 
 typedef struct {
-    u8 unk_00;
-    u8 unk_01[0xB];
-    u16 unk_0C;
-} EventSaveCommonPrefix;
-typedef struct {
     s32 z;
     s32 x;
 } EventPlaceBlock;
 s32 func_8007EC54_jp(void);
 EventPlaceBlock* func_80080D68_jp(s32 type, u8 id);
-typedef char EventSaveCommonPrefix_offset[(offsetof(EventSaveCommonPrefix, unk_0C) == 0xC) ? 1 : -1];
 
 
 u32 func_8007ECA0_jp(void) {
     u16 result = 0;
 
     if (func_8007EC54_jp()) {
-        result = ((EventSaveCommonPrefix*)common_data.save.unk_0EE40)[0].unk_0C;
+        result = common_data.save.unk_0EE4C;
     }
 
     return result;
@@ -30,7 +24,7 @@ s32 func_8007ECD4_jp(void) {
     u16 result = 0;
 
     if (func_8007EC54_jp()) {
-        result = ((EventSaveCommonPrefix*)common_data.save.unk_0EE40)[0].unk_00;
+        result = common_data.save.unk_0EE40;
     }
 
     return result;

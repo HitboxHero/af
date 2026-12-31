@@ -63,7 +63,7 @@ void init_event(Event* event, s32 mode) {
         func_8007D9C8_jp();
         func_8007DBB0_jp();
         if (func_8007E780_jp(0)) {
-            common_data.save.unk_0EE40[1] = 1;
+            common_data.save.eventResetPending = 1;
         }
         func_8007ED70_jp();
         if (mEv_LivePlayer(common_data.playerNumber)) {
@@ -302,5 +302,5 @@ s32 mEv_someone_died(void) {
     return D_80104FB4_jp;
 }
 void func_80081E48_jp(s32 type) {
-    *(s32*)(common_data.save.unk_0EE40 + 0x10C) = type;
+    common_data.save.eventChangedType = type;
 }
