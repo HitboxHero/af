@@ -48,4 +48,42 @@ void func_80A53790_jp(EffectInstance* e,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091B080/ovl__0091B080/func_80A53898_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091B080/ovl__0091B080/func_80A53950_jp.s")
+extern void* D_80A53B30_jp[];
+extern u8 D_80A53B58_jp[][2];
+extern u8 D_80A53B78_jp[];
+extern Gfx D_6004A68[];
+
+void func_80A53950_jp(EffectInstance* e, Game_Play* play) {
+    s16 frame = 15 - e->timer;
+    s32 tex0 = D_80A53B58_jp[frame][0];
+    s32 tex1 = D_80A53B58_jp[frame][1];
+    u8 alpha;
+
+    e->scale.x = EC->calc_adjust_proc(
+        frame, 0, 15, 0.005f, e->offset.x);
+
+    alpha = (s32)EC->calc_adjust_proc(
+        frame, 8, 15, 255.0f, 120.0f);
+
+    e->scale.y = e->scale.z = e->scale.x;
+
+    OPEN_DISPS(play->state.gfxCtx);
+
+    EC->auto_matrix_xlu_proc(
+        &play->state, &e->position, &e->scale);
+
+    gSPSegment(POLY_XLU_DISP++, 8,
+               Lib_SegmentedToVirtual(
+                   D_80A53B30_jp[tex0]));
+    gSPSegment(POLY_XLU_DISP++, 9,
+               Lib_SegmentedToVirtual(
+                   D_80A53B30_jp[tex1]));
+
+    gDPSetPrimColor(POLY_XLU_DISP++, 0,
+                    D_80A53B78_jp[frame],
+                    255, 255, 255, alpha);
+
+    gSPDisplayList(POLY_XLU_DISP++, D_6004A68);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}

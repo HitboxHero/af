@@ -14,6 +14,32 @@ void func_80A37474_jp(EffectInstance* effect,
     effect->timer = 56;
     effect->specific[0] = *(s16*)ct_arg;
 }
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FEE80/ovl__008FEE80/func_80A37490_jp.s")
+void func_80A37490_jp(EffectInstance* e, Game_Play* play) {
+    s16 frame;
+
+    EC->set_continious_env_proc(e, 56, 60);
+
+    if (e->state == 0) {
+        frame = 56 - e->timer;
+
+        if (frame == 8) {
+            EC->spawn(0x42, e->position, e->prio,
+                      e->specific[0], &play->state,
+                      e->item_name, 0, 0);
+        } else if (frame == 22) {
+            EC->spawn(0x42, e->position, e->prio,
+                      e->specific[0], &play->state,
+                      e->item_name, 1, 0);
+        }
+    } else if (e->state == 1) {
+        frame = 60 - e->timer;
+
+        if (frame == 23 || frame == 30 || frame == 37) {
+            EC->spawn(0x25, e->position, e->prio,
+                      e->specific[0], &play->state,
+                      e->item_name, 1, 0);
+        }
+    }
+}
 void func_80A3766C_jp(EffectInstance* effect, Game_Play* play) {
 }

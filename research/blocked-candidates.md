@@ -419,3 +419,5 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - Dec 31 12:45 UTC: event placement 8095D324 (512 native bytes), not attempted; fresh path copies record whose flags initialization is not established. Revisit once placement-helper/record ownership is understood; original assembly retained.
 
 - Dec 31 13:15 UTC: effect light interpolation 80A178FC (native 792 bytes, first C 920; 197 aligned differences), restored. Revisit with evidence for native unsigned color conversions, callback/register lifetime and independent blue output symbol. Haniwa selector 8096B1A4 remains conditional on packed home flag layout; not attempted.
+
+- Dec 31 13:45 UTC: fixed-color two-texture renderer 80A2AD80 (native/C 364 bytes), best nine aligned differences after typed table-row pointer; all non-stack instructions exact but native frame 0x40 versus C 0x38 and signed frame spill 0x3A versus 0x36. Explicit graphics context changes other spills. Restored original assembly; revisit with newly recovered local lifetime evidence.
