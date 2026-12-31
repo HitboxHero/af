@@ -363,3 +363,10 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - House clock animation callback 80A9140C native/C196 best11 stack and remainder register; initialization 80A90DCC native232/C220 best50. Original assembly retained.
 - Indoor allocation 80951A9C native/C296 best19 (only initial pointer/model load ordering and register allocation); pending wall/floor updates 80952444 native248/C244 best42 and 8095253C native264/C260 best46 (native item/field house local, branch and save instruction scheduling). All rejected and restored.
 - Inventory page change 80875B88 native/C108 best1 (equal branch operands swapped); Controller Pak counterpart matched, inventory remains original ASM. Revisit with additional compiler evidence.
+
+## December 31, 07:15 UTC — player and effect state
+- 808B5E8C native/C224, best2 (only stack frame 0x30 vs C0x28; all remaining instructions including original shadow interpolation match). No artificial padding.
+- 808BF0D0 native/C120 best11, native 15-frame rod putaway scale and clamp confirmed; floating register allocation remains different.
+- 80A56470 native/C276 best4 (native flower item a0 vs C v1, otherwise exact); GC eSwing_Axe flower logic supports two petals and original argument 3.
+- 80A9FC70 native/C96 best12, three-word menu-value table copy; index/frame offsets supported by native but register/pointer order differs, proposed header restored.
+- Guide camera and seasonal scan not compiled: native camera ground vector omits Y initialization; 496-byte seasonal shine family already blocked on normal representative. No unsafe data reconstruction or repeated speculative family trial.

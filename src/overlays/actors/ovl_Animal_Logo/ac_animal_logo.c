@@ -208,7 +208,34 @@ void func_80AA0398_jp(Animal_Logo* logo, Game_Play* play) {
     func_80A9FF60_jp(&play->state);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA03BC_jp.s")
+/* Cycle through enabled title-menu options in the native direction. */
+void func_80AA03BC_jp(s32* selected, s32 mask) {
+    s32 index = *selected;
+    if ((gamePT->input[0].press.button & U_JPAD) == U_JPAD) {
+        index--;
+        if (index < 0) {
+            index = 4;
+        }
+        while (((mask >> index) & 1) == 0) {
+            index--;
+            if (index < 0) {
+                index = 4;
+            }
+        }
+    } else {
+        index++;
+        if (index >= 5) {
+            index = 0;
+        }
+        while (((mask >> index) & 1) == 0) {
+            index++;
+            if (index >= 5) {
+                index = 0;
+            }
+        }
+    }
+    *selected = index;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Animal_Logo/ac_animal_logo/func_80AA0478_jp.s")
 

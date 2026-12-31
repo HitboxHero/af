@@ -7094,7 +7094,22 @@ void Player_actor_BGcheck_Open_furniture(Actor* actor) {
     Player_actor_BGcheck_common_type3(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808C61F8_jp.s")
+extern s32 func_808C62F8_jp(Game*, s32);
+void Player_actor_request_proc_index_fromOpen_furniture(Actor* actor, Game* game, s32 finished) {
+    Player* player = (Player*)actor;
+
+    if (finished != 0) {
+        f32 speed = player->skeletonInfo0.frameControl.speed;
+        if (speed == 0.0f) {
+            if (func_808C62F8_jp(game, 0x16)) {
+                return;
+            }
+        } else {
+            player->skeletonInfo0.frameControl.speed = 0.0f;
+            player->skeletonInfo1.frameControl.speed = 0.0f;
+        }
+    }
+}
 
 void Player_actor_main_Open_furniture(Actor* actor, Game* game) {
     f32 frame;
