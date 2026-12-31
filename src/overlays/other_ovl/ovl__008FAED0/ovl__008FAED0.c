@@ -1,4 +1,6 @@
 #include "global.h"
+#include "m_debug.h"
+#include "m_rcp.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 #include "sys_matrix.h"
@@ -26,4 +28,25 @@ void func_80A334C4_jp(EffectInstance* e, Game_Play* play,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FAED0/ovl__008FAED0/func_80A33524_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FAED0/ovl__008FAED0/func_80A337FC_jp.s")
+extern Gfx D_600F2D8[];
+void func_80A337FC_jp(EffectInstance* e, Game_Play* play) {
+    OPEN_DISPS(play->state.gfxCtx);
+
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+
+    Matrix_translate(e->position.x, e->position.y,
+                     e->position.z, MTXMODE_NEW);
+
+    Matrix_scale((MYKREG(20) * 0.01f + 1.0f) * e->scale.x,
+                 (MYKREG(20) * 0.01f + 1.0f) * e->scale.y,
+                 (MYKREG(20) * 0.01f + 1.0f) * e->scale.z,
+                 MTXMODE_APPLY);
+
+    gSPMatrix(POLY_XLU_DISP++,
+              _Matrix_to_Mtx_new(play->state.gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    gSPDisplayList(POLY_XLU_DISP++, D_600F2D8);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}

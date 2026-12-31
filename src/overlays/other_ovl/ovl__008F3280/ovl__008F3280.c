@@ -1,4 +1,9 @@
 #include "global.h"
+#include "evw_anime.h"
+#include "683030.h"
+#include "sys_matrix.h"
+#include "m_debug.h"
+#include "m_rcp.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 
@@ -54,4 +59,40 @@ void func_80A2B90C_jp(EffectInstance* e, Game_Play* play) {
                            -e->offset.z);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F3280/ovl__008F3280/func_80A2BAA8_jp.s")
+extern EvwAnimeData D_60055D0[];
+extern Gfx D_6005318[];
+void func_80A2BAA8_jp(EffectInstance* e, Game_Play* play) {
+    GraphicsContext* graph;
+    u8 alpha = (s32)EC->calc_adjust_proc(
+        e->timer, 0, 20, 100.0f, 255.0f);
+
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+
+    OPEN_DISPS(graph = play->state.gfxCtx);
+
+    Matrix_translate(e->position.x + e->offset.x,
+                     e->position.y, e->position.z,
+                     MTXMODE_NEW);
+
+    Matrix_scale((MYKREG(20) * 0.01f + 1.0f) * e->scale.x,
+                 (MYKREG(20) * 0.01f + 1.0f) * e->scale.y,
+                 (MYKREG(20) * 0.01f + 1.0f) * e->scale.z,
+                 MTXMODE_APPLY);
+
+    Matrix_mult(&play->billboardMtxF, MTXMODE_APPLY);
+    Matrix_RotateZ(e->specific[0], MTXMODE_APPLY);
+
+    Evw_Anime_Set(&play->state,
+                  Lib_SegmentedToVirtual(D_60055D0));
+
+    gSPMatrix(POLY_XLU_DISP++,
+              _Matrix_to_Mtx_new(play->state.gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    gDPSetPrimColor(POLY_XLU_DISP++, 0, 255,
+                    255, 255, 255, alpha);
+
+    gSPDisplayList(POLY_XLU_DISP++, D_6005318);
+
+    CLOSE_DISPS(graph);
+}

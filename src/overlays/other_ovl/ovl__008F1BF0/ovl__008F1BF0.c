@@ -1,4 +1,8 @@
 #include "global.h"
+#include "683030.h"
+#include "sys_matrix.h"
+#include "m_debug.h"
+#include "m_rcp.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 
@@ -37,4 +41,42 @@ void func_80A2A254_jp(EffectInstance* e, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F1BF0/ovl__008F1BF0/func_80A2A354_jp.s")
+extern s16 D_80A2A508_jp;
+extern Gfx D_6014B58[];
+void func_80A2A354_jp(EffectInstance* e, Game_Play* play) {
+    OPEN_DISPS(play->state.gfxCtx);
+
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+
+    Matrix_translate(e->position.x, e->position.y,
+                     e->position.z, MTXMODE_NEW);
+
+    Matrix_scale((MYKREG(20) * 0.01f + 1.0f) * e->scale.x,
+                 (MYKREG(20) * 0.01f + 1.0f) * e->scale.y,
+                 (MYKREG(20) * 0.01f + 1.0f) * e->scale.z,
+                 MTXMODE_APPLY);
+
+    Matrix_push();
+
+    Matrix_rotateXYZ(0, e->specific[0],
+                     D_80A2A508_jp, MTXMODE_APPLY);
+
+    gSPMatrix(POLY_XLU_DISP++,
+              _Matrix_to_Mtx_new(play->state.gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    gSPDisplayList(POLY_XLU_DISP++, D_6014B58);
+
+    Matrix_pull();
+
+    Matrix_rotateXYZ(0, e->specific[1],
+                     -D_80A2A508_jp, MTXMODE_APPLY);
+
+    gSPMatrix(POLY_XLU_DISP++,
+              _Matrix_to_Mtx_new(play->state.gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    gSPDisplayList(POLY_XLU_DISP++, D_6014B58);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}
