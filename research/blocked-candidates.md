@@ -384,3 +384,7 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 ## December 31, 08:45 UTC — player tool callbacks
 - Random item position callback 808BB98C native/C128, best one aligned word (native local xyz address sp+0x1C vs C+0x18). Outer local declaration reaches the native stack address but alters branch scheduling. Retain original fallback, no fake padding.
 - Caught insect matrix 808BDEF0 native124/C116, best seven differing aligned words: redundant native exit branch not produced by equivalent C conditional or switch. Native insect slot +0x178 matrix and +0x1B8 flag confirmed by producer/consumer instructions; header refinement remains unapplied. Both remain uncredited.
+
+## December 31, 09:15 UTC — field, house and player banks
+- House assignment 80094CAC native/C280, best nine differing aligned words. Explicit cached home pointer and result declaration order recover native stack, but arrangement and shift registers still differ. Native packed two-bit house mapping and owner initialization verified; retain original fallback.
+- Clothing bank refresh 800B1BE8 native/C156, best nine differences solely frame and spills (native 0x40, C 0x38; index native sp+0x24 vs C+0x20). Exact source/destination stride, clothing ID width, debug line numbers and two DMA calls confirmed; no fake padding, retain fallback.

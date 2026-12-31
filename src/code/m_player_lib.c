@@ -473,7 +473,22 @@ u8* mPlib_Get_UseFaceTexRom_p(void) {
     return D_B8F000 + decoy * 0x1C400 + (face + sex * 8 + swell * 16) * 0xE20;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B1784_jp.s")
+s32 func_800B1D40_jp(void);
+
+void func_800B1784_jp(Game_Play* play) {
+    ObjectExchangeBank* bank = &play->objectExchangeBank;
+    ActorEntry* entry = play->unk_1EA8;
+    s16 objectId = func_800B1D40_jp();
+    u32 size = func_800B1160_jp();
+    ObjectStatus* status = &bank->status[bank->num];
+
+    actor_dlftbls[entry->id].profile->objectId = objectId;
+
+    if (func_800C5B74_jp(bank, objectId) == TRUE) {
+        bank->unk1800 =
+            ALIGN16((uintptr_t)status->vram + size);
+    }
+}
 
 s32 func_800B1838_jp(Game_Play* play, s16 id, u8* source, u32 size) {
     ObjectExchangeBank* bank = &play->objectExchangeBank;

@@ -423,7 +423,28 @@ void mFM_PoorTreeBlock(FieldMakeBGInfo* info, s32 ut) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80086E30_jp.s")
+extern FieldMakeInfo* g_fdinfo;
+
+void func_80086E30_jp(void) {
+    FieldMakeBlockInfo* block = g_fdinfo->blockInfo;
+    s32 bxMax;
+    s32 bzMax;
+    s32 blockTotal;
+    s32 i;
+
+    bxMax = g_fdinfo->blockXMax;
+    bzMax = g_fdinfo->blockZMax;
+    blockTotal = (bzMax - 1) * bxMax;
+
+    if ((g_fdinfo->fieldId & 0xF000) == 0 &&
+        common_data.save.sceneNo == SCENE_FG) {
+        for (i = bxMax; i < blockTotal; i += bxMax) {
+            mFM_PoorTreeBlock(&block[i + 1].bgInfo, 0);
+            mFM_PoorTreeBlock(&block[i + bxMax - 2].bgInfo,
+                              UT_X_NUM - 1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80086F08_jp.s")
 
@@ -481,7 +502,39 @@ void func_80087280_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80087380_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/mFM_SetBlockKindLoadCombi.s")
+extern u8 D_11E2000[];
+extern u8 D_11E2690[];
+
+extern void func_80087380_jp(
+    u8* types,
+    u32* kinds,
+    FieldMakeCombination* combinations,
+    FieldMakeComboInfo* info,
+    s32 count);
+
+void mFM_SetBlockKindLoadCombi(Game* game) {
+    GameAlloc* alloc = NULL;
+    FieldMakeComboInfo* info;
+
+    if (game != NULL) {
+        alloc = &game->alloc;
+    }
+    info =
+        func_80085CC0_jp(ALIGN8((uintptr_t)D_11E2690 - (uintptr_t)D_11E2000), (RomOffset)D_11E2000,
+                         ALIGN8((uintptr_t)D_11E2690 - (uintptr_t)D_11E2000), game);
+
+    func_80087380_jp(g_block_type_p,
+                     g_block_kind_p,
+                     common_data.save.combinationTable[0],
+                     info,
+                     BLOCK_TOTAL_NUM);
+
+    if (game != NULL) {
+        gamealloc_free(alloc, info);
+    } else {
+        zelda_free(info);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/mFM_InitFgCombiSaveData.s")
 
