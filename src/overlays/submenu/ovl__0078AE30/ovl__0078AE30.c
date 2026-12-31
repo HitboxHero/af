@@ -98,7 +98,100 @@ void func_80883410_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveMove(submenu, (struct_mSM_move_Move_arg1*)menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_80883440_jp.s")
+void func_80883308_jp(Submenu* submenu, MenuInfo* menu);
+
+void func_80883440_jp(Submenu* submenu, MenuInfo* menu) {
+    NativeClockOverlay* clock = submenu->unk_2C->unk_106F4;
+    u32 trigger = submenu->unk_2C->unk_10670.unk_1C;
+
+    if (clock->inputDisabled == TRUE) {
+        func_80883268_jp(submenu);
+    } else if (trigger & 0x1000) {
+        func_80883308_jp(submenu, menu);
+    } else if (trigger & 0x4002) {
+        if (clock->selectedIndex > 0) {
+            sAdo_SysTrgStart(0x1003);
+            clock->selectedIndex--;
+        }
+    } else if (trigger & 0x8001) {
+        if (clock->selectedIndex == 5) {
+            if (!(trigger & 1)) {
+                func_80883308_jp(submenu, menu);
+            }
+        } else {
+            clock->selectedIndex++;
+
+            if (clock->selectedIndex == 5) {
+                u16 minute = func_80883210_jp(submenu);
+
+                if (clock->savedMinute != minute) {
+                    clock->inputDisabled = TRUE;
+                    sAdo_SysLevStart(0xA);
+                }
+            }
+
+            sAdo_SysTrgStart(0xD);
+        }
+    } else if (trigger & 0xC) {
+        if (clock->selectedIndex != 5) {
+            lbRTC_time_c time;
+            u16 values[5];
+            s32 index = clock->selectedIndex;
+
+            func_808831D8_jp(values, clock->clock.values);
+
+            if (trigger & 8) {
+                values[index]++;
+
+                if (index == 0 && values[0] >= 31) {
+                    values[0] = 1;
+                }
+            } else if (trigger & 4) {
+                if (values[index] > 0) {
+                    values[index]--;
+
+                    if (index == 0 && values[index] <= 0) {
+                        values[0] = 30;
+                    }
+                } else if (index == 3) {
+                    values[3] = 23;
+                } else if (index == 4) {
+                    values[4] = 59;
+                }
+            }
+
+            func_808831A0_jp(&time, values);
+
+            if (!lbRTC_IsValidTime(&time)) {
+                if (index == 0) {
+                    values[2] = 28;
+                } else if ((index == 1 && values[1] > 0 &&
+                            values[1] < 13) ||
+                           ((trigger & 4) && index == 2)) {
+                    time.day = 31;
+
+                    while (!lbRTC_IsValidTime(&time)) {
+                        time.day--;
+                    }
+
+                    values[2] = time.day;
+                } else if (trigger & 8) {
+                    if (index == 1 || index == 2) {
+                        values[index] = 1;
+                    } else {
+                        values[index] = 0;
+                    }
+                } else if (index == 1) {
+                    values[1] = 12;
+                }
+            }
+
+            func_808831D8_jp(clock->clock.values, values);
+            sAdo_SysTrgStart(1);
+        }
+    }
+}
+
 
 void func_80883720_jp(Submenu* submenu, MenuInfo* menu) {
     if (menu->unk_38 == 1) {
