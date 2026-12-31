@@ -1837,7 +1837,116 @@ s32 func_80877290_jp(struct_8085E9B0_unk_10088* menu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087792C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80877B0C_jp.s")
+extern u8 D_80878AC0_jp[4];
+extern u8 D_80878AC4_jp[8];
+extern u8 D_80878ACC_jp[8];
+extern u8 D_80878AD4_jp[4];
+extern u8 D_80878AD8_jp[4];
+extern u8 D_80878ADC_jp[4];
+extern u8 D_80878ADE_jp[2]; /* Native alias of the second half of D_80878ADC_jp. */
+
+extern Color_RGBA8 D_808794C0_jp;
+extern Color_RGBA8 D_808794C4_jp;
+extern Color_RGBA8 D_808794C8_jp;
+extern Color_RGBA8 D_808794CC_jp;
+extern Color_RGBA8 D_808794D0_jp;
+extern Color_RGBA8 D_808794D4_jp;
+
+void func_80877B0C_jp(Game_Play* play, TagInfo* tag,
+                     f32 x, f32 y, f32 scale,
+                     f32 charWidth, f32 lineHeight) {
+    u8* str;
+    s32 length;
+    Color_RGBA8* color;
+    s32 used;
+
+    if (tag->str2Type == 4) {
+        str = &D_80878AD8_jp[2];
+        length = 2;
+        color = &D_808794C8_jp;
+    } else {
+        str = D_80878AD8_jp;
+        length = 4;
+        color = &D_808794C0_jp;
+    }
+
+    func_80090E98_jp(
+        &play->state, tag->str0, 6, x, y,
+        color->r, color->g, color->b,
+        255, 0, 0, scale, scale, 0);
+
+    used = mMl_strlen((const char*)tag->str0, 6, 0x20);
+
+    func_80090E98_jp(
+        &play->state, str, length,
+        used * charWidth + x, y,
+        90, 60, 50, 255, 0, 0, scale, scale, 0);
+
+    y += lineHeight;
+
+    if (tag->str2Type == 1) {
+        str = D_80878ACC_jp;
+        length = 6;
+    } else if (tag->str2Type == 8) {
+        str = D_80878AC0_jp;
+        length = 4;
+    } else {
+        str = D_80878AD4_jp;
+        length = 4;
+    }
+
+    func_80090E98_jp(
+        &play->state, str, length, x, y,
+        90, 60, 50, 255, 0, 0, scale, scale, 0);
+
+    y += lineHeight;
+
+    if (tag->str2Type == 9) {
+        str = D_80878AC4_jp;
+        length = 7;
+        color = &D_808794C8_jp;
+    } else {
+        str = tag->str1;
+        length = 6;
+
+        if (tag->str2Type == 3) {
+            color = &D_808794C8_jp;
+        } else if (tag->str2Type == 8) {
+            color = &D_808794D0_jp;
+        } else if (tag->str2Type == 6) {
+            color = &D_808794D0_jp;
+        } else if (tag->str2Type == 5) {
+            color = &D_808794CC_jp;
+        } else if (tag->str2Type == 7) {
+            color = &D_808794D4_jp;
+        } else {
+            color = &D_808794C4_jp;
+        }
+    }
+
+    func_80090E98_jp(
+        &play->state, str, length, x, y,
+        color->r, color->g, color->b,
+        255, 0, 0, scale, scale, 0);
+
+    used = mMl_strlen((const char*)tag->str1, 6, 0x20);
+
+    if (tag->str2Type != 8 && tag->str2Type != 9) {
+        if (tag->str2Type == 3 || tag->str2Type == 7) {
+            str = D_80878ADE_jp;
+            length = 2;
+        } else {
+            str = D_80878ADC_jp;
+            length = 4;
+        }
+
+        func_80090E98_jp(
+            &play->state, str, length,
+            used * charWidth + x, y,
+            90, 60, 50, 255, 0, 0, scale, scale, 0);
+    }
+}
+
 
 void mTG_set_select(Game* game, Menu* menu,
                       TagInfo* tag, char** words,
