@@ -1629,7 +1629,18 @@ s32 func_80875B60_jp(Submenu* submenu, struct_8085E9B0_unk_10088* menu, TagInfo*
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875B88_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80875BF4_jp.s")
+/* GameCube mTG_select_tag_decide_cpmail_wchange; native page delay. */
+s32 func_80875BF4_jp(Submenu* submenu, Menu* menu, TagInfo* tag) {
+    TagCPMailView* overlay = submenu->unk_2C->cpMail;
+
+    if (tag->row != overlay->page) {
+        overlay->nextPage = tag->row;
+        overlay->pageMoveTimer = 20;
+        submenu->unk_2C->hand->nopHand(submenu);
+        sAdo_SysTrgStart(0x41C);
+    }
+    return 0;
+}
 
 s32 mTG_select_tag_decide_cpmail_title(Submenu* submenu,
                      Menu* menu, TagInfo* tag) {

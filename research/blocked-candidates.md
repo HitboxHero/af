@@ -356,3 +356,10 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 800BB4B0 (300/300 bytes, best 18 instructions): recipient/sender lookup; pointer scope fixed frame, result register/bitfield load and spill order differ. Native bounds-checks third pocket index argument; tag overlay declaration currently has only two arguments. Revisit declaration and callers together when matching callee.
 - 800BAE78 (280 native, 276 C, best 56 instructions): shared private pointer plus loop register lifetimes differ; no credit.
 - 800BB10C (356 native, 364 C, best 61 instructions): grab-state BSS labels and private/errand pointer lifetime differ. Preserve aggregate QuestGrab; revisit when declarations or compiler allocation evidence improves.
+
+## December 31, 06:45 UTC — clock/indoor and page selection
+- Clock animation movement family 80A4311C, 80A6B05C, 80A9B97C, 80A9D93C (252 native/C each, best 3 instructions): keyframe spill sp+0x18 vs native +0x1C; all other instructions match. GC clock_info_p tick0/tick1/tick_stop matches native clip+0x60 pointer, but proposed global header and furniture state refinement reverted until representative matches.
+- Indoor wall/floor renderers 80952254 (432 native /428 C) and 8095205C (504 native /484 C): argument homes, texture pointer spills and graphics packet allocation differ significantly. Native 0x20/0x800 texture offsets and bank segment mappings established; source restored.
+- House clock animation callback 80A9140C native/C196 best11 stack and remainder register; initialization 80A90DCC native232/C220 best50. Original assembly retained.
+- Indoor allocation 80951A9C native/C296 best19 (only initial pointer/model load ordering and register allocation); pending wall/floor updates 80952444 native248/C244 best42 and 8095253C native264/C260 best46 (native item/field house local, branch and save instruction scheduling). All rejected and restored.
+- Inventory page change 80875B88 native/C108 best1 (equal branch operands swapped); Controller Pak counterpart matched, inventory remains original ASM. Revisit with additional compiler evidence.
