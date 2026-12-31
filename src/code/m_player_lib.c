@@ -397,7 +397,26 @@ u32 func_800B149C_jp(void) {
     return func_800B131C_jp(16);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B14BC_jp.s")
+extern s32 D_8010BFD0_jp[32];
+extern s32 D_8010C050_jp[32];
+
+s32 func_800B14BC_jp(void) {
+    s32 max = 0;
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        s32 start = D_8010BFD0_jp[i];
+        s32 end = D_8010C050_jp[i];
+        if (start != 0 && end != 0) {
+            s32 size = end - start;
+
+            if (max < size) {
+                max = size;
+            }
+        }
+    }
+    return max;
+}
 
 u32 func_800B1590_jp(void) {
     u32 max = func_800B1364_jp();
