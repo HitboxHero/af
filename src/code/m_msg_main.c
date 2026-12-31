@@ -2860,4 +2860,57 @@ void func_800A518C_jp(Foreground* column, u8* candidates) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A524C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A5460_jp.s")
+extern s32 func_800A4DC8_jp(lbRTC_time_c*, lbRTC_time_c*, u8);
+extern void func_800A524C_jp(s32, s32, s32);
+
+#define mMsr_SetMushroom func_800A5460_jp
+
+void mMsr_SetMushroom(xyz_t playerPos) {
+    NativeMushroomTime* saved = (NativeMushroomTime*)common_data.save.unk_0F83C;
+    lbRTC_time_c savedTime;
+    u16 fieldId;
+    s32 count;
+    s32 clear;
+    s32 blockX;
+    s32 blockZ;
+
+    mMsr_Mushtime2Rtc(&savedTime, saved);
+
+    if (lbRTC_IsEqualTime(&savedTime, &D_8010AEC0_jp, 0x7F) == TRUE) {
+        lbRTC_TimeCopy(&savedTime, (&common_data.time.rtcTime));
+        lbRTC_Sub_DD(&savedTime, 1);
+    }
+
+    mFI_Wpos2BlockNum(&blockX, &blockZ, playerPos);
+
+    if (mFI_CheckFieldData() == TRUE) {
+        fieldId = mFI_GetFieldId();
+
+        if (common_data.save.sceneNo == 7 &&
+            (fieldId & 0xF000) == 0 &&
+            mMsr_CheckMushroomDay() == TRUE) {
+            count =
+                func_800A4DC8_jp(&savedTime, (&common_data.time.rtcTime), saved->active);
+
+            if (count > 0 && count <= 5) {
+                func_800A524C_jp(count, blockX, blockZ);
+                mMsr_Rtc2MushTime(saved, (&common_data.time.rtcTime));
+                saved->active = FALSE;
+            } else {
+                clear = func_800A456C_jp((&common_data.time.rtcTime), &savedTime);
+
+                if (clear > 0) {
+                    func_800A4B00_jp(clear, blockX, blockZ);
+
+                    if (saved->active != TRUE &&
+                        lbRTC_IsEqualTime(&savedTime, (&common_data.time.rtcTime), 0x70) ==
+                            FALSE) {
+                        saved->active = TRUE;
+                    }
+
+                    mMsr_Rtc2MushTime(saved, (&common_data.time.rtcTime));
+                }
+            }
+        }
+    }
+}
