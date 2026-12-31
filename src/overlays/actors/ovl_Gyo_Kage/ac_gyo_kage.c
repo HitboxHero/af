@@ -102,7 +102,41 @@ void func_80A81B0C_jp(Actor* thisx, Game_Play* play, s16 arg) {
     common_data.clip.unk_090->unk_00(0x45, pos, 1, angle, (Game*)play, 0, arg, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyo_Kage/ac_gyo_kage/func_80A81BF4_jp.s")
+#define aGYO_KAGE_Wall_Check func_80A81BF4_jp
+
+s32 aGYO_KAGE_Wall_Check(Actor* thisx) {
+    Gyo_Kage* fish = (Gyo_Kage*)thisx;
+    s32 count;
+    s32 i;
+
+    if (thisx->colCheck.colResult.hitWall != 0) {
+        count = thisx->colCheck.colResult.unk3;
+
+        if (count != 0) {
+            for (i = 0; i < count; i++) {
+                if (thisx->colCheck.wallInfo[i].type == 0) {
+                    s16 angle =
+                        thisx->colCheck.wallInfo[i].angleY;
+                    s16 difference =
+                        angle - (0x8000 + thisx->world.rot.y);
+
+                    if (difference < 0) {
+                        thisx->world.rot.y += 0x4000;
+                    } else {
+                        thisx->world.rot.y -= 0x4000;
+                    }
+
+                    thisx->shape.rot.y =
+                        thisx->world.rot.y;
+                    fish->turnFlag = TRUE;
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
 
 extern f32 D_FLT_80A824A0_jp[];
 extern u32 func_800725C4_jp(xyz_t);

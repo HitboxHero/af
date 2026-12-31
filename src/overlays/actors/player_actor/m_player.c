@@ -938,7 +938,60 @@ s32 Player_actor_Search_exist_npc_inCircle_forWade(Game_Play* play, const xyz_t*
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B3E10_jp.s")
+extern xyz_t D_808DE25C_jp;
+
+extern s32 mFI_LposInBKtoWpos(
+    xyz_t*, xyz_t, s32, s32);
+
+extern s32 func_80071DB4_jp(
+    xyz_t, xyz_t, f32);
+
+#define Player_actor_CheckAbleMoveWadeBG func_808B3E10_jp
+
+s32 Player_actor_CheckAbleMoveWadeBG(Game_Play* play, xyz_t* pos,
+                      s32 direction, s32 checkNpc) {
+    xyz_t target;
+    xyz_t local = D_808DE25C_jp;
+    xyz_t origin;
+    s32 bx;
+    s32 bz;
+
+    mFI_Wpos2BlockNum(&bx, &bz, *pos);
+    mFI_LposInBKtoWpos(&origin, local, bx, bz);
+
+    target = *pos;
+
+    switch (direction) {
+        case 1:
+            target.x =
+                origin.x + 18.00001f + 640.0f;
+            break;
+
+        case 2:
+            target.x = origin.x - 18.00001f;
+            break;
+
+        case 3:
+            target.z = origin.z - 18.00001f;
+            break;
+
+        case 4:
+            target.z =
+                origin.z + 18.00001f + 640.0f;
+            break;
+
+        default:
+            return FALSE;
+    }
+
+    if (checkNpc == FALSE ||
+        Player_actor_Search_exist_npc_inCircle_forWade(
+            play, &target, 36.0f) == FALSE) {
+        return func_80071DB4_jp(*pos, target, 18.0f);
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808B400C_jp.s")
 
