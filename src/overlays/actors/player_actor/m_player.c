@@ -1,3 +1,4 @@
+#include "overlays/actors/ovl_Insect/ac_insect.h"
 #include "bg_item_native_clip.h"
 #define Player_actor_main_Get_scoop func_808D3404_jp
 #define Player_actor_Set_Item_Get_scoop func_808D3318_jp
@@ -9826,7 +9827,30 @@ void Player_actor_BGcheck_Putaway_net(Actor* actor) {
     Player_actor_BGcheck_common_type1(actor);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CDDF0_jp.s")
+void Player_actor_request_proc_index_fromPutaway_net(
+    Actor* actor, Game* game, s32 end
+) {
+    Player* player = (Player*)actor;
+
+    if (end) {
+        if (player->mainIndexData.putawayNetExchangeFlag) {
+            s8 type = player->netCatchType;
+            Submenu* submenu = &((Game_Play*)game)->submenu;
+
+            if (type == 0) {
+                InsectSlot* slot = (InsectSlot*)player->netCatchLabel;
+                s32 insectType = slot->type;
+
+                mSM_open_submenu_new2(
+                    submenu, 1, 13, (u16)(insectType + 0x2D00),
+                    0, actor->shape.rot.y);
+            }
+        } else {
+            func_808B3648_jp(actor);
+            func_808C1064_jp(game, -5.0f, 0, 1);
+        }
+    }
+}
 
 void Player_actor_main_Putaway_net(Actor* actor, Game* game) {
     f32 frame;
@@ -10662,7 +10686,25 @@ void Player_actor_SetTimer_Putaway_rod(Actor* actor) {
     player->mainIndexData.putawayRodTimer += 1.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D0094_jp.s")
+void Player_actor_request_proc_index_fromPutaway_rod(
+    Actor* actor, Game* game, s32 end
+) {
+    Player* player = (Player*)actor;
+
+    if (end) {
+        if (((PlayerPutawayRodState*)&player->mainIndexData)->exchangeFlag) {
+            Uki* rod = (Uki*)player->fishingRodActor;
+            u16 item = rod->getFishType(rod);
+
+            mSM_open_submenu_new2(
+                &((Game_Play*)game)->submenu,
+                1, 13, item, 0, ((PlayerPutawayRodState*)&player->mainIndexData)->angle);
+        } else {
+            func_808B3648_jp(actor);
+            func_808C1064_jp(game, -5.0f, 0, 1);
+        }
+    }
+}
 
 void Player_actor_main_Putaway_rod(Actor* actor, Game* game) {
     f32 frame;
@@ -10795,7 +10837,33 @@ s32 Player_actor_CulcAnimation_Fill_scoop(Actor* actor, f32* frame) {
     return func_808B488C_jp(actor, frame);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D0C30_jp.s")
+void Player_actor_Reset_Hole_Fill_scoop(Actor* actor) {
+    Player* player = (Player*)actor;
+    s32 special = player->unk_0DAC;
+    f32 frame;
+
+    switch (special) {
+        case 0x59:
+            special = TRUE;
+            break;
+
+        default:
+            special = FALSE;
+            break;
+    }
+
+    frame = special ? 7.0f : 0.0f;
+
+    if (func_808B5844_jp(
+            &player->skeletonInfo0.frameControl, 18.0f + frame)) {
+        NativeSeasonClip* clip =
+            (NativeSeasonClip*)common_data.clip.unk_074;
+
+        if (clip != NULL) {
+            clip->bury(0, &player->mainIndexData.scoopTarget, 0x17);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808D0CD0_jp.s")
 
