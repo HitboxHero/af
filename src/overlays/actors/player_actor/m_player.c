@@ -3870,7 +3870,67 @@ void Player_actor_Item_net_CulcJointAngle_dummy_net_ready(Actor* actor) {
     Player_actor_Item_net_CulcJointAngle_dummy_net_base(&((Player*)actor)->netAngle, &D_808DF5A0_jp, 0.2f, 2730, 100);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BE1C8_jp.s")
+void Player_actor_Item_net_CulcJointAngle_dummy_net_common(
+    Actor* actor,
+    const xyz_t* startAngle,
+    const xyz_t* moveAngle,
+    const xyz_t* endLeftAngle,
+    const xyz_t* endRightAngle) {
+    Player* player = (Player*)actor;
+    f32 sp = (player->skeletonInfo0.frameControl.speed - 0.44f)
+             / 0.75999993f;
+    s_xyz base;
+    f32 angleY;
+    f32 fac;
+    s_xyz* netAngle = &player->netAngle;
+
+    if (sp > 1.0f) {
+        sp = 1.0f;
+    } else if (sp < 0.0f) {
+        sp = 0.0f;
+    }
+
+    base.x = (s16)(s32)(startAngle->x +
+                        (moveAngle->x - startAngle->x) * sp);
+    base.y = (s16)(s32)(startAngle->y +
+                        (moveAngle->y - startAngle->y) * sp);
+    base.z = (s16)(s32)(startAngle->z +
+                        (moveAngle->z - startAngle->z) * sp);
+
+    angleY = player->shapeYawDelta;
+
+    if (angleY > 0.0f) {
+        if (angleY > 32768.0f) {
+            angleY = -(65536.0f - angleY);
+        }
+    } else if (angleY < -32768.0f) {
+        angleY = 65536.0f + angleY;
+    }
+
+    fac = angleY / 910.0f;
+
+    if (fac > 1.0f) {
+        fac = 1.0f;
+    } else if (fac < -1.0f) {
+        fac = -1.0f;
+    }
+
+    if (fac > 0.0f) {
+        base.x += (s16)(s32)((endLeftAngle->x - startAngle->x) * fac);
+        base.y += (s16)(s32)((endLeftAngle->y - startAngle->y) * fac);
+        base.z += (s16)(s32)((endLeftAngle->z - startAngle->z) * fac);
+    } else if (fac < 0.0f) {
+        fac = -fac;
+
+        base.x += (s16)(s32)((endRightAngle->x - startAngle->x) * fac);
+        base.y += (s16)(s32)((endRightAngle->y - startAngle->y) * fac);
+        base.z += (s16)(s32)((endRightAngle->z - startAngle->z) * fac);
+    }
+
+    Player_actor_Item_net_CulcJointAngle_dummy_net_base(
+        netAngle, &base, 0.2f, 2730, 100);
+}
+
 
 void Player_actor_Item_net_CulcJointAngle_dummy_net_walk(Actor* actor) {
     Player_actor_Item_net_CulcJointAngle_dummy_net_common(actor, &D_808DF5A8_jp, &D_808DF5B4_jp, &D_808DF5C0_jp, &D_808DF5CC_jp);
