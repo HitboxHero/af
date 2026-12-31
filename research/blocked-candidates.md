@@ -402,3 +402,10 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 ## December 31, 10:45 UTC — submenu page order and birthday
 - Birthday input 8089A3F4 native512/C496, 122 differing aligned words; native selection pointer and RTC layout supported but native register allocation and branch lowering differ. RTC month symbol ownership (+5 within date object) remains uncertain; original fallback retained.
 - Catalog and CP-mail page movement resolved with actual pointer traversal during search and descending shift, first entry stored through original member. Four functions verified; no more attempts needed.
+
+## December 31, 11:15 UTC — submenu rendering and placement
+- Controller Pak mail renderer 8089B218 native604/C576, 141 aligned differences, multiple register choices and loop/segment sequence differ. Original fallback retained.
+- Tag selection text 80877FF4 native/C688 best34 aligned differences; table pointer native sp+0x68 vs C+0x70, coordinate float scheduling differs.
+- Warning panel 80896D70 native/C668 best29 aligned differences using explicit opaque cursor; native frame0x58, C0x50, coordinate scheduling and spills differ.
+- Room placement 80872B54 native664/C660, best38 aligned differences; final floor-placement condition has native branch-likely and different scheduling. Proposed clip callback layout restored with original fallback.
+- Catalog model renderer resolved exact via explicit graphics context before branch and translucent-list cursor declarations; native +0x34 rotation field confirmed.

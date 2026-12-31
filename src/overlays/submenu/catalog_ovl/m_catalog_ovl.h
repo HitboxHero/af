@@ -10,7 +10,9 @@ typedef struct CatalogItem {
     /* 0x000 */ u16 itemIndex;
     /* 0x002 */ u8 unk_002[6];
     /* 0x008 */ xyz_t position;
-    /* 0x014 */ u8 unk_014[0x72C];
+    /* 0x014 */ u8 unk_014[0x20];
+    /* 0x034 */ f32 rotationY;
+    /* 0x038 */ u8 unk_038[0x740 - 0x38];
     /* 0x740 */ void* programBank;
     /* 0x744 */ void* objectBank;
     /* 0x748 */ FurnitureActorProfile* profile;

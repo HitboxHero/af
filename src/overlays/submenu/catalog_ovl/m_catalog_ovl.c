@@ -1,3 +1,4 @@
+#include "m_rcp.h"
 #include "overlays/submenu/tag_ovl/m_tag_ovl.h"
 #include "overlays/submenu/hand_ovl/m_hand_ovl.h"
 #include "global.h"
@@ -384,7 +385,76 @@ void mCL_DrawUniqueShape(CatalogItem* item,
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A78E0_jp.s")
+extern Ambient D_808AF938_jp;
+extern Light D_808AF940_jp;
+
+void func_808A7670_jp(CatalogItem*, FurnitureActorProfile*,
+                      Game_Play*);
+
+void func_808A78E0_jp(CatalogItem* item, Game_Play* play) {
+    FurnitureActorProfile* profile = item->profile;
+    GraphicsContext* gfx = play->state.gfxCtx;
+    Gfx* branch;
+    Gfx* xlu;
+
+    OPEN_DISPS(gfx);
+
+    branch = POLY_XLU_DISP++;
+    xlu = POLY_XLU_DISP;
+
+    _texture_z_light_fog_prim(play->state.gfxCtx);
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+
+    SegmentBaseAddress[6] =
+        (uintptr_t)item->objectBank -
+        item->segmentOffset - K0BASE;
+
+    gSPSegment(POLY_OPA_DISP++, 6,
+               (uintptr_t)item->objectBank -
+                   item->segmentOffset);
+
+    gSPNumLights(POLY_OPA_DISP++, 1);
+    gSPLight(POLY_OPA_DISP++, &D_808AF940_jp, 1);
+    gSPLight(POLY_OPA_DISP++, &D_808AF938_jp, 2);
+
+    gSPNumLights(POLY_XLU_DISP++, 1);
+    gSPLight(POLY_XLU_DISP++, &D_808AF940_jp, 1);
+    gSPLight(POLY_XLU_DISP++, &D_808AF938_jp, 2);
+
+    func_808A7250_jp(profile, play);
+    mCL_SetKankyoMapping(profile, play);
+
+    Matrix_RotateY(
+        (s16)(item->rotationY *
+              0.01745329238f * 10430.37793f),
+        0);
+
+    Matrix_scale(item->scale, item->scale,
+                 item->scale, 1);
+
+    Matrix_translate(item->position.x,
+                     item->position.y,
+                     item->position.z, 1);
+
+    Matrix_scale(profile->scale, profile->scale,
+                 profile->scale, 1);
+
+    gSPMatrix(
+        POLY_OPA_DISP++,
+        _Matrix_to_Mtx_new(play->state.gfxCtx),
+        G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    func_808A7670_jp(item, profile, play);
+    mCL_DrawRegistModel(profile, play);
+    mCL_DrawSkelShape(item, profile, play);
+    mCL_DrawUniqueShape(item, profile, play);
+
+    gSPEndDisplayList(POLY_XLU_DISP++);
+    gSPBranchList(branch, POLY_XLU_DISP);
+    gSPDisplayList(POLY_OPA_DISP++, xlu);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}
 
 void mCL_paper_draw(CatalogItem* item, Menu* menu,
                       GraphicsContext* gfx) {
