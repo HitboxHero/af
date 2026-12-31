@@ -1,4 +1,6 @@
 #include "global.h"
+#include "m_rcp.h"
+#include "gfx.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 
@@ -31,4 +33,46 @@ void func_80A324E8_jp(EffectInstance* e, Game_Play* play,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F9F00/ovl__008F9F00/func_80A32564_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F9F00/ovl__008F9F00/func_80A32600_jp.s")
+extern Gfx D_6009EB8[];
+
+/* GameCube counterpart: eLoveH_dw. The N64 uses a second sine at a half-turn offset. */
+void func_80A32600_jp(EffectInstance* e, Game_Play* play) {
+    xyz_t* position = &e->position;
+    xyz_t* scale = &e->scale;
+    s16 timer = 60 - e->timer;
+    s16 angle = e->specific[0];
+    f32 sin = sin_s(angle);
+    f32 opposite = sin_s(angle + 0x8000);
+    f32 temp1;
+    f32 temp2;
+    f32 temp3;
+    u8 alpha;
+
+    temp1 = EC->calc_adjust_proc(
+        timer, 0, 60, 0.0f, 0.01f);
+    temp2 = EC->calc_adjust_proc(
+        timer, 0, 15, 1.3499999f, 0.85f);
+    temp3 = EC->calc_adjust_proc(
+        timer, 0, 15, 0.050000012f, 0.54999995f);
+    alpha = (s8)EC->calc_adjust_proc(
+        timer, 30, 60, 255.0f, 0.0f);
+
+    scale->x = temp1 *
+        (temp3 + ((sin + 1.0f) * 0.5f *
+                  (temp2 - temp3)));
+    scale->y = temp1 *
+        (temp3 + ((opposite + 1.0f) * 0.5f *
+                  (temp2 - temp3)));
+    scale->z = temp1;
+
+    OPEN_DISPS(play->state.gfxCtx);
+
+    EC->auto_matrix_xlu_proc(
+        &play->state, position, scale);
+
+    gDPSetPrimColor(POLY_XLU_DISP++,
+                    0, 255, 255, 255, 255, alpha);
+    gSPDisplayList(POLY_XLU_DISP++, D_6009EB8);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}
