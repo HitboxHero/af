@@ -4195,7 +4195,58 @@ s32 func_8097CFB0_jp(Npc* npc, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D048_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097D110_jp.s")
+#include "libc/math.h"
+typedef char NpcCollisionTurnFlagOffsetCheck[(offsetof(Npc, collisionTurnFlag) == 0x912) ? 1 : -1];
+typedef char NpcCollisionTurnAngleOffsetCheck[(offsetof(Npc, collisionTurnAngle) == 0x916) ? 1 : -1];
+/* Native NPC interrupt dispatcher; GameCube aNPC_think_chk_interrupt_proc. */
+#define aNPC_think_chk_interrupt_proc func_8097D110_jp
+extern s32 func_8097CC5C_jp(Npc*);
+extern s32 func_8097D048_jp(Npc*, Game_Play*);
+
+s32 aNPC_think_chk_interrupt_proc(Npc* npc, Game_Play* play) {
+    s32 ret = FALSE;
+
+    if (func_8097CA48_jp(npc) == TRUE) {
+        ret = TRUE;
+    } else {
+        func_8097C088_jp(npc);
+        if (func_8097CC5C_jp(npc) == TRUE) {
+            ret = TRUE;
+        } else if (aNPC_chk_right_hand(npc) == FALSE) {
+            ret = TRUE;
+        } else if (aNPC_chk_left_hand(npc) == FALSE) {
+            ret = TRUE;
+        } else {
+            if (func_8097C1E8_jp(npc) == TRUE) {
+                ret = TRUE;
+            } else if (!(fabsf(npc->actor.speed) < 0.008f)) {
+                if (aNPC_check_fatigue(npc) == TRUE) {
+                    func_8097BF90_jp(npc, 1, 0, 0, D_80981940_jp);
+                    ret = TRUE;
+                } else if (npc->collisionTurnFlag == TRUE) {
+                    s16 angle = npc->collisionTurnAngle;
+                    u16 args[6];
+                    f32 x;
+                    f32 z;
+                    bzero(args, sizeof(args));
+                    x = sin_s(angle) * 40.0f + npc->actor.world.pos.x;
+                    z = cos_s(angle) * 40.0f + npc->actor.world.pos.z;
+                    args[2] = (u16)x;
+                    args[3] = (u16)z;
+                    aNPC_set_dst_pos(npc, x, z);
+                    func_8097BF90_jp(npc, 1, 3, 3, args);
+                    ret = TRUE;
+                } else {
+                    ret = func_8097C930_jp(npc);
+                }
+            }
+            if (ret == FALSE) {
+                ret = func_8097D048_jp(npc, play);
+            }
+        }
+    }
+    return ret;
+}
 
 void aNPC_think_wait_init_proc(Npc* npc, Game_Play* play) {
     func_8097BF90_jp(npc, 1, 0, 0, D_80981940_jp);
@@ -4250,7 +4301,21 @@ void aNPC_think_wander_proc(Npc* npc, Game_Play* play, s32 type) {
     D_80983598_jp[type](npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8097DBD0_jp.s")
+/* GameCube aNPC_set_request_go_home_act; native unsigned coordinates. */
+#define aNPC_set_request_go_home_act func_8097DBD0_jp
+void aNPC_set_request_go_home_act(Npc* npc) {
+    u16 argData[6];
+    f32 x;
+    f32 z;
+
+    bzero(argData, sizeof(argData));
+    x = npc->npcInfo.list->homePosition.x + 20.0f;
+    z = npc->npcInfo.list->homePosition.z + 60.0f;
+    aNPC_set_dst_pos(npc, x, z);
+    argData[2] = (u16)x;
+    argData[3] = (u16)z;
+    func_8097BF90_jp(npc, 1, 1, 0, argData);
+}
 
 s32 aNPC_think_go_home_check_entrance(Npc* npc, Game_Play* play) {
     extern s32 func_8097C180_jp(Npc*, Game_Play*);

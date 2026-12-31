@@ -145,7 +145,10 @@ typedef struct Npc {
     /* 0x90C */ f32 bgCheckRadius;
     /* 0x910 */ u8 collisionFlags;
     /* 0x911 */ u8 collisionCheckKind;
-    /* 0x912 */ UNK_TYPE1 unk_912[0xA];
+    /* 0x912 */ u8 collisionTurnFlag;
+    /* 0x913 */ u8 unk_913[3];
+    /* 0x916 */ s16 collisionTurnAngle;
+    /* 0x918 */ u8 unk_918[4];
     /* 0x91C */ ActorFunc talkRequestProc;
     /* 0x920 */ s32 (*talkInitProc)(Actor*, struct Game_Play*);
     /* 0x924 */ s32 (*talkEndCheckProc)(Actor*, struct Game_Play*);
