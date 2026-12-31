@@ -771,7 +771,63 @@ s32 aSMAN_get_snowman_indx(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_8097112C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Snowman/ac_snowman/func_80971354_jp.s")
+extern s32 func_800B3588_jp(Game_Play*, void*);
+extern void func_800B2244_jp(Actor*);
+extern void func_8096E388_jp(Snowman*);
+extern void func_80971644_jp(Snowman*);
+
+/* GameCube aSMAN_process_combine_head_jump; native frame timing and flags retained. */
+#define aSMAN_process_combine_head_jump func_80971354_jp
+s32 aSMAN_process_combine_head_jump(Snowman* snowman, Game_Play* play) {
+    Actor* actor = &snowman->actor;
+
+    if (snowman->timer == 0 &&
+        func_800B3588_jp(play, actor)) {
+        func_800B2244_jp(actor);
+    }
+
+    if (snowman->timer == 30) {
+        s32 i;
+        s16 angle = -0x4000;
+        xyz_t pos = actor->world.pos;
+
+        pos.y -=
+            (snowman->normalizedScale * 20.0f + 10.0f) *
+            0.7f;
+
+        for (i = 0; i < 5; i++) {
+            common_data.clip.unk_090->unk_00(
+                1, pos, 1, angle, (Game*)play,
+                actor->fgName, 0, 9);
+            angle += 0x2000;
+        }
+
+        snowman->stateFlags |= 1;
+        actor->shape.unk_08 = 0.0f;
+        func_8096E388_jp(snowman);
+        func_80971644_jp(snowman);
+        return FALSE;
+    } else {
+        xyz_t_sub(&actor->world.pos,
+                  &snowman->motionOffset,
+                  &actor->world.pos);
+
+        actor->shape.unk_08 =
+            (snowman->timer * -0.53333336f * snowman->timer +
+             16.0f * snowman->timer) * 25.0f;
+
+        add_calc_short_angle2(
+            &snowman->headRot.x, 0, 0.5f, 0x2000, 182);
+        add_calc_short_angle2(
+            &snowman->headRot.y, 0, 0.5f, 0x2000, 182);
+        add_calc_short_angle2(
+            &snowman->headRot.z, 0, 0.5f, 0x2000, 182);
+
+        snowman->timer++;
+        return TRUE;
+    }
+}
+
 
 void aSMAN_set_talk_info_combine_head_init(Snowman* snowman) {
     extern s_xyz D_8010F4AC_jp;

@@ -810,7 +810,70 @@ void func_809C05BC_jp(Npc_P_Sel2* self, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_P_Sel2/ac_npc_p_sel2/func_809C0670_jp.s")
+/* GameCube aNPS2_game_start_wait; native two-stage order/slot state retained. */
+#define aNPS2_game_start_wait func_809C0670_jp
+void aNPS2_game_start_wait(Npc_P_Sel2* self, Game_Play* play) {
+    s32 order = mDemo_Get_OrderValue(4, 9);
+
+    switch (order) {
+        case 1:
+            if (self->unk_951 == 2 ||
+                (self->unk_951 != 0 &&
+                 !func_800D6AD4_jp(0))) {
+                mDemo_Set_OrderValue(4, 9, 0);
+                func_8009DBA4_jp(
+                    mMsg_Get_base_window_p(),
+                    self->message + 0x14);
+                func_809C0A38_jp(self, play, 3);
+            } else {
+                mDemo_Set_OrderValue(4, 9, 2);
+                func_8009E9E8_jp(
+                    mMsg_Get_base_window_p());
+                func_809BEDE4_jp();
+            }
+
+            self->unk_951 = 0;
+            break;
+
+        case 2: {
+            s32 result = func_809BF7D4_jp(self, play);
+
+            switch (result) {
+                case 1:
+                    func_8009E9F8_jp(
+                        mMsg_Get_base_window_p());
+                    mDemo_Set_OrderValue(4, 9, 0);
+                    break;
+
+                case -2:
+                case -1:
+                    func_8009E9F8_jp(
+                        mMsg_Get_base_window_p());
+                    mDemo_Set_OrderValue(4, 9, 0);
+
+                    if (result == -2 &&
+                        func_800D6AD4_jp(0)) {
+                        func_8009DBA4_jp(
+                            mMsg_Get_base_window_p(),
+                            self->message + 0x21);
+                    } else {
+                        func_8009DBA4_jp(
+                            mMsg_Get_base_window_p(),
+                            self->message + 0x26);
+                    }
+
+                    func_809C0A38_jp(self, play, 0x1A);
+                    break;
+            }
+            break;
+        }
+    }
+
+    if (!mDemo_Check(8, (Actor*)self)) {
+        self->unk_950 = 1;
+    }
+}
+
 
 void func_809C0854_jp(Npc_P_Sel2* self, Game_Play* play) {
     extern void func_809C0A38_jp(Npc_P_Sel2*, Game_Play*, s32);
