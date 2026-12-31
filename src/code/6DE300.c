@@ -283,7 +283,50 @@ void func_800BB0E8_jp(void) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BB270_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BB3A4_jp.s")
+/* GameCube mQst_CheckNpcExistbyItemIdx */
+s32 func_800BB3A4_jp(s32 idx, s32 senderOrRecipient) {
+    s32 result = FALSE;
+
+    if (idx >= 0 && idx < mPr_POCKETS_SLOT_COUNT) {
+        s32 deliveryIdx = func_800BAC84_jp(idx);
+
+        if (deliveryIdx != -1) {
+            mQst_delivery_c* delivery =
+                common_data.privateInfo->deliveries + deliveryIdx;
+
+            if (senderOrRecipient == 0) {
+                if (mNpc_SearchAnimalPersonalID(&delivery->recipient) != -1) {
+                    result = TRUE;
+                }
+            } else {
+                if (mNpc_SearchAnimalPersonalID(&delivery->sender) != -1) {
+                    result = TRUE;
+                    goto done;
+                }
+            }
+        } else {
+            s32 errandIdx = func_800BACEC_jp(idx);
+
+            if (errandIdx != -1) {
+                QuestErrand* errand =
+                    common_data.privateInfo->errands + errandIdx;
+
+                if (senderOrRecipient == 0) {
+                    if (mNpc_SearchAnimalPersonalID(&errand->recipient) != -1) {
+                        result = TRUE;
+                    }
+                } else {
+                    if (mNpc_SearchAnimalPersonalID(&errand->sender) != -1) {
+                        result = TRUE;
+                    }
+                }
+            }
+        }
+    }
+
+done:
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/func_800BB4B0_jp.s")
 
