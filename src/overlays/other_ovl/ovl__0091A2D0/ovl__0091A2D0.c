@@ -1,4 +1,6 @@
 #include "global.h"
+#include "m_debug.h"
+#include "m_rcp.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 #include "sys_matrix.h"
@@ -31,4 +33,47 @@ void func_80A52AD4_jp(EffectInstance* e, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091A2D0/ovl__0091A2D0/func_80A52BAC_jp.s")
+extern Gfx D_600D878[];
+
+void func_80A52BAC_jp(EffectInstance* e, Game_Play* play) {
+    s16 counter = 400 - e->timer;
+    u8 alpha;
+
+    if (e->specific[3] != 0) {
+        alpha = (s32)EC->calc_adjust_proc(
+            counter, 180, 300, 150.0f, 0.0f);
+    } else {
+        alpha = (s32)EC->calc_adjust_proc(
+            counter, 250, 399, 150.0f, 0.0f);
+    }
+
+    OPEN_DISPS(play->state.gfxCtx);
+
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+
+    Matrix_translate(e->position.x, e->position.y,
+                     e->position.z, MTXMODE_NEW);
+
+    Matrix_scale(e->scale.x, e->scale.y, e->scale.z,
+                 MTXMODE_APPLY);
+
+    Matrix_RotateZ(e->specific[2], MTXMODE_APPLY);
+    Matrix_RotateX(e->specific[0], MTXMODE_APPLY);
+    Matrix_RotateY(e->specific[1], MTXMODE_APPLY);
+
+    gSPMatrix(POLY_XLU_DISP++,
+              _Matrix_to_Mtx_new(play->state.gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    if (e->specific[3] != 0) {
+        gDPSetPrimColor(POLY_XLU_DISP++, 0, 255,
+                        70, 50, 50, alpha);
+    } else {
+        gDPSetPrimColor(POLY_XLU_DISP++, 0, 255,
+                        0, 50, 100, alpha);
+    }
+
+    gSPDisplayList(POLY_XLU_DISP++, D_600D878);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}

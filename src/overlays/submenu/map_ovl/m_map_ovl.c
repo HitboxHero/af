@@ -271,7 +271,54 @@ s32 mMP_get_label_cnt(MapLabelInfo* label) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088EA60_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/map_ovl/m_map_ovl/func_8088EDE0_jp.s")
+extern Gfx D_C001310[];
+extern Gfx D_C001340[];
+extern void* D_8088FEE0_jp[];
+
+void func_8088EDE0_jp(GraphicsContext* gfxCtx,
+                      MapOverlay* map) {
+    s32 bz;
+    s32 bx;
+    Gfx* gfx;
+    s32 block = 0;
+
+    OPEN_DISPS(gfxCtx);
+    gfx = POLY_OPA_DISP;
+
+    gSPDisplayList(gfx++, D_C001310);
+
+    Matrix_push();
+    Matrix_translate(9.5f, 46.0f, 0.0f, MTXMODE_APPLY);
+
+    for (bz = 0; bz < MAP_ROWS; bz++) {
+        for (bx = 0; bx < MAP_COLUMNS; bx++) {
+            gSPSegment(gfx++, 8,
+                       map->mapTextures[block]);
+
+            gSPSegment(gfx++, 9,
+                       D_8088FEE0_jp[map->mapPalettes[block]]);
+
+            gSPMatrix(gfx++,
+                      _Matrix_to_Mtx_new(gfxCtx),
+                      G_MTX_NOPUSH | G_MTX_LOAD |
+                      G_MTX_MODELVIEW);
+
+            gSPDisplayList(gfx++, D_C001340);
+
+            Matrix_translate(22.0f, 0.0f, 0.0f,
+                             MTXMODE_APPLY);
+            block++;
+        }
+
+        Matrix_translate(-110.0f, -22.0f, 0.0f,
+                         MTXMODE_APPLY);
+    }
+
+    Matrix_pull();
+
+    POLY_OPA_DISP = gfx;
+    CLOSE_DISPS(gfxCtx);
+}
 
 extern s32 D_80890018_jp[];
 extern f32 D_FLT_80890060_jp[];
