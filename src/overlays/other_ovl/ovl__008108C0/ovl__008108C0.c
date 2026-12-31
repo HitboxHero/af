@@ -737,7 +737,64 @@ void aQMgr_actor_talk_new_quest_or_normal(Quest_Manager* manager) {
     manager->subTalkState = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_8091B444_jp.s")
+extern void sAdo_SysTrgStart(u16 id);
+#define aQMgr_actor_talk_occur_quest func_8091B444_jp
+void aQMgr_actor_talk_occur_quest(Quest_Manager* manager) {
+    s32 action;
+    if ((action = manager->choice.action) == 0) {
+        QuestBase* quest;
+
+        manager->category = 1;
+        func_80919AE0_jp(manager);
+        func_80919B94_jp(manager);
+
+        quest = manager->target.freeData;
+
+        if (quest->questType != 1 ||
+            (quest->questType == 1 && quest->progress == 0)) {
+            manager->talkStep = 20;
+            manager->subTalkState = 8;
+
+            if (quest->questType != 1) {
+                sAdo_SysTrgStart(0x12E);
+            }
+        } else {
+            manager->talkStep = 30;
+            manager->subTalkState = 0;
+
+            if (quest->questType == 1 && quest->questKind == 0) {
+                sAdo_SysTrgStart(0x12E);
+            }
+        }
+
+        manager->talkCommon(manager, 2);
+        func_8009DBA4_jp(mMsg_Get_base_window_p(), manager->message);
+    } else if (action == 1) {
+        func_80918A48_jp(manager);
+        manager->category = 3;
+        manager->subTalkState = 0;
+
+        manager->talkCommon(manager, 2);
+        func_8009DBA4_jp(mMsg_Get_base_window_p(), manager->message);
+
+        if (*manager->memory != NULL) {
+            mNpc_AddFriendship(*manager->memory, -3);
+        }
+    } else if (manager->choice.action == 2) {
+        func_8091A724_jp(manager);
+    } else {
+        manager->category = 1;
+        func_80919AE0_jp(manager);
+        func_80919B94_jp(manager);
+        manager->subTalkState = 0;
+
+        manager->talkCommon(manager, 2);
+        func_8009DBA4_jp(mMsg_Get_base_window_p(), manager->message);
+    }
+
+    func_8009E9C0_jp(mMsg_Get_base_window_p());
+}
+
 
 void func_8091B610_jp(Quest_Manager* manager) {
     manager->talkCommon(manager, 6);
