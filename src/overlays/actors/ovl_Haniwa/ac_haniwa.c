@@ -427,7 +427,56 @@ void func_8096BDE8_jp(Haniwa* haniwa, Game_Play* play, s32 idx) {
     D_8096C510_jp[idx](haniwa, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096BE18_jp.s")
+extern HaniwaActionFunc D_8096C548_jp[];
+extern s32 func_80094C10_jp(s32 house);
+
+void aHNW_setupAction(Haniwa* haniwa, Game_Play* play, s32 action) {
+    s32 house = haniwa->house_idx;
+    PersonalID_c* ownerID = &common_data.save.homes[house].ownerID;
+    s32 anime = haniwa->anime_no;
+    s32 empty = mPr_NullCheckPersonalID(ownerID);
+    s32 owner = func_80094C10_jp(house) == common_data.playerNumber;
+
+    haniwa->action = action;
+    haniwa->actionProc = D_8096C548_jp[action];
+
+    if (action >= 2) {
+        haniwa->targetAnimationSpeed = 0.6f;
+    } else if (empty) {
+        if (haniwa->targetAnimationSpeed != 0.0f) {
+            haniwa->targetAnimationSpeed = 0.15f;
+        }
+    } else if (owner) {
+        if (action == 0 || action == 13) {
+            haniwa->targetAnimationSpeed = 0.6f;
+        } else {
+            haniwa->targetAnimationSpeed = 0.9f;
+        }
+    } else {
+        haniwa->targetAnimationSpeed = 0.2f;
+    }
+
+    if (anime == 2) {
+        cKF_SkeletonInfo_R_init(&haniwa->keyframe,
+                                haniwa->keyframe.skeleton,
+                                &D_60019B8,
+                                1.0f, 9.0f, 1.0f,
+                                haniwa->targetAnimationSpeed,
+                                0.0f, ANIMATION_REPEAT, NULL);
+        haniwa->unk_174 =
+            (s32)haniwa->keyframe.frameControl.currentFrame;
+    }
+
+    haniwa->anime_no = 0;
+    func_8096BDE8_jp(haniwa, play, action);
+
+    if (empty && action < 2) {
+        haniwa->keyframe.frameControl.mode = ANIMATION_STOP;
+    } else {
+        haniwa->keyframe.frameControl.mode = ANIMATION_REPEAT;
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Haniwa/ac_haniwa/func_8096C01C_jp.s")
 

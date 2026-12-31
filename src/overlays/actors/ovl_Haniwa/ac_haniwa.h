@@ -14,7 +14,7 @@ typedef void (*HaniwaActionFunc)(struct Haniwa*, struct Game_Play*);
 
 typedef struct Haniwa {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ UNK_TYPE1 unk_174[4];
+    /* 0x174 */ s32 unk_174;
     /* 0x178 */ s32 keyframeResult;
     /* 0x17C */ SkeletonInfoR keyframe;
     /* 0x1EC */ s32 anime_no;

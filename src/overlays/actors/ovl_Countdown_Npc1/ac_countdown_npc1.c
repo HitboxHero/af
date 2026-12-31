@@ -348,7 +348,29 @@ s32 func_809E1FC8_jp(void) {
     return term;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Countdown_Npc1/ac_countdown_npc1/func_809E2068_jp.s")
+s32 func_809E2068_jp(Countdown_Npc1* actor) {
+    s32 next = 0;
+
+    if ((actor->event_idx & 1) == 1) {
+        actor->move_angle = actor->base_angle;
+        actor->animation_timer = (u8)(fqrand() * 2.0f + 2.0f);
+    } else if (fqrand() < 0.5f) {
+        actor->animation_timer = (u8)(fqrand() * 2.0f + 2.0f);
+    } else {
+        s16 diff = (actor->move_angle = (s16)((fqrand() - 0.5f) * 65536.0f)) - actor->actor.shape.rot.y;
+
+        if ((diff >= 0 ? diff : -diff) > 0x6000) {
+            next = 2;
+        } else if ((actor->move_flag & 3) == 0) {
+            next = 1;
+        } else {
+            next = 2;
+        }
+    }
+
+    return next;
+}
+
 
 void func_809E22A4_jp(Countdown_Npc1* actor) {
     s32 term = func_809E1FC8_jp();
