@@ -2693,7 +2693,62 @@ void func_808BAB34_jp(Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/Player_actor_check_pitfall.s")
+void Player_actor_check_pitfall(Actor* actor, Game* game) {
+    extern s8 D_808DF2BC_jp[];
+    extern f32 func_800DADE8_jp(f32, f32, f32, f32);
+    extern s32 func_808D99E4_jp(Game*, const xyz_t*, s32);
+    Player* player = (Player*)actor;
+
+    func_808BAB34_jp(actor);
+
+    if (common_data.clip.unk_074 != NULL &&
+        ((NativeSeasonClip*)common_data.clip.unk_074)->pitFall != NULL) {
+        s32 mainIndex = player->nowMainIndex;
+
+        if ((mainIndex >= 0 && mainIndex < 0x69) != FALSE) {
+            if (D_808DF2BC_jp[mainIndex] != FALSE) {
+                xyz_t* playerPos = &actor->world.pos;
+                xyz_t pitPos;
+
+                if (mFI_Wpos2UtCenterWpos(&pitPos, *playerPos)) {
+                    f32 dist = func_800DADE8_jp(
+                        pitPos.x, pitPos.y,
+                        playerPos->x, playerPos->y);
+
+                    if (dist <= 361.0f) {
+                        u16* fg = mFI_GetUnitFG(pitPos);
+
+                        if (fg != NULL) {
+                            u16 item = *fg;
+
+                            if (item >= 0x2A && item < 0x43) {
+                                pitPos.y =
+                                    mCoBG_GetBgY_OnlyCenter_FromWpos2(
+                                        pitPos, 0.0f);
+
+                                if (func_808D99E4_jp(game, &pitPos, 26)) {
+                                    s32 utX;
+                                    s32 utZ;
+
+                                    if (mFI_Wpos2UtNum(&utX, &utZ, pitPos)) {
+                                        ((NativeSeasonClip*)
+                                            common_data.clip.unk_074)
+                                            ->pitFall(item, utX, utZ, 0);
+
+                                        ((PlayerPitfallView*)actor)
+                                            ->pitfallPos = pitPos;
+                                        ((PlayerPitfallView*)actor)->pitfallFlag = TRUE;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 s32 func_808BADFC_jp(Actor* actor) {
     Player* player = (Player*)actor;

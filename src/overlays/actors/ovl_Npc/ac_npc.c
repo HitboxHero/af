@@ -5677,7 +5677,69 @@ void aNPC_reset_umb_open_flg(NpcControl* ctrl, Actor* actor) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc/ac_npc/func_8053aab0.s")
+/* GameCube aNPC_actor_move_c; native reset-count spawn branch retained. */
+#define aNPC_actor_move_c func_8053aab0
+void aNPC_actor_move_c(Actor* thisx, Game_Play* game_play) {
+    extern void func_80981270_jp(Game_Play*);
+    extern void func_800B21D0_jp(s32);
+    extern s32 func_8008B318_jp(void);
+    extern u16 D_809837AA_jp[];
+    NpcControl* ctrl = (NpcControl*)thisx;
+
+    func_80973728_jp(thisx);
+    func_809810A0_jp(game_play);
+
+    if (mEv_CheckTitleDemo() <= 0) {
+        func_80981270_jp(game_play);
+    }
+
+    func_8098146C_jp();
+
+    if (common_data.unk_10A68 == 1) {
+        if (ctrl->unk_938[0] == 0) {
+            PrivateInfo* priv = common_data.privateInfo;
+            s32 count = priv->resetCount;
+
+            if (count > 0) {
+                if (count >= 5) {
+                    count = ((count - 5) & 1) + 3;
+                    priv->resetCount = count;
+                }
+
+                {
+                    u16 name = D_809837AA_jp[count];
+                    if (aNPC_setupActor_proc(
+                            game_play, name, -1, -1, -1, 3, 2, 0, 0) == TRUE) {
+                        func_800B21D0_jp(1);
+                        ctrl->unk_938[0] = TRUE;
+                    }
+                }
+            }
+        }
+    } else {
+        ctrl->unk_938[0] = FALSE;
+    }
+
+    if ((func_8008B318_jp() == TRUE) != FALSE) {
+        func_809814CC_jp(ctrl);
+        func_8098154C_jp(ctrl);
+    }
+
+    if (ctrl->doorExitTimer > 0 &&
+        ctrl->doorExitTimer < 90) {
+        ctrl->doorExitTimer--;
+    } else {
+        func_809814CC_jp(ctrl);
+    }
+
+    if (ctrl->umbrellaOpenTimer > 0 &&
+        ctrl->umbrellaOpenTimer < 30) {
+        ctrl->umbrellaOpenTimer--;
+    } else {
+        func_8098154C_jp(ctrl);
+    }
+}
+
 
 void aNPC_set_talk_area_info(Game_Play* play) {
     NpcControl* ctrl = (NpcControl*)D_80981970_jp;
