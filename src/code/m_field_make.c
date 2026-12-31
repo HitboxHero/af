@@ -441,7 +441,43 @@ void mFM_SetFieldInitData(s32 count, s32 size) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80087004_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80087280_jp.s")
+extern FieldMakeInfo* g_fdinfo;
+extern void func_80088D30_jp(void);
+
+typedef char FieldDisplayListsOffsetCheck[(offsetof(FieldMakeInfo, bgDisplayLists) == 0x38) ? 1 : -1];
+
+/* GameCube counterpart: mFM_Field_dt; native allocation layout differs. */
+void func_80087280_jp(void) {
+    FieldMakeInfo* fieldInfo = g_fdinfo;
+    FieldMakeBlockInfo* blockInfo;
+    s32 max;
+    s32 i;
+
+    common_data.lastFieldId = fieldInfo->fieldId;
+
+    if (fieldInfo->fieldId == 0) {
+        /* No per-block allocation in the outdoor field. */
+    } else if ((fieldInfo->fieldId & 0xF000) == 0x6000) {
+        /* Player rooms use their resident item data. */
+    } else if ((fieldInfo->fieldId & 0xF000) == 0x4000) {
+        zelda_free(fieldInfo->roomItems);
+    } else {
+        blockInfo = fieldInfo->blockInfo;
+        max = fieldInfo->blockXMax * fieldInfo->blockZMax;
+        for (i = max; i != 0; i--) {
+            zelda_free(blockInfo->fgInfo.itemsPtr);
+            blockInfo++;
+        }
+    }
+
+    zelda_free(fieldInfo->blockInfo);
+    for (i = 0; i < 4; i++) {
+        zelda_free(fieldInfo->bgDisplayLists[i]);
+    }
+    zelda_free(fieldInfo);
+    g_fdinfo = NULL;
+    func_80088D30_jp();
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80087380_jp.s")
 

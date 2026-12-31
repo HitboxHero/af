@@ -197,7 +197,9 @@ typedef struct FieldMakeBlockInfo {
 
 typedef struct FieldMakeInfo {
     /* 0x000 */ u16 fieldId;
-    /* 0x002 */ UNK_TYPE1 unk_000[0x146];
+    /* 0x002 */ UNK_TYPE1 unk_000[0x36];
+    /* 0x038 */ Gfx* bgDisplayLists[4];
+    /* 0x048 */ UNK_TYPE1 unk_048[0x100];
     /* 0x148 */ FieldMakeBlockInfo* blockInfo; // length: BLOCK_TOTAL_NUM
     /* 0x14C */ u16* roomItems;
     /* 0x150 */ s32 oldItemTableIndex[4];
