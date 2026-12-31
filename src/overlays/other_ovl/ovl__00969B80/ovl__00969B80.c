@@ -1,4 +1,6 @@
 #include "global.h"
+#include "sys_matrix.h"
+#include "gfx.h"
 #include "m_lib.h"
 #include "src/overlays/actors/ovl_My_Room/ac_my_room.h"
 #include "m_common_data.h"
@@ -37,7 +39,46 @@ void func_80AA9AA8_jp(FurnitureActor* this,
     skeletonInfo->frameControl.speed = 1.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00969B80/ovl__00969B80/func_80AA9AF0_jp.s")
+extern Gfx D_6000B28[];
+extern xyz_t D_80AA9E90_jp;
+
+s32 func_80AA9AF0_jp(Game_Play* play, SkeletonInfoR* skeletonInfo,
+                     s32 jointIndex, Gfx** dlist, u8* flags,
+                     void* arg, s_xyz* rotation, xyz_t* translation) {
+    f32 factor = 0.01f;
+    xyz_t pos;
+    xyz_t origin = D_80AA9E90_jp;
+
+    RoomFurnitureEntry* furniture = arg;
+    xyz_t scale;
+
+    if (jointIndex == 1) {
+
+        scale.x = furniture->scale.x * factor;
+        scale.y = furniture->scale.y * factor;
+        scale.z = furniture->scale.z * factor;
+
+        OPEN_DISPS(play->state.gfxCtx);
+
+        Matrix_Position(&origin, &pos);
+        Matrix_push();
+        Matrix_translate(pos.x, pos.y, pos.z, MTXMODE_NEW);
+        Matrix_mult(&play->billboardMtxF, MTXMODE_APPLY);
+        Matrix_RotateY(-0x4000, MTXMODE_APPLY);
+        Matrix_scale(scale.x, scale.y, scale.z, MTXMODE_APPLY);
+
+        gSPMatrix(POLY_OPA_DISP++,
+                  _Matrix_to_Mtx_new(play->state.gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        Matrix_pull();
+        gSPDisplayList(POLY_OPA_DISP++, D_6000B28);
+
+        CLOSE_DISPS(play->state.gfxCtx);
+    }
+
+    return TRUE;
+}
 
 s32 func_80AA9C38_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
          u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
