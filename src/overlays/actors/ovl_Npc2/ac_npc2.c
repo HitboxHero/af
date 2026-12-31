@@ -1,3 +1,4 @@
+#include "m_rcp.h"
 #define aNPC_act_get_chg_cloth func_8099BC04_jp
 #define aNPC_act_get_pull_wait func_8099BAC8_jp
 #define aNPC_check_cond_to_greeting func_809A0F98_jp
@@ -2078,7 +2079,116 @@ s32 aNPC_actor_draw_after(Game_Play* play, SkeletonInfoR* skel, s32 joint, Gfx**
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_80999D70_jp.s")
+typedef struct NpcModelTextureView {
+    /* 0x00 */ void* texture;
+    /* 0x04 */ void* palette;
+    /* 0x08 */ void* textureTable0[8];
+    /* 0x28 */ void* textureTable1[6];
+    /* 0x40 */ s32 tmem0;
+    /* 0x44 */ s32 tmem1;
+    /* 0x48 */ s32 clothTmem;
+} NpcModelTextureView;
+
+typedef struct NpcModelDrawView {
+    /* 0x000 */ Actor actor;
+    /* 0x174 */ u8 unk_174[0x198 - 0x174];
+    /* 0x198 */ SkeletonInfoR skeleton;
+    /* 0x208 */ u8 unk_208[0x708 - 0x208];
+    /* 0x708 */ s32 objectBankIndex;
+    /* 0x70C */ u8 unk_70C[4];
+    /* 0x710 */ u8 textureIndex0;
+    /* 0x711 */ u8 unk_711[0x71C - 0x711];
+    /* 0x71C */ u8 textureIndex1;
+    /* 0x71D */ u8 unk_71D[0x728 - 0x71D];
+    /* 0x728 */ s8 clothBankIndex;
+    /* 0x729 */ u8 unk_729[0x74C - 0x729];
+    /* 0x74C */ NpcModelTextureView textures;
+} NpcModelDrawView;
+
+typedef char NpcModelSkeletonOffsetCheck[(offsetof(NpcModelDrawView,skeleton)==0x198)?1:-1];
+typedef char NpcModelTexturesOffsetCheck[(offsetof(NpcModelDrawView,textures)==0x74C)?1:-1];
+typedef char NpcModelBankOffsetCheck[(offsetof(NpcModelDrawView,objectBankIndex)==0x708)?1:-1];
+void func_80999D70_jp(NpcActionView* npc, Game_Play* play) {
+    NpcModelDrawView* model = (NpcModelDrawView*)npc;
+    SkeletonInfoR* skeleton = &model->skeleton;
+    GraphicsContext* gfx = play->state.gfxCtx;
+    Mtx* mtx;
+
+    mtx = GRAPH_ALLOC_NO_ALIGN(
+        gfx, skeleton->skeleton->unk01 * sizeof(Mtx));
+
+    if (mtx != NULL) {
+        NpcModelTextureView* textures = &model->textures;
+        ObjectExchangeBank* bank = &play->objectExchangeBank;
+        s32 actorBank = model->actor.unk_026;
+        s32 modelBank = model->objectBankIndex;
+        void* texture0 = textures->textureTable0[model->textureIndex0];
+        void* texture1 = textures->textureTable1[model->textureIndex1];
+
+        _texture_z_light_fog_prim_npc(gfx);
+
+        OPEN_POLY_OPA_DISP(gfx);
+
+        gSPSegment(__polyOpa++, 6,
+                   bank->status[modelBank].segment);
+
+        gDPLoadTextureBlockS(
+            __polyOpa++, textures->texture,
+            G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+            G_TX_MIRROR | G_TX_WRAP,
+            G_TX_MIRROR | G_TX_WRAP,
+            7, 7, 0, 0);
+
+        if (texture0 != NULL) {
+            gDPLoadMultiBlock_4b(
+                __polyOpa++, texture0, textures->tmem0,
+                G_TX_RENDERTILE, G_IM_FMT_CI,
+                32, 16, 15,
+                G_TX_CLAMP, G_TX_CLAMP,
+                5, 4, 0, 0);
+        }
+
+        if (texture1 != NULL) {
+            gDPLoadMultiBlock_4b(
+                __polyOpa++, texture1, textures->tmem1,
+                G_TX_RENDERTILE, G_IM_FMT_CI,
+                32, 16, 15,
+                G_TX_CLAMP, G_TX_CLAMP,
+                5, 4, 0, 0);
+        }
+
+        gDPLoadTLUT_pal16(__polyOpa++, 15, textures->palette);
+
+        if (model->clothBankIndex != 0) {
+            Actor* control = D_809A1350_jp;
+            NpcClothLoadEntry* entry =
+                &((NpcClothLoadEntry*)(control + 1))
+                    [model->clothBankIndex - 1];
+
+            gSPSegment(__polyOpa++, 6, entry->texture.dst);
+
+            gDPLoadMultiBlock_4b(
+                __polyOpa++, entry->texture.dst,
+                textures->clothTmem, G_TX_RENDERTILE,
+                G_IM_FMT_CI, 32, 32, 14,
+                G_TX_CLAMP, G_TX_CLAMP,
+                5, 5, 0, 0);
+
+            gSPSegment(__polyOpa++, 6, entry->palette.dst);
+            gDPLoadTLUT_pal16(__polyOpa++, 14,
+                              entry->palette.dst);
+        }
+
+        gSPSegment(__polyOpa++, 6,
+                   bank->status[actorBank].segment);
+
+        CLOSE_POLY_OPA_DISP(gfx);
+
+        cKF_Si3_draw_R_SV(play, skeleton, mtx,
+                          func_8099991C_jp,
+                          func_80999D30_jp, npc);
+    }
+}
 
 /* Native NPC action, animation, hand-item, think and schedule fields. */
 
