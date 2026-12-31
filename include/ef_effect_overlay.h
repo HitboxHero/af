@@ -15,7 +15,7 @@
 typedef struct EffectClipView {
     /* 0x00 */ Clip_unk_090_unk_00 spawn;
     /* 0x04 */ ClipEffectKillProc kill;
-    /* 0x08 */ u8 unk_08[4];
+    /* 0x08 */ void (*vector_rotate_y_proc)(xyz_t*, f32);
     /* 0x0C */ s16 (*random_first_speed_proc)(xyz_t*, f32, f32, f32);
     /* 0x10 */ void (*set_continious_env_proc)(EffectInstance*, s16, s16);
     /* 0x14 */ f32 (*calc_adjust_proc)(s16, s16, s16, f32, f32);

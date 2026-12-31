@@ -12,7 +12,62 @@ void func_80A55270_jp(xyz_t pos, s32 prio, s16 angle,
              item_name, prio, arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091CD10/ovl__0091CD10/func_80A55304_jp.s")
+typedef struct {
+    f32 rng_y;
+    f32 base_y;
+    f32 base_z;
+    f32 relative_z;
+} YukidamaSpeed;
+
+extern YukidamaSpeed D_FLT_80A55888_jp[];
+extern s16 D_80A558D8_jp[];
+
+void func_80A55304_jp(EffectInstance* e, Game_Play* play,
+                      void* ct_arg) {
+    s16* angle_p = ct_arg;
+    s16 angle = *angle_p;
+
+    e->timer = 25;
+    e->specific[2] = (e->arg1 & 0xF000) >> 12;
+    e->specific[3] = e->arg1 & 0x0FFF;
+    e->specific[0] = 0;
+    e->specific[1] = 1;
+
+    if (e->specific[2] == 0) {
+        e->scale.x = e->scale.y = e->scale.z = 0.007f;
+    } else {
+        e->scale.x = e->scale.y = e->scale.z = 0.006f;
+    }
+
+    e->acceleration.x = 0.0f;
+    e->acceleration.y = -1.2f;
+    e->acceleration.z = 0.0f;
+
+    e->velocity.y =
+        fqrand() * D_FLT_80A55888_jp[e->specific[2]].rng_y +
+        D_FLT_80A55888_jp[e->specific[2]].base_y;
+
+    e->velocity.z =
+        D_FLT_80A55888_jp[e->specific[2]].base_z;
+
+    angle = *angle_p + D_80A558D8_jp[e->specific[3]];
+
+    EC->vector_rotate_y_proc(
+        &e->velocity, angle * 9.587380191e-05f);
+
+    e->velocity.x +=
+        D_FLT_80A55888_jp[e->specific[2]].relative_z * sin_s(*angle_p);
+
+    e->velocity.z +=
+        D_FLT_80A55888_jp[e->specific[2]].relative_z * cos_s(*angle_p);
+
+    e->position.x += fqrand2() * 6.0f;
+    e->position.z += fqrand2() * 6.0f;
+
+    e->offset.y =
+        mCoBG_GetBgY_AngleS_FromWpos(NULL, e->position, 0.0f);
+    e->offset.y += 3.0f;
+}
 
 extern u32 func_80070D28_jp(xyz_t pos, s8* cantDig);
 extern s32 func_8007620C_jp(u32 attribute);
