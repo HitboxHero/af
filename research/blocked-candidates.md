@@ -388,3 +388,9 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 ## December 31, 09:15 UTC — field, house and player banks
 - House assignment 80094CAC native/C280, best nine differing aligned words. Explicit cached home pointer and result declaration order recover native stack, but arrangement and shift registers still differ. Native packed two-bit house mapping and owner initialization verified; retain original fallback.
 - Clothing bank refresh 800B1BE8 native/C156, best nine differences solely frame and spills (native 0x40, C 0x38; index native sp+0x24 vs C+0x20). Exact source/destination stride, clothing ID width, debug line numbers and two DMA calls confirmed; no fake padding, retain fallback.
+
+## December 31, 09:45 UTC — player action setup
+- Pickup furniture 808C8A64 native/C304 best17, GC-style position pointer plus third unsuffixed animation argument resolves size, but frame 0x68 versus native0x70 and spills differ. Local vector form C320/324; no fake padding.
+- Put-in scoop 808D251C native/C300 best6, all non-stack words agree. Native state at sp+0x38 versus C+0x3C, native x/z +0x40/+0x3C vs C+0x48/+0x40. Typed clip callback and unsigned cached item supported, original fallback retained.
+- Rotate furniture 808C5BFC native280/C268–272, frame and scheduling differ; native callback +0x18 and relative offsets supported, header refinement restored.
+- Notice net 808CD4D4 native/C240 best13 after local label scope, native label at sp+0x28 vs C+0x24 and temporary register allocation differ. Insect item offset +0x21C supported, proposed header refinement restored. All four remain uncredited.

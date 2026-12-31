@@ -4378,6 +4378,11 @@ typedef char PlayerPickupFurnitureExchangeCheck[
 typedef char PlayerReleaseTimerCheck[
     (offsetof(Player_MainReleaseCreature, timer) == 8) ? 1 : -1];
 
+typedef struct Player_MainPullNet {
+    f32 timer;
+    s32 alreadyCollected;
+} Player_MainPullNet;
+
 typedef struct Player_MainWaitBed {
     s32 flags;
 } Player_MainWaitBed;
@@ -9549,7 +9554,40 @@ s32 Player_actor_request_main_pull_net(Game* game, s32 priority) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CCD64_jp.s")
+#define Player_actor_setup_main_Pull_net func_808CCD64_jp
+void Player_actor_setup_main_Pull_net(
+    Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    Player_MainPullNet* state =
+        (Player_MainPullNet*)&player->mainIndexData;
+
+    state->timer = 0.0f;
+
+    func_808B84DC_jp(actor, 1, 2, 7,
+                     -10.0f, -1.0f, 0);
+
+    func_808B4A44_jp(actor, game, 0x16, 0x16,
+                     1.0f, 1.0f, 1.0, 10.0f, 0, 0);
+
+    {
+        u32 label = player->netCatchLabel;
+        if (label != 0) {
+            s8 type = player->netCatchType;
+            s32 index = player->netCatchInsectIndex;
+
+            if (type != 0 || index < 0) {
+                index = 8;
+            }
+
+            state->alreadyCollected =
+                ((common_data.privateInfo->completedInsect ^
+                  (1U << index)) == 0xFFFFFFFFU);
+        } else {
+            state->alreadyCollected = FALSE;
+        }
+    }
+    func_808B3BD0_jp(player, (Game_Play*)game);
+}
 
 void func_808CCE5C_jp(Actor* actor) {
     Player* player = (Player*)actor;

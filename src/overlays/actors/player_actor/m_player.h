@@ -195,7 +195,8 @@ typedef struct Player {
     /* 0x0F18 */ s32 netCatchRequestUseCount;
     /* 0x0F1C */ void* netCatchLabelRequestForce;
     /* 0x0F20 */ s8 netCatchTypeRequestForce;
-    /* 0x0F21 */ u8 unk_0F21[7];
+    /* 0x0F21 */ u8 unk_0F21[3];
+    /* 0x0F24 */ s32 netCatchInsectIndex;
     /* 0x0F28 */ Actor* fishingRodActor;
     /* 0x0F2C */ xyz_t rodTopPos;
     /* 0x0F38 */ xyz_t unk_0F38;
