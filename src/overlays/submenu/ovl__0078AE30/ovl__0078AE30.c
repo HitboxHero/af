@@ -1,4 +1,5 @@
 #include "gfx.h"
+#include "6B3DC0.h"
 #include "sys_matrix.h"
 #include "global.h"
 #include "m_submenu.h"
@@ -51,9 +52,15 @@ s32 func_80883210_jp(Submenu* submenu) {
     return minutes;
 }
 
-typedef struct NativeClockOverlay {
+typedef union NativeClockValues {
     NativeClockFields fields;
-    u8 unk_0A[6];
+    u16 values[5];
+} NativeClockValues;
+
+typedef struct NativeClockOverlay {
+    NativeClockValues clock;
+    u8 unk_0A[2];
+    s32 selectedIndex;
     u16 savedMinute;
     u16 inputDisabled;
 } NativeClockOverlay;
@@ -145,7 +152,74 @@ void func_808837D4_jp(
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_80883960_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078AE30/ovl__0078AE30/func_80883B40_jp.s")
+extern u8 D_808841E0_jp[];
+extern u8 D_808841EC_jp[];
+extern u8 D_808841FC_jp[];
+extern u8 D_80884204_jp[];
+
+extern s32 D_80884208_jp[3];
+extern s32 D_80884214_jp[3];
+extern f32 D_FLT_80884220_jp[5][2];
+
+void func_80883B40_jp(Submenu* submenu, Game_Play* play,
+                      f32 x, f32 y) {
+    s32* color;
+    u8 str[2];
+    NativeClockOverlay* clock = submenu->unk_2C->unk_106F4;
+    f32 (*pos)[2] = D_FLT_80884220_jp;
+    u16* values;
+    int i;
+    f32 baseY = -y;
+
+    func_80090E98_jp(
+        &play->state, D_808841E0_jp, 9,
+        x + 133.0f, baseY + 83.0f,
+        255, 255, 255, 255,
+        FALSE, FALSE, 0.875f, 0.875f, 0);
+
+    func_80090E98_jp(
+        &play->state, D_808841EC_jp, 14,
+        x + 83.0f, baseY + 115.0f,
+        75, 0, 75, 255,
+        FALSE, FALSE, 0.875f, 0.875f, 0);
+
+    func_80090E98_jp(
+        &play->state, D_808841FC_jp, 5,
+        x + 114.0f, baseY + 137.0f,
+        75, 0, 75, 255,
+        FALSE, FALSE, 0.875f, 0.875f, 0);
+
+    for (i = 0, values = clock->clock.values; i < 5; i++, values++, pos++) {
+        mFont_UnintToString(
+            (char*)str, *values, 2,
+            FALSE, TRUE);
+
+        if (i == clock->selectedIndex) {
+            color = D_80884208_jp;
+        } else {
+            color = D_80884214_jp;
+        }
+
+        func_80090E98_jp(
+            &play->state, str, 2,
+            (*pos)[0] + x, (*pos)[1] + baseY,
+            color[0], color[1], color[2], 255,
+            FALSE, FALSE, 0.875f, 0.875f, 0);
+    }
+
+    if (clock->selectedIndex == 5) {
+        color = D_80884208_jp;
+    } else {
+        color = D_80884214_jp;
+    }
+
+    func_80090E98_jp(
+        &play->state, D_80884204_jp, 3,
+        180.0f + x,
+        120.0f - ((y + 59.0f) - 79.0f),
+        color[0], color[1], color[2], 255,
+        FALSE, FALSE, 0.875f, 0.875f, 0);
+}
 
 extern void func_808837D4_jp(Submenu*, GraphicsContext*, MenuInfo*, f32, f32);
 extern void func_80883960_jp(Submenu*, GraphicsContext*, f32, f32);
