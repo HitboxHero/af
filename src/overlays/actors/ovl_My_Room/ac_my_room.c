@@ -2126,7 +2126,65 @@ void aMR_RotateY(f32* pos, f32 rad) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C5C0_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093C7E0_jp.s")
+typedef struct RoomStickCenter {
+    f32 xz[2];
+} RoomStickCenter;
+
+extern RoomStickCenter D_8094CEE4_jp;
+extern f32 D_FLT_8094CEEC_jp[4][2];
+extern s32 func_8006818C_jp(f32*, f32*, f32*, f32*, f32*, f32);
+extern f32 func_800674B0_jp(f32*, f32*);
+
+#define aMR_Get3dDirectStatus func_8093C7E0_jp
+
+s32 aMR_Get3dDirectStatus(s32 direct) {
+    f32 point[2];
+    f32 vec[2];
+    f32 cross0[2];
+    f32 cross1[2];
+    RoomStickCenter center = D_8094CEE4_jp;
+
+    if (direct >= 0 && direct < 4) {
+        point[0] = D_FLT_8094CEEC_jp[direct][0] * 0.8f;
+        point[1] = D_FLT_8094CEEC_jp[direct][1] * 0.8f;
+        vec[0] = -D_FLT_8094CEEC_jp[direct][1];
+        vec[1] = D_FLT_8094CEEC_jp[direct][0];
+
+        if (func_8006818C_jp(cross0, cross1, point, vec, center.xz, 1.0f)) {
+            f32 player[2];
+            f32 v0[2];
+            f32 v1[2];
+            f32 v2[2];
+            f32 m0;
+            f32 m1;
+
+            player[0] = gamePT->controller.moveX;
+            player[1] = gamePT->controller.moveY;
+
+            v0[0] = center.xz[0] - player[0];
+            v0[1] = center.xz[1] - player[1];
+            v1[0] = 2.0f * cross1[0] - player[0];
+            v1[1] = 2.0f * cross1[1] - player[1];
+            v2[0] = 2.0f * cross0[0] - player[0];
+            v2[1] = 2.0f * cross0[1] - player[1];
+
+            m0 = func_800674B0_jp(v0, v1) * func_800674B0_jp(v0, v2);
+            m1 = func_800674B0_jp(v1, v2) * func_800674B0_jp(v1, v0);
+
+            if (m0 <= 0.0f && m1 <= 0.0f) {
+                if (gamePT->controller.moveR >= 0.8f) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            }
+            if (gamePT->controller.moveR <= 0.1f) {
+                return 0;
+            }
+        }
+    }
+    return 2;
+}
 
 s32 aMR_3DStickNuetral(void) {
     if (gamePT->controller.moveR < 0.1f) {

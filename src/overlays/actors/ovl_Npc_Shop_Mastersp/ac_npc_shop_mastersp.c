@@ -254,7 +254,55 @@ s32 aSHM_ftr_revise_z(u16 item) {
     return -40;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Shop_Mastersp/ac_npc_shop_mastersp/func_80A6C724_jp.s")
+extern s32 func_800C165C_jp(void);
+extern s16 D_80A6E3E0_jp[4];
+extern s16 D_80A6E3E8_jp[4];
+
+#define aSHM_set_base_position func_80A6C724_jp
+
+void aSHM_set_base_position(Actor* thisx, Game_Play* game_play) {
+    Npc_Shop_Mastersp* actor = (Npc_Shop_Mastersp*)thisx;
+    s32 level = func_800C165C_jp();
+    u16* item_p = LOTTERY_PRIZES;
+    Actor* player = &get_player_actor_withoutCheck(game_play)->actor;
+    s16* baseX = &D_80A6E3E0_jp[level];
+    s16* baseZ = &D_80A6E3E8_jp[level];
+
+    actor->points[0][0] = *baseX;
+    actor->points[0][1] = *baseZ;
+    thisx->world.pos.x = actor->points[0][0];
+    thisx->world.pos.z = actor->points[0][1];
+
+    actor->points[1][0] = *baseX;
+    actor->points[1][1] = *baseZ - 2;
+    actor->points[1][0] += aSHM_ftr_revise_x(item_p[0]);
+    actor->points[1][1] += aSHM_ftr_revise_z(item_p[0]);
+
+    actor->points[2][0] = *baseX + 80;
+    actor->points[2][1] = *baseZ - 2;
+    actor->points[2][0] += aSHM_ftr_revise_x(item_p[1]);
+    actor->points[2][1] += aSHM_ftr_revise_z(item_p[1]);
+
+    actor->points[3][0] = *baseX - 80;
+    actor->points[3][1] = *baseZ - 2;
+    actor->points[3][0] += aSHM_ftr_revise_x(item_p[2]);
+    actor->points[3][1] += aSHM_ftr_revise_z(item_p[2]);
+
+    actor->points[4][0] = actor->points[0][0] - 80;
+    actor->points[4][1] = actor->points[0][1];
+    actor->points[5][0] = actor->points[4][0];
+    actor->points[5][1] = actor->points[4][1] + 80;
+    actor->points[6][0] = actor->points[5][0] + 40;
+    actor->points[6][1] = actor->points[5][1];
+    actor->points[7][0] = actor->points[0][0] + 80;
+    actor->points[7][1] = actor->points[0][1];
+    actor->points[8][0] = actor->points[7][0];
+    actor->points[8][1] = actor->points[7][1] + 80;
+    actor->points[9][0] = actor->points[8][0] - 40;
+    actor->points[9][1] = actor->points[8][1];
+    actor->points[10][0] = player->world.pos.x;
+    actor->points[10][1] = player->world.pos.z - 60.0f;
+}
 
 void aSHM_set_avoid_pos(Npc_Shop_Mastersp* actor) {
     u8* route = D_80A6E414_jp[actor->route];
