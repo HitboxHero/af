@@ -156,7 +156,41 @@ void func_8092A4A8_jp(SpawnInfo* info, s32 count, u8 newArea, u8 targetArea) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_insect/ac_set_ovl_insect/func_8092A56C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_insect/ac_set_ovl_insect/func_8092A690_jp.s")
+extern u8 B_8092C5C0_jp[];
+
+s32 func_8092A690_jp(SpawnInfo* info, s32 count, Game_Play* play) {
+    s32 i;
+    u8 weight;
+    u8 selected;
+    s32 index = 0;
+    s32 result = -1;
+
+    mem_clear(B_8092C5C0_jp, 100, 0xFF);
+
+    for (i = 0; i < count; i++, info++) {
+        weight = info->weight;
+
+        while (weight != 0) {
+            if (index == 100) {
+                break;
+            }
+
+            B_8092C5C0_jp[index++] = i;
+            weight--;
+        }
+    }
+
+    if (index > 0) {
+        selected = play->unk_1EA0 % 100;
+        result = B_8092C5C0_jp[selected];
+
+        if (result == 0xFF) {
+            result = -1;
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_insect/ac_set_ovl_insect/func_8092A76C_jp.s")
 

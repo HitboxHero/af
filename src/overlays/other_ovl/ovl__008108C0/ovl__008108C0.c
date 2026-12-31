@@ -102,7 +102,28 @@ s32 aQMgr_talk_quest_get_contest_hoka_msg_no(QuestContest* contest, Animal_c* an
 void aQMgr_actor_talk_finish_letter(Quest_Manager* manager);
 void aQMgr_actor_talk_renew_errand_or_normal(Quest_Manager* manager);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918450_jp.s")
+s32 func_80918450_jp(Quest_Manager* manager, s32 from) {
+    Npc* npc = (Npc*)*manager->client;
+    Animal_c* animal = npc->npcInfo.animal;
+    QuestRegistration* registration = manager->registrations;
+    AnmPersonalID_c* id;
+    s32 i;
+    s32 result = -1;
+
+    if (animal != NULL) {
+        for (i = 0; i < 35; i++, registration++) {
+            if (registration->questInfo != NULL) {
+                id = from == 0 ? &registration->toId : &registration->fromId;
+                if (mNpc_CheckCmpAnimalPersonalID(&animal->id, id) == TRUE) {
+                    result = i;
+                    break;
+                }
+            }
+        }
+    }
+
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918508_jp.s")
 
@@ -137,7 +158,43 @@ s32 aQMgr_actor_check_limit(QuestRegistration* registration) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008108C0/ovl__008108C0/func_80918698_jp.s")
+s32 func_80918698_jp(Quest_Manager* manager) {
+    s32 result = -1;
+    Npc* npc = (Npc*)*manager->client;
+    Animal_c* animal = npc->npcInfo.animal;
+    QuestRegistration* registration = manager->registrations;
+    s32 count = 0;
+    s32 i;
+
+    if (animal != NULL) {
+        for (i = 0; i < 35; i++, registration++) {
+            QuestBase* quest;
+
+            if (count >= manager->registCount) {
+                break;
+            }
+
+            quest = registration->questInfo;
+            if (quest != NULL) {
+                if (quest->questType == 1) {
+                    QuestErrand* errand = (QuestErrand*)quest;
+
+                    if (errand->errandType == 1 &&
+                        mNpc_CheckCmpAnimalPersonalID(
+                            &animal->id,
+                            &errand->info.chain.usedId[0]) == TRUE) {
+                        result = i;
+                        break;
+                    }
+                }
+
+                count++;
+            }
+        }
+    }
+
+    return result;
+}
 
 s32 func_80918794_jp(Quest_Manager* manager) {
     s32 result = FALSE;

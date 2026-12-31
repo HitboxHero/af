@@ -370,3 +370,7 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - 80A56470 native/C276 best4 (native flower item a0 vs C v1, otherwise exact); GC eSwing_Axe flower logic supports two petals and original argument 3.
 - 80A9FC70 native/C96 best12, three-word menu-value table copy; index/frame offsets supported by native but register/pointer order differs, proposed header restored.
 - Guide camera and seasonal scan not compiled: native camera ground vector omits Y initialization; 496-byte seasonal shine family already blocked on normal representative. No unsafe data reconstruction or repeated speculative family trial.
+
+## December 31, 07:45 UTC — quest/spawn managers
+- Room furniture duplicate-mode counter 80937274 (224 native, 228 C best 42 differing aligned words; switch form 248 C): native uses one saved register, two counters and separate used-pointer lifetime, while C allocates two saved registers. Native entry name/slot/switchState offsets supported; retain original fallback pending new caller/allocator evidence.
+- Both NPC quest lookup candidates were resolved by using npcInfo.animal (+0x174), named NPC pointer and a separate ID local. Four quest/spawn bodies verified; the previous near-match attempts are superseded.

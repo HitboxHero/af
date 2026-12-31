@@ -193,7 +193,32 @@ void aSOG_get_fall_attribute_position(xyz_t* pos) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/managers/ac_set_ovl_gyoei/ac_set_ovl_gyoei/func_8092E2F8_jp.s")
+void func_8092E2F8_jp(SpawnInfo* info, s32 count) {
+    s32 total = 0;
+    SpawnInfo* entries = info;
+    s32 i;
+    s32 adjustment;
+
+    for (i = 0; i < count; i++, info++) {
+        total += info->weight;
+    }
+
+    i = 0;
+    total -= 100;
+    adjustment = total > 0 ? -1 : 1;
+
+    while (total != 0) {
+        if (entries[i].weight != 0) {
+            entries[i].weight += adjustment;
+            total += adjustment;
+        }
+
+        i++;
+        if (i == count) {
+            i = 0;
+        }
+    }
+}
 
 s32 func_8092E3B4_jp(u8 area, s32* block) {
     s32 result = TRUE;
