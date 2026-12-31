@@ -1,4 +1,6 @@
 #include "global.h"
+#include "m_time.h"
+#include "m_collision_bg.h"
 #include "m_debug.h"
 #include "m_rcp.h"
 #include "ef_effect_overlay.h"
@@ -13,7 +15,56 @@ void func_80A52830_jp(xyz_t pos, s32 prio, s16 angle,
              item_name, prio, arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091A2D0/ovl__0091A2D0/func_80A528C4_jp.s")
+void func_80A528C4_jp(EffectInstance* e, Game_Play* play,
+                      void* ct_arg) {
+    s16 angle = *(s16*)ct_arg;
+    s_xyz ground_angle;
+
+    if ((common_data.time.season == mTM_SEASON_WINTER &&
+         (e->arg0 == mCoBG_ATTRIBUTE_GRASS0 ||
+          e->arg0 == mCoBG_ATTRIBUTE_GRASS1 ||
+          e->arg0 == mCoBG_ATTRIBUTE_GRASS2 ||
+          e->arg0 == mCoBG_ATTRIBUTE_GRASS3)) ||
+        e->arg0 == mCoBG_ATTRIBUTE_SAND ||
+        e->arg0 == mCoBG_ATTRIBUTE_WAVE) {
+        e->scale.x = e->scale.y = e->scale.z = 0.016f;
+
+        e->position.y = mCoBG_GetBgY_AngleS_FromWpos(
+            &ground_angle, e->position, 0.0f);
+        e->position.y += 0.6f;
+
+        e->position.x += sin_s(angle) * 7.0f;
+        e->position.z += cos_s(angle) * 7.0f;
+
+        if (ground_angle.x != 0 || ground_angle.z != 0) {
+            e->position.y +=
+                7.0f *
+                    (-(sin_s(ground_angle.x) /
+                       cos_s(ground_angle.x)) *
+                         cos_s(angle) +
+                     (sin_s(ground_angle.z) /
+                      cos_s(ground_angle.z)) *
+                         sin_s(angle)) +
+                1.4f;
+        }
+
+        e->specific[1] = angle;
+        e->specific[0] = ground_angle.x;
+        e->specific[2] = ground_angle.z;
+        e->specific[4] = 0;
+
+        if (e->arg0 == mCoBG_ATTRIBUTE_SAND ||
+            e->arg0 == mCoBG_ATTRIBUTE_WAVE) {
+            e->timer = 300;
+            e->specific[3] = 1;
+        } else {
+            e->timer = 400;
+            e->specific[3] = 0;
+        }
+    } else {
+        e->timer = 0;
+    }
+}
 
 void func_80A52AD4_jp(EffectInstance* e, Game_Play* play) {
     u16* fg = mFI_GetUnitFG(e->position);
