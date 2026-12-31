@@ -9447,7 +9447,50 @@ void Player_actor_settle_main_Swing_net(Actor* actor, Game* game) {
     Player_actor_SetEffect_Swing_net(actor, game);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CC3A0_jp.s")
+extern s32 func_80075B28_jp(xyz_t* rev,
+                            xyz_t start_pos,
+                            xyz_t end_pos,
+                            u16 exclude_start,
+                            u16 exclude_end,
+                            s32 line_check_type);
+
+s32 Player_actor_HitBGCheck_Swing_net(Actor* actor, Game* game) {
+    Player* player = (Player*)actor;
+    SkeletonInfoR* kf = &player->skeletonInfo0;
+    FrameControl* fc = &kf->frameControl;
+    f32 cur = fc->currentFrame;
+
+    if (6.0f < cur) {
+        xyz_t rev;
+        s32 result;
+
+        if (func_808B4EF4_jp(player)) {
+            return TRUE;
+        }
+
+        result = func_80075B28_jp(&rev, player->unk_111C,
+                                  player->unk_1128, 0, 0, 7);
+
+        if ((result & 4) && common_data.clip.unk_090 != NULL) {
+            xyz_t pos;
+            s16 attr;
+
+            pos = player->unk_1128;
+            pos.y = 20.0f;
+            attr = func_80070D28_jp(pos, NULL);
+
+            common_data.clip.unk_090->unk_00(
+                0x39, pos, 2, actor->world.rot.y,
+                game, 0xFFFF, attr, 1);
+        }
+
+        if ((result & 1) || (result & 2)) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808CC54C_jp.s")
 

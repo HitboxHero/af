@@ -211,7 +211,8 @@ typedef struct Player {
     /* 0x10FC */ s8 partTable[0x1117 - 0x10FC];
     /* 0x1117 */ s8 itemKind;
     /* 0x1118 */ s32 unk_1118;
-    /* 0x111C */ u8 unk_111C[0x1134 - 0x111C];
+    /* 0x111C */ xyz_t unk_111C;
+    /* 0x1128 */ xyz_t unk_1128;
     /* 0x1134 */ s8 addressAbleDisplay;
     /* 0x1135 */ u8 unk_1135[7];
     /* 0x113C */ xyz_t forcePosition;
