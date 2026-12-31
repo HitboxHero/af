@@ -1,4 +1,7 @@
 #include "global.h"
+#include "sys_matrix.h"
+#include "m_rcp.h"
+#include "evw_anime.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 #include "m_random_field.h"
@@ -115,4 +118,34 @@ void func_80A57CF0_jp(EffectInstance* effect,
     effect->offset.z = -1.5f * sin;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0091F3E0/ovl__0091F3E0/func_80A57E00_jp.s")
+extern EvwAnimeData D_600B370;
+extern u8 D_600B3B8[];
+/* GameCube counterpart: eNight13Moon_dw; original N64 time gate retained. */
+void func_80A57E00_jp(EffectInstance* effect, Game* game) {
+    Game_Play* play = (Game_Play*)game;
+    s32 nowSec = common_data.time.nowSec;
+
+    if ((EC->lookat(effect->position) && nowSec >= 0xFD25 && nowSec < 0x12755) ||
+        effect->state == 2) {
+        s16 angle0 = effect->specific[0];
+        s16 angle1 = effect->specific[1];
+
+        OPEN_DISPS(game->gfxCtx);
+        _texture_z_light_fog_prim_xlu(game->gfxCtx);
+        Matrix_translate(effect->position.x + effect->offset.x, effect->position.y + effect->offset.y,
+            effect->position.z + effect->offset.z, MTXMODE_NEW);
+        Matrix_RotateY(-angle0, MTXMODE_APPLY);
+        Matrix_scale(1.075f, 1.0f, 1.0f, MTXMODE_APPLY);
+        Matrix_RotateY(angle0, MTXMODE_APPLY);
+        Matrix_RotateY(-angle1, MTXMODE_APPLY);
+        Matrix_scale(1.0f, 1.0f, 1.075f, MTXMODE_APPLY);
+        Matrix_RotateY(angle1, MTXMODE_APPLY);
+        Matrix_scale(0.049f, 1.0f, 0.049f, MTXMODE_APPLY);
+        gSPMatrix(POLY_XLU_DISP++, _Matrix_to_Mtx_new(game->gfxCtx),
+            G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gDPSetPrimColor(POLY_XLU_DISP++, 0, 40, 255, 255, 100, 170);
+        Evw_Anime_Set(&play->state, Lib_SegmentedToVirtual(&D_600B370));
+        gSPDisplayList(POLY_XLU_DISP++, D_600B3B8);
+        CLOSE_DISPS(game->gfxCtx);
+    }
+}
