@@ -46,7 +46,45 @@ void func_80882A4C_jp(GraphicsContext* gfx, MenuInfo* menu, f32 x, f32 y) {
     CLOSE_POLY_OPA_DISP(gfx);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0078A560/ovl__0078A560/func_80882B2C_jp.s")
+void func_80882B2C_jp(Editor* editor, Game_Play* play,
+                      f32 x, f32 y, f32* endX, f32* endY) {
+    u8* str = editor->inputStr;
+    s32 remaining = editor->nowStrLen;
+    s32 row;
+    s32 count;
+    s32 newline;
+
+    for (row = 0; row < 4; row++, y += 16.0f) {
+        newline = FALSE;
+
+        for (count = 0; count < 16 && count < remaining; count++) {
+            if (str[count] == 0xCD) {
+                count++;
+                newline = TRUE;
+                break;
+            }
+        }
+
+        if (count != 0) {
+            func_80090E98_jp(&play->state, str, count,
+                             x, y, 90, 10, 130, 255,
+                             FALSE, FALSE, 1.0f, 1.0f, 0);
+
+            remaining -= count;
+            str += count;
+
+            if (remaining == 0) {
+                if (row != 3 && (newline || count == 16)) {
+                    *endX = x - 160.0f;
+                    *endY = 120.0f - (y + 16.0f);
+                } else {
+                    *endX = count * 12.0f + x - 160.0f;
+                    *endY = 120.0f - y;
+                }
+            }
+        }
+    }
+}
 
 /* Native visitor text/cursor rendering uses the same editor layout as letters. */
 void func_80882B2C_jp(Editor*, Game_Play*, f32, f32, f32*, f32*);

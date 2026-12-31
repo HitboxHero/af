@@ -394,3 +394,7 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - Put-in scoop 808D251C native/C300 best6, all non-stack words agree. Native state at sp+0x38 versus C+0x3C, native x/z +0x40/+0x3C vs C+0x48/+0x40. Typed clip callback and unsigned cached item supported, original fallback retained.
 - Rotate furniture 808C5BFC native280/C268–272, frame and scheduling differ; native callback +0x18 and relative offsets supported, header refinement restored.
 - Notice net 808CD4D4 native/C240 best13 after local label scope, native label at sp+0x28 vs C+0x24 and temporary register allocation differ. Insect item offset +0x21C supported, proposed header refinement restored. All four remain uncredited.
+
+## December 31, 10:15 UTC — submenu text
+- Warning text 8089700C native460/C452; corrected horizontal scale to native 120.0f from prior 80.0f, but register allocation, float expression scheduling and initial callback ordering differ; native frame 0x80 matches. Original stub retained. Confirmation answer 8089652C not retried (no new evidence).
+- Visitor 80882B2C and notice 8089542C historical blockers resolved using previously untried board renderer 80889A9C and its exact 16-byte-limit-first indexed scan. No further attempts needed.

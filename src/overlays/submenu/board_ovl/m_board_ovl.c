@@ -277,7 +277,60 @@ void func_808899E4_jp(Submenu* submenu, Game_Play* game_play, f32 x, f32 y, Boar
     func_80090E98_jp(&game_play->state, board->mail.content.footer, board->footerLength, x, y, color->r, color->g, color->b, 0xFF, 0, 0, 1.0f, 1.0f, 0);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/board_ovl/m_board_ovl/func_80889A9C_jp.s")
+void func_80889A9C_jp(Submenu* submenu, BoardMenuInfo* menu,
+                      Game_Play* play, f32 x, f32* y,
+                      f32* endX, f32* endY, BoardTextColor* color) {
+    BoardScrollView* board =
+        (BoardScrollView*)submenu->unk_2C->board;
+    u8* str = board->mail.content.body;
+    s32 remaining = board->bodyLength;
+    s32 row;
+    s32 count;
+    s32 newline;
+    s32 displayCount;
+
+    for (row = 0; row < 6; row++) {
+        newline = FALSE;
+
+        for (count = 0; count < 16 && count < remaining; count++) {
+            if (str[count] == 0xCD) {
+                count++;
+                newline = TRUE;
+                break;
+            }
+        }
+
+        if (count != 0) {
+            if (newline && menu->procStatus != 1) {
+                displayCount = count - 1;
+            } else {
+                displayCount = count;
+            }
+
+            if (displayCount != 0) {
+                func_80090E98_jp(&play->state, str, displayCount,
+                                 x, *y,
+                                 color->r, color->g, color->b, 255,
+                                 FALSE, FALSE, 1.0f, 1.0f, 0);
+            }
+
+            remaining -= count;
+            str += count;
+
+            if (remaining == 0) {
+                if (row != 5 && (newline || count == 16)) {
+                    *endX = x - 160.0f;
+                    *endY = 120.0f - (*y + 16.0f);
+                } else {
+                    *endX = count * 12.0f + x - 160.0f;
+                    *endY = 120.0f - *y;
+                }
+            }
+        }
+
+        *y += 16.0f;
+    }
+}
 
 void mBD_set_writing_header(Submenu* submenu, Game_Play* play,
                       BoardMenuInfo* menuInfo, f32 x, f32 y,

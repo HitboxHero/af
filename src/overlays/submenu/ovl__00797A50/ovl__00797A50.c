@@ -405,7 +405,53 @@ void func_80895328_jp(Game* game, lbRTC_time_c* time, f32 x, f32 y) {
 
 void func_8089542C_jp(MenuInfo*, Game*, u8*, s32, f32, f32, f32*, f32*);
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00797A50/ovl__00797A50/func_8089542C_jp.s")
+void func_8089542C_jp(MenuInfo* menu, Game* game,
+                      u8* str, s32 remaining,
+                      f32 x, f32 y, f32* endX, f32* endY) {
+    s32 row;
+    s32 count;
+    s32 newline;
+    s32 displayCount;
+
+    for (row = 0; row < 6; row++, y += 16.0f) {
+        newline = FALSE;
+
+        for (count = 0; count < 16 && count < remaining; count++) {
+            if (str[count] == 0xCD) {
+                count++;
+                newline = TRUE;
+                break;
+            }
+        }
+
+        if (count != 0) {
+            if (newline && menu->procStatus != 2) {
+                displayCount = count - 1;
+            } else {
+                displayCount = count;
+            }
+
+            if (displayCount != 0) {
+                func_80090E98_jp(game, str, displayCount,
+                                 x, y, 30, 0, 0, 255,
+                                 FALSE, FALSE, 1.0f, 1.0f, 0);
+            }
+
+            remaining -= count;
+            str += count;
+
+            if (remaining == 0) {
+                if (row != 5 && (newline || count == 16)) {
+                    *endX = x - 160.0f;
+                    *endY = 120.0f - (y + 16.0f);
+                } else {
+                    *endX = count * 12.0f + x - 160.0f;
+                    *endY = 120.0f - y;
+                }
+            }
+        }
+    }
+}
 
 /* GameCube mNT_set_page_dl; native page geometry and cursor positions retained. */
 void func_8089562C_jp(Submenu* submenu, MenuInfo* menu, Game_Play* game, GraphicsContext* gfx,
