@@ -208,7 +208,37 @@ void func_8088D2A0_jp(
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00794380/ovl__00794380/func_8088D418_jp.s")
+extern Gfx D_C012300[];
+
+void func_8088D418_jp(Submenu* submenu, GraphicsContext* gfx,
+                      MenuInfo* menu, f32 x, f32 y) {
+    Haniwa_Item_c* item =
+        common_data.save.homes[menu->unk_3C].haniwa.items;
+    f32 pos[2];
+    s32 i;
+
+    SegmentBaseAddress[12] =
+        (uintptr_t)submenu->unk_2C->unk_10000.unk_08 - K0BASE;
+
+    {
+        OPEN_POLY_OPA_DISP(gfx);
+        gSPSegment(__polyOpa++, 12,
+                   submenu->unk_2C->unk_10000.unk_08);
+        gSPDisplayList(__polyOpa++, D_C012300);
+        CLOSE_POLY_OPA_DISP(gfx);
+    }
+
+    for (i = 0; i < 4; i++, item++) {
+        if (item->item != 0) {
+            submenu->unk_2C->tag->setHandPos(
+                submenu, pos, 6, i);
+
+            submenu->unk_2C->drawItem(
+                gfx, pos[0] + x, pos[1] + y,
+                1.0f, item->item, 0, TRUE, FALSE, FALSE);
+        }
+    }
+}
 
 /* GameCube mHW_set_message, native geometry and text scale. */
 void func_8088D5D0_jp(Submenu* submenu, Game_Play* play, MenuInfo* menu) {

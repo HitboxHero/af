@@ -398,3 +398,7 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 ## December 31, 10:15 UTC — submenu text
 - Warning text 8089700C native460/C452; corrected horizontal scale to native 120.0f from prior 80.0f, but register allocation, float expression scheduling and initial callback ordering differ; native frame 0x80 matches. Original stub retained. Confirmation answer 8089652C not retried (no new evidence).
 - Visitor 80882B2C and notice 8089542C historical blockers resolved using previously untried board renderer 80889A9C and its exact 16-byte-limit-first indexed scan. No further attempts needed.
+
+## December 31, 10:45 UTC — submenu page order and birthday
+- Birthday input 8089A3F4 native512/C496, 122 differing aligned words; native selection pointer and RTC layout supported but native register allocation and branch lowering differ. RTC month symbol ownership (+5 within date object) remains uncertain; original fallback retained.
+- Catalog and CP-mail page movement resolved with actual pointer traversal during search and descending shift, first entry stored through original member. Four functions verified; no more attempts needed.

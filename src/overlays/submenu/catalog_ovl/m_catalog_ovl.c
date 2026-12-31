@@ -1,3 +1,5 @@
+#include "overlays/submenu/tag_ovl/m_tag_ovl.h"
+#include "overlays/submenu/hand_ovl/m_hand_ovl.h"
 #include "global.h"
 #include "game.h"
 #include "m_submenu.h"
@@ -175,7 +177,64 @@ void func_808A6E88_jp(Submenu* submenu, struct_mSM_move_Move_arg1* menuInfo) {
     submenu->unk_2C->moveMove(submenu, menuInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A6EB8_jp.s")
+void func_808A6A8C_jp(Submenu*, s32);
+void func_808A6C54_jp(CatalogOverlay*);
+
+void func_808A6EB8_jp(Submenu* submenu, Menu* menu) {
+    CatalogOverlay* catalog = submenu->unk_2C->catalog;
+    s32 i;
+
+    if (*(s32*)menu->unk_2C == 0) {
+        *(s32*)menu->unk_2C = 1;
+
+        submenu->unk_2C->tag->changeTag(
+            submenu, 14, 0, 0.0f, 0.0f, 0);
+    } else if (catalog->pageTimer != 0) {
+        catalog->pageTimer--;
+
+        menu->unk_1C =
+            sinf_table(catalog->pageTimer * 0.1570796371f)
+            * 100.0f;
+
+        if (catalog->pageTimer == 10) {
+            u8* order = catalog->pageOrder;
+
+            for (i = 0; i < 9; i++, order++) {
+                if (catalog->pageNo == *order) {
+                    break;
+                }
+            }
+
+            for (; i > 0; i--) {
+                *order = order[-1];
+                order--;
+            }
+
+            catalog->pageOrder[0] = catalog->pageNo;
+        } else if (catalog->pageTimer == 0) {
+            menu->unk_1C = 0.0f;
+            submenu->unk_2C->hand->setHand(submenu);
+        }
+
+        func_808A6C54_jp(catalog);
+    } else {
+        submenu->unk_2C->unk_10670.tagMove(submenu, menu);
+
+        if (catalog->changed != 0) {
+            TagInfo* tag = &submenu->unk_2C->tag->tags[0];
+
+            catalog->pages[catalog->pageOrder[0]].selectedRow =
+                tag->row;
+
+            func_808A6A8C_jp(submenu, catalog->pageOrder[0]);
+            catalog->changed = 0;
+        } else if (catalog->pageTimer == 20) {
+            func_808A6A8C_jp(submenu, catalog->pageNo);
+        } else {
+            func_808A6C54_jp(catalog);
+        }
+    }
+}
 
 /* GameCube mCL_move_End */
 void func_808A70E8_jp(Submenu* submenu, struct_mSM_return_func_arg1* menuInfo) {

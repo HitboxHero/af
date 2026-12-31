@@ -974,7 +974,60 @@ void func_80873F38_jp(Submenu* submenu, Menu* menu) {
     sAdo_SysTrgStart(0x114);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80873FB4_jp.s")
+extern s32 D_808792B8_jp[];
+
+void func_80873FB4_jp(Submenu* submenu, Menu* menu,
+                      TagInfo* tag) {
+    u32 trigger = submenu->unk_2C->unk_10670.unk_1C;
+    s32 price = TAG_HANIWA_PRICE(submenu);
+
+    if (trigger & 0x5000) {
+        TagOverlay* overlay = submenu->unk_2C->tag;
+        TagInfo* previous =
+            &overlay->tags[overlay->selectedTag - 1];
+
+        func_8086F4AC_jp(submenu, previous->type, 1);
+        sAdo_SysTrgStart(0x1003);
+    } else if (trigger & 0x8000) {
+        if (price == 0) {
+            mTG_set_trade_cond(submenu, menu, 0, 0);
+        } else {
+            mTG_set_trade_cond(submenu, menu, 2, price);
+        }
+    } else if (trigger & 0xC) {
+        if (trigger & 4) {
+            price -= D_808792B8_jp[tag->col];
+
+            if (price < 0) {
+                price = 0;
+            } else {
+                sAdo_SysTrgStart(0x426);
+            }
+        } else {
+            price += D_808792B8_jp[tag->col];
+
+            if (price > 50000) {
+                price = 50000;
+            } else {
+                sAdo_SysTrgStart(0x426);
+            }
+        }
+
+        TAG_HANIWA_PRICE(submenu) = price;
+    } else if (trigger & 3) {
+        if (trigger & 2) {
+            if (tag->col > 0) {
+                tag->col--;
+                sAdo_SysTrgStart(1);
+            }
+        } else {
+            if (tag->col < 4) {
+                tag->col++;
+                sAdo_SysTrgStart(1);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_80874184_jp.s")
 

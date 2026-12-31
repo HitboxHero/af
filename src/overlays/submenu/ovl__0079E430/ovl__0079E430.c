@@ -17,7 +17,51 @@ void func_8089AD40_jp(Submenu* submenu, MenuInfo* menu) {
     submenu->unk_2C->moveMove(submenu, (struct_mSM_move_Move_arg1*)menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__0079E430/ovl__0079E430/func_8089AD70_jp.s")
+void func_8089AD70_jp(Submenu* submenu, MenuInfo* menu) {
+    TagCPMailView* cp = submenu->unk_2C->cpMail;
+    s32 i;
+
+    if (*(s32*)menu->unk_2C == 0) {
+        submenu->unk_2C->tag->changeTag(
+            submenu, 9, 0, 0.0f, 0.0f, 0);
+
+        *(s32*)menu->unk_2C = 1;
+
+        mSM_open_submenu_new(
+            submenu, SUBMENU_PROGRAM_18, 0, 0, (s32)cp);
+
+        menu->procStatus = 3;
+    } else if (cp->pageMoveTimer != 0) {
+        cp->pageMoveTimer--;
+
+        menu->unk_1C =
+            sinf_table(cp->pageMoveTimer * 0.1570796371f)
+            * 100.0f;
+
+        if (cp->pageMoveTimer == 10) {
+            u8* order = (u8*)cp + offsetof(TagCPMailView, page);
+
+            for (i = 0; i < 8; i++, order++) {
+                if (cp->nextPage == *order) {
+                    break;
+                }
+            }
+
+            for (; i > 0; i--) {
+                *order = order[-1];
+                order--;
+            }
+
+            cp->page = cp->nextPage;
+        } else if (cp->pageMoveTimer == 0) {
+            menu->unk_1C = 0.0f;
+            submenu->unk_2C->hand->setHand(submenu);
+            submenu->unk_2C->tag->initItemWindow(submenu);
+        }
+    } else {
+        submenu->unk_2C->unk_10670.tagMove(submenu, menu);
+    }
+}
 
 void func_8089AF38_jp(Submenu* submenu, MenuInfo* menu) {
     TagCPMailView* cp = submenu->unk_2C->cpMail;
