@@ -1,4 +1,6 @@
 #include "global.h"
+#include "m_debug.h"
+#include "m_rcp.h"
 #include "ef_effect_overlay.h"
 #include "m_lib.h"
 #include "sys_matrix.h"
@@ -61,4 +63,44 @@ void func_80A71B5C_jp(EffectInstance* e,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00931D40/ovl__00931D40/func_80A71D34_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00931D40/ovl__00931D40/func_80A71DBC_jp.s")
+extern void* D_80A71F68_jp[];
+extern Gfx D_6010260[];
+
+void func_80A71DBC_jp(EffectInstance* e, Game_Play* play) {
+    s16 frame = 8 - e->timer;
+
+    OPEN_DISPS(play->state.gfxCtx);
+
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+
+    Matrix_translate(e->position.x,
+                     e->position.y,
+                     e->position.z,
+                     MTXMODE_NEW);
+
+    Matrix_RotateX(-0x2000, MTXMODE_APPLY);
+
+    Matrix_scale(
+        (MYKREG(20) * 0.01f + 1.0f) * e->scale.x,
+        (MYKREG(20) * 0.01f + 1.0f) * e->scale.y,
+        (MYKREG(20) * 0.01f + 1.0f) * e->scale.z,
+        MTXMODE_APPLY);
+
+    gDPSetPrimColor(POLY_XLU_DISP++, 0, 130,
+                    20, 20, 20, 255);
+
+    gDPSetEnvColor(POLY_XLU_DISP++,
+                   205, 180, 140, 255);
+
+    gSPMatrix(POLY_XLU_DISP++,
+              _Matrix_to_Mtx_new(play->state.gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    gSPSegment(POLY_XLU_DISP++, 8,
+               Lib_SegmentedToVirtual(
+                   D_80A71F68_jp[frame]));
+
+    gSPDisplayList(POLY_XLU_DISP++, D_6010260);
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}

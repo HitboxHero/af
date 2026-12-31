@@ -417,3 +417,5 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - Insect furniture animation 80A450D4/80A7BEC4/80A7C3C4/80A7CDC4/80A7DEF4/80A7E3F4/80A7E8F4 excluded without attempt because dependent feedback return ABI is unresolved and audio-related. No source changes.
 
 - Dec 31 12:45 UTC: event placement 8095D324 (512 native bytes), not attempted; fresh path copies record whose flags initialization is not established. Revisit once placement-helper/record ownership is understood; original assembly retained.
+
+- Dec 31 13:15 UTC: effect light interpolation 80A178FC (native 792 bytes, first C 920; 197 aligned differences), restored. Revisit with evidence for native unsigned color conversions, callback/register lifetime and independent blue output symbol. Haniwa selector 8096B1A4 remains conditional on packed home flag layout; not attempted.
