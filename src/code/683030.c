@@ -650,7 +650,53 @@ void func_80060574_jp(Game_Play* play, s32 index, s32 priority) {
     CAMERA(play)->requestedMainIndexFlag = TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_8006058C_jp.s")
+/* GameCube Camera2_ChangeCameraPos_inBlock. */
+void func_8006058C_jp(Game_Play* play, xyz_t* pos, xyz_t* endPos) {
+    f32 x0;
+    f32 x1;
+    f32 z0;
+    f32 z1;
+    f32 x00;
+    f32 x01;
+    f32 z00;
+    f32 z01;
+    f32 scale;
+
+    func_8005FD10_jp(play, &scale);
+    func_8005FD48_jp(play, &x0, &x1, &z1, &z0);
+    func_8005FB98_jp(play, 1.0f, &x00, &x01, &z01, &z00);
+    *endPos = *pos;
+
+    if (pos->x < x1) {
+        if (pos->x < x1 - scale * func_8005FB18_jp(play)) {
+            endPos->x = x1 - (1.0f + scale) * func_8005FB18_jp(play);
+        } else if (endPos->x < x01) {
+            endPos->x = x01;
+        }
+    } else if (pos->x > x0) {
+        if (pos->x > x0 + scale * func_8005FB18_jp(play)) {
+            endPos->x = x0 + (1.0f + scale) * func_8005FB18_jp(play);
+        } else if (endPos->x > x00) {
+            endPos->x = x00;
+        }
+    }
+
+    if (pos->z < z1) {
+        if (pos->z < z1 - scale * (func_8005FB18_jp(play) + 40.0f)) {
+            endPos->z = (z1 - (func_8005FB18_jp(play) * (1.0f + scale)) - (40.0f * scale)) -
+                        func_8005F590_jp();
+        } else if (endPos->z < z01) {
+            endPos->z = z01;
+        }
+    } else if (pos->z > z0) {
+        if (pos->z > scale * (func_8005FB18_jp(play) + func_8005F590_jp() + z0)) {
+            endPos->z = (z0 + func_8005FB18_jp(play) * (1.0f + scale) + 40.0f) +
+                        scale * func_8005F590_jp();
+        } else if (endPos->z > z00) {
+            endPos->z = z00;
+        }
+    }
+}
 
 /* GameCube Camera2_getEyePos_p */
 xyz_t* func_800608C8_jp(void) {
@@ -1053,7 +1099,68 @@ void func_80062054_jp(Game_Play* play, f32* distance, s_xyz* dir) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062098_jp.s")
+/* GameCube Camera2_main_Normal_SetEndCenterPos_fromPlayer. */
+void func_80062098_jp(Game_Play* play, xyz_t* endCenter) {
+    extern f32 D_FLT_8010277C_jp[];
+    Player* player = get_player_actor_withoutCheck(play);
+    xyz_t* eye = &player->actor.eye.pos;
+    f32 borderX0;
+    f32 borderX1;
+    f32 borderZ1;
+    f32 borderZ0;
+    NativeCamera2* camera = CAMERA(play);
+    f32 scale;
+
+    func_8005FD10_jp(play, &scale);
+
+    if (func_8005F4E4_jp()) {
+        s32 distIdx = camera->indoorDistanceAdditionIdx;
+        s32 dirIdx = camera->indoorDirectionAdditionIdx;
+        scale *= (620.0f + D_FLT_8010277C_jp[distIdx]) / 620.0f;
+
+        if (dirIdx == 0 || dirIdx == 2) {
+            scale *= 0.8f;
+        }
+        if (distIdx == 2) {
+            scale *= 0.88f;
+        }
+    }
+
+    func_8005FB98_jp(play, scale, &borderX0, &borderX1, &borderZ0, &borderZ1);
+    *endCenter = *eye;
+    if (camera->flags & 1) {
+        f32 zMid = (borderZ0 + borderZ1) * 0.5f;
+        f32 zLeft = zMid - borderZ0;
+        f32 zScale;
+
+        if (!(fabsf(zLeft) < 0.008f)) {
+            zScale = (endCenter->z - zMid) / zLeft;
+        } else {
+            zScale = 0.0f;
+        }
+        endCenter->z = zMid + (zScale * zLeft) * 0.25f;
+    }
+
+    if (func_80087ED0_jp() < 330.0f * scale || borderX0 < borderX1) {
+        endCenter->x = (borderX0 + borderX1) * 0.5f;
+    } else if (endCenter->x > borderX0) {
+        endCenter->x = borderX0;
+    } else if (endCenter->x < borderX1) {
+        endCenter->x = borderX1;
+    }
+
+    if (func_80088018_jp() < 250.0f * scale || borderZ1 < borderZ0) {
+        endCenter->z = (borderZ0 + borderZ1) * 0.5f;
+    } else if (endCenter->z < borderZ0) {
+        endCenter->z = borderZ0;
+    } else if (endCenter->z > borderZ1) {
+        endCenter->z = borderZ1;
+    }
+
+    if (func_8005F4E4_jp()) {
+        endCenter->y = 73.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/683030/func_80062388_jp.s")
 
