@@ -106,7 +106,46 @@ void func_8087A5E0_jp(Submenu* submenu) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087A94C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087AC90_jp.s")
+void func_8087A94C_jp(Submenu*, TagInfo*, u16*, Mail_c*);
+
+/* GameCube mHD_drop_item2; native ticket stacking only. */
+void func_8087AC90_jp(Submenu* submenu, TagInfo* tag, u16* item, s32 idx) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    u32 cond = hand->itemCondition;
+    u16 held = hand->item;
+    s32 shift = idx << 1;
+
+    if (*item != 0) {
+        hand->itemCondition = ((common_data.privateInfo->inventory.item_conditions >> shift) & 3);
+    } else {
+        hand->itemCondition = mPr_ITEM_COND_NORMAL;
+    }
+    common_data.privateInfo->inventory.item_conditions =
+        (common_data.privateInfo->inventory.item_conditions & ~(3U << shift)) |
+        (cond << shift);
+
+    if (((held & 0xF000) >> 12) == 2 && ((*item & 0xF000) >> 12) == 2 &&
+        ((held & 0xF00) >> 8) == 12 && ((*item & 0xF00) >> 8) == 12 &&
+        hand->itemCondition == mPr_ITEM_COND_NORMAL && cond == mPr_ITEM_COND_NORMAL) {
+        s32 month = ((held >> 3) & 0xF) + 1;
+        if (month == (((*item >> 3) & 0xF) + 1)) {
+            s32 heldCount = (held & 7) + 1;
+            s32 targetCount = (*item & 7) + 1;
+            if (heldCount != 5 && targetCount != 5) {
+                s32 total = heldCount + targetCount;
+                s32 leftover = total - 5;
+                if (leftover > 0) {
+                    common_data.privateInfo->inventory.pockets[idx] = 0x2C00 | ((month - 1) << 3) | (leftover - 1);
+                    hand->item = 0x2C00 | ((month - 1) << 3) | 4;
+                } else {
+                    common_data.privateInfo->inventory.pockets[idx] = 0;
+                    hand->item = 0x2C00 | ((month - 1) << 3) | (total - 1);
+                }
+            }
+        }
+    }
+    func_8087A94C_jp(submenu, tag, item, NULL);
+}
 
 extern s32 D_808742A8_jp[];
 
