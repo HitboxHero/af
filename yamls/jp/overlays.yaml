@@ -7072,7 +7072,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x90C280, asm, overlays/other_ovl/ovl__0090C280/ovl__0090C280]
+      - [0x90C280, c, overlays/other_ovl/ovl__0090C280/ovl__0090C280]
       - [0x90C2D0, data, overlays/other_ovl/ovl__0090C280/ovl__0090C280]
   - name: ovl__0090C280_reloc
     type: code
@@ -8237,7 +8237,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x90F220, asm, overlays/other_ovl/ovl__0090F220/ovl__0090F220]
+      - [0x90F220, c, overlays/other_ovl/ovl__0090F220/ovl__0090F220]
       - [0x90F270, data, overlays/other_ovl/ovl__0090F220/ovl__0090F220]
   - name: ovl__0090F220_reloc
     type: code
