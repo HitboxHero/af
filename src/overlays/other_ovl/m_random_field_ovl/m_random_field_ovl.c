@@ -175,7 +175,80 @@ s32 func_8092308C_jp(u8* blocks) {
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80923104_jp.s")
+extern u8 l_river_next_direct[7];
+extern RandomFieldTraceData* l_river_next_data[7];
+extern u8 func_80922F24_jp(u8, u8);
+
+/* GameCube mRF_TraceRiverPart2. The initial generator and the seven transition records
+ * supply only native river types 0x28 through 0x2E. */
+s32 func_80923104_jp(u8* river_data, u8* cliff_data, s32 bx, s32 bz, u8* challenge_flag) {
+    u8 type = river_data[func_80922840_jp(bx, bz)];
+    u8 river_type = type - mFM_BLOCK_TYPE_RIVER_SOUTH;
+    u8 next_direct = l_river_next_direct[river_type];
+    s32 n_bx0;
+    s32 n_bz0;
+    s32 n_bx1;
+    s32 n_bz1;
+    s32 res = 0;
+
+    while (res == 0) {
+        u8* next_river_types = l_river_next_data[river_type]->types;
+        s32 ri = mRF_GetRandom(l_river_next_data[river_type]->count);
+        u8 next_type = *(next_river_types + ri);
+        s32 next_next_direct = l_river_next_direct[(u8)(next_type - mFM_BLOCK_TYPE_RIVER_SOUTH)];
+
+        func_80922854_jp(&n_bx0, &n_bz0, bx, bz, next_direct);
+        if (n_bz0 == 6) {
+            next_type = mFM_BLOCK_TYPE_RIVER_SOUTH;
+            next_next_direct = l_river_next_direct[0];
+        }
+        func_80922854_jp(&n_bx1, &n_bz1, n_bx0, n_bz0, next_next_direct);
+        if (func_8092288C_jp(n_bx0, n_bz0, 1, 5, 1, 6)) {
+            if (func_8092288C_jp(n_bx1, n_bz1, 1, 5, 1, 7)) {
+                s32 next_bnum = func_80922840_jp(n_bx0, n_bz0);
+                s32 next_next_bnum = func_80922840_jp(n_bx1, n_bz1);
+                if (cliff_data[next_next_bnum] != mFM_BLOCK_TYPE_PLAYER_HOUSE) {
+                    s32 wrote = FALSE;
+                    if (func_809228E4_jp(cliff_data[next_bnum], mRF_BLOCK_GROUP_CLIFF)) {
+                        if (func_80922F24_jp(cliff_data[next_bnum], next_river_types[0]) != mFM_BLOCK_TYPE_NONE) {
+                            river_data[next_bnum] = next_river_types[0];
+                            wrote = TRUE;
+                        } else {
+                            return FALSE;
+                        }
+                    } else {
+                        river_data[next_bnum] = next_type;
+                        wrote = TRUE;
+                    }
+                    if (wrote) {
+                        if (n_bz1 == 7) {
+                            res = 2;
+                        } else {
+                            res = 1;
+                        }
+                    }
+                }
+            }
+        } else {
+            return FALSE;
+        }
+    }
+
+    if (res == 1) {
+        if (func_80923104_jp(river_data, cliff_data, n_bx0, n_bz0, challenge_flag) == TRUE) {
+            return TRUE;
+        }
+    } else if (res == 2) {
+        if (func_8092308C_jp(river_data) == 0) {
+            return FALSE;
+        }
+        if (n_bx0 == 1 || n_bx0 == 5) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_809233A0_jp.s")
 
@@ -434,7 +507,50 @@ void func_809244F4_jp(u8* baseHeight, u8* blocks) {
     func_80923D80_jp(baseHeight, blocks);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924528_jp.s")
+/* GameCube mRF_MakeFlatPlaceInfomation. Native crossing acres retain marker 2. */
+void func_80924528_jp(u8* blocks) {
+    s32 bnum;
+    s32 cliff_bnum;
+    s32 bx;
+    s32 bz;
+    s32 side;
+    s32 crossed;
+    s32 cliff_crossed;
+    s32 cliff_side;
+    s32 i;
+
+    for (i = 0; i < BLOCK_TOTAL_NUM; i++) {
+        mRF_river_left_right_info[i] = 2;
+        mRF_cliff_up_down_info[i] = 2;
+    }
+    for (bx = 1; bx < BLOCK_X_NUM - 1; bx++) {
+        cliff_side = 0;
+        cliff_crossed = FALSE;
+        for (bz = 1; bz < BLOCK_Z_NUM - 1; bz++) {
+            cliff_bnum = func_80922840_jp(bx, bz);
+            if (func_809228E4_jp(blocks[cliff_bnum], mRF_BLOCK_GROUP_CLIFF_ANY) && !cliff_crossed) {
+                cliff_side = 1;
+                cliff_crossed = TRUE;
+            } else {
+                mRF_cliff_up_down_info[cliff_bnum] = cliff_side;
+            }
+        }
+    }
+    for (bz = 1; bz < BLOCK_Z_NUM - 1; bz++) {
+        side = 0;
+        crossed = FALSE;
+        for (bx = 1; bx < BLOCK_X_NUM - 1; bx++) {
+            bnum = func_80922840_jp(bx, bz);
+            if (!crossed && (func_809228E4_jp(blocks[bnum], mRF_BLOCK_GROUP_RIVER) ||
+                             func_809228E4_jp(blocks[bnum], mRF_BLOCK_GROUP_RIVER_CLIFF_ANY))) {
+                side = 1;
+                crossed = TRUE;
+            } else {
+                mRF_river_left_right_info[bnum] = side;
+            }
+        }
+    }
+}
 
 /* GameCube mRF_CountFlatBlock */
 s32 func_809246D4_jp(u8* blocks, s32 side, s32 height) {
