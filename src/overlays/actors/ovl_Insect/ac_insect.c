@@ -1,5 +1,13 @@
 #include "ac_insect.h"
 #include "libc/math.h"
+#include "683030.h"
+#include "m_player_lib.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "global.h"
+
+typedef char InsectSlotSizeCheck[(sizeof(InsectSlot) == 0x280) ? 1 : -1];
+typedef char InsectSlotAlphaCheck[(offsetof(InsectSlot, alpha0) == 0x258) ? 1 : -1];
 
 /* Established GameCube role names, original native linker symbols. */
 #define aINS_make_actor func_80A102B8_jp
@@ -10,6 +18,8 @@
 #include "m_object.h"
 #include "m_common_data.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
+
+extern void func_80A11264_jp(GraphicsContext*, InsectSlot*, Game_Play*, s32, s32);
 
 void aINS_actor_ct(Actor* thisx, Game_Play* game_play);
 void aINS_actor_dt(Actor* thisx, Game_Play* game_play);
@@ -248,4 +258,52 @@ void aINS_calc_patience(InsectSlot* slot, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/func_80A11264_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Insect/ac_insect/aINS_actor_draw.s")
+void aINS_actor_draw(Actor* thisx, Game_Play* play) {
+    GraphicsContext* graph = play->state.gfxCtx;
+    Insect* insect = (Insect*)thisx;
+    InsectSlot* slot = insect->slots;
+    s32 alpha;
+    s32 i;
+    s32 draw_type;
+
+    Matrix_push();
+    _texture_z_light_fog_prim(graph);
+    _texture_z_light_fog_prim_xlu(graph);
+
+    for (i = 0; i < 3; i++) {
+        draw_type = (s32)slot->animeFrame * 2;
+        if (slot->active == 1 && slot->actor.isDrawn &&
+            (slot->actor.flags & 0x60) == 0x60) {
+            if (slot->initMatrix == 1) {
+                draw_type = 0;
+            }
+            alpha = slot->alpha0;
+            if (func_800B3B74_jp() != &slot->actor &&
+                Camera2_CheckCullingMode() &&
+                Camera2_CheckEnterCullingArea(slot->actor.world.pos.x, slot->actor.world.pos.z, 60.0f)) {
+                alpha = 0;
+            }
+            if (slot->type == 0x1B) {
+                draw_type = (s32)slot->animeFrame;
+                alpha -= slot->alpha2;
+                if (alpha < 0) {
+                    alpha = 0;
+                }
+            }
+            func_80A11264_jp(graph, slot, play, draw_type, alpha);
+            if (slot->type != 0x1B) {
+                func_80A11264_jp(graph, slot, play, draw_type + 1, alpha);
+            } else {
+                draw_type = (s32)slot->secondFrame;
+                alpha = slot->alpha1 - slot->alpha2;
+                if (alpha < 0) {
+                    alpha = 0;
+                }
+                func_80A11264_jp(graph, slot, play, draw_type, alpha);
+            }
+            slot->initMatrix = 0;
+        }
+        slot++;
+    }
+    Matrix_pull();
+}
