@@ -846,7 +846,67 @@ void func_80AB248C_jp(u16* items, s32 blockX, s32 blockZ) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2510_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2958_jp.s")
+/* GameCube mAGrw_SetCarpOnHomeBlock; native selection and field flags. */
+void func_80AB2958_jp(CarpInfo* carpInfo, Foreground* fgBlock, s32 count) {
+    CarpBlockInfo* blockInfo;
+    Foreground* start = fgBlock;
+    u8 house = 1;
+    u8 available[2];
+    s32 i;
+    s32 selected;
+
+    bzero(available, sizeof(available));
+    blockInfo = carpInfo->blockFlags;
+
+    for (i = 0; i < 30; i++) {
+        if (blockInfo->signboardInBlock == 1) {
+            if (blockInfo->villagerHouseInBlock == 1) {
+                available[1]++;
+            } else {
+                available[0]++;
+            }
+        }
+        blockInfo++;
+    }
+
+    while (count != 0 && carpInfo->signboardBlocks != 0) {
+        while (available[house] != 0 && count != 0) {
+            blockInfo = carpInfo->blockFlags;
+            fgBlock = start;
+            selected = (s32)(available[house] * fqrand());
+
+            for (i = 0; i < 30; i++) {
+                if (blockInfo->signboardInBlock == 1 &&
+                    blockInfo->villagerHouseInBlock == house) {
+                    if (selected <= 0) {
+                        func_80AB23F4_jp(
+                            fgBlock->items[0],
+                            blockInfo->signboardCount
+                        );
+                        blockInfo->signboardInBlock = 0;
+                        carpInfo->signboardBlocks--;
+                        blockInfo->carpAlreadyExists = 1;
+                        carpInfo->carpBlocks++;
+                        available[house]--;
+                        count--;
+                        break;
+                    } else {
+                        selected--;
+                    }
+                }
+
+                fgBlock++;
+                blockInfo++;
+            }
+        }
+
+        if (available[0] == 0 && available[1] == 0) {
+            break;
+        }
+
+        house ^= 1;
+    }
+}
 
 /* GameCube mAGrw_SetEnoughCarp */
 void func_80AB2C6C_jp(CarpInfo* carpInfo, Foreground* fgBlock) {

@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **2027-01-01 05:45 UTC pass:** 65.16% standard (1,639,364/2,515,744), 64.59% strict C (1,625,016), 11,850/14,406 functions. Added 788 exact instruction bytes in the native seasonal carp placement routine 80AB2958 (GameCube mAGrw_SetCarpOnHomeBlock). Both Codex research passes supplied native control-flow and local layout evidence; ordinary declaration ordering recovers the original 0x60 stack frame, with original category scan, random selection and field flag changes retained. Both stock Japanese ROMs exact, independent delta 1/1, raw changed object identical stage/main, six verifier tests, no new ABI diagnostics, exceptions or inline assembly.
+
 - **2027-01-01 05:15 UTC pass:** 65.13% standard (1,638,576/2,515,744), 64.56% strict C (1,624,228), 11,849/14,406 functions. Added 928 exact instruction bytes across two Codex-assisted original native visual-effect routines (80A31E40, angle-relative placement; 80A2CF88, GameCube eKagu_Happa_mv counterpart). Native duplicate angle branches, effect ID 0x57, interpolation 4/18 and 4/14, 18-frame timer, scale step and parabolic height retained. Normal float local/expression ordering matches IDO; no artificial padding. Both Japanese stock ROMs exact, independent delta 2/2, all 692 raw source objects identical stage/main after restoring provisional room header, six verifier tests, no new ABI diagnostics, inline ASM or exceptions.
 
 
