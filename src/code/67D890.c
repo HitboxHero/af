@@ -16,7 +16,20 @@ typedef struct BantiSegmentDescriptor {
 void func_8005A154_jp(Game_Play*, Gfx*, s32, BantiTextureSelector*, s32, s32);
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/67D890/func_80059BF0_jp.s")
+extern s32 B_8011B8B0_jp;
+extern s32 B_8011B8B4_jp;
+extern s32 B_8011B8B8_jp;
+extern f32 B_FLT_8011B8BC_jp;
+extern s32 B_8011B8C0_jp;
+
+/* GameCube banti_ct: initialize the native clock/address display state. */
+void func_80059BF0_jp(void) {
+    B_8011B8B0_jp = 0;
+    B_8011B8B4_jp = 0;
+    B_8011B8B8_jp = 0;
+    B_FLT_8011B8BC_jp = 0.0f;
+    B_8011B8C0_jp = 0;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/67D890/banti_move.s")
 
