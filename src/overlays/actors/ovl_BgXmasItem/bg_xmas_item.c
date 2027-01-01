@@ -2048,7 +2048,46 @@ s32 bg_item_talking_display_limit_check(s32 kind) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_BgXmasItem/bg_xmas_item/bXI_actor_move.s")
+typedef struct BgItemAnimIndex {
+    s16 initial;
+    s16 phase;
+} BgItemAnimIndex;
+
+typedef struct BgItemAnimBlock {
+    u8 unk_00[4];
+    BgItemAnimIndex index[256];
+    u8 unk_404[0x80];
+} BgItemAnimBlock;
+typedef char BgItemAnimBlockSizeCheck[(sizeof(BgItemAnimBlock) == 0x484) ? 1 : -1];
+
+extern BgItemTypeData* D_8090BE20_jp[];
+extern f32 D_8090A0D4_jp[];
+
+void bXI_actor_move(Actor* thisx, Game_Play* game_play) {
+    BgXmasItem* self = (BgXmasItem*)thisx;
+    BgItemCommonData* common = (BgItemCommonData*)self->itemData;
+    BgItemCommonInfo* info = &common->commonInfo;
+    info->typeDataTable = D_8090BE20_jp;
+    info->posTable = D_8090A0D4_jp;
+    common->flags = 0;
+    if (Camera2_CheckCullingMode() != FALSE) {
+        common->flags |= 1;
+    }
+    common->talkDisplayLimitCheck = bg_item_talking_display_limit_check;
+    bg_item_common_move(game_play, (Actor*)self, common);
+    {
+        BgItemAnimBlock* block = (BgItemAnimBlock*)self->unk_00174;
+        BgItemAnimIndex* index;
+        s32 frame = game_play->unk_1EA0 & ~0xF;
+        s32 i, j;
+        for (i = 0; i < 4; i++, block++) {
+            index = block->index;
+            for (j = 0; j < 256; j++, index++) {
+                index->phase = (index->initial + frame) % 3;
+            }
+        }
+    }
+}
 
 void bXI_actor_draw(Actor* thisx, Game_Play* game_play) {
     extern void bg_item_common_draw(Game_Play*, BgItemCommonData*, BgItemDrawPartTable*);
