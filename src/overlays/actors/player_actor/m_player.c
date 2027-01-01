@@ -3787,7 +3787,34 @@ Actor* Player_actor_Get_umbrella_p(Actor* actor, Game* game) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD81C_jp.s")
+/* Native item animation uses the two DMA banks selected by 808B5A10.
+ * Actor creation clears the instance; the selector then toggles with XOR 1. */
+typedef struct PlayerItemAnimationView {
+    Actor actor;
+    u8 unk_0174[0xA18 - 0x174];
+    SkeletonInfoR itemKeyframe;
+    u8 unk_0A88[0xDD4 - 0xA88];
+    u8* animationBanks[2];
+    u8 unk_0DDC[0xDEC - 0xDDC];
+    s32 itemBankIndex;
+} PlayerItemAnimationView;
+typedef char PlayerItemAnimationKeyframeCheck[(offsetof(PlayerItemAnimationView, itemKeyframe) == 0xA18) ? 1 : -1];
+typedef char PlayerItemAnimationBankCheck[(offsetof(PlayerItemAnimationView, animationBanks) == 0xDD4) ? 1 : -1];
+typedef char PlayerItemAnimationIndexCheck[(offsetof(PlayerItemAnimationView, itemBankIndex) == 0xDEC) ? 1 : -1];
+
+s32 func_808BD81C_jp(Actor* actor) {
+    PlayerItemAnimationView* player = (PlayerItemAnimationView*)actor;
+    s32 bank = player->itemBankIndex;
+    u8* animation = player->animationBanks[bank];
+    s32 segment = 6;
+    void* prev = OS_PHYSICAL_TO_K0(SegmentBaseAddress[segment]);
+    s32 result;
+
+    SegmentBaseAddress[segment] = (uintptr_t)OS_K0_TO_PHYSICAL(animation);
+    result = cKF_SkeletonInfo_R_play(&player->itemKeyframe);
+    SegmentBaseAddress[segment] = (uintptr_t)OS_K0_TO_PHYSICAL(prev);
+    return result;
+}
 
 s32 Player_actor_Item_CulcAnimation_Base2(Actor* actor) {
     if (Player_actor_Item_CulcAnimation_Base(actor) == 1) {
@@ -3796,7 +3823,22 @@ s32 Player_actor_Item_CulcAnimation_Base2(Actor* actor) {
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD8B0_jp.s")
+/* GameCube Player_actor_Item_SetAnimation_Base. N64 saves/restores segment 6. */
+void func_808BD8B0_jp(Actor* actor, f32 frame) {
+    PlayerItemAnimationView* player = (PlayerItemAnimationView*)actor;
+    s32 bank = player->itemBankIndex;
+    u8* animation = player->animationBanks[bank];
+    s32 segment = 6;
+    SkeletonInfoR* keyframe = &player->itemKeyframe;
+    void* prev = OS_PHYSICAL_TO_K0(SegmentBaseAddress[6]);
+    FrameControl* frame_control = &keyframe->frameControl;
+
+    SegmentBaseAddress[segment] = (uintptr_t)OS_K0_TO_PHYSICAL(animation);
+    frame_control->currentFrame = frame;
+    cKF_SkeletonInfo_R_play(keyframe);
+    frame_control->currentFrame = frame;
+    SegmentBaseAddress[segment] = (uintptr_t)OS_K0_TO_PHYSICAL(prev);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/player_actor/m_player/func_808BD934_jp.s")
 

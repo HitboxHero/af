@@ -610,7 +610,41 @@ s32 func_809249D4_jp(u8* blocks) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924A84_jp.s")
+/* Native counterpart of GameCube mRF_SetUniqueRailBlock. */
+void func_80924A84_jp(u8* blocks) {
+    u8 t0;
+    u8 t1;
+    s32 set_t0;
+    s32 set_t1;
+
+    if (RANDOM(1000) & 1) {
+        t0 = mFM_BLOCK_TYPE_SHOP;
+        t1 = mFM_BLOCK_TYPE_POST_OFFICE;
+    } else {
+        t0 = mFM_BLOCK_TYPE_POST_OFFICE;
+        t1 = mFM_BLOCK_TYPE_SHOP;
+    }
+    set_t0 = FALSE;
+    set_t1 = FALSE;
+    while (set_t0 == FALSE) {
+        f32 r = fqrand();
+        s32 bx = 1 + (s32)(r + r);
+        s32 bnum = func_80922840_jp(bx, 1);
+        if (blocks[bnum] == mFM_BLOCK_TYPE_TRACKS_DUMP) {
+            blocks[bnum] = t0;
+            set_t0 = TRUE;
+        }
+    }
+    while (set_t1 == FALSE) {
+        f32 r = fqrand();
+        s32 bx = 4 + (s32)(r + r);
+        s32 bnum = func_80922840_jp(bx, 1);
+        if (blocks[bnum] == mFM_BLOCK_TYPE_TRACKS_DUMP) {
+            blocks[bnum] = t1;
+            set_t1 = TRUE;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_random_field_ovl/m_random_field_ovl/func_80924B98_jp.s")
 
