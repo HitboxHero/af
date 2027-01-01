@@ -565,7 +565,68 @@ void func_808A7F84_jp(
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A835C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/catalog_ovl/m_catalog_ovl/func_808A8DFC_jp.s")
+typedef struct CatalogWindowData {
+    u16* palette;
+    u8* texture;
+    Gfx* window;
+    Gfx* picture;
+} CatalogWindowData;
+
+extern CatalogWindowData D_808AF7EC_jp[9];
+extern Gfx D_C003EF0[], D_C001AD0[], D_C001B28[], D_C003F20[], D_C000640[];
+
+/* GameCube mCL_set_wchange_dl; native tab bank and 10-tick threshold. */
+void func_808A8DFC_jp(Submenu* submenu, Menu* menu, GraphicsContext* gfx) {
+    CatalogOverlay* catalog = submenu->unk_2C->catalog;
+    CatalogWindowData* win;
+    s32 i;
+
+    Matrix_scale(16.0f, 16.0f, 1.0f, MTXMODE_NEW);
+    Matrix_translate(menu->unk_18, -menu->unk_1C, 140.0f, MTXMODE_APPLY);
+    OPEN_POLY_OPA_DISP(gfx);
+    gSPSegment(__polyOpa++, 12, menu->resources);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, D_C003EF0);
+    gDPSetCycleType(__polyOpa++, G_CYC_1CYCLE);
+    gDPSetTextureLUT(__polyOpa++, G_TT_NONE);
+
+    win = D_808AF7EC_jp;
+    gSPDisplayList(__polyOpa++, D_C001AD0);
+    gDPSetPrimColor(__polyOpa++, 0, 255, 0, 0, 0, 255);
+    gDPSetEnvColor(__polyOpa++, 50, 50, 125, 255);
+    for (i = 0; i < 9; i++, win++) {
+        if (i != catalog->pageNo) {
+            gSPDisplayList(__polyOpa++, win->window);
+        }
+    }
+
+    win = D_808AF7EC_jp;
+    gSPDisplayList(__polyOpa++, D_C001B28);
+    gDPSetPrimColor(__polyOpa++, 0, 255, 145, 145, 205, 255);
+    for (i = 0; i < 9; i++, win++) {
+        if (i != catalog->pageNo) {
+            gSPDisplayList(__polyOpa++, win->picture);
+        }
+    }
+
+    Matrix_translate(0.0f, menu->unk_1C * 2.0f, 0.0f, MTXMODE_APPLY);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    win = &D_808AF7EC_jp[catalog->pageNo];
+    gSPDisplayList(__polyOpa++, D_C001AD0);
+    gDPSetPrimColor(__polyOpa++, 0, 255, 0, 20, 110, 255);
+    gDPSetEnvColor(__polyOpa++, 50, 50, 255, 255);
+    gSPDisplayList(__polyOpa++, win->window);
+    gSPDisplayList(__polyOpa++, D_C001B28);
+    gDPSetPrimColor(__polyOpa++, 0, 255, 255, 255, 255, 255);
+    gSPDisplayList(__polyOpa++, win->picture);
+    if (catalog->pageTimer < 10) {
+        gSPDisplayList(__polyOpa++, D_C003F20);
+        gSPDisplayList(__polyOpa++, D_C000640);
+    }
+
+    CLOSE_POLY_OPA_DISP(gfx);
+}
 
 extern void func_808A835C_jp(Submenu*, Menu*, Game_Play*, GraphicsContext*, s32, s32);
 extern void func_808A8DFC_jp(Submenu*, Menu*, GraphicsContext*);

@@ -6,6 +6,7 @@
 #include "overlays/submenu/submenu_ovl/m_submenu_ovl.h"
 #include "m_hand_ovl.h"
 #include "sys_matrix.h"
+#include "m_rcp.h"
 #include "overlays/submenu/inventory_ovl/m_inventory_ovl.h"
 
 #define mHD_draw_item func_8087B734_jp
@@ -275,7 +276,36 @@ void mHD_draw_mail(Submenu* submenu, GraphicsContext* gfx, f32 pos[2]) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/hand_ovl/m_hand_ovl/func_8087BA44_jp.s")
+extern u8 D_C001AE0[];
+extern u16 D_C001AC0[];
+
+/* GameCube mHD_hand_shape_draw; original N64 hand capture texture setup. */
+void func_8087BA44_jp(Submenu* submenu, Game_Play* play, s32 shadow) {
+    HandOverlay* hand = submenu->unk_2C->hand;
+    GraphicsContext* gfx = play->state.gfxCtx;
+    Mtx* mtx = GRAPH_ALLOC_NO_ALIGN(gfx, hand->keyframe.skeleton->unk01 * sizeof(Mtx));
+
+    if (mtx != NULL) {
+        OPEN_DISPS(gfx);
+        SegmentBaseAddress[12] = (uintptr_t)submenu->unk_2C->unk_10000.handBank - K0BASE;
+        gSPSegment(POLY_OPA_DISP++, 12, submenu->unk_2C->unk_10000.handBank);
+        Matrix_scale(0.01f, 0.01f, 0.01f, MTXMODE_NEW);
+        Matrix_rotateXYZ(-0x6000, 0, 0x3200, MTXMODE_APPLY);
+        gDPPipeSync(POLY_OPA_DISP++);
+        gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        if (shadow) {
+            POLY_OPA_DISP = func_800BD428_jp(POLY_OPA_DISP, 11);
+        } else {
+            _texture_z_light_fog_prim(play->state.gfxCtx);
+        }
+        gDPLoadTextureBlockS(POLY_OPA_DISP++, D_C001AE0, G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+            G_TX_MIRROR | G_TX_WRAP, G_TX_MIRROR | G_TX_WRAP, 7, 7, G_TX_NOLOD, G_TX_NOLOD);
+        gDPLoadTLUT_pal16(POLY_OPA_DISP++, 15, D_C001AC0);
+        gDPSetPrimColor(POLY_OPA_DISP++, 0, 128, 255, 255, 255, 255);
+        cKF_Si3_draw_R_SV(play, &hand->keyframe, mtx, NULL, NULL, NULL);
+        CLOSE_DISPS(gfx);
+    }
+}
 
 // Display the captured hand texture over the menu.
 void func_8087BD3C_jp(Submenu* submenu, GraphicsContext* gfx, xyz_t* pos, Gfx* model) {
