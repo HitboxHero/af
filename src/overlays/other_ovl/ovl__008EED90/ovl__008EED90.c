@@ -66,4 +66,45 @@ void func_80A27670_jp(EffectInstance* e, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008EED90/ovl__008EED90/func_80A276FC_jp.s")
+extern u8* D_80A278F0_jp[];
+extern u8* D_80A27900_jp[];
+extern u8* D_80A27910_jp[];
+
+extern Gfx D_60038A8[];
+extern Gfx D_6003968[];
+extern Gfx D_6003A20[];
+
+/* GameCube eDig_Mud_dw; native lifetime and terrain table selection. */
+void func_80A276FC_jp(EffectInstance* e, Game_Play* play) {
+    s32 tex_idx;
+
+    if (e->timer > 9) {
+        tex_idx = 0;
+    } else if (e->timer > 7) {
+        tex_idx = 1;
+    } else if (e->timer > 5) {
+        tex_idx = 2;
+    } else {
+        tex_idx = 3;
+    }
+
+    OPEN_DISPS(play->state.gfxCtx);
+
+    EC->auto_matrix_xlu_proc(&play->state, &e->position, &e->scale);
+
+    if (e->specific[1] == 1) {
+        gSPSegment(POLY_XLU_DISP++, 8,
+                   Lib_SegmentedToVirtual(D_80A27910_jp[tex_idx]));
+        gSPDisplayList(POLY_XLU_DISP++, D_6003A20);
+    } else if (e->arg0 == 0x16 || e->arg0 == 0xB) {
+        gSPSegment(POLY_XLU_DISP++, 8,
+                   Lib_SegmentedToVirtual(D_80A27900_jp[tex_idx]));
+        gSPDisplayList(POLY_XLU_DISP++, D_6003968);
+    } else {
+        gSPSegment(POLY_XLU_DISP++, 8,
+                   Lib_SegmentedToVirtual(D_80A278F0_jp[tex_idx]));
+        gSPDisplayList(POLY_XLU_DISP++, D_60038A8);
+    }
+
+    CLOSE_DISPS(play->state.gfxCtx);
+}
