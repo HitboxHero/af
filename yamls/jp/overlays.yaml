@@ -13434,9 +13434,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x93BD70, asm, overlays/other_ovl/ovl__0093BD70/ovl__0093BD70]
+      - [0x93BD70, c, overlays/other_ovl/ovl__0093BD70/ovl__0093BD70]
       - [0x93BEC0, data, overlays/other_ovl/ovl__0093BD70/ovl__0093BD70]
-      - [0x93BF20, rodata, overlays/other_ovl/ovl__0093BD70/ovl__0093BD70]
+      - [0x93BF20, .rodata, overlays/other_ovl/ovl__0093BD70/ovl__0093BD70]
   - name: ovl__0093BD70_reloc
     type: code
     start: 0x93BF40
