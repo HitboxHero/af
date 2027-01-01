@@ -2,6 +2,9 @@
 #define mAGrw_GetGrassMax func_80AB4754_jp
 #define mAGrw_CancelOn func_80AB31E0_jp
 #include "global.h"
+#include "m_time.h"
+#include "m_police_box.h"
+#include "m_scene_table.h"
 #include "m_common_data.h"
 #include "m_name_table.h"
 #include "m_field_make.h"
@@ -1702,4 +1705,81 @@ void mAGrw_AllMeltSnowman(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/mAGrw_RenewalFgItem_ovl.s")
+extern void func_80AB2FD8_jp(lbRTC_time_c*, lbRTC_time_c*, s32, s32, u8*, s32*, s32);
+extern void func_800A4254_jp(u8, s32, u16*, s32);
+extern void func_80AB4B90_jp(lbRTC_time_c*, lbRTC_time_c*, u16*);
+extern u16 B_80AB53A0_jp[0x1E0];
+
+void mAGrw_RenewalFgItem_ovl(lbRTC_time_c* now, s32* depositHaniwa) {
+    lbRTC_time_c* lastGrowTime = &common_data.save.allGrowRenewTime;
+    lbRTC_time_c growTime;
+    DumpGrowInfo dump;
+    s32 flowerTime;
+    s32 spoilKabu;
+    s32 procType;
+    u8 fossilRecord;
+    s32 fossilNum;
+    s32 equal;
+    s32 over;
+
+    fossilRecord = 0;
+    fossilNum = 0;
+
+    if (common_data.save.sceneNo == SCENE_FG) {
+        flowerTime = func_80AB09EC_jp(now);
+        if (flowerTime == TRUE) {
+            mAGrw_ClearGrass();
+        } else {
+            mAGrw_AllMeltSnowman();
+        }
+        if ((u16)common_data.unk_10A82 != TRUE) {
+            equal = lbRTC_IsEqualTime(&mTM_rtcTime_clear_code, lastGrowTime, lbRTC_CHECK_ALL);
+            over = lbRTC_IsOverTime(lastGrowTime, now);
+            if (equal == TRUE || over == lbRTC_LESS) {
+                if (equal == TRUE) {
+                    procType = 0;
+                    *depositHaniwa = TRUE;
+                } else {
+                    procType = 2;
+                }
+                lbRTC_TimeCopy(&growTime, &mTM_rtcTime_clear_code);
+                mAGrw_SearchDump(&dump);
+                func_80AB2FD8_jp(now, &growTime, flowerTime, FALSE, &fossilRecord, &fossilNum, procType);
+                func_80AB3884_jp(B_80AB53A0_jp);
+                func_800A4254_jp(fossilRecord, fossilNum, B_80AB53A0_jp, procType);
+                func_80AB3F20_jp(depositHaniwa, B_80AB53A0_jp);
+                func_80AB2D6C_jp(lastGrowTime);
+                lbRTC_TimeCopy(lastGrowTime, now);
+            } else {
+                lbRTC_TimeCopy(&growTime, lastGrowTime);
+                growTime.min = 0;
+                growTime.sec = 0;
+                if (growTime.hour >= 6) {
+                    lbRTC_Add_DD(&growTime, 1);
+                    growTime.weekday++;
+                    if (growTime.weekday >= 7) {
+                        growTime.weekday = 0;
+                    }
+                }
+                growTime.hour = 6;
+                if (lbRTC_IsOverTime(&growTime, now) == lbRTC_OVER) {
+                    spoilKabu = func_80AB0970_jp(&growTime, now);
+                    mAGrw_SearchDump(&dump);
+                    func_80AB2FD8_jp(now, &growTime, flowerTime, spoilKabu, &fossilRecord, &fossilNum, 1);
+                    func_80AB3884_jp(B_80AB53A0_jp);
+                    func_800A4254_jp(fossilRecord, fossilNum, B_80AB53A0_jp, 1);
+                    func_80AB3F20_jp(depositHaniwa, B_80AB53A0_jp);
+                    func_80AB40F0_jp(spoilKabu);
+                    func_80AB44A0_jp(&dump, &growTime, now);
+                    if (flowerTime != TRUE) {
+                        func_80AB4B90_jp(now, &growTime, B_80AB53A0_jp);
+                    }
+                    func_80AB2D6C_jp(lastGrowTime);
+                    mPB_force_set_keep_item();
+                    mAGrw_SetItemDump(&dump);
+                    lbRTC_TimeCopy(lastGrowTime, now);
+                }
+            }
+        }
+    }
+}
