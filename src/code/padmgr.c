@@ -49,7 +49,60 @@ void func_800D6B0C_jp(s32 channel, s32 value) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/padmgr/padmgr_PakConnectCheck.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/padmgr/padmgr_HandleDoneReadPadMsg.s")
+#include "m_debug.h"
+#include "fault.h"
+extern char RO_STR_80117F58_jp[];
+
+void padmgr_HandleDoneReadPadMsg(void) {
+    Input* input = D_8010F3F0_jp->inputs;
+    OSContPad* pad = D_8010F3F0_jp->pads;
+    s32 i;
+    s32 trigger;
+    for (i = 0; i < D_8010F3F0_jp->controllerCount; i++) {
+        input->prev = input->cur;
+        if (D_8010F3F0_jp->controllerType[i] == 1) {
+            switch (pad->errno) {
+                case 0:
+                    input->cur = *pad;
+                    if (D_8010F3F0_jp->controllerType[i] == 0) {
+                        D_8010F3F0_jp->controllerType[i] = 1;
+                    }
+                    break;
+                case 4:
+                    input->cur = input->prev;
+                    break;
+                case 8:
+                    input->cur.button = 0;
+                    input->cur.stick_x = 0;
+                    input->cur.stick_y = 0;
+                    input->cur.errno = pad->errno;
+                    if (D_8010F3F0_jp->controllerType[i] != 0) {
+                        D_8010F3F0_jp->controllerType[i] = 0;
+                        D_8010F3F0_jp->pakType[i] = 0;
+                        D_8010F3F0_jp->unk_2D5[i] = 0xFF;
+                    }
+                    break;
+                default:
+                    fault_AddHungupAndCrash(RO_STR_80117F58_jp, 358);
+                    break;
+            }
+        } else {
+            input->cur.button = 0;
+            input->cur.stick_x = 0;
+            input->cur.stick_y = 0;
+            input->cur.errno = pad->errno;
+        }
+        trigger = input->prev.button ^ input->cur.button;
+        trigger |= SREG(16 + i);
+        input->press.button |= (u16)(trigger & input->cur.button);
+        input->rel.button |= (u16)(trigger & input->prev.button);
+        pad_correct_stick(input);
+        input->press.stick_x += (s8)(input->cur.stick_x - input->prev.stick_x);
+        input->press.stick_y += (s8)(input->cur.stick_y - input->prev.stick_y);
+        input++;
+        pad++;
+    }
+}
 
 /* Classify connected hardware from the native controller query response. */
 void padmgr_ConnectCheck(void) {

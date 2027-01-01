@@ -1588,7 +1588,23 @@ s32 func_800A0B94_jp(MessageWindow* window, s32* cursor) {
     return func_800A0A60_jp(window, cursor, 3);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_msg_main/func_800A0BB4_jp.s")
+/* Select one of the message control code's 2-4 message IDs. */
+s32 func_800A0BB4_jp(MessageWindow* window, s32* cursor, s32 count) {
+    u16 next[4];
+    u8* data = (u8*)(window->messageData + 1);
+    s32 index = get_random_timer(0, count);
+    s32 i;
+    for (i = 0; i < count; i++) {
+        next[i] = data[*cursor + i * 2 + 2] << 8;
+        next[i] = next[i] | (0xFF & data[*cursor + i * 2 + 3]);
+    }
+    if (index < 0 || index >= count) {
+        index = 0;
+    }
+    func_8009DBA4_jp(window, next[index]);
+    *cursor += func_8009DC04_jp(window, *cursor);
+    return FALSE;
+}
 
 s32 func_800A0BB4_jp(MessageWindow*, s32*, s32);
 
