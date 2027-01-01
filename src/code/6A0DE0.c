@@ -375,7 +375,23 @@ void mEv_GetEventWeather(s16* weather, s16* intensity) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007DACC_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007DB20_jp.s")
+/* Month length for the current RTC year, including Gregorian leap years. */
+s32 func_8007DB20_jp(u8 month) {
+    typedef struct EventMonthDays {
+        u8 days[12];
+    } EventMonthDays;
+    extern EventMonthDays D_80104FBC_jp;
+    EventMonthDays monthDays = D_80104FBC_jp;
+    u16 year = common_data.time.rtcTime.year;
+
+    if (month != 2) {
+        return monthDays.days[month - 1];
+    }
+    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) {
+        return 29;
+    }
+    return 28;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6A0DE0/func_8007DBB0_jp.s")
 
