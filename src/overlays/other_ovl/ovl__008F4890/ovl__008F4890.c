@@ -39,7 +39,28 @@ void func_80A2CE80_jp(EffectInstance* e,
     e->specific[0] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F4890/ovl__008F4890/func_80A2CF88_jp.s")
+void func_80A2CF88_jp(EffectInstance* e, Game_Play* play) {
+    e->position.x = EC->calc_adjust_proc(
+        e->timer, 4, 18, e->offset.x, e->acceleration.x);
+    e->position.y = EC->calc_adjust_proc(
+        e->timer, 4, 18, e->offset.y, e->acceleration.y);
+    e->position.z = EC->calc_adjust_proc(
+        e->timer, 4, 14, e->offset.z, e->acceleration.z);
+
+    add_calc(&e->scale.x, 0.01f, 0.25f, 0.003f, 0.0001f);
+    e->scale.y = e->scale.z = e->scale.x;
+
+    if (e->timer >= 6) {
+        f32 height = ((f32)e->timer - 7.0f - 4.0f) * -0.4081632793f * ((f32)e->timer - 7.0f - 4.0f) + 20.0f;
+
+        e->position.y += height;
+        e->specific[0] += 0x1249;
+    } else if (e->timer == 1) {
+        e->position.y += 5.0f;
+        EC->spawn(1, e->position, e->prio, 0,
+                  &play->state, e->item_name, 0, 3);
+    }
+}
 
 extern Gfx D_4007640[], D_40076E0[];
 void func_80A2D158_jp(EffectInstance* e, Game_Play* play) {

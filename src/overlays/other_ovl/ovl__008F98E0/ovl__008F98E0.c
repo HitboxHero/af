@@ -4,7 +4,22 @@
 #include "sys_matrix.h"
 #include "683030.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008F98E0/ovl__008F98E0/func_80A31E40_jp.s")
+void func_80A31E40_jp(xyz_t pos, s32 prio, s16 angle,
+                      Game_Play* play, u16 item_name,
+                      s16 arg0, s16 arg1) {
+    if (arg0 == 1) {
+        pos.x += 20.0f * sin_s(angle) - 20.0f * cos_s(angle);
+        pos.y += 35.0f;
+        pos.z += 20.0f * cos_s(angle) + 20.0f * sin_s(angle);
+    } else if (arg0 == 2) {
+        pos.x += 20.0f * sin_s(angle) - 20.0f * cos_s(angle);
+        pos.y += 35.0f;
+        pos.z += 20.0f * cos_s(angle) + 20.0f * sin_s(angle);
+    }
+
+    EC->make(0x57, pos, NULL, play, NULL,
+             item_name, prio, arg0, arg1);
+}
 
 void func_80A32010_jp(EffectInstance* e, Game_Play* play,
                       void* ct_arg) {

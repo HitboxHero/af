@@ -74,6 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **2027-01-01 05:15 UTC pass:** 65.13% standard (1,638,576/2,515,744), 64.56% strict C (1,624,228), 11,849/14,406 functions. Added 928 exact instruction bytes across two Codex-assisted original native visual-effect routines (80A31E40, angle-relative placement; 80A2CF88, GameCube eKagu_Happa_mv counterpart). Native duplicate angle branches, effect ID 0x57, interpolation 4/18 and 4/14, 18-frame timer, scale step and parabolic height retained. Normal float local/expression ordering matches IDO; no artificial padding. Both Japanese stock ROMs exact, independent delta 2/2, all 692 raw source objects identical stage/main after restoring provisional room header, six verifier tests, no new ABI diagnostics, inline ASM or exceptions.
+
+
 - **2027-01-01 04:45 UTC pass:** 65.10% standard (1,637,648/2,515,744), 64.53% strict C (1,623,300), 11,847/14,406 functions. Added 216 native instruction bytes in 80A315D8 (GC eKZH_ct). Ordinary shared constructor-data type, native 30-frame lifetime, signed camera intermediate and u16 wrapped angle stored in s32 (new evidence from 80A2F910) resolve prior compiler mismatch. Both original JP ROMs exact stage/main; raw source object identical, independent delta 1/1, six verifier tests, no new ABI warnings, exceptions or inline ASM. No unrelated changes.
 
 
