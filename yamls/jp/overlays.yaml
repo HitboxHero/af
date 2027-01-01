@@ -17007,7 +17007,7 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x96B340, asm, overlays/other_ovl/ovl__0096B340/ovl__0096B340]
+      - [0x96B340, c, overlays/other_ovl/ovl__0096B340/ovl__0096B340]
       - [0x96B3F0, data, overlays/other_ovl/ovl__0096B340/ovl__0096B340]
   - name: ovl__0096B340_reloc
     type: code
