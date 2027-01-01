@@ -15249,9 +15249,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x954D30, asm, overlays/other_ovl/m_mail_check_ovl/m_mail_check_ovl]
+      - [0x954D30, c, overlays/other_ovl/m_mail_check_ovl/m_mail_check_ovl]
       - [0x9550B0, data, overlays/other_ovl/m_mail_check_ovl/m_mail_check_ovl]
-      - [0x956360, rodata, overlays/other_ovl/m_mail_check_ovl/m_mail_check_ovl]
+      - [0x956360, .rodata, overlays/other_ovl/m_mail_check_ovl/m_mail_check_ovl]
   - name: m_mail_check_ovl_reloc
     type: code
     start: 0x9563E0
