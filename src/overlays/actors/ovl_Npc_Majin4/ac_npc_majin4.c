@@ -1,4 +1,6 @@
 #include "ac_npc_majin4.h"
+#include "gfx.h"
+#include "m_rcp.h"
 #include "m_lib.h"
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
@@ -256,7 +258,42 @@ void func_809B6364_jp(Npc_Majin4* actor, Game_Play* game_play, s32 index) {
     D_809B67EC_jp[index](actor, game_play, index);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc_Majin4/ac_npc_majin4/func_809B6394_jp.s")
+extern OSTime B_809B6818_jp;
+
+/* GameCube aMJN4_prenmi_draw; native reset-time visual effect. */
+void func_809B6394_jp(Actor* thisx UNUSED, Game_Play* play) {
+    GraphicsContext* graph = play->state.gfxCtx;
+
+    OPEN_DISPS(graph);
+    if (B_809B6810_jp > 0) {
+        Gfx* gfx = OVERLAY_DISP;
+        fade_black_draw(&gfx, B_809B6810_jp);
+        OVERLAY_DISP = gfx;
+
+        if (B_809B6818_jp != 0) {
+            Gfx* gfx = OVERLAY_DISP;
+            f32 time = OS_CYCLES_TO_USEC(osGetTime() - B_809B6818_jp);
+            f32 line_y;
+
+            if (time < 500000.0f) {
+                u32 alpha;
+                gDPPipeSync(gfx++);
+                gDPSetOtherMode(gfx++, G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_POINT |
+                    G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE,
+                    G_AC_NONE | G_ZS_PRIM | G_RM_XLU_SURF | G_RM_XLU_SURF2);
+                gDPSetCombineMode(gfx++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+                alpha = (s32)((time / 500000.0f) * -200.0f + 250.0f);
+                line_y = (time / 500000.0f) * -15.0f + 127.0f;
+                gDPSetPrimColor(gfx++, 0, 0, 255, 255, 255, alpha);
+                gfx = gfx_gSPTextureRectangle1(gfx, 0, (u32)(line_y * 4.0f), 320 << G_TEXTURE_IMAGE_FRAC,
+                    (u32)((line_y + 1.0f) * 4.0f), G_TX_RENDERTILE, 0, 0, 0, 0);
+                gDPPipeSync(gfx++);
+            }
+            OVERLAY_DISP = gfx;
+        }
+    }
+    CLOSE_DISPS(graph);
+}
 
 void func_809B6690_jp(Actor* thisx, Game_Play* play) {
     common_data.clip.unk_040->unk_E4(thisx, play);
