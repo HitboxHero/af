@@ -74,6 +74,9 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **2027-01-01 04:45 UTC pass:** 65.10% standard (1,637,648/2,515,744), 64.53% strict C (1,623,300), 11,847/14,406 functions. Added 216 native instruction bytes in 80A315D8 (GC eKZH_ct). Ordinary shared constructor-data type, native 30-frame lifetime, signed camera intermediate and u16 wrapped angle stored in s32 (new evidence from 80A2F910) resolve prior compiler mismatch. Both original JP ROMs exact stage/main; raw source object identical, independent delta 1/1, six verifier tests, no new ABI warnings, exceptions or inline ASM. No unrelated changes.
+
+
 - **2027-01-01 04:13 UTC manual pass:** 65.09% standard (1,637,432/2,515,744), 64.52% strict C (1,623,084); 11,846/14,406 functions. Added 456 original instruction bytes in native visual-effect initializer 80A2F910 (GameCube eTMK_init counterpart). Native six camera sector thresholds and effect ID 0x11 preserved; signed 32-bit intermediate after unsigned-short subtraction and ordinary local order reproduce compiler stack placement and signed comparisons, without padding. Stage/main raw object identical; both Japanese ROMs byte-exact; independent delta 1/1, six verifier tests, no new ABI diagnostics, no exceptions or added inline assembly. Codex availability confirmed and resumed read-only; furniture placement research 8093FD14 remains a candidate, not counted.
 
 
