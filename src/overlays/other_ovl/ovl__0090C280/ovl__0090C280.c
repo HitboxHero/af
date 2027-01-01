@@ -1,10 +1,20 @@
 #include "global.h"
+#include "overlays/actors/ovl_My_Room/ac_my_room.h"
+#include "overlays/gamestates/ovl_play/m_play.h"
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090C280/ovl__0090C280/func_80A447E0_jp.s")
+/* Static house model: native create callback is empty. */
+void func_80A447E0_jp(FurnitureActor* furniture, u8* data) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090C280/ovl__0090C280/func_80A447F0_jp.s")
+/* Static house model: native move callback is empty. */
+void func_80A447F0_jp(FurnitureActor* furniture, Actor* room, Game_Play* play, u8* data) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090C280/ovl__0090C280/func_80A44808_jp.s")
+/* Static house model: native draw callback is empty. */
+void func_80A44808_jp(FurnitureActor* furniture, Actor* room, Game_Play* play, u8* data) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0090C280/ovl__0090C280/func_80A44820_jp.s")
+/* Static house model: native destroy callback is empty. */
+void func_80A44820_jp(FurnitureActor* furniture, u8* data) {
+}
