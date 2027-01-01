@@ -179,7 +179,34 @@ void padmgr_HandlePreNMIMsg(void) {
     D_8010F3F0_jp->prenmi = 1;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/padmgr/padmgr_RequestPadData_NonLock.s")
+void padmgr_RequestPadData_NonLock(Input inputs[4], s32 flag) {
+    s32 i;
+    Input* source = D_8010F3F0_jp->inputs;
+    Input* input = inputs;
+    s32 trigger;
+
+    for (i = 0; i < D_8010F3F0_jp->controllerCount; i++) {
+        if (flag) {
+            *input = *source;
+            source->press.button = 0;
+            source->press.stick_x = 0;
+            source->press.stick_y = 0;
+            source->rel.button = 0;
+        } else {
+            input->prev = input->cur;
+            input->cur = source->cur;
+            trigger = input->prev.button ^ input->cur.button;
+            input->press.button = trigger & input->cur.button;
+            input->rel.button = trigger & input->prev.button;
+            pad_correct_stick(input);
+            input->press.stick_x += (s8)(input->cur.stick_x - input->prev.stick_x);
+            input->press.stick_y += (s8)(input->cur.stick_y - input->prev.stick_y);
+        }
+
+        source++;
+        input++;
+    }
+}
 
 void padmgr_RequestPadData(Input inputs[4], s32 arg1) {
     padmgr_LockContData();
