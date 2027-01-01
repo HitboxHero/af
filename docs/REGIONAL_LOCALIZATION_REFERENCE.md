@@ -1,6 +1,6 @@
 # Animal Forest 64 - regional localization reference and implementation matrix
 
-Research snapshot: 2026-12-22, updated with December 28 hardware testing. This is a reference, not a patch specification or an assertion that every GameCube feature should be ported. The matching Japanese N64 decomp remains the immediate priority; the original and rebuilt stock ROMs must remain identical. English Edition work is a separate, later stage from matching, and Enhanced Edition features require separate approval.
+Research snapshot: 2026-12-22, updated with December 28 hardware testing and January 1 owner clarification. This is a reference, not a patch specification or an assertion that every GameCube feature should be ported. The matching Japanese N64 decomp remains the immediate priority; the original and rebuilt stock ROMs must remain identical. English Edition work is a separate, later stage from matching, and Enhanced Edition features require separate approval.
 
 ## Sources and lineage
 
@@ -22,7 +22,7 @@ The primary evidence for this document is the supplied PDF captures of The Cutti
 **Source selection:** Doubutsu no Mori (N64, Japan, April 2001) is the game being preserved. Doubutsu no Mori+ (GameCube, Japan, December 2001) expands the game; Animal Crossing (GameCube, North America, September 2002) localizes that expanded version. Doubutsu no Mori e+ (GameCube, Japan, June 2003) builds on the western release with additional features and some reversions. Dongwu Senlin (iQue Player, China, 2006) instead localizes the original N64 branch, making it a very useful intermediary for determining what can work within an N64-derived engine. European Animal Crossing is a separate localization with differing dates, labels and no e-Reader; it is not the English-US wording authority.
 
 For each change use the following disposition:
-- **E (English Edition):** localization of the same N64 content, presentation, keyboard/date/word rendering and regional art where the native scene exists; verify exact matching counterpart and constraints.
+- **E (English Edition):** native-equivalent localization, regional art and text only when cultural/American/linguistic motive is supported; exact counterpart and native constraints must be verified. Rows marked E before January 1 are candidate observations, not approval to change unrelated art. Ledger motive/disposition takes precedence.
 - **R (reference only):** useful information for understanding the later game; preserve N64 functionality, avoid importing a later mechanic accidentally.
 - **X (Enhanced candidate):** changes the gameplay/content, needs independent approval, design, storage budget and hardware QA. Do not insert these in stock matching or the English Edition automatically.
 - **U (unverified):** source or ID correspondence not yet verified; never count as implemented.
@@ -65,13 +65,15 @@ The locally available, verified unQue Chinese adaptation reaches the grid keyboa
 | N64 output is approximately 320x240 vs GC higher-resolution output. GC video modes, input parallax timings and art are not proof of a N64 defect. (V, project testing) | Rebuild original scales/word widths for N64, validate top/bottom margin and transition strip in emulator AND hardware. Do not assume identical display-list sizes; 4MB/RDP budget. | E/R |
 | Animalese US lower pitch/Western phonetics; startup voices adapted; e+ otherwise retains Japanese synthesizer. DJ K.K. live guitar and K.K. Ballad live/aircheck arrangements altered; New Year's and cherry-blossom music changed. Kapp'n song localized but character not N64. (A,V,R 15:42-19:54) | Identify samples/sequences/engine, test English vowels/consonants and punctuation timing; music arrangement swaps only for existing corresponding songs subject to review; Kapp'n is not an English omission. No sample/ROM distribution. | E / R/X |
 
+**January 1 owner decision:** English adopts Nintendo of America-style changes for native-equivalent locations, assets, dialogue, culture and calendar only when the reason is American cultural/linguistic localization, including Wishing Well. Other motives (rights/copyright, censorship, gameplay, hardware/platform changes, unrelated redesign) preserve original N64 content; rights clearance for distributing any original asset remains a separate question. If the motive is unknown, retain native until reviewed. The [individual regional-change ledger](REGIONAL_CHANGE_LEDGER.csv) records each captured subject, observed change, inferred reason/confidence, disposition, and fields for exact N64/US resource IDs/hashes, motive evidence and testing. The matrix records evidence and constraints rather than a mandate to retain Japanese presentation. LOC-012 and LOC-017 govern each native-equivalent mapping. Where a later release assumes new content or absent actors, adapt the native scene instead of adding that content. Stock JP remains unchanged; optional original regional content can be restored in Enhanced. Review any older conflicting matrix note under this rule.
+
 ## 3. Buildings, signs, textures and matching furniture replicas
 
 Source [L](https://tcrf.net/Animal_Crossing/Version_Differences/Location_Differences); supplemental [I](https://tcrf.net/Animal_Crossing/Version_Differences/Item_Differences) and R 20:03-27:56.
 
 | Location | Japanese N64 / + vs US | Proposed treatment |
 |---|---|---|
-| Bell Shrine | N64/+ shrine beside a tree, night illumination, New Year coin/rope interaction; US/e+ Wishing Well lacks illumination and receives tossed Bell Coin. iQue retains a redesigned shrine with rope and roof ornaments omitted. | **Preserve actual Shrine identity/interaction for English Edition** until an explicit well port is approved (X). Name Shrine, not Wishing Well, when IDs refer to shrine. Verify corresponding Shrine Model, event dialogue, collision, illumination, town rating and New Year. Do not introduce Farley or Tortimer into N64 scenes. |
+| Bell Shrine | N64/+ shrine beside a tree, night illumination, New Year coin/rope interaction; US/e+ Wishing Well lacks illumination and receives tossed Bell Coin. iQue retains a redesigned shrine with rope and roof ornaments omitted. | **E — authorized January 1:** localize the default English location to the official US Wishing Well, including compatible art, name/model replica, native-compatible coin interaction and New Year presentation. Preserve native rating, placement, collision and event state; no Farley/Tortimer import. Original Shrine remains in matching JP and optional Enhanced CONTENT-033. |
 | Post Office | Postal mark removed for US window; interior bags localized to MAIL (R); Pete cap mark removed; iQue uses envelope mark. US/Australia bench replaced with e-Card Transfer Machine; Europe retains bench. | E: signs/bags/Pete and letter terminology; keep N64 bench and omit e-Reader/ETM-specific text. Post Model and mail-equivalent decoration should agree with chosen art. |
 | Nook's Cranny | Japanese text-heavy sign vs leaf identity; iQue changes side sign palette. | E: GC sign/leaf-compatible asset, preserve base shop geometry/lighting; Shop Model matches exterior. |
 | Nook 'n' Go | Western shop name/sign and different door textures; transcript shows removed recruitment sign. | E: sign, door, interior text; do not add new geometry unless required. |
@@ -92,18 +94,18 @@ Source [C](https://tcrf.net/Animal_Crossing/Version_Differences/Character_Differ
 
 | Subject | Difference | Disposition |
 |---|---|---|
-| Player faces | N64/+ use dark eyes across all face variants; US/e+ recolor most, retaining four dark-eye variants. R notes US tanning introduction. | E for face palette if preserving the N64 face selection logic; tanning is X (behavior). |
+| Player faces | N64/+ use dark eyes across all face variants; US/e+ recolor most, retaining four dark-eye variants. R notes US tanning introduction. | U: motive of palette changes requires evidence; keep N64 faces until cultural rationale established. Tanning is X (behavior). |
 | Tom Nook | Japanese store character on loincloth vs leaf in US; Nook 'n' Go and Nookway models/color themes exchanged; lottery-day outfit Westernized. | E visual, map outfit by **store stage and event**, not same asset index. |
 | Redd | Japanese market characters replaced with B and US shop/Fireworks outfit; letter B's expansion is not confirmed. | E art; verify normal/event variants separately. |
 | Copper / Booker | Western police badges/uniforms replace Japanese uniforms; post/Police art goes together. | E texture/model with original skeleton. |
 | Pete | Postal logo on cap replaced. | E. |
 | Resetti / Don | Shirt/waist warmer replaced by overalls, helmets recolored yellow. | E, only actors present. |
-| Chip | US model alters face/eye placement, glasses, muzzle/fur and clothing trim; booth photograph changes. e+ restores original character design but retains the US photo. | E use US reference if same role, verify portrait and rendered model independently. Avoid treating speculation about motivation as confirmed. |
+| Chip | US model alters face/eye placement, glasses, muzzle/fur and clothing trim; booth photograph changes. e+ restores original character design but retains the US photo. | U: role equivalence is insufficient; inspect exact cause of model/photo redesign, retain native until cultural motive is supported. |
 | Katrina | Japanese New Year outfit vs regular western-localized outfit in US/e+. | E for existing event; match costume branch. |
 | Tortimer | + Japanese mayor appearance vs top hat/clear glasses international redesign. | X: mayor first present in +, absent from original N64. |
 | Elina | + islander, international outfit/face alteration (forehead mark removed). | X: islander absent from base. |
-| Cesar and Cousteau | US default clothing: Two-Ball Shirt instead of A Shirt for Cesar, Rally Shirt instead of Noodle Shirt for Cousteau; both retained item alternatives, not replacements; e+ reverses. | E if verified base resident ID and desired US default; clothing ID is distinct from character ID. |
-| Jane | US design changes fur, face and eye shape; e+ reverted. | E localized reference only for verified same resident. |
+| Cesar and Cousteau | US default clothing: Two-Ball Shirt instead of A Shirt for Cesar, Rally Shirt instead of Noodle Shirt for Cousteau; both retained item alternatives, not replacements; e+ reverses. | U: verify base resident and clothing identity; adopt changed default only if cultural reason is shown. |
+| Jane | US design changes fur, face and eye shape; e+ reverted. | U: retain native design until motivation for US changes is shown; verify resident identity. |
 
 Additional C-listed N64 -> GameCube model/palette differences (track individually and identify whether + already has the new look; not all are specifically English localization):
 
@@ -145,7 +147,7 @@ Never replace roster entries by index without matching internal species/ID. The 
 
 Primary [I](https://tcrf.net/Animal_Crossing/Version_Differences/Item_Differences) and [P](https://tcrf.net/Animal_Crossing/Version_Differences/Changes_made_in_Doubutsu_no_Mori_%2B), [A](https://tcrf.net/Animal_Crossing/Version_Differences/Changes_made_in_Animal_Crossing), [Q](https://tcrf.net/Animal_Crossing/Version_Differences/Changes_made_in_Dongwu_Senlin).
 
-**Important:** Same IDs across releases may denote different items. Map identity first, then official English name, texture/model, shop/reward/delivery references, alternate variants. Prior ACSE dictionary observation: N64 ID 0x5825 is Shrine, GC's equivalent is Wishing Well. That is not justification for a different model or behavior in the base game. Use the N64 English dictionary as a cross-check and independently compare N64/GC name tables. Never import GC-only item IDs into stock matching. Build an explicit cross-version mapping of native ID, JP text, + ID/context, US label/asset, iQue ID/label, disposition and evidence; leave uncertain matches U.
+**Important:** Same IDs across releases may denote different items. Map identity first, then official English name, texture/model, shop/reward/delivery references, alternate variants. Prior ACSE dictionary observation: N64 ID 0x5825 is Shrine, GC's equivalent is Wishing Well. Matching Japanese retains Shrine; LOC-017 explicitly authorizes the equivalent Wishing Well art and identity in English only. Use the N64 English dictionary as a cross-check and independently compare N64/GC name tables. Never import GC-only item IDs into stock matching. Build an explicit cross-version mapping of native ID, JP text, + ID/context, US label/asset, iQue ID/label, disposition and evidence; leave uncertain matches U.
 
 ### Clothing
 
@@ -178,14 +180,14 @@ Primary [I](https://tcrf.net/Animal_Crossing/Version_Differences/Item_Difference
 | Miniature Car | US left-hand-drive steering wheel |
 | Nintendo Bench | international pill-shaped logo/domain arrangement; e+ restores Japanese design; introduced in + |
 | Dump / Police / Post / Shop / Market Model | corresponding location art |
-| Shrine Model | Well Model in US; **preserve shrine identity** unless explicit well port |
+| Shrine Model | Localize to Well Model in English, corresponding native ID; original Shrine Model in matching JP/optional regional Enhanced |
 | Kamakura Hibachi | Chowder (igloo counterpart) |
 | Birthday Cake | English/Japanese main version; European languages have translated labels. |
 | Mario/Luigi trophies | US/JP older base shape vs Europe/e+ shortened base; both trophies are US-added content. X. |
 | Vibraphone | mirrored in e+, not mandatory for US English. |
 | Fortune Paper and New Years Card | US/e+ artwork changed; preserve mail semantics. |
 | Djimbe Drum / Iron Frame | + corrected Japanese spellings/descriptions; official English item naming cross-check needed. |
-Paintings: N64's Dreadful and Novel Paintings (Munch/Mondrian) became unavailable normally in +, with limited Data Moving Service import; US/e+ IDs point at dummy assets, whereas Dongwu retains actual artwork per P. Separately, US replaces four Japanese artwork slots (Fine Painting based on Modigliani, Healing, Lovely, Pleasant Feeling) with Basic, Classic, Quaint and Scary paintings; do not assume pairings until ID-confirmed. A different Fine Painting (Gauguin) exists. Preserve N64 item identity/obtainability in English rather than removing catalog content by copying GC's table. A lists 58 other Japan-specific furniture items removed in US, 37 later restored in e+; supplied PDF does not expose hidden item list, so use a future item-ID comparison rather than inventing it. Bathhouse Wall, Worn-Out Mud Wall, Bathhouse Tile, Old Board Floor removed for US and restored e+. Keep N64 catalog. P lists unused original furniture IDs: chest 0x10B0, modern den chair 0x1344, nice speaker 0x11F8, rack 0x10B4, unused dresser 0x12F0, unused monkey 0x1314, zabuton 0x109C. Later placeholder IDs are not replacement names.
+Paintings: N64's Dreadful and Novel Paintings (Munch/Mondrian) became unavailable normally in +, with limited Data Moving Service import; US/e+ IDs point at dummy assets, whereas Dongwu retains actual artwork per P. Separately, US replaces four Japanese artwork slots (Fine Painting based on Modigliani, Healing, Lovely, Pleasant Feeling) with Basic, Classic, Quaint and Scary paintings; do not assume pairings until ID-confirmed. A different Fine Painting (Gauguin) exists. Preserve N64 item identity/obtainability in English rather than removing catalog content by copying GC's table. A lists 58 other Japan-specific furniture items removed in US, 37 later restored in e+; supplied PDF does not expose hidden item list, so use a future item-ID comparison rather than inventing it. Bathhouse Wall, Worn-Out Mud Wall, Bathhouse Tile, Old Board Floor removed for US and restored e+. Keep the N64 catalog unless a specific asset substitution is justified by cultural evidence. P lists unused original furniture IDs: chest 0x10B0, modern den chair 0x1344, nice speaker 0x11F8, rack 0x10B4, unused dresser 0x12F0, unused monkey 0x1314, zabuton 0x109C. Later placeholder IDs are not replacement names.
 
 ### iQue replacement/addition ledger (Q)
 
@@ -209,42 +211,42 @@ The following arrived primarily with + (P). They are not missing English strings
 
 ## 7. Holiday/event text matching and culture
 
-P/A/V and R: US localization transformed many Japanese calendar events, not just strings. **Use this as a scene-alignment and reward guardrail.** The base N64 lacks Tortimer; even if an original event existed in N64, a +/US mayor reward/dialogue may be absent. Dates below are from source versions, not claims about N64 event logic. Align original event script and actor list first. Changes of calendars, event triggers, availability, actors and rewards are X unless separately authorized.
+P/A/V and R: US localization transformed many Japanese calendar events, not just strings. **Use this as a scene-alignment and reward guardrail.** The base N64 lacks Tortimer; even if an original event existed in N64, a +/US mayor reward/dialogue may be absent. Dates below are from source versions, not claims about N64 event logic. Align original event script and actor list first. Native-equivalent calendar/cultural substitutions are authorized if culturally motivated; event internals, availability changes with non-cultural reasons, new actors and rewards remain separate.
 
 | + Japanese context / reward | US change | Guardrail |
 |---|---|---|
-| New Year: food, shrine rope; Katrina special dress | Diary reward, well/coin, regular fortune outfit | Original shrine, preserve event branch; localized text must reflect actual interaction. |
+| New Year: food, shrine rope; Katrina special dress | Diary reward, well/coin, regular fortune outfit | English Well/coin presentation approved; adapt native event branch and actor interaction, not GC-only rewards. |
 | Seven Herbs Jan 7 Weed Model | Founder's Day Aug 21 Weed Model | Don't invent mayor event. |
 | Coming of Age second Mon Jan Tailor Model | Graduation second Fri Jun | No mayor in original. |
-| Bean-Tossing Feb 3 set | Removed | Retain original content if present; don't add absent + event. |
+| Bean-Tossing Feb 3 set | Removed | Audit actual N64 applicability and official US removal; decide replacement/retention with progression review, not automatic deletion. |
 | Valentine's Feb 14 / White Day Mar 14 gendered gifts | Reciprocal Valentine's, White Day gone | Verify gender flags/date; wording must match existing event. |
 | Hometown Feb 11 Station Model | random July date except 4th | Confirm base trigger. |
 | Girl's Day Mar 3 Lovely Phone | Mother's Day Lovely Phone | Later reward route, not original dialogue. |
 | Spring Day vernal equinox Market Model | Market Model on Sale Day | Avoid conflation. |
 | Sports Fair spring Mar 20-21; autumn 2nd Mon Oct | spring Mar 20-21, autumn Sep 22-23 (A) | Validate exact stock timing; preserve exercises. |
 | Cherry Blossom Apr 5-7 Pink Tree Model, JP picnic | Western food/table arrangement | Art candidate same event; reward mayor absent. |
-| Fresh Green Apr 29 Tree Model | Nature Day Apr 22 | Preserve actual schedule unless approved. |
+| Fresh Green Apr 29 Tree Model | Nature Day Apr 22 | Use official regional date for the verified native equivalent after event scheduler/seasonal QA; no new event. |
 | Garbage Day May 3 Dump Model | Spring Cleaning May 1 NA / Mar 15 Europe | Don't copy Europe dates into US version. |
-| Children's Day May 5 Locomotive | Father's Day Locomotive | Keep original date/actual actor logic. |
+| Children's Day May 5 Locomotive | Father's Day Locomotive | Map equivalent regional date/theme after verifying native actor logic and reward route. |
 | Summer Fishing every Sunday June, sushi | Angler Trophy | Match fish tourney scene, not mayor reward if absent. |
-| Tanabata Jul 7 | Removed, Palm from Redd | Retain base holidays/items; no guessed event. |
+| Tanabata Jul 7 | Removed, Palm from Redd | Review documented US omission and native reward route; no invented event or silent loss of reachable progression. |
 | Summer Day Jul 20 Life Ring | Removed; island source | Island absent, preserve original item if present. |
-| Fireworks Saturdays August, Three-Foot Ball; robes | July 4 Bottle Rocket, normal outfits | Do not use American date/wardrobe text while stock schedules remain Japanese. |
+| Fireworks Saturdays August, Three-Foot Ball; robes | July 4 Bottle Rocket, normal outfits | Use localized US date, wardrobe and dialogue together where the native event supports the counterpart; no inconsistent calendar/text. |
 | Morning Aerobics Jul 25-Aug 31, 6-7 on fine days, exercise card/radio | +/US may have associated exercise routines | Validate original N64 sports logic; no importing additional event. |
 | Moon viewing uses lunar calendar; Tsukimi Dango and later Moon item | Harvest Moon Moon item; Meteor Shower Aug 12 Telescope | Original lunar/RTC event/date and rewards preserved. Source notes 2000-2032 conversion table and 2030 selectable cap in +; unQue 2099 is patch, not proof original ROM supports it. |
 | Mayor's Day Sep 15 Well Model | day following first Mon Nov | Later/absent character. |
 | Autumn Day equinox Katrina model | Officer's Day Nov 11 Police Model; Halloween Katrina model | Keep original Halloween interaction; no absent reward. |
 | Autumn fishing Sundays November Big Haul Flag | Fishing Trophy | Verify native event and prize. |
-| Winter Day Nov 3 Snowman model | Snow Day Dec 1 | Preserve stock date. |
+| Winter Day Nov 3 Snowman model | Snow Day Dec 1 | Use verified localized equivalent date where safe; otherwise flag the unresolved calendar decision. |
 | Labor Day Nov 23 Shop Model | first Mon November NA / May 1 Europe | Preserve US source variant only when matching appropriate event. |
-| Fukubukuro first three days of year | Sale Day 4th Fri Nov, grab bags priced by year, Redd appearance | Preserve N64 sale schedule and pricing unless approved; correct localized item name. |
+| Fukubukuro first three days of year | Sale Day 4th Fri Nov, grab bags priced by year, Redd appearance | Map equivalent US timing and terms where verified; retain native economy unless a bounded substitution is specifically approved. |
 | Eve Eve Dec 23 / Dec 24 Jingle | Toy Day Dec 23; Dec 24 Jingle Comes to Town | Keep actual date, gift flow and variables. |
 | New Year's Countdown noodles | Noisemaker | Item/actor guard. |
 | No Japanese + equivalent | Groundhog Day Feb 2, April Fools Apr 1, summer camping weekends June-Aug, Explorer's Day 2nd Mon Oct, Harvest Festival fourth Thu Nov/Franklin | X new US content; not missing original N64 dialogue. |
 
 ## 8. How to use this during and after decomp
 
-- Current matching target stays 30% original byte-matched by end of year. Continue all-code passes plus selective isolated Codex review of genuine mismatches. Do not count translated text, padding, art, copied assembly, or approximations as C recovery.
+- Current matching objective is genuine complete N64 C recovery; see current README progress and verified milestones. Continue all-code passes plus selective isolated Codex review of genuine mismatches. Do not count translated text, padding, art, copied assembly, or approximations as C recovery.
 - For every candidate, confirm source comes from native disassembly/real reference, review changed functions, rebuild both stock ROMs, compare both byte-for-byte, run `python3 tools/verify_decomp_delta.py <prior-commit>`, then use the project objdiff metric and update progress documentation. At milestones re-run the aggregate audit from 86669aa and correct any exceptions before publishing. The already published negative-control test changed one constant and verified the regular build rejected a one-byte mismatch.
 - Future localization mapping: one row per native record/asset with native location/ID/hash, Japanese meaning/scene/branch, exact US counterpart (GC source ID and control tokens), + and iQue witnesses when helpful, disposition (E/R/X/U), reason, constraints, and independently reproduced test. Mark missing GC exact match U; no fabricated translation or duplicate inferred mapping. Map static and dynamic phrases separately. Chinese is corroboration, not the American wording authority.
 - Prioritize dialogue/input engine, shared constructor, keyboard render path, page waits/choices and variable limits; defer cosmetic dial work and all functional changes for now. Then US keyboard, exact K.K./Rover/Nook sequences; remaining menu/item names and layout; signs/visual assets; controls and polish. Before calling any version playable, isolate save tests, run hardware checklist and verify no feedback regression in user screenshots. Preserve N64 gameplay quirks unless explicit feature decision.

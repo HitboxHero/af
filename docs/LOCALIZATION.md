@@ -1,6 +1,6 @@
 # Localization specification — English Edition and inherited Enhanced base
 
-English Edition is **not** the North American GameCube game backported wholesale. It is the original Japanese N64 game, naturally translated into English, with original holidays, four human residents, gameplay pacing, and no imported museum, island, tailor or new events.
+English Edition is **not** the North American GameCube game backported wholesale. It is a hypothetical official North American localization of the original N64 game: Nintendo of America’s equivalent changes to English wording, culture, art, terminology and calendar are the design authority, while original N64 mechanics, four human residents and pacing remain intact. No imported museum, island, tailor or other newly introduced systems.
 
 ## Nonnegotiable rules
 
@@ -9,6 +9,7 @@ English Edition is **not** the North American GameCube game backported wholesale
 3. Measure N64 text count and engine behavior directly. The notes cite **>20,000 message offsets / ~450,000 English words** for a GameCube build, **not confirmed counts for N64**.
 4. Reuse the project's protected, reviewed JP/EN master catalog. Never use raw machine translation output as a final release entry without checking event context.
 5. All accepted localization work passes to Enhanced automatically; Enhanced-only dialogue IDs and items remain in their own namespace.
+6. **Regional asset rule:** assess every N64→US change individually, documenting observed difference, original/native and US asset IDs, source revision and hash, likely reason, confidence and regression. Adapt demonstrably cultural/American/linguistic choices; retain original N64 where change was driven by rights/copyright, censorship, hardware/platform, gameplay or other noncultural reasons. An uncertain motive is not approval to replace an asset. Original-asset retention is a design rule, not a finding of distribution rights. Never inject guesses. Use the [regional change ledger](REGIONAL_CHANGE_LEDGER.csv).
 
 ## Implementation tasks
 
@@ -18,7 +19,7 @@ English Edition is **not** the North American GameCube game backported wholesale
 - **Status:** Planned / review current project tooling. **Priority:** P0.
 
 ### LOC-002 — English translation and editorial policy
-- **Requirement:** Translate the *original N64* dialogue, item names, menus, holiday lines, greetings, letters, post office, title and error text. Reuse recognizable official GameCube names/phrasing when they accurately correspond; preserve Japanese-original scenes absent from GC and retain distinct snarky personality tone. Maintain translator notes on wordplay, names, pronouns, honorifics and cultural references.
+- **Requirement:** Translate the *original N64* dialogue, item names, menus, holiday lines, greetings, letters, post office, title and error text. Reuse official US GameCube wording for equivalent scenes and documented cultural substitutions. Localize N64-only scenes in that editorial spirit without inventing a later-game scene or reward; retain personality tone. Maintain translator notes on wordplay, names, pronouns, honorifics and cultural references.
 - **Definition of done:** 100% of reachable N64 Japanese text reviewed by context, with gloss, EN final text, reviewer and proof; intentional untranslated labels documented.
 - **Status:** Planned / review current project tooling. **Priority:** P1.
 
@@ -80,8 +81,8 @@ English Edition is **not** the North American GameCube game backported wholesale
 - **Status:** Planned / review current project tooling. **Priority:** P1.
 
 ### LOC-012 — Holidays, calendar and culturally specific names
-- **Requirement:** Keep original N64 holiday dates, characters, music, gifts and Japanese cultural identity in the English Edition. Explain unfamiliar celebrations in fluent English rather than silently replacing them with North American GameCube events. Optional new/regional holidays belong exclusively in Enhanced.
-- **Definition of done:** Every original scheduled event has localized names and text; date, weekday, seasonal/weather branches tested against Japanese N64; untranslated holidays explicitly flagged.
+- **Requirement:** Use official US GameCube localization as the cultural/calendar reference for corresponding native holidays, including renamed/rethemed celebrations, changed props, regional dates and gifts where a native analogue exists. Keep native actors and progression; make bounded regional adaptations where necessary. Review Japanese-only events removed/replaced in the US individually. Do not blindly copy dates, add absent actors/rewards or silently remove reachable progression. New events without a native analogue and optional Japanese regional variants belong in Enhanced.
+- **Definition of done:** Every original event has a documented preserve/retheme/remap decision, official US evidence, localized text/art and date/weekday/weather/season regression tests. Uncertain counterparts explicitly flagged.
 - **Status:** Planned / review current project tooling. **Priority:** P1.
 
 ### LOC-013 — Catalog item IDs, item labels, and text-to-object maps
@@ -103,6 +104,12 @@ English Edition is **not** the North American GameCube game backported wholesale
 - **Requirement:** Automate message parsing, pointer/address bounds, font width, prohibited control changes, all name/variable extremes, letter score corpus, item mapping and versioned report; sample each type in an emulator and original N64. Add English save conversion and backward compatibility decisions.
 - **Definition of done:** Coverage report shows reachable IDs translated/verified, screenshot proof, no known P0/P1 localization regressions, and testable English version in a fresh four-human-resident town.
 - **Status:** Planned / review current project tooling. **Priority:** P0.
+
+### LOC-017 — Nintendo of America regional location and art localization
+- **Requirement:** English default is the Wishing Well, not a Japanese shrine renamed in English. Adapt equivalent official US art/model, replica terminology, compatible Bell Coin interaction and New Year presentation, while maintaining native rating, placement, collision, event flags and progression. Match applicable shop/police/post office signs, uniforms, cultural props and equivalent regional item presentation to the authorized source games. Where a counterpart assumes later-only actors such as Farley or Tortimer, adapt the actual N64 interaction instead.
+- **Definition of done:** Appearance, labels, interaction, rating, New Year branches, transitions, lighting, item IDs and replicas agree; original matching ROM hashes unchanged. Cross-version counterpart and motive documented individually in REGIONAL_CHANGE_LEDGER.csv; adapt only cultural/American/linguistic changes, preserve rights/censorship/non-cultural changes, and hold uncertain items. No guessed asset/name or unrelated new mechanic. Optional Japanese presentation in CONTENT-033.
+- **Status:** Owner-approved design target; not implemented. **Priority:** P1.
+- **Dependencies:** LOC-002; LOC-012; LOC-013; TECH-004; TECH-007; LOC-016.
 
 ## Letter scoring: concrete design and verification
 

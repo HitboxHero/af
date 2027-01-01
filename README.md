@@ -33,7 +33,7 @@ The objective of the matching phase is to preserve the original game's behavior 
 Preserve the original matching decompilation while developing two separate future editions for original N64 hardware:
 
 - **Japanese matching reference:** readable C reproducing the original Japanese ROM byte-for-byte; no gameplay or text modifications.
-- **Animal Forest 64 — English Edition:** complete technical localization and verified N64 bug fixes, preserving original content, events, balance, visual identity and four human residents.
+- **Animal Forest 64 — English Edition:** complete technical localization and verified N64 bug fixes, preserving original N64 gameplay, balance and four human residents while adapting equivalent art, culture and events as Nintendo of America did, including the Wishing Well.
 - **Animal Forest 64 — Enhanced Edition:** inherits English and adds approved QoL, museum/Blathers, Animal Island and selected GameCube/e+ content as hardware and save constraints permit.
 
 Physical e-Reader functionality is outside both editions. Planned editions and build separation are development goals, not released features.

@@ -91,7 +91,7 @@ The Enhanced Edition inherits the approved English localization and N64 bug fixe
 
 ### CONTENT-013 — Expanded holidays and seasonal events
 - **Source / nature:** GC/NA/e+ curated imports. **Status:** Proposed / not confirmed implemented. **Priority:** P2.
-- **Implementation target:** Select which original GameCube holidays and seasonal events to add without erasing Japanese N64 events; examples from supplied notes: winter igloos, morning aerobics, Spring Sports Fair, North American celebratory days, new seasonal gifts. Support independent calendar entries and event-specific dialog.
+- **Implementation target:** Select additional compatible GameCube holidays and seasonal events; preserve the English Edition localized equivalents by default and offer Japanese regional variants where explicitly designed; examples from supplied notes: winter igloos, morning aerobics, Spring Sports Fair, North American celebratory days, new seasonal gifts. Support independent calendar entries and event-specific dialog.
 - **Acceptance:** Each added event spawns on its documented date and cleans up; rain/clock rollovers, gift reward pools and building transitions pass tests.
 - **Prerequisites / porting checks:** TECH-008. Include baseline N64 save, frame timing, item IDs, object/dialogue ownership and controlled regressions.
 
@@ -169,7 +169,7 @@ The Enhanced Edition inherits the approved English localization and N64 bug fixe
 
 ### CONTENT-026 — Seasonal wildlife/plant animation refinements
 - **Source / nature:** New optional behavior. **Status:** Proposed / not confirmed implemented. **Priority:** P3.
-- **Implementation target:** Expand resting flower eligibility for butterflies **only if the source rule is intentional**, add subtle nature behaviors and improved feedback. Keep original rarity/time tables unless an explicit design choice changes them.
+- **Implementation target:** Add subtle nature behaviors and improved feedback. BUG-007 is the canonical English investigation for the native single-flower resting predicate; if intentional, broader eligibility is an Enhanced change, not a duplicate bug task. Keep original rarity/time tables unless an explicit design choice changes them.
 - **Acceptance:** Multiple eligible flowers with no invisible or uncatchable states, documented spawning differences.
 - **Prerequisites / porting checks:** TECH-004;TECH-007;LOC-016 as applicable. Include baseline N64 save, frame timing, item IDs, object/dialogue ownership and controlled regressions.
 
@@ -182,7 +182,7 @@ The Enhanced Edition inherits the approved English localization and N64 bug fixe
 ## Explicit design decisions to settle before coding
 
 - **Museum geography:** select a safe N64 acre/location and entrance collision, not a late-game variable that overlaps houses or town geography.
-- **Cultural timeline:** preserve original Japanese holidays, add GameCube/NA/e+ events only when they have independent scheduling and translation.
+- **Cultural timeline:** English follows Nintendo of America-style localization for equivalent native events and locations. Enhanced may offer Japanese alternatives, including the shrine, and additional independently scheduled events.
 - **Island:** implement N64-native travel/minigame. Do not require a physical Game Boy Advance.
 - **Painting policy:** preserve original N64 items; special refusal dialogue is an Enhanced museum issue, not an English Edition defect.
 - **Save migration:** no changes that silently destroy or reinterpret existing English/JP items, house layout, letter attachments or four human residents.
@@ -227,3 +227,21 @@ The Enhanced Edition inherits the approved English localization and N64 bug fixe
 - **Acceptance:** Place/remove/relocate in valid free cell, reject occupied/invalid acres and full quota, reload; no lost buildings/residents, inaccessible paths or memory budget failures. Confirm each object's identity and evidence before adding more.
 - **Dependencies:** TECH-003; TECH-004; TECH-005; TECH-007; TECH-008; CONTENT-005.
 - **Reference:** [Original e+ homepage](https://www.nintendo.co.jp/ngc/gaej/index.html), [Object Delivery Center](https://www.nintendo.co.jp/ngc/gaej/obje/index.html) and [Nintendo item exchange](https://www.nintendo.co.jp/ngc/gaej/exchange/index.html) (both services ended). The supplied video at 9:48-10:59 is secondary evidence on Redd bartering, placement and password generation; verify exact price/code details first.
+
+### CONTENT-031 — Choose among several generated town layouts
+- **Source / nature:** Independently designed N64 adaptation; see [Deluxe feature reference](https://cuyler36.github.io/acdx/features/). **Status:** Owner-approved design target; not implemented. **Priority:** P2.
+- **Implementation target:** During new town creation offer multiple previews using the original N64 generation rules, initially four candidates if budgets support it. Show rivers, cliffs, plaza/well, civic buildings and coast. Commit only the selected seed; no reroll of existing towns, no hidden items revealed.
+- **Acceptance:** Preview equals final chosen legal town; cancellation/restart and low memory cannot write a partial save. Validate deterministic seeds, generation time, RAM and four residents.
+- **Dependencies:** TECH-003;TECH-004;TECH-007;QOL-006.
+
+### CONTENT-032 — Optional Nook employment and payoff monument
+- **Source / nature:** Independently designed N64 adaptation; see [Deluxe feature reference](https://cuyler36.github.io/acdx/features/). **Status:** Owner-approved design target; not implemented. **Priority:** P2.
+- **Implementation target:** Allow a resident to decline part-time work after the faithful English tutorial exists. Grant only progression unlocks needed for ordinary play, not unearned rewards. At full mortgage payoff offer accept/decline statue if the native event exists; otherwise investigate separately before adding it.
+- **Acceptance:** Accept preserves original tutorial; decline leaves shops, letters, movement and saves usable. Statue decision persists once and cannot block mortgage completion or occupy invalid plots.
+- **Dependencies:** TECH-003;LOC-003;LOC-014;CONTENT-015.
+
+### CONTENT-033 — Optional Japanese regional shrine presentation
+- **Source / nature:** Independently designed N64 adaptation; see [Deluxe feature reference](https://cuyler36.github.io/acdx/features/). **Status:** Owner-approved design target; not implemented. **Priority:** P3.
+- **Implementation target:** Enhanced may offer the original shrine/coin-and-rope presentation as an explicit alternative to default English Wishing Well. Coordinate dialogue, replica, calendar, rating and collision; do not randomly alter existing towns on upgrade.
+- **Acceptance:** Both variants agree with graphics, labels, interactions and calendar; no plot movement or save loss. Matching JP unchanged.
+- **Dependencies:** LOC-017;LOC-012;TECH-003;TECH-007.

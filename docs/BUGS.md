@@ -36,9 +36,10 @@ The bug descriptions below derive from the supplied transcriptions and previous 
 ### BUG-003 — Non-native orange fruit excluded by off-by-one RNG
 
 **Evidence source / affected version:** supplied All-in-One notes and pre-integration README; later-release reports unless explicitly identified. Exact source ROM revision/hash and N64 applicability remain unverified. See [reference index](REFERENCES.md).
-**Edition:** English + inherited Enhanced, **only if reproduced or code-confirmed in Japanese N64**. **Priority:** P1. **N64 status:** Not tested (candidate).
+**Edition:** English + inherited Enhanced, **only if reproduced or code-confirmed in Japanese N64**. **Priority:** P1. **N64 status:** Code confirmed; gameplay regression pending.
 
 - **Reported mechanism:** fruit IDs `0..4` are selected using an RNG range of `0..3`. The same code increments the selected ID when it matches the native fruit. This can yield orange (ID `4`) via the peach (ID `3`) case, but not normally when native fruit is apples, cherries or pears.
+- **Native evidence:** `mFI_GetOtherFruit` at 8008D6E0 in `src/code/m_field_info.c` uses four RNG bins followed by increment only on a native-fruit equality. Native fruit IDs 0x2800–0x2804 establish the unreachable/bias cases. Preserve matching JP; demonstrate each native-fruit distribution and all legitimate reward paths in English.
 - **Reproduce:** (1) Prepare towns with apple/cherry/pear native fruit plus peach and orange controls. (2) Trigger the non-native fruit reward path from villagers, letters, and balloon gifts **only if each path exists on N64**. (3) Instrument/seed the RNG or exhaustively enumerate input indices. (4) Record which IDs are reachable for each town fruit. **Expected:** every eligible non-native fruit can be selected. **Reported actual:** oranges are unreachable for several native-fruit types.
 - **Fix/regression:** select uniformly from a four-element list *excluding* the native fruit, rather than merely changing `RANDOM(4)` to `RANDOM(5)` (which could produce ID `5` after the existing increment). Preserve other fruit reward probabilities if intentional.
 
@@ -76,11 +77,12 @@ The bug descriptions below derive from the supplied transcriptions and previous 
 ### BUG-007 — Butterflies land only on white pansies
 
 **Evidence source / affected version:** supplied All-in-One notes and pre-integration README; later-release reports unless explicitly identified. Exact source ROM revision/hash and N64 applicability remain unverified. See [reference index](REFERENCES.md).
-**Edition:** English + inherited Enhanced, **only if reproduced or code-confirmed in Japanese N64**. **Priority:** P3. **N64 status:** Not tested (candidate).
+**Edition:** English + inherited Enhanced, **only if reproduced or code-confirmed in Japanese N64**. **Priority:** P3. **N64 status:** Code-confirmed mismatch; actual playtest and intent/regression pending.
 
+- **Native evidence (06:15 audited source 6b53b54):** `func_808E5EF0_jp` accepts flower IDs 0x845–0x84D (white pansy through yellow tulip), but `aICH_rest_check`/808E649C in `src/overlays/other_ovl/ovl__007DF180/ovl__007DF180.c` accepts only 0x845. Header confirms 0x845 is white pansy. The broader search strongly supports an unintended mismatch.
 - **Reported mechanism:** the flower lookup/landing eligibility apparently accepts white pansies alone rather than the intended broader set of flowers. This could be a restrictive rule rather than a coding error; prove intent before fixing.
 - **Reproduce:** (1) Lay out equal test patches of each existing flower species/color with matching empty space. (2) Spawn/observe eligible butterflies repeatedly under consistent time/weather. (3) Log resting targets or inspect landing predicate. **Expected (proposal):** butterflies can pause on multiple compatible flowers. **Reported actual:** rest on white pansies only.
-- **Fix/regression:** extend eligibility only after reviewing the table and behavioral design. If intentional, move to `EX` as a wildlife enhancement instead of an `EN` bug fix.
+- **Fix/regression:** align the rest predicate with the proven native search range, subject to species/perch/flower state tests. User wants a verified native defect corrected in English; if new evidence proves an intentional restriction, document and reclassify as Enhanced.
 
 **Scope decision:** If white-pansy-only landing proves to be intentional N64 design, close this bug and consider a separate Enhanced wildlife-improvement proposal; do not silently redesign English.
 
@@ -300,6 +302,172 @@ These tests are **not** English Edition tickets. They are activated only when th
 - **Reproduce:** (1) Inventory actual NES/Famicom furniture IDs, supported mapper/game table and embedded ROM resources in N64. (2) Distinguish a title omitted on purpose from an invalid selectable pointer. (3) Inject/select a missing ID **only in a disposable test**; observe whether missing-data check rejects it. (4) Compare available built-in games and Controller Pak-loaded games. **Expected:** absent ROM cannot launch; explanatory error. **Reported actual:** crash when forced.
 - **Fix/regression:** never dereference missing game data; only expose playable games with verified image/memory constraints. Additional games belong to `EX`/`CONTENT-007`, not automatic English restorations.
 
+## January 1 historical defect sweep: native findings and cross-version leads
+
+All fixes below are **English-only after proof**, inherited by Enhanced, not changes to the matching Japanese C. “Code confirmed” means the original audited source/instruction behavior is established, not a player-triggered reproduction or completed patch. The research includes original reports, GameCube reference code and Deluxe observations. Never label platform-specific, later-only, or intentional differences as bugs.
+
+### BUG-032 — Balloon tree collision misses eligible trees
+
+**Evidence:** [Deluxe feature reference](https://cuyler36.github.io/acdx/features/); native aFSN_moving/80AAD5A4; [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/actor/ac_fuusen.c). **Priority:** P2. **Status:** Native predicate observed; intent and runtime pending.
+- **Observation:** N64 moving checks ordinary trees and fifteen non-fruiting fruit-tree variants, omits cedar/gold tree IDs, and applies the native visibility/height gate. GC adds cedar/gold handling and uses different vertical movement. Deluxe reports a collision correction; exact Deluxe cause not publicly established.
+- **Reproduce / verify:** Seed identical balloon routes across all native grown tree IDs, height, wind, visibility and terrain; log collision state, present ownership, tree catch and release. Determine whether actual missing eligible tree collisions are unintended.
+- **Fix and regression gate:** Correct proven stock collision defect only, preserve probability and physics. Net-based retrieval or new reward pools are separate Enhanced mechanics.
+
+### BUG-033 — Friendship update dereferences before null guard
+
+**Evidence:** native mNpc_AddFriendship/800A6DD0 in src/code/m_npc.c, linked object shows load before zero-pointer branch; [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_npc.c#L369). **Priority:** P0. **Status:** Code confirmed; runtime/patch pending.
+- **Observation:** The native load precedes the guard. A null caller would read invalid memory; player-accessible route not established.
+- **Reproduce / verify:** Trace every caller, missing/expired villager memory, new resident, old mail and travel; invoke null and valid bounded test records in harness.
+- **Fix and regression gate:** Move guard before access in nonmatching English only; verify signed clamp 0–127, valid callers and no crashes/ownership loss.
+
+### BUG-034 — East-facing NPC gate uses wrong coordinate axis
+
+**Evidence:** native mNpcW_GetNearGate/800AFDA8 in src/code/m_npc_walk.c; [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_npc_walk.c#L702). **Priority:** P2. **Status:** Code confirmed; runtime/patch pending.
+- **Observation:** West comparison repeated; east branch incorrectly measures X instead of Z against candidate gate.
+- **Reproduce / verify:** Enumerate all native gate orientations and edge/inner tiles; test east/west mirrored layouts with blocked and open paths.
+- **Fix and regression gate:** Select correct axis for each direction only; verify valid routes, escape and NPC pathing.
+
+### BUG-035 — Field item table initializes only first of four entries
+
+**Evidence:** native mFI_InitItemTable/8008AC74 in src/code/m_field_info.c; [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_field_info.c#L1424). **Priority:** P0. **Status:** Code confirmed; runtime/patch pending.
+- **Observation:** Loop resets the first block four times, rather than visiting four blocks; stale block flags/pointers may survive.
+- **Reproduce / verify:** Fill a test table with nonzero sentinels, call original init, inspect four entries; exercise loading and unloading acres and item lookups.
+- **Fix and regression gate:** Initialize each real entry once, preserve count/reset semantics; assert null pointers and no stale item access.
+
+### BUG-036 — View initializer fails to clear two target coordinates
+
+**Evidence:** native initView/800CA90C in src/code/m_view.c; [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_view.c#L48). **Priority:** P2. **Status:** Code confirmed; runtime/patch pending.
+- **Observation:** View target X assigned three times; Y/Z not initialized by this routine.
+- **Reproduce / verify:** Populate scratch View target fields with sentinel data, initialize, compare all axes and normal camera startup/scene transitions.
+- **Fix and regression gate:** Initialize all three components and test normal projection, transitions and reset; avoid treating zeroed allocator as proof of absence.
+
+### BUG-037 — Slated wall registration clears wrong vector pointer
+
+**Evidence:** native mCoBG_RegistSlatingWallVector_AttributeOn_Slate/8006AAAC in src/code/m_collision_bg.c; [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_collision_bg_wall.c_inc#L390). **Priority:** P0. **Status:** Native code evidence; reachability/invariant pending.
+- **Observation:** After populating indexed wall, clears registration pointer in slot zero rather than newly appended entry. Confirm caller invariants before assigning severity.
+- **Reproduce / verify:** Create several distinct wall entries with sentinel metadata, register slating wall after first; record valid vector state and actual traversal near bridge/cliffs.
+- **Fix and regression gate:** Clear newly populated slot only after original invariants are established; validate collision capacity and stable movement.
+
+### BUG-038 — Event status-edge query uses OR rather than bit test
+
+**Evidence:** native mEv_check_status_edge/8007FF8C in src/code/6A3340.c; [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_event.c#L2206). **Priority:** P2. **Status:** Code confirmed; runtime/patch pending.
+- **Observation:** OR makes any nonzero requested mask return true even if no such edge is present. Native callsites must be reviewed before changing semantics.
+- **Reproduce / verify:** Enumerate zero, unrelated and requested edge flags in a logic test; trace actual transitions and consumers.
+- **Fix and regression gate:** Use correct bit test only if consumer contract established; verify original event progression and no unrelated behavioral change.
+
+### BUG-039 — Fruit selling crash reported on original N64
+
+**Evidence:** [Firsthand Japanese N64 report, April 2025](https://www.reddit.com/r/AnimalCrossingGCN/comments/1jz1ww9/). **Priority:** P0. **Status:** Reported on original hardware; not reproduced by project.
+- **Observation:** Player describes intermittent crash while selling fruit; exact shop tier, cartridge revision, fruit, prices and input timing unknown.
+- **Reproduce / verify:** Use clean Japanese ROM and isolated save; vary native/non-native fruit, slot, shop tiers, money cap, full pockets, consecutive transactions and cancel/confirm timing. Capture fault/stack trace.
+- **Fix and regression gate:** Only patch proven original fault; verify prices, ownership, save, four residents and RTC. Hardware failures separately classified.
+
+### BUG-040 — Top scanline remains visible during building fades
+
+**Evidence:** [Regional hardware notes](REGIONAL_LOCALIZATION_REFERENCE.md#december-28-hardware-reference), user side-by-side English and Chinese tests. **Priority:** P3. **Status:** Owner hardware observation; cause unverified.
+- **Observation:** Thin top strip shows through enter/exit transition; observed on two N64-derived builds, not yet original Japanese confirmation.
+- **Reproduce / verify:** Capture stock JP, English and Chinese frame-by-frame with same scaler/output mode; compare raw emulator framebuffer and real hardware, including wipe modes and blanking.
+- **Fix and regression gate:** Fix proven native rectangle/scissor/viewport boundary only; otherwise classify display hardware or port difference. Do not mask entire screen.
+
+### BUG-041 — Tree-attached insects become invisible on cedar variants
+
+**Evidence:** [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/actor/ac_ins_kabuto.c#L52); [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/actor/ac_ins_semi.c#L76). **Priority:** P2. **Status:** Needs N64 verification.
+- **Observation:** GC classifies only plain cedar; variant trees with item/bells/bees/lights can use wrong mount. Identify which corresponding trees and species exist in N64.
+- **Reproduce / verify:** Enumerate native cedar IDs and eligible beetle/cicada species, visibility, hitbox and catching on each.
+- **Fix and regression gate:** Normalize existing eligible cedar variants only; preserve species/time rarity and tree item rewards.
+
+### BUG-042 — Villager can be pushed through terrain after net contact
+
+**Evidence:** [GC glitch index](https://nookipedia.com/wiki/Glitch#Villagers_out_of_bounds); [reported demonstration](https://www.youtube.com/watch?v=pclXno0nNdY). **Priority:** P1. **Status:** Needs N64 verification.
+- **Observation:** Temporary contact reaction can bypass collision, letting a villager cross boundaries.
+- **Reproduce / verify:** Use native NPC reaction and bounded river/hole/cliff fixtures; keep collision active through recovery.
+- **Fix and regression gate:** Restore proper collision after hit and test NPC speech, navigation and normal reactions.
+
+### BUG-043 — Table support and item ownership can break after room reload
+
+**Evidence:** [GC glitch index](https://nookipedia.com/wiki/Glitch#Walking_on_tables); [Nintendo Hound demonstration](https://www.youtube.com/watch?v=8a44WU8TRRM). **Priority:** P0. **Status:** Needs N64 verification.
+- **Observation:** Player elevation and furniture support can enter an inconsistent state; item duplication after room reload reported.
+- **Reproduce / verify:** Test existing native tabletop stacking, elevation, rapid place/pickup, moving tables and room transitions with disposable saves; confirm which GC-specific supports exist.
+- **Fix and regression gate:** Prevent invalid support/ownership and duplicate items; preserve valid native surfaces and rotation behavior.
+
+### BUG-044 — Redd sale booth disappears or NPC relocates unexpectedly
+
+**Evidence:** [GC glitch index](https://nookipedia.com/wiki/Glitch#Disappearing_Redd). **Priority:** P2. **Status:** Needs N64 verification.
+- **Observation:** Sold-out event tent can disappear while NPC attempts to enter missing booth. Sale Day availability differs by release.
+- **Reproduce / verify:** Find actual native Redd market event, sell-out completion and acre reload; compare normal restock and day rollover.
+- **Fix and regression gate:** Fix verified native booth/NPC lifecycle; if Sale Day route absent, close native case and keep as Enhanced regression.
+
+### BUG-045 — Signboard obstructs seasonal visitor interaction
+
+**Evidence:** [GC glitch index](https://nookipedia.com/wiki/Glitch#Gracie_on_sign_board). **Priority:** P2. **Status:** Needs N64 verification.
+- **Observation:** Visitor may spawn atop a player-installed sign and lose interactability.
+- **Reproduce / verify:** Test native visitor spawn positions near permitted signboard tiles; verify normal and occupied locations.
+- **Fix and regression gate:** Resolve placement conflict without deleting a player item; ensure event interaction and exit remain reachable.
+
+### BUG-046 — Concurrent loan payoff and event transition
+
+**Evidence:** [GC demonstration link](https://www.youtube.com/watch?v=VB0kLldqid0); existing EBUG-004. **Priority:** P0. **Status:** Needs N64 verification.
+- **Observation:** Later-game demonstration reports wrong warp or crash from overlapping cutscenes. Native mortgage plus any equivalent event may share the transition substrate.
+- **Reproduce / verify:** Audit native scene scheduler and existing train-station announcements at loan completion; exercise boundary frame states on disposable saves only.
+- **Fix and regression gate:** Fix proven native ownership/queue collision; keep GC-only sports fair scenario in EBUG-004.
+
+### BUG-047 — Hole graphic disappears briefly during burial
+
+**Evidence:** [Deluxe changelog, 0.44.0](https://cuyler36.github.io/acdx/). **Priority:** P3. **Status:** Needs N64 verification.
+- **Observation:** Developer reports one-frame disappearance while burying. Exact native inheritance not established.
+- **Reproduce / verify:** Frame-step native shovel burial for item types and orientations; determine if FG visibility ordering is wrong.
+- **Fix and regression gate:** Correct native render visibility ordering only; preserve gameplay and persistence.
+
+### BUG-048 — Diary rotates back after save or room reload
+
+**Evidence:** [Deluxe feature reference](https://cuyler36.github.io/acdx/features/). **Priority:** P2. **Status:** Needs N64 verification.
+- **Observation:** Developer reports rotation retention fix; native diary orientation semantics may differ.
+- **Reproduce / verify:** Rotate each existing native diary orientation, exit/enter and save/reload; compare valid furniture and actual orientation encoding.
+- **Fix and regression gate:** Preserve intended orientation only; no new rotation capability in English if not original.
+
+### BUG-049 — Native collision circle registration has no successful return
+
+**Evidence:** native func_8006C7B4_jp/8006C7B4; [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_collision_bg_column.c_inc#L82). **Priority:** P2. **Status:** Native code evidence; caller contract unresolved.
+- **Observation:** Native one-slot collision registration returns -1 even when a slot is created. Unlike GC multi-slot implementation, native one-entry clearing is correctly sized; do not copy GC memory fix.
+- **Reproduce / verify:** Trace original callers for use of result, timing and cleanup. Compare valid allocation, slot full and expiration.
+- **Fix and regression gate:** Correct only if original caller contract requires returned slot; verify no stale collision or unrelated behavior.
+
+### BUG-050 — NPC/player contact angle uses mixed position axes
+
+**Evidence:** [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/actor/npc/ac_npc2_think.c_inc#L15). **Priority:** P2. **Status:** Needs N64 verification.
+- **Observation:** GC horizontal X difference uses NPC Z; inspect native NPC contact routine.
+- **Reproduce / verify:** Compare mirrored X/Z NPC and player positions and avoidance angles; exclude later-only actors.
+- **Fix and regression gate:** Use verified native X/Z coordinate pairs, preserving signed angle and movement.
+
+### BUG-051 — Field generation allocation failure can leak heap
+
+**Evidence:** [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_field_make.c#L742); [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_field_make.c#L1842). **Priority:** P0. **Status:** Needs N64 verification.
+- **Observation:** GC code documents two allocation/cleanup paths that may leave earlier allocations owned. Native RAM/allocator differs.
+- **Reproduce / verify:** Instrument native heap requests; inject bounded failures at each allocation in isolated engine fixture, then repeat scene/generation and measure ownership/free blocks.
+- **Fix and regression gate:** Release only owned allocations on failure, verify no leak/double-free and safe recovery.
+
+### BUG-052 — Shop state retains released pointers or uninitialized indices
+
+**Evidence:** [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/actor/ac_shop_goods.c#L406); [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/actor/ac_shop_indoor.c#L248). **Priority:** P0. **Status:** Needs N64 verification.
+- **Observation:** GC shop teardown may retain freed clip pointer; duplicate floor-index assignment leaves wall index uninitialized. Native shop structures differ.
+- **Reproduce / verify:** Trace native constructor/destructor/clip owner and reload all existing tiers; initialize sentinel fields in fixture and exercise room exit/reentry.
+- **Fix and regression gate:** Clear owned clip after release and initialize actual native wall/floor fields if defective.
+
+### BUG-053 — Town rating hint may select incorrect deficient acre
+
+**Evidence:** [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_field_assessment.c#L293); [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_field_assessment.c#L448). **Priority:** P2. **Status:** Needs N64 verification.
+- **Observation:** GC bad-acre selection flag may be assigned only on the wrong branch. Distinct from dump exemption in EBUG-001.
+- **Reproduce / verify:** Compare native shrine rating/hint output against known bad/good acres and RNG choice; verify startup vs visit.
+- **Fix and regression gate:** Fix proven selection state rather than change town scoring. Enhanced extra hint text tracked in QOL-009.
+
+### BUG-054 — Camera interpolation writes X velocity into Z twice
+
+**Evidence:** [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_camera2.c#L1389); [GC source](https://github.com/ACreTeam/ac-decomp/blob/09ca8e8b5b24e6ab44047ee980cf0088ad7ecb4c/src/game/m_camera2.c#L2063). **Priority:** P2. **Status:** Needs N64 verification.
+- **Observation:** Two GC interpolation routines store X delta into Z then overwrite Z; inspect native counterpart and real callers.
+- **Reproduce / verify:** Use independent X/Y/Z input trajectories and nonzero prior velocity, monitor camera transitions and memory.
+- **Fix and regression gate:** Correct proven native axis output without changing camera motion/design; test scene transitions and normal movement.
+
+
 ## Research-only observations excluded from the active bug backlog
 
 - **Golden collision cube, beta gyroid, unused textures:** dormant/debug content; no shipped-player defect until an asset is deliberately restored. Catalog under `CONTENT-022` instead.
@@ -368,10 +536,10 @@ These reports remain unverified. They are research or feature-gated checks, not 
 ### BUG-031 — Turnips can reportedly evade normal spoilage in rare setups
 
 **Evidence source / affected version:** supplied All-in-One notes and pre-integration README; later-release reports unless explicitly identified. Exact source ROM revision/hash and N64 applicability remain unverified. See [reference index](REFERENCES.md).
-**Target:** RESEARCH; BOTH only if N64 exploit verified | **Origin:** passing mention in GC Stalk Market transcript | **Priority:** P2 | **Status:** Unverified; reproduction unknown.
+**Target:** RESEARCH; BOTH only if N64 exploit verified | **Origin:** passing mention in GC Stalk Market transcript | **Priority:** P2 | **Status:** Unverified; a GameCube lost-and-found report now supplies a candidate reproduction, not N64 proof.
 
 - **Reported symptom:** the research describes very limited, difficult exploits that cause turnips to **never spoil**, without supplying the actual steps or code branch. This is an investigation ticket, **not a reproduction claim**.
-- **Reproduce candidate:** (1) Find the game's turnip age/expiration and save/RTC state logic. (2) Prepare fresh turnips with known purchase date, plus controls in pockets, storage, on ground and during travel if supported. (3) Advance time past the legitimate expiry and compare state transitions, including resets/clock changes and transfer actions. (4) If a reference exploit video/source is located, replace this candidate protocol with its exact deterministic sequence. **Expected:** turnips spoil according to the documented original rule. **Reported actual:** unspecified rare nonspoiling scenario.
+- **Reproduce candidate:** (1) Find the game's turnip age/expiration and save/RTC state logic. (2) Prepare fresh turnips with known purchase date, plus controls in pockets, storage, on ground and during travel if supported. (3) Advance time past the legitimate expiry and compare state transitions, including resets/clock changes and transfer actions. (4) Additional candidate: [Glitch reference](https://nookipedia.com/wiki/Glitch#Turnips_do_not_spoil) reports loss-and-found turnips failing to expire on GameCube. Test a legitimate native lost-item transfer and normal expiry. Island route belongs to Enhanced only. **Expected:** turnips spoil according to the documented original rule. **Reported actual:** unspecified rare nonspoiling scenario.
 - **Fix/regression:** preserve intended turnip strategy and price randomness; prevent a demonstrated missed expiration transition without retroactively spoiling legitimate items or breaking clock changes.
 
 ## Previous README identifier migration
@@ -395,6 +563,6 @@ Retired aliases remain reserved; use the canonical ID for future work. No duplic
 
 ## Reproduction and applicability limits
 
-Each ticket's reported actual behavior and proposed correction are hypotheses until source-version evidence is captured. A candidate protocol is not an exact known exploit sequence. Missing frame timing, code strings, town seed, ROM revision or coordinates must be obtained before claiming reproduction. The shared evidence fields above are mandatory for every ticket. Acceptance requires the specified control and boundary tests, save/reload and four-resident checks, with hardware qualification per [Testing](TESTING.md).
+Each ticket's reported actual behavior and proposed correction are hypotheses until source-version evidence is captured. January 1 code-confirmed cases are explicitly distinguished from runtime reproduction and patch status. Maintain a complete triage queue for 25 years of reported first-generation defects; continue surveying source BUGFIXES guards, Nintendo regional revisions, gameplay reports, hardware test failures, and user screenshots. No release may claim all possible unknown bugs have been found; every known applicable critical/high-severity defect must be resolved or explicitly reported with its verified limitation. A candidate protocol is not an exact known exploit sequence. Missing frame timing, code strings, town seed, ROM revision or coordinates must be obtained before claiming reproduction. The shared evidence fields above are mandatory for every ticket. Acceptance requires the specified control and boundary tests, save/reload and four-resident checks, with hardware qualification per [Testing](TESTING.md).
 
 The supplied source scopes EBUG-001 and EBUG-007 to Enhanced integration. This does not establish that similar original N64 rating or fossil-letter behavior is absent: investigate original behavior separately before proposing any English fix, and preserve original letter content and mechanics. No museum system enters English. BUG-022's old forced-missing-ROM test is retained under EBUG-009; shipped original Famicom/Pak safety remains part of TECH-009 verification.
