@@ -20,6 +20,7 @@
 #include "m_field_info.h"
 #include "m_player_lib.h"
 #include "sys_math.h"
+#include "sys_math3d.h"
 #include "code_variables.h"
 #include "gfx.h"
 #include "sys_matrix.h"
@@ -2799,9 +2800,125 @@ RoomFurnitureEntry* func_80940378_jp(
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80940498_jp.s")
+/* GameCube aMR_GetUnderfootSidePos; use native bed flags and positions. */
+s32 func_80940498_jp(xyz_t* left, xyz_t* right, RoomFurnitureEntry* entry, u8 exist) {
+    extern xyz_t D_8094D03C_jp;
+    u16 name = entry->name;
+    FurnitureActorProfile* profile = B_8094E1F0_jp[name];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80940784_jp.s")
+    *left = D_8094D03C_jp;
+    *right = D_8094D03C_jp;
+
+    if (profile != NULL && exist) {
+        if ((*(u8*)&profile->unk3C >> 3) & 1) {
+            xyz_t pos = entry->basePosition;
+            f32 angle = (s16)entry->shortAngleY * 0.00009587380191f;
+
+            left->x = pos.x + 40.0f;
+            left->y = pos.y;
+            left->z = pos.z - 40.0f;
+            sMath_RotateY(left, angle);
+            left->x += entry->position.x;
+            left->y += entry->position.y;
+            left->z += entry->position.z;
+
+            right->x = pos.x + 40.0f;
+            right->y = pos.y;
+            right->z = pos.z + 40.0f;
+            sMath_RotateY(right, angle);
+            right->x += entry->position.x;
+            right->y += entry->position.y;
+            right->z += entry->position.z;
+
+            return TRUE;
+        }
+
+        if ((*(u8*)&profile->unk3C >> 4) & 1) {
+            xyz_t pos = entry->basePosition;
+            f32 angle = (s16)entry->shortAngleY * 0.00009587380191f;
+
+            left->x = pos.x + 20.0f;
+            left->y = pos.y;
+            left->z = pos.z - 60.0f;
+            sMath_RotateY(left, angle);
+            left->x += entry->position.x;
+            left->y += entry->position.y;
+            left->z += entry->position.z;
+
+            right->x = pos.x + 20.0f;
+            right->y = pos.y;
+            right->z = pos.z + 60.0f;
+            sMath_RotateY(right, angle);
+            right->x += entry->position.x;
+            right->y += entry->position.y;
+            right->z += entry->position.z;
+
+            return TRUE;
+        }
+
+    }
+    return FALSE;
+}
+
+/* GameCube aMR_GetPillowSidePos; use native bed flags and positions. */
+s32 func_80940784_jp(xyz_t* left, xyz_t* right, RoomFurnitureEntry* entry, u8 exist) {
+    extern xyz_t D_8094D048_jp;
+    u16 name = entry->name;
+    FurnitureActorProfile* profile = B_8094E1F0_jp[name];
+
+    *left = D_8094D048_jp;
+    *right = D_8094D048_jp;
+
+    if (profile != NULL && exist) {
+        if ((*(u8*)&profile->unk3C >> 3) & 1) {
+            xyz_t pos = entry->basePosition;
+            f32 angle = (s16)entry->shortAngleY * 0.00009587380191f;
+
+            left->x = pos.x;
+            left->y = pos.y;
+            left->z = pos.z - 40.0f;
+            sMath_RotateY(left, angle);
+            left->x += entry->position.x;
+            left->y += entry->position.y;
+            left->z += entry->position.z;
+
+            right->x = pos.x;
+            right->y = pos.y;
+            right->z = pos.z + 40.0f;
+            sMath_RotateY(right, angle);
+            right->x += entry->position.x;
+            right->y += entry->position.y;
+            right->z += entry->position.z;
+
+            return TRUE;
+        }
+
+        if ((*(u8*)&profile->unk3C >> 4) & 1) {
+            xyz_t pos = entry->basePosition;
+            f32 angle = (s16)entry->shortAngleY * 0.00009587380191f;
+
+            left->x = pos.x - 20.0f;
+            left->y = pos.y;
+            left->z = pos.z - 60.0f;
+            sMath_RotateY(left, angle);
+            left->x += entry->position.x;
+            left->y += entry->position.y;
+            left->z += entry->position.z;
+
+            right->x = pos.x - 20.0f;
+            right->y = pos.y;
+            right->z = pos.z + 60.0f;
+            sMath_RotateY(right, angle);
+            right->x += entry->position.x;
+            right->y += entry->position.y;
+            right->z += entry->position.z;
+
+            return TRUE;
+        }
+
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80940A64_jp.s")
 
