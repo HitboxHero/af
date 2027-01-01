@@ -11,6 +11,8 @@ English Edition is **not** the North American GameCube game backported wholesale
 5. All accepted localization work passes to Enhanced automatically; Enhanced-only dialogue IDs and items remain in their own namespace.
 6. **Regional asset rule:** assess every N64→US change individually, documenting observed difference, original/native and US asset IDs, source revision and hash, likely reason, confidence and regression. Adapt demonstrably cultural/American/linguistic choices; retain original N64 where change was driven by rights/copyright, censorship, hardware/platform, gameplay or other noncultural reasons. An uncertain motive is not approval to replace an asset. Original-asset retention is a design rule, not a finding of distribution rights. Never inject guesses. Use the [regional change ledger](REGIONAL_CHANGE_LEDGER.csv).
 
+**Owner decisions (December 31 Arizona / January 1 UTC):** preserve every original N64 painting and platform-specific N64 branding. Preserve resident designs by default; show individual side-by-side comparisons before adopting any redesign. The Herabuna-to-Brook-Trout substitution is approved as an American cultural equivalent: map native species slot, art, names and catch text, preserving native price, spawning and availability unless a separate balance change is approved. Original Japanese matching stays unchanged.
+
 ## Implementation tasks
 
 ### LOC-001 — Canonical Japanese message inventory
