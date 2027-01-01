@@ -277,7 +277,78 @@ void func_80090848_jp(Vtx* vtx, s32 x, s32 y, s32 s, s32 t) {
     vtx->v.cn[3] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009087C_jp.s")
+/* Native centered screen rectangle, clipped before generating the quad. */
+f32 func_8009087C_jp(Game* game, f32 x, f32 y, s32 width, s32 height, f32 sx, f32 sy, s32 mode) {
+    f32 scaledWidth = width * sx;
+    f32 scaledHeight = height * sy;
+    f32 nextX = x + scaledWidth;
+    f32 posX = x - 160.0f;
+    f32 posY = 120.0f - y;
+    f32 left = posX;
+    f32 top = posY;
+    f32 right = left + scaledWidth;
+    f32 bottom = top - scaledHeight;
+    f32 clipL = 0.0f;
+    f32 clipR = 0.0f;
+    f32 clipT = 0.0f;
+    f32 clipB = 0.0f;
+    if (left > 160.0f || top < -120.0f || right < -160.0f || bottom > 120.0f) {
+        return nextX;
+    }
+    {
+        f32 diffL = left - -160.0f;
+        f32 diffT = top - 120.0f;
+        f32 diffR = right - 160.0f;
+        f32 diffB = bottom - -120.0f;
+        if (left < -160.0f) {
+            left = -160.0f;
+            clipL -= diffL;
+        }
+        if (diffT > 0.0f) {
+            top = 120.0f;
+            clipT += diffT;
+        }
+        if (diffR > 0.0f) {
+            right = 160.0f;
+            clipR += diffR;
+        }
+        if (diffB < 0.0f) {
+            bottom = -120.0f;
+            clipB -= diffB;
+        }
+    }
+    {
+        f32 invX = 1.0f / sx;
+        f32 invY = 1.0f / sy;
+        s32 s = (s32)(clipL * invX) << 6;
+        s32 t = (s32)(clipT * invY) << 6;
+        s32 u = (s32)(width - clipR * invX) << 6;
+        s32 v = (s32)(height - clipB * invY) << 6;
+        s32 lx = left * 16.0f;
+        s32 ty = top * 16.0f;
+        s32 rx = right * 16.0f;
+        s32 by = bottom * 16.0f;
+        Vtx* vtx = GRAPH_ALLOC(game->gfxCtx, 4 * sizeof(Vtx));
+        Gfx* display = GRAPH_ALLOC_NO_ALIGN(game->gfxCtx, 3 * sizeof(Gfx));
+        if (vtx != NULL && display != NULL) {
+            func_80090848_jp(vtx++, lx, ty, s, t);
+            func_80090848_jp(vtx++, rx, ty, u, t);
+            func_80090848_jp(vtx++, rx, by, u, v);
+            func_80090848_jp(vtx, lx, by, s, v);
+            OPEN_DISPS(game->gfxCtx);
+            if (mode == 1) {
+                gSPDisplayList(FONT_DISP++, display);
+            } else {
+                gSPDisplayList(POLY_OPA_DISP++, display);
+            }
+            CLOSE_DISPS(game->gfxCtx);
+            gSPVertex(display++, vtx - 3, 4, 0);
+            gSP2Triangles(display++, 0, 2, 1, 0, 0, 3, 2, 0);
+            gSPEndDisplayList(display);
+        }
+    }
+    return nextX;
+}
 
 /* GameCube mFont_SetLineStrings_AndSpace_new, without the later extra voice arguments. */
 f32 func_80090CC0_jp(Game* game, char* str, s32 len, f32 x, f32 y, s32 r, s32 g,
