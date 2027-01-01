@@ -49,6 +49,10 @@ void func_80A3588C_jp(EffectInstance* e, Game_Play* play, void* ct_arg) {
     D_80A35944_jp[weather](e, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FCA20/ovl__008FCA20/func_80A358FC_jp.s")
+/* Original effect callback is intentionally empty. */
+void func_80A358FC_jp(EffectInstance* e, Game_Play* play) {
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FCA20/ovl__008FCA20/func_80A3590C_jp.s")
+/* Original effect callback is intentionally empty. */
+void func_80A3590C_jp(EffectInstance* e, Game_Play* play) {
+}

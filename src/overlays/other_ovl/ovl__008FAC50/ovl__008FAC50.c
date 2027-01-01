@@ -20,6 +20,8 @@ void func_80A3325C_jp(EffectInstance* e,
     e->timer = 8;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FAC50/ovl__008FAC50/func_80A33288_jp.s")
+/* Original effect callback is intentionally empty. */
+void func_80A33288_jp(EffectInstance* e, Game_Play* play) {
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FAC50/ovl__008FAC50/func_80A33298_jp.s")

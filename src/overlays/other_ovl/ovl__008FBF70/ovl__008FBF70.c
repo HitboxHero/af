@@ -16,6 +16,8 @@ void func_80A3456C_jp(EffectInstance* e,
     e->offset.x = e->offset.y = e->offset.z = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FBF70/ovl__008FBF70/func_80A34594_jp.s")
+/* Original effect callback is intentionally empty. */
+void func_80A34594_jp(EffectInstance* e, Game_Play* play) {
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FBF70/ovl__008FBF70/func_80A345A4_jp.s")
