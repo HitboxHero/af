@@ -118,7 +118,62 @@ void func_8009542C_jp(Save** save) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B8F20/func_80095470_jp.s")
+extern s32 D_80107638_jp;
+
+/* Native travel startup: allocate the exact save payload before initializing game data. */
+s32 func_80095470_jp(s32 mode, s32 travel_arg, s32 player, Save** save, s32* flag UNUSED) {
+    Game* game = gamePT;
+    Save* allocated;
+    s32 result;
+    s32 forced;
+    s32 init_mode = 0;
+
+    *save = NULL;
+    if (D_80107640_jp < 150) {
+        result = 0;
+        forced = FALSE;
+        allocated = func_800D97A0_jp(TRAVEL_SAVE_PAYLOAD_SIZE);
+        *save = allocated;
+        if (allocated != NULL) {
+            switch (mode) {
+                case 0:
+                    D_80107630_jp = 10;
+                    forced = TRUE;
+                    break;
+                case 1:
+                    if (mPr_NullCheckPersonalID(&common_data.save.saveFilePrivateInfo[player].playerId) == TRUE) {
+                        forced = TRUE;
+                        init_mode = 1;
+                        D_80107630_jp = 10;
+                    } else {
+                        init_mode = 2;
+                    }
+                    break;
+                case 2:
+                    D_80107630_jp = 10;
+                    forced = TRUE;
+                    break;
+                case 3:
+                    init_mode = 3;
+                    break;
+            }
+            result = mSDI_StartDataInit(game, player, init_mode);
+            if (!forced && result == TRUE) {
+                result = FALSE;
+            }
+            D_80107640_jp = 0;
+            D_80107630_jp = 1;
+        } else {
+            D_80107640_jp++;
+        }
+    } else {
+        result = TRUE;
+        D_80107640_jp = 0;
+    }
+    D_80107638_jp = travel_arg;
+    D_8010763C_jp = mode;
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B8F20/func_80095628_jp.s")
 

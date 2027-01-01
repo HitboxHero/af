@@ -279,7 +279,55 @@ void func_80090848_jp(Vtx* vtx, s32 x, s32 y, s32 s, s32 t) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_8009087C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6B3DC0/func_80090CC0_jp.s")
+/* GameCube mFont_SetLineStrings_AndSpace_new, without the later extra voice arguments. */
+f32 func_80090CC0_jp(Game* game, char* str, s32 len, f32 x, f32 y, s32 r, s32 g,
+                     s32 b, s32 a, s32 revert, s32 cut, s32 space UNUSED, f32 sx, f32 sy, s32 mode) {
+    Gfx* display;
+    FontSentence sentence;
+    s32 use_opaque = mode == 0;
+    u32 flags;
+    xy_t pos;
+    xy_t scale;
+    Color_RGBA8 color;
+
+    if (fabsf(sx) < 0.001f || fabsf(sy) < 0.001f) {
+        return 0.0f;
+    }
+    if (len <= 0) {
+        return 0.0f;
+    }
+
+    OPEN_DISPS(game->gfxCtx);
+    if (use_opaque) {
+        display = POLY_OPA_DISP;
+    } else {
+        display = FONT_DISP;
+    }
+    flags = 4;
+    if (revert) {
+        flags |= 2;
+    }
+    if (cut) {
+        flags |= 1;
+    }
+    pos.x = x;
+    pos.y = y;
+    scale.x = sx;
+    scale.y = sy;
+    color.r = r;
+    color.g = g;
+    color.b = b;
+    color.a = a;
+    func_80091AB0_jp(&sentence, (u8*)str, len, flags, &pos, 0, &scale, &color, 0, 0, 0);
+    func_80091E0C_jp(&sentence, game, &display);
+    if (use_opaque) {
+        POLY_OPA_DISP = display;
+    } else {
+        FONT_DISP = display;
+    }
+    CLOSE_DISPS(game->gfxCtx);
+    return sentence.width;
+}
 
 f32 mFont_SetLineStrings_AndSpace(Game* game, char* str, s32 len, f32 x, f32 y, s32 r, s32 g,
                                  s32 b, s32 a, s32 revert, s32 cut, s32 space, f32 sx, f32 sy, s32 mode) {
