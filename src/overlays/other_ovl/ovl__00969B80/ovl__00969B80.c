@@ -90,4 +90,6 @@ s32 func_80AA9C38_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointInde
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00969B80/ovl__00969B80/func_80AA9C58_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__00969B80/ovl__00969B80/func_80AA9E78_jp.s")
+/* Native resident furniture skeleton requires no teardown. */
+void func_80AA9E78_jp(FurnitureActor* furniture, u8* data) {
+}
