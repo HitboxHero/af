@@ -6,7 +6,38 @@
 #include "m_common_data.h"
 #include "src/overlays/gamestates/ovl_play/m_play.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0095E750/ovl__0095E750/func_80A9E4E0_jp.s")
+extern xyz_t D_80A9E970_jp;
+extern u8 tol_tamaire_w2_tex[];
+
+/* Native hour-hand geometry, cf. GameCube aSumHalClk01_DwAfter. */
+s32 func_80A9E4E0_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
+    u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
+    xyz_t pos;
+    xyz_t origin = D_80A9E970_jp;
+    RoomFurnitureEntry* furniture = arg;
+    s16 angleY = (s16)((furniture->angleY * 0.01745329238f) * 10430.37793f);
+    xyz_t scale;
+    scale.x = furniture->scale.x * 0.01f;
+    scale.y = furniture->scale.y * 0.01f;
+    scale.z = furniture->scale.z * 0.01f;
+    OPEN_DISPS(play->state.gfxCtx);
+
+    if (jointIndex == 2) {
+        Matrix_Position(&origin, &pos);
+        Matrix_push();
+        Matrix_translate(pos.x, pos.y, pos.z, MTXMODE_NEW);
+        Matrix_RotateY(angleY, MTXMODE_APPLY);
+        Matrix_RotateZ(0x4000 - common_data.time.radHour, MTXMODE_APPLY);
+        Matrix_translate(0.0f, 0.0f, 1.0f, MTXMODE_APPLY);
+        Matrix_scale(scale.x, scale.y, scale.z, MTXMODE_APPLY);
+        gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(play->state.gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        Matrix_pull();
+        gSPDisplayList(POLY_OPA_DISP++, Lib_SegmentedToVirtual(tol_tamaire_w2_tex));
+
+    }
+    CLOSE_DISPS(play->state.gfxCtx);
+    return TRUE;
+}
 
 s32 func_80A9E684_jp(Game_Play* play, SkeletonInfoR* skeletonInfo, s32 jointIndex, Gfx** dlist,
          u8* flags, void* arg, s_xyz* rotation, xyz_t* translation) {
@@ -68,4 +99,6 @@ void func_80A9E928_jp(FurnitureActor* this,
     cKF_SkeletonInfo_R_play(skeletonInfo);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0095E750/ovl__0095E750/func_80A9E95C_jp.s")
+/* No teardown is needed for the resident clock skeleton. */
+void func_80A9E95C_jp(FurnitureActor* furniture, u8* data) {
+}

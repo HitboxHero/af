@@ -2,6 +2,7 @@
 #include "m_collision_bg.h"
 #include "sys_matrix.h"
 #include "m_lib.h"
+#include "m_rcp.h"
 #include "ef_effect_overlay.h"
 
 void func_80A68510_jp(xyz_t pos, s32 prio, s16 angle,
@@ -48,4 +49,34 @@ void func_80A6864C_jp(EffectInstance* e, Game_Play* play) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__009287B0/ovl__009287B0/func_80A68780_jp.s")
+extern Gfx D_6014378[];
+
+/* GameCube eTS_dw; native trajectory uses speed 10 and gravity 3. */
+void func_80A68780_jp(EffectInstance* e, Game_Play* play) {
+    xyz_t scale = e->scale;
+    f32 remain = e->specific[0] - e->timer;
+    s32 angle;
+    f32 gravity = 3.0f;
+    f32 angleF;
+    f32 speed = 10.0f;
+
+    if (e->arg1 != 0) {
+        angleF = (f32)e->arg0 * 360.0f / (f32)e->arg1;
+    } else {
+        angleF = 0.0f;
+    }
+
+    angle = (s16)(angleF * 182.0444489f);
+    e->velocity.x = e->acceleration.x * remain * cos_s(0x3500) * sin_s(angle) + e->position.x;
+    e->velocity.z = e->acceleration.z * remain * cos_s(0x3500) * cos_s(angle) + e->position.z;
+    e->velocity.y = sin_s(0x3500) * (speed * remain) + e->position.y - (0.5f * gravity) * remain * remain;
+
+    OPEN_DISPS(play->state.gfxCtx);
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+    Matrix_translate(e->velocity.x, e->velocity.y, e->velocity.z, MTXMODE_NEW);
+    Matrix_scale(scale.x, scale.y, scale.z, MTXMODE_APPLY);
+    gSPMatrix(POLY_XLU_DISP++, _Matrix_to_Mtx_new(play->state.gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(POLY_XLU_DISP++, D_6014378);
+    CLOSE_DISPS(play->state.gfxCtx);
+}
