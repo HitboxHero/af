@@ -1,4 +1,5 @@
 #include "global.h"
+#include "libu64/gfxprint.h"
 #include "m_quest.h"
 #include "m_common_data.h"
 #include "m_private.h"
@@ -918,4 +919,66 @@ void mQst_BackSnowman(xyz_t position) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6DE300/mQst_PrintQuestInfo.s")
+void mQst_PrintQuestInfo(gfxprint* print) {
+    mQst_delivery_c* delivery;
+    QuestErrand* errand;
+    s32 i;
+
+    {
+        PrivateInfo* priv = common_data.privateInfo;
+
+        if (priv != NULL) {
+            delivery = priv->deliveries;
+            errand = priv->errands;
+        } else {
+            delivery = common_data.save.saveFilePrivateInfo[0].deliveries;
+            errand = common_data.save.saveFilePrivateInfo[0].errands;
+        }
+    }
+
+    gfxprint_color(print, 220, 50, 50, 255);
+    gfxprint_locate8x8(print, 3, 4);
+
+    for (i = 0; i < mPr_DELIVERY_QUEST_NUM; i++) {
+        if (i < 5 || i >= 10) {
+            gfxprint_color(print, 220, 50, 50, 255);
+        } else {
+            gfxprint_color(print, 50, 50, 220, 255);
+        }
+
+        if (delivery[i].base.questType == mQst_QUEST_TYPE_DELIVERY) {
+            gfxprint_printf(print, "%x", delivery[i].base.questKind);
+        } else {
+            gfxprint_printf(print, "*");
+        }
+    }
+
+    gfxprint_color(print, 50, 50, 220, 255);
+
+    for (i = 0; i < mPr_ERRAND_QUEST_NUM; i++) {
+        if (errand[i].base.questType == mQst_QUEST_TYPE_ERRAND) {
+            gfxprint_printf(print, "%x", errand[i].base.questKind);
+        } else {
+            gfxprint_printf(print, "*");
+        }
+    }
+
+    {
+        Animal_c* animal = common_data.save.animals;
+        for (i = 0; i < ANIMAL_NUM_MAX; i++) {
+            if (i < 5 || i >= 10) {
+                gfxprint_color(print, 220, 50, 50, 255);
+            } else {
+                gfxprint_color(print, 50, 50, 220, 255);
+            }
+
+            if (animal[i].contestQuest.base.questType ==
+                mQst_QUEST_TYPE_CONTEST) {
+                gfxprint_printf(print, "%x",
+                                animal[i].contestQuest.base.questKind);
+            } else {
+                gfxprint_printf(print, "*");
+            }
+        }
+    }
+}
