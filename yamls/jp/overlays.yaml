@@ -11608,9 +11608,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x927910, asm, overlays/other_ovl/ovl__00927910/ovl__00927910]
+      - [0x927910, c, overlays/other_ovl/ovl__00927910/ovl__00927910]
       - [0x9280D0, data, overlays/other_ovl/ovl__00927910/ovl__00927910]
-      - [0x928100, rodata, overlays/other_ovl/ovl__00927910/ovl__00927910]
+      - [0x928100, .rodata, overlays/other_ovl/ovl__00927910/ovl__00927910]
   - name: ovl__00927910_reloc
     type: code
     start: 0x928170
