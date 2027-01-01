@@ -3,6 +3,11 @@
 #include "m_actor_dlftbls.h"
 #include "m_object.h"
 #include "m_field_info.h"
+#include "libc64/qrand.h"
+
+extern s32 D_80A25588_jp[9], D_80A255AC_jp[9];
+extern u16 B_80A25620_jp[16];
+extern s32 func_80A2356C_jp(s32, s32, s32, s32, u16, mCoBG_unkStructUnion*);
 #include "m_npc.h"
 #include "m_npc_walk.h"
 #include "m_player_lib.h"
@@ -255,9 +260,79 @@ void func_80A23688_jp(s32* outX, s32* outZ,
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A2375C_jp.s")
+/* GameCube aSNMgr_get_safe_utnum_3x3, with native explicit center coordinates. */
+s32 func_80A2375C_jp(s32* outX, s32* outZ, s32 x, s32 z, s32 bx, s32 bz) {
+    mCoBG_unkStructUnion* col = mFI_GetBkNum2ColTop(bx, bz);
+    u16* fg = mFI_BkNumtoUtFGTop(bx, bz);
+    s32 result = FALSE;
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A238BC_jp.s")
+    if (col != NULL && fg != NULL) {
+        s32 nx, nz, i, tile;
+        for (i = 0; i < 9; i++) {
+            nx = x + D_80A25588_jp[i];
+            nz = z + D_80A255AC_jp[i];
+            if (nx >= 1 && nx < 15 && nz >= 1 && nz < 15) {
+                tile = nz * 16 + nx;
+                if (func_80A2356C_jp(bx, bz, nx, nz, fg[tile], &col[tile]) == TRUE) {
+                    *outX = nx;
+                    *outZ = nz;
+                    result = TRUE;
+                    break;
+                }
+            }
+        }
+    }
+    return result;
+}
+
+/* GameCube aSNMgr_get_safe_utnum_in_block. */
+s32 func_80A238BC_jp(s32* outX, s32* outZ, s32 bx, s32 bz) {
+    u16* candidates = B_80A25620_jp;
+    s32 count = 0;
+    mCoBG_unkStructUnion* col = mFI_GetBkNum2ColTop(bx, bz);
+    u16* fg = mFI_BkNumtoUtFGTop(bx, bz);
+    s32 selected;
+    s32 result = FALSE;
+    s32 z, x;
+
+    if (col != NULL && fg != NULL) {
+        bzero(B_80A25620_jp, sizeof(B_80A25620_jp));
+        for (z = 0; z < 16; z++) {
+            for (x = 0; x < 16; x++) {
+                if (x >= 1 && x < 15 && z >= 1 && z < 15) {
+                    if (func_80A2356C_jp(bx, bz, x, z, *fg, col) == TRUE) {
+                        *candidates |= 1 << x;
+                        count++;
+                    }
+                }
+                fg++;
+                col++;
+            }
+            candidates++;
+        }
+        if (count > 0) {
+            candidates -= 16;
+            selected = (s32)(fqrand() * count);
+            for (z = 0; z < 16; z++) {
+                for (x = 0; x < 16; x++) {
+                    if (((*candidates >> x) & 1) == 1) {
+                        if (selected <= 0) {
+                            *outX = x;
+                            *outZ = z;
+                            result = TRUE;
+                            z = 16;
+                            break;
+                        } else {
+                            selected--;
+                        }
+                    }
+                }
+                candidates++;
+            }
+        }
+    }
+    return result;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Set_Npc_Manager/ac_set_npc_manager/func_80A23A84_jp.s")
 

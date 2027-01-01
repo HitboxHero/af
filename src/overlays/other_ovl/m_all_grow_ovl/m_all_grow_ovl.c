@@ -981,9 +981,44 @@ void mAGrw_CancelOn(u16* cancel, s32 x, s32 z) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB327C_jp.s")
+/* GameCube mAGrw_CheckCancel12; retain native comparison order and repeated checks. */
+s32 func_80AB327C_jp(u16 item) {
+    if (item == TREE_S0 || item == TREE_APPLE_S0 || item == TREE_ORANGE_S0 ||
+        item == TREE_PEACH_S0 || item == TREE_PEAR_S0 || item == TREE_CHERRY_S0 ||
+        item == TREE_1000BELLS_S0 || item == TREE_10000BELLS_S0 || item == TREE_30000BELLS_S0 ||
+        item == TREE_1000BELLS_S0 || item == TREE_10000BELLS_S0 || item == TREE_30000BELLS_S0 ||
+        item == TREE_100BELLS_S0 || item == TREE_S1 || item == TREE_APPLE_S1 ||
+        item == TREE_ORANGE_S1 || item == TREE_PEACH_S1 || item == TREE_PEAR_S1 ||
+        item == TREE_CHERRY_S1 || item == TREE_1000BELLS_S1 || item == TREE_10000BELLS_S1 ||
+        item == TREE_30000BELLS_S1 || item == TREE_1000BELLS_S1 || item == TREE_10000BELLS_S1 ||
+        item == TREE_30000BELLS_S1 || item == TREE_100BELLS_S1) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB3370_jp.s")
+/* GameCube mAGrw_CheckCancel32; retain native comparison order and repeated checks. */
+s32 func_80AB3370_jp(u16 item) {
+    if (item == TREE_S2 || item == TREE_APPLE_S2 || item == TREE_ORANGE_S2 ||
+        item == TREE_PEACH_S2 || item == TREE_PEAR_S2 || item == TREE_CHERRY_S2 ||
+        item == TREE_1000BELLS_S2 || item == TREE_10000BELLS_S2 || item == TREE_30000BELLS_S2 ||
+        item == TREE_1000BELLS_S2 || item == TREE_10000BELLS_S2 || item == TREE_30000BELLS_S2 ||
+        item == TREE_100BELLS_S2 || item == TREE || item == TREE_APPLE_FRUIT ||
+        item == TREE_ORANGE_FRUIT || item == TREE_PEACH_FRUIT || item == TREE_PEAR_FRUIT ||
+        item == TREE_CHERRY_FRUIT || item == TREE_1000BELLS || item == TREE_10000BELLS ||
+        item == TREE_30000BELLS || item == TREE_100BELLS || item == TREE_APPLE_NOFRUIT_0 ||
+        item == TREE_ORANGE_NOFRUIT_0 || item == TREE_PEACH_NOFRUIT_0 ||
+        item == TREE_PEAR_NOFRUIT_0 || item == TREE_CHERRY_NOFRUIT_0 ||
+        item == TREE_APPLE_NOFRUIT_1 || item == TREE_ORANGE_NOFRUIT_1 ||
+        item == TREE_PEACH_NOFRUIT_1 || item == TREE_PEAR_NOFRUIT_1 ||
+        item == TREE_CHERRY_NOFRUIT_1 || item == TREE_APPLE_NOFRUIT_2 ||
+        item == TREE_ORANGE_NOFRUIT_2 || item == TREE_PEACH_NOFRUIT_2 ||
+        item == TREE_PEAR_NOFRUIT_2 || item == TREE_CHERRY_NOFRUIT_2 || item == 0x5E ||
+        item == 0x5F || item == 0x60 || item == 0x61 || item == 0x69) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 /* GameCube mAGrw_CheckCancel22 */
 s32 func_80AB34EC_jp(u16 item) {
