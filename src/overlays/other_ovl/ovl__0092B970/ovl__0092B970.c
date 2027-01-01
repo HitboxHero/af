@@ -12,7 +12,38 @@ void func_80A6B6D0_jp(xyz_t pos, s32 prio, s16 angle,
              item_name, prio, arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__0092B970/ovl__0092B970/func_80A6B764_jp.s")
+/* GameCube eImpact_Star_ct; native speed and lifetime are 12 and 20. */
+void func_80A6B764_jp(EffectInstance* e, Game_Play* play, void* arg) {
+    f32 speed;
+    s16* angle = (s16*)arg;
+    if (e->arg1 == 0) {
+        s16 yaw = *angle;
+        s16 pitch = -0x31C7;
+        speed = 12.0f + fqrand() * 0.0f;
+        yaw += (s32)(fqrand() * 20.0f * 182.04445f);
+        pitch += (s32)(fqrand() * 20.0f * 182.04445f);
+        e->scale.x = 0.01f;
+        e->offset.x = 0.01f;
+        e->offset.y = 0.004f;
+        e->velocity.y = speed * cos_s(pitch);
+        e->velocity.x = speed * sin_s(pitch) * sin_s(yaw);
+        e->velocity.z = speed * sin_s(pitch) * cos_s(yaw);
+    } else {
+        s16 yaw = *angle + 0x71C;
+        s16 pitch = -0x2AAA;
+        speed = 12.0f + fqrand() * 0.0f;
+        yaw -= (s32)(fqrand() * 20.0f * 182.04445f);
+        pitch -= (s32)(fqrand() * 20.0f * 182.04445f);
+        e->scale.x = 0.012f;
+        e->offset.x = 0.012f;
+        e->offset.y = 0.006f;
+        e->velocity.y = speed * cos_s(pitch);
+        e->velocity.x = speed * sin_s(pitch) * sin_s(yaw);
+        e->velocity.z = speed * sin_s(pitch) * cos_s(yaw);
+    }
+    e->specific[0] = qrand();
+    e->timer = 20;
+}
 
 void func_80A6B9D0_jp(EffectInstance* e, Game_Play* play) {
     xyz_t_add(&e->velocity, &e->acceleration, &e->velocity);
