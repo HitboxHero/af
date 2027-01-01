@@ -3038,7 +3038,28 @@ void mCoBG_GetOldCenterPosition(xyz_t* pos, Actor* actor) {
     *pos = actor->prevPos;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_8007075C_jp.s")
+f32 func_8007075C_jp(s_xyz* angle, mCoBG_UnitInfo_c* unit_info) {
+    xyz_t normal;
+    s16 area;
+    f32 ground_y;
+
+    if (unit_info->collision->data.center != unit_info->collision->data.top_left ||
+        unit_info->collision->data.center != unit_info->collision->data.bot_left ||
+        unit_info->collision->data.center != unit_info->collision->data.bot_right ||
+        unit_info->collision->data.center != unit_info->collision->data.top_right) {
+        mCoBG_GetUnitArea(unit_info, &area);
+        mCoBG_GetNormTriangle(&normal, angle, unit_info->collision, area);
+        return func_800694DC_jp(&normal, unit_info) + func_8008907C_jp(unit_info->ut_x, unit_info->ut_z);
+    } else {
+        ground_y = func_8008907C_jp(unit_info->ut_x, unit_info->ut_z) + unit_info->collision->data.center * 10.0f;
+        if (angle != NULL) {
+            angle->x = 0;
+            angle->y = 0;
+            angle->z = 0;
+        }
+    }
+    return ground_y;
+}
 
 f32 mCoBG_GetBGHeight_Normal_SlateGround(s_xyz* angle, mCoBG_UnitInfo_c* unit_info) {
     s16 area;
@@ -3228,7 +3249,26 @@ void mCoBG_InitBgCheckClass(mCoBG_Check* check) {
     check->wallInfo[1].type = 2;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetShadowBgY_AngleS_FromWpos.s")
+extern s_xyz D_80104310_jp;
+
+f32 mCoBG_GetShadowBgY_AngleS_FromWpos(s_xyz* angle, xyz_t pos, f32 ground_dist) {
+    mCoBG_UnitInfo_c unit_info;
+    s_xyz ground_angle = D_80104310_jp;
+    f32 ground_y;
+    u8 height;
+
+    mCoBG_Wpos2UnitInfo(&unit_info, pos);
+    if (angle != NULL) {
+        *angle = ground_angle;
+    }
+    height = func_800898F4_jp(unit_info.ut_x, unit_info.ut_z);
+    if (unit_info.collision->data.center != height) {
+        height = func_800898F4_jp(unit_info.ut_x, unit_info.ut_z);
+        ground_y = func_8008907C_jp(unit_info.ut_x, unit_info.ut_z) + height * 10.0f;
+        return ground_y - ground_dist;
+    }
+    return mCoBG_GetBGHeight_Normal(angle, &unit_info) - ground_dist;
+}
 
 s16 mCoBG_ActorFearture2CheckRange(mCoBG_ActorInf_c* actor_info) {
     f32 range = actor_info->range;
