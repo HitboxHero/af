@@ -2443,7 +2443,58 @@ s32 func_8093D604_jp(f32* nice_point, xyz_t player_pos, f32* start_xz,
     return FALSE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D6E0_jp.s")
+#define aMR_SetNicePos func_8093D6E0_jp
+
+void aMR_SetNicePos(xyz_t* nicePos, xyz_t playerPos, f32* start, f32* end,
+                    RoomContactInfo* contact, s32 type) {
+    f32 nicePoint[2];
+    f32* normal;
+
+    normal = contact->normal;
+    *nicePos = playerPos;
+
+    switch (type) {
+        case 1:
+        case 2:
+            if (start[0] == end[0]) {
+                f32 lengthZ = (start[1] - end[1] >= 0.0f) ? start[1] - end[1] : -(start[1] - end[1]);
+                if (lengthZ > 40.0f) {
+                    if (func_8093D604_jp(nicePoint, playerPos, start, end, contact)) {
+                        nicePos->z = nicePoint[1];
+                    }
+                } else {
+                    nicePos->z = (start[1] + end[1]) * 0.5f;
+                }
+            } else if (start[1] == end[1]) {
+                f32 lengthX = (start[0] - end[0] >= 0.0f) ? start[0] - end[0] : -(start[0] - end[0]);
+                if (lengthX > 40.0f) {
+                    if (func_8093D604_jp(nicePoint, playerPos, start, end, contact)) {
+                        nicePos->x = nicePoint[0];
+                    }
+                } else {
+                    nicePos->x = (start[0] + end[0]) * 0.5f;
+                }
+            }
+            break;
+        case 0:
+            if (start[0] == end[0]) {
+                nicePos->z = (start[1] + end[1]) * 0.5f;
+                if (normal[0] > 0.0f) {
+                    nicePos->x = start[0] + 20.0f;
+                } else {
+                    nicePos->x = start[0] - 20.0f;
+                }
+            } else if (start[1] == end[1]) {
+                nicePos->x = (start[0] + end[0]) * 0.5f;
+                if (normal[1] > 0.0f) {
+                    nicePos->z = start[1] + 20.0f;
+                } else {
+                    nicePos->z = start[1] - 20.0f;
+                }
+            }
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093D9C0_jp.s")
 
@@ -2757,7 +2808,7 @@ RoomFurnitureEntry* func_80940378_jp(
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80940D4C_jp.s")
 
 s32 func_809410FC_jp(RoomFurnitureEntry* entry,
-                     My_Room* room,
+                     Actor* player,
                      RoomContactInfo* contact) {
     s32 direction = contact->direction;
     s32 x0;
@@ -2811,7 +2862,66 @@ void func_80941258_jp(My_Room* room, RoomFurnitureEntry* entry, RoomContactInfo*
     room->pullTimer = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_80941284_jp.s")
+extern s32 func_800B3A74_jp(void);
+
+#define aMR_JudgeDemoStart func_80941284_jp
+
+s32 aMR_JudgeDemoStart(My_Room* room, RoomContactInfo* contact, Game* game, Actor* player) {
+    s32 stick;
+    u16 name;
+    RoomFurnitureEntry* entry;
+    FurnitureActorProfile* profile;
+
+    if (room->forceOpenDemoFlag == TRUE &&
+        room->state == 8 && room->furnitureInteraction == FALSE &&
+        contact->contact == TRUE && contact->region == 2 &&
+        func_800B3A74_jp() == FALSE) {
+        stick = aMR_Get3dDirectStatus(contact->direction);
+        if (stick == 0) {
+            entry = &D_80947560_jp[contact->furnitureId];
+            name = entry->name;
+            profile = B_8094E1F0_jp[name];
+
+            if (profile != NULL) {
+                if (contact->contactDirection == 2 &&
+                    ((((s32)(u16)profile->unk3E >> 1) & 1) || (((s32)(u16)profile->unk3E >> 2) & 1))) {
+                    if (entry->interaction == FALSE) {
+                        aMR_SetOpenFtrDemoData(room, entry, contact);
+                        room->forceOpenDemoFlag = FALSE;
+                        return TRUE;
+                    }
+                } else if (contact->contactDirection == 2 &&
+                           ((u16)profile->unk3E & 1)) {
+                    if (entry->interaction == FALSE) {
+                        if (profile->unk38 == 4) {
+                            aMR_SetOpenFtrDemoData(room, entry, contact);
+                            room->forceOpenDemoFlag = FALSE;
+                            return TRUE;
+                        }
+
+                        if (func_809410FC_jp(entry, player, contact)) {
+                            aMR_SetOpenFtrDemoData(room, entry, contact);
+                            room->forceOpenDemoFlag = FALSE;
+                            return TRUE;
+                        } else {
+                            aMR_SetBubu(player, room, game, &room->pullBubu);
+                            room->forceOpenDemoFlag = FALSE;
+                            return FALSE;
+                        }
+                    }
+                } else {
+                    room->state = 6;
+                    room->pullTimer = 0;
+                }
+            }
+        }
+    }
+
+    if (room->furnitureInteraction == TRUE) {
+        return TRUE;
+    }
+    return FALSE;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8094146C_jp.s")
 
