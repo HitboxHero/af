@@ -2,11 +2,7 @@
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6FB340/func_800D76A0_jp.s")
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/6FB340/func_800D7794_jp.s")
-typedef struct WatchdogDisplayState {
-    u8 unk_000[0x24F];
-    u8 unk_24F;
-} WatchdogDisplayState;
-extern WatchdogDisplayState* D_8010F400_jp;
+#include "scheduler_display.h"
 #include "cfbinfo.h"
 #include "viconfig.h"
 void func_800D78F4_jp(CfbInfo* cfb) {
