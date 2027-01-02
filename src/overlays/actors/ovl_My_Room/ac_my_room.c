@@ -71,6 +71,7 @@ typedef char MyRoomAllocatedBankOffsetCheck[(offsetof(My_Room, allocatedBankCoun
 #define aMR_ftrID2Wpos func_80945E30_jp
 #define aMR_DmaFurniture_Common func_8093885C_jp
 #define aMR_ContactRange func_8093CD3C_jp
+#define aMR_ContactCheck func_8093CF44_jp
 #define aMR_JudgeFurnitureMove func_8093CAF8_jp
 #define aMR_DrawRegistModel func_80946CFC_jp
 #define aMR_DrawUniqueShape func_80946F40_jp
@@ -174,7 +175,8 @@ typedef struct RoomContactInfo {
     s32 region;
     f32 ratio;
     f32* normal;
-    u8 unk_018[0x10];
+    f32 edgeStart[2];
+    f32 edgeEnd[2];
     s32 contactDirection;
 } RoomContactInfo;
 
@@ -2304,9 +2306,65 @@ void aMR_ContactRange(RoomContactInfo* contact,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093CE38_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_My_Room/ac_my_room/func_8093CF44_jp.s")
+typedef struct {
+    f32 values[2];
+} RoomContactVec;
 
-s32 func_8093CF44_jp(s32, RoomFurnitureEntry*, RoomContactInfo*, Actor*, f32*);
+extern RoomContactVec D_8094CF14_jp;
+extern s32 func_80068808_jp(f32*, f32*, f32*);
+extern s32 func_8006811C_jp(f32*, f32*, f32*, f32*, f32*);
+extern f32 func_80067D98_jp(f32*, f32*, u8);
+extern s32 func_8093CE38_jp(RoomFurnitureEntry*, RoomContactInfo*);
+
+s32 aMR_ContactCheck(s32 ftrID, RoomFurnitureEntry* ftr_actor, RoomContactInfo* contact_info, Actor* player,
+                     f32* point_xz) {
+    RoomFurnitureEdge* ftr_col = ftr_actor->edgeCollision;
+
+    /* Native move-background contact side count at entry + 0x110. */
+    if (*(s32*)&ftr_actor->bgContact[0x14] != 0) {
+        s32 i;
+
+        for (i = 0; i < 4; i++) {
+            f32* start_xz = ftr_col[i].start;
+            f32* end_xz = ftr_col[i].end;
+            f32* norm = ftr_col[i].normal;
+            f32 edgeContactRatio = ftr_col[i].edgeContactRatio;
+            f32 dist;
+
+            if (ftr_actor->distance <= 100.0f && func_80068808_jp(start_xz, end_xz, point_xz)) {
+                func_8006811C_jp(&dist, start_xz, end_xz, norm, point_xz);
+
+                if (dist < 20.5f) {
+                    RoomContactVec vec = D_8094CF14_jp;
+                    f32 angle;
+
+                    aMR_RotateY(vec.values, player->shape.rot.y * 9.587380191e-05f);
+                    /* The original ABS expression evaluates the angle helper twice. */
+                    angle = func_80067D98_jp(norm, vec.values, 1) >= 0.0f
+                                ? func_80067D98_jp(norm, vec.values, 1)
+                                : -func_80067D98_jp(norm, vec.values, 1);
+
+                    if (angle < 60.0f) {
+                        aMR_ContactRange(contact_info, start_xz, end_xz, edgeContactRatio, point_xz);
+                        contact_info->contact = TRUE;
+                        contact_info->furnitureId = ftrID;
+                        contact_info->normal = norm;
+                        contact_info->direction = aMR_Norm2DirectName(norm);
+                        contact_info->edgeStart[0] = start_xz[0];
+                        contact_info->edgeStart[1] = start_xz[1];
+                        contact_info->edgeEnd[0] = end_xz[0];
+                        contact_info->edgeEnd[1] = end_xz[1];
+                        contact_info->contactDirection = func_8093CE38_jp(ftr_actor, contact_info);
+                        return TRUE;
+                    }
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
+
 void func_8093D1B4_jp(RoomContactInfo* contact,
                       s16 layer, u8 action,
                       f32* point, Actor* player) {
@@ -2323,11 +2381,11 @@ void func_8093D1B4_jp(RoomContactInfo* contact,
             if (profile != NULL && entry->layer == layer) {
                 if (action == 0) {
                     if (*(u8*)&profile->unk3C == 0) {
-                        func_8093CF44_jp(i, entry, contact,
+                        aMR_ContactCheck(i, entry, contact,
                                          player, point);
                     }
                 } else if ((*(u8*)&profile->unk3C & action) != 0) {
-                    func_8093CF44_jp(i, entry, contact,
+                    aMR_ContactCheck(i, entry, contact,
                                      player, point);
                 }
             }
