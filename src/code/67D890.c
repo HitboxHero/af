@@ -137,7 +137,28 @@ s32 func_8005A070_jp(s32 digit) {
     return value;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/67D890/func_8005A154_jp.s")
+extern s32 func_80059EC0_jp(s32 digit);
+/* Set the selected digit's texture segment while the player is in a valid block. */
+void func_8005A154_jp(Game_Play* play, Gfx* gfx, s32 segment, BantiTextureSelector* selector, s32 digit, s32 clock) {
+    Gfx* packet = gfx;
+    void** textures = Lib_SegmentedToVirtual(selector->textures);
+    u8* indices = Lib_SegmentedToVirtual(selector->indices);
+    s32 bx;
+    s32 bz;
+    Player* player = get_player_actor_withoutCheck(play);
+    if (mFI_Wpos2BlockNum(&bx, &bz, player->actor.world.pos)) {
+        s32 index;
+        void* texture;
+        if (clock == 0) {
+            index = func_80059EC0_jp(digit);
+        } else {
+            index = func_8005A070_jp(digit);
+        }
+        texture = Lib_SegmentedToVirtual(textures[indices[index]]);
+        gSPSegment(packet, segment, texture);
+    }
+}
+
 
 /* A negative segment descriptor marks the final displayed digit. */
 s32 func_8005A238_jp(Game_Play* play, Gfx* gfx, BantiSegmentDescriptor* descriptor, s32 clock) {
