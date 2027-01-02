@@ -471,7 +471,16 @@ void eEC_actor_move(Actor* thisx, Game_Play* game_play) {
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effect_Control/ef_effect_control/func_80A1902C_jp.s")
+u32 func_80A1902C_jp(s16 name) {
+    extern u8 D_6000000[];
+    u32 start = D_80A1A43C_jp[name].start;
+
+    if (start != 0) {
+        u32 offset = start - (u32)D_6000000;
+        return offset + 8;
+    }
+    return 0;
+}
 
 void* func_80A1906C_jp(s16 name) {
     s32 count = B_80A1A930_jp;

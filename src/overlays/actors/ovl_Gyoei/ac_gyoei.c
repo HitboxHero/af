@@ -1,4 +1,5 @@
 #include "gfx.h"
+#include "m_std_dma.h"
 #include "m_rcp.h"
 #include "sys_matrix.h"
 #include "code_variables.h"
@@ -82,9 +83,26 @@ void aGYO_actor_dt(Actor* thisx,Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B04C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B0DC_jp.s")
+extern u8 D_60066B8[], D_6000000[], D_1871000[];
+const char RO_STR_80A5CAB0_jp[] = "../ac_gyoei_ctrl.c";
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B15C_jp.s")
+u8* func_80A5B0DC_jp(u8* dst) {
+    uintptr_t start = (uintptr_t)D_60061B0;
+    uintptr_t offset = start - (uintptr_t)D_6000000;
+    size_t size = ((uintptr_t)D_60066B8 - start + 7) & ~0xF;
+
+    RomOffset rom = (RomOffset)D_1871000 + offset + 8;
+    DmaMgr_RequestSyncDebug(dst, rom, size, RO_STR_80A5CAB0_jp, 137);
+    return (u8*)((uintptr_t)dst - offset - 8);
+}
+
+extern u8 D_6000000[];
+
+u8* func_80A5B15C_jp(u8* dst) {
+    uintptr_t offset = (uintptr_t)D_60061B0 - (uintptr_t)D_6000000;
+
+    return (u8*)((uintptr_t)dst - offset - 8);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5B180_jp.s")
 
