@@ -79,6 +79,9 @@ extern s32 func_800A4184_jp(u8*, u16, s32);
 extern u8 func_800A41BC_jp(u8);
 void func_80AB1574_jp(s32, u16);
 void func_80AB1800_jp(Foreground*, u8*, u8*);
+void func_80AB18D0_jp(s32);
+void func_80AB2014_jp(u16*, u16*, s32, s32);
+void func_80AB2DE4_jp(u16*, mCoBG_unkStructUnion*, u16*, GrowInfo*, s32);
 u8 func_80AB19D4_jp(u16*);
 u16 func_80AB1A88_jp(u16);
 void func_80AB1AA4_jp(u16*, u8);
@@ -965,7 +968,70 @@ void func_80AB2D6C_jp(lbRTC_time_c* time) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2DE4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/m_all_grow_ovl/m_all_grow_ovl/func_80AB2FD8_jp.s")
+/* GameCube mAGrw_GrowFieldFgItem; native five-by-six field. */
+void func_80AB2FD8_jp(lbRTC_time_c* now, lbRTC_time_c* lastGrowTime,
+                      s32 flowerTime, s32 spoilKabu, u8* fossilRecord,
+                      s32* fossilNum, s32 procType) {
+    u8 normalTrees;
+    u8 otherTrees;
+    mCoBG_unkStructUnion* col;
+    Foreground* fgBlock;
+    GrowInfo info;
+    s32 bz;
+    s32 bx;
+
+    fgBlock = common_data.save.foreground[0];
+    func_80AB07C0_jp(&info);
+    info.spoilKabu = spoilKabu;
+
+    if (procType == 1) {
+        info.pastDays = func_80AB08EC_jp(now, lastGrowTime);
+    } else if (procType == 2) {
+        if (now->day != common_data.save.allGrowRenewTime.day) {
+            info.pastDays = -1;
+        } else {
+            info.pastDays = 0;
+        }
+    }
+
+    info.flowerTime = flowerTime;
+
+    for (bz = 0; bz < 6; bz++) {
+        for (bx = 0; bx < 5; bx++) {
+            normalTrees = 0;
+            otherTrees = 0;
+
+            func_80AB1C60_jp(B_80AB5340_jp, fgBlock->items[0]);
+            info.blockX = bx + 1;
+            info.blockZ = bz + 1;
+            col = mFI_GetBkNum2ColTop(info.blockX, info.blockZ);
+
+            if (col != NULL) {
+                if (procType == 1) {
+                    mAGrw_SetAroundBlockInfo(&info, bx, bz);
+                }
+
+                func_80AB2DE4_jp(fgBlock->items[0], col,
+                                     common_data.save.deposit[bx + bz * 5], &info, procType);
+            }
+
+            func_80AB1DCC_jp(B_80AB5340_jp, &normalTrees, &otherTrees, fgBlock->items[0]);
+            func_80AB2014_jp(fgBlock->items[0], B_80AB5340_jp, normalTrees, otherTrees);
+            fgBlock++;
+        }
+    }
+
+    *fossilRecord = info.fossilRecord;
+    *fossilNum = info.fossilNum;
+
+    func_80AB1680_jp(info.honeycombRecord);
+    func_80AB16F4_jp(info.furnitureRecord);
+    func_80AB18D0_jp(info.moneyTreeCount);
+
+    if (!info.moneyStoneFound) {
+        func_80AB1B4C_jp(common_data.save.foreground[0][0].items[0]);
+    }
+}
 
 void mAGrw_CancelOn(u16* cancel, s32 x, s32 z) {
     if (x < 0) return;
