@@ -26,7 +26,57 @@ void func_80A334C4_jp(EffectInstance* e, Game_Play* play,
     e->specific[0] = *(s16*)ct_arg;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008FAED0/ovl__008FAED0/func_80A33524_jp.s")
+extern s16 D_80A33918_jp[3];
+extern s16 D_80A33920_jp[3];
+
+void func_80A33524_jp(EffectInstance* e, Game_Play* play) {
+    s32 i;
+
+    EC->set_continious_env_proc(e, 8, 60);
+
+    if (e->state == 0 && e->arg0 != 1) {
+        e->scale.x = e->scale.y = e->scale.z =
+            EC->calc_adjust_proc(e->timer, 0, 8,
+                                 0.01f, 0.0f);
+
+        if ((s16)(e->timer & 3) == 0) {
+            for (i = 0; i < 3; i++) {
+                xyz_t pos = e->position;
+                s16 angle = D_80A33918_jp[i];
+
+                if ((e->timer & 7) == 0) {
+                    angle += 0x8000;
+                }
+
+                EC->spawn(0x55, pos, e->prio, angle,
+                          &play->state, e->item_name,
+                          e->arg0, -0x7FF9);
+            }
+        }
+    } else if (e->state == 2) {
+        f32 scale = 0.01f;
+        e->scale.x = e->scale.y = e->scale.z =
+            EC->calc_adjust_proc(e->timer, 0, 12,
+                                 0.0f, scale);
+
+        if ((s16)(e->timer & 3) == 0 && e->timer > 4) {
+            for (i = 0; i < 3; i++) {
+                xyz_t pos = e->position;
+                s16 angle = D_80A33920_jp[i];
+
+                if ((e->timer & 7) == 0) {
+                    angle += 0x8000;
+                }
+
+                EC->spawn(0x55, pos, e->prio, angle,
+                          &play->state, e->item_name,
+                          e->arg0, -0x7FF9);
+            }
+        }
+    } else {
+        e->scale.x = e->scale.y = e->scale.z = 0.01f;
+    }
+}
 
 extern Gfx D_600F2D8[];
 void func_80A337FC_jp(EffectInstance* e, Game_Play* play) {
