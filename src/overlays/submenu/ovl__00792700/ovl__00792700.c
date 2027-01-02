@@ -288,11 +288,33 @@ void func_8088B8C0_jp(Submenu* submenu) {
     D_8088C874_jp[menu->procStatus](submenu, menu);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B920_jp.s")
+extern u8 D_8088C560_jp[][256];
+
+/* Native vertex coordinates are ten times the later GameCube mesh units. */
+void func_8088B920_jp(Submenu* submenu) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        s32 count = ((NativeAddressOverlay*)submenu->unk_2C->addressOverlay)->pageEntryCount[i] - 1;
+        if (count >= 0) {
+            Vtx* vtx = (Vtx*)D_8088C560_jp[i];
+            s32 offset;
+            s32 j;
+            Vtx* p;
+            if (i == 0 && ((NativeAddressOverlay*)submenu->unk_2C->addressOverlay)->showMuseumAddress && count > 0) {
+                count++;
+            }
+            offset = (s32)(count * (900.0f / 7.0f));
+            for (j = 0, p = vtx; j != 16; j += 8, p += 8) {
+                p[4].v.ob[1] = p[0].v.ob[1] - offset;
+                p[6].v.ob[1] = p[1].v.ob[1] - offset;
+                p[5].v.ob[1] = p[4].v.ob[1] - 170;
+                p[7].v.ob[1] = p[6].v.ob[1] - 170;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/ovl__00792700/ovl__00792700/func_8088B9F4_jp.s")
-
-extern u8 D_8088C560_jp[][256];
 extern Color_RGBA8 D_8088C8A0_jp[2][3];
 extern Gfx D_C0000E0[];
 extern Gfx D_C000068[];
