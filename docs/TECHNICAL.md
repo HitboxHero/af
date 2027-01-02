@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **January 2, 2027 11:15 UTC incremental:** 66.822690% standard (1,681,088 / 2,515,744), 66.244419% strict C (1,666,540 bytes), 11,987 / 14,406 functions. Native handover-item draw now matching C (+736 native instruction bytes, +748 standard bytes including alignment). Both original ROMs byte-identical, 1/1 original range verified, 719 raw source objects agree, six verifier tests passed, no new ABI warnings or exceptions.
+
 - **January 2, 2027 10:45 UTC incremental:** 66.792970% standard (1,680,340 / 2,515,744), 66.215163% strict C (1,665,804 bytes), 11,986 / 14,406 functions. Native submenu tag window renderer now matching C (+1,636 native instruction bytes). Both original ROMs byte-identical, 1/1 original range verified, 719 raw source objects agree, six verifier tests passed, no new ABI warnings or exceptions.
 
 - **January 2, 2027 10:15 UTC incremental:** 66.727936% standard (1,678,704 / 2,515,744), 66.150133% strict C (1,664,168 bytes), 11,985 / 14,406 functions. Native foreground structure placement now matching C (+464 native instruction bytes). Both original ROMs byte-identical, 1/1 original range verified, 719 raw source objects agree across staging and main, six verifier tests passed, no new ABI warnings or exceptions.

@@ -13,6 +13,8 @@ void aHOI_actor_draw(Actor* thisx, Game_Play* game_play);
 #include "m_demo.h"
 #include "m_msg_main.h"
 #include "m_lib.h"
+#include "sys_matrix.h"
+#include "m_rcp.h"
 #include "audio.h"
 
 extern HandoverClip B_809654F0_jp;
@@ -199,4 +201,79 @@ void aHOI_actor_move(Actor* thisx, Game_Play* play) {
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_HandOverItem/ac_handOverItem/func_8096462C_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_HandOverItem/ac_handOverItem/aHOI_actor_draw.s")
+extern xyz_t D_809654B4_jp;
+extern Gfx* D_80964E28_jp[];
+extern Gfx* D_80964E94_jp[];
+extern Gfx** D_80964D98_jp[];
+extern uintptr_t SegmentBaseAddress[];
+s32 func_8096462C_jp(HandOverItem*, xyz_t*);
+
+void aHOI_actor_draw(Actor* thisx, Game_Play* play) {
+    HandOverItem* item = (HandOverItem*)thisx;
+    Game* game = &play->state;
+    ObjectExchangeBank* bank = &play->objectExchangeBank;
+    Actor* master = common_data.clip.handoverClip->master;
+    GraphicsContext* gfxCtx = game->gfxCtx;
+    f32 scale = item->scale * 0.01f;
+    xyz_t offset;
+    xyz_t pos;
+    Gfx* setup = D_80964E28_jp[item->draw_type];
+    Gfx* model = D_80964E94_jp[item->draw_type];
+
+    if (item->draw_type == 0 || master == NULL ||
+        item->unk_1B8 == FALSE) {
+        item->fish_flag = FALSE;
+        return;
+    }
+
+    Matrix_RotateY(master->shape.rot.y - 0x4000, 0);
+    Matrix_translate(item->trans.x, item->trans.y,
+                     item->trans.z, 1);
+    Matrix_Position(&D_809654B4_jp, &offset);
+
+    Matrix_put(&item->itemMatrix);
+    Matrix_Position(&D_809654B4_jp, &pos);
+
+    pos.x += offset.x;
+    pos.y += offset.y;
+    pos.z += offset.z;
+
+    if (item->trans_flag == 0) {
+        xyz_t_move(&thisx->world.pos, &pos);
+    } else {
+        func_8096462C_jp(item, &pos);
+    }
+
+    Matrix_translate(pos.x, pos.y, pos.z, 0);
+    _texture_z_light_fog_prim(gfxCtx);
+
+    if (item->item_type == 1) {
+        if (item->fish_flag == FALSE) {
+            item->fish_type = item->item & 0xFF;
+            common_data.clip.handoverClip->rebuild(
+                bank, item);
+            item->fish_flag = TRUE;
+        }
+
+        Matrix_scale(scale, scale, scale, 1);
+
+        SegmentBaseAddress[6] =
+            (uintptr_t)item->model + 0x80000000;
+
+        OPEN_POLY_OPA_DISP(gfxCtx);
+        gSPSegment(__polyOpa++, 6, item->model);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx),
+                  G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+        gSPDisplayList(__polyOpa++, *D_80964D98_jp[item->fish_type]);
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    } else {
+        Matrix_scale(scale, scale, scale, 1);
+
+        OPEN_POLY_OPA_DISP(gfxCtx);
+        gSPDisplayList(__polyOpa++, setup);
+        gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfxCtx),
+                  G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+        gSPDisplayList(__polyOpa++, model);
+        CLOSE_POLY_OPA_DISP(gfxCtx);
+    }
+}

@@ -12,8 +12,9 @@ typedef void (*HandOverItemActionFunc)(struct HandOverItem*, struct Game_Play*);
 
 typedef struct HandOverItem {
     /* 0x000 */ Actor actor;
-    /* 0x174 */ u8 unk_174[0x44];
-    s32 unk_1B8;
+    /* 0x174 */ u8 unk_174[4];
+    /* 0x178 */ MtxF itemMatrix;
+    s32 unk_1B8; /* matrix initialized flag */
     u8 unk_1BC[0xC];
     s32 mode;
     f32 anm_cnt;
