@@ -204,7 +204,63 @@ void Shop_Umbrella_Actor_dt(Actor* thisx, Game_Play* play) {
     func_80A79BD0_jp(thisx, FALSE);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Shop_Umbrella/ac_shop_umbrella/Shop_Umbrella_Actor_draw.s")
+#include "code_variables.h"
+#include "gfx.h"
+#include "sys_matrix.h"
+#include "m_lights.h"
+
+extern Gfx* D_80A7A3A0_jp[];
+extern Gfx* D_80A7A420_jp[];
+
+void Shop_Umbrella_Actor_draw(Actor* thisx, Game_Play* play) {
+    Game_Play* game = play;
+    Shop_Umbrella* self = (Shop_Umbrella*)thisx;
+    s32 count = self->count;
+    UmbrellaEntry* entries = self->entries;
+    s32 i;
+
+    if (entries != NULL) {
+        for (i = 0; i < count; i++) {
+            xyz_t pos = entries[i].pos;
+            s32 index = entries[i].umbrellaIdx;
+            RomOffset offset = func_80A79780_jp(index);
+            uintptr_t segment = (uintptr_t)entries[i].data - offset;
+            f32 scale = entries->scale;
+            LightsN* lights;
+
+            _texture_z_light_fog_prim(game->state.gfxCtx);
+            _texture_z_light_fog_prim_xlu(game->state.gfxCtx);
+
+            OPEN_DISPS(game->state.gfxCtx);
+
+            gSPSegment(POLY_OPA_DISP++, 6, segment);
+            gSPSegment(POLY_XLU_DISP++, 6, segment);
+            SegmentBaseAddress[6] = segment - K0BASE;
+
+            lights = Global_light_read(&game->glight,
+                                       game->state.gfxCtx);
+            LightsN_list_check(lights, game->glight.list, &pos);
+            LightsN_disp(lights, game->state.gfxCtx);
+
+            Matrix_translate(pos.x, pos.y, pos.z, 0);
+            Matrix_scale(scale, scale, scale, 1);
+
+            gSPMatrix(POLY_OPA_DISP++,
+                      _Matrix_to_Mtx_new(game->state.gfxCtx),
+                      G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+            gSPMatrix(POLY_XLU_DISP++,
+                      _Matrix_to_Mtx_new(game->state.gfxCtx),
+                      G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+
+            gSPDisplayList(POLY_OPA_DISP++,
+                           D_80A7A3A0_jp[index]);
+            gSPDisplayList(POLY_XLU_DISP++,
+                           D_80A7A420_jp[index]);
+
+            CLOSE_DISPS(game->state.gfxCtx);
+        }
+    }
+}
 
 // Waiting display state: restore the original scale.
 void func_80A79F5C_jp(UmbrellaEntry* entry) {
