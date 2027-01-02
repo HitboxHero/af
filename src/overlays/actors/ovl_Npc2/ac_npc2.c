@@ -29,6 +29,9 @@
 #define aNPC_setupActor_sub func_809A07F4_jp
 
 #define aNPC_turn_to_another_route func_8099D354_jp
+#define aNPC_think_wander_decide_next func_8099E020_jp
+#define aNPC_love_player func_8099D940_jp
+#define aNPC_hate_player func_8099D594_jp
 #define aNPC_think_chk_interrupt_proc func_8099DE30_jp
 #define aNPC_think_exit_wait_decide_next_act_idx func_8099E77C_jp
 #define aNPC_think_exit_wait_setup_exit_info func_8099E8A8_jp
@@ -2362,7 +2365,7 @@ extern s32 aNPC_think_chk_interrupt_proc(NpcActionView*, Game_Play*);
 extern s32 aNPC_chk_talk_start(NpcActionView*);
 extern s32 aNPC_chk_right_hand(NpcActionView*);
 extern s32 aNPC_chk_left_hand(NpcActionView*);
-extern void func_8099E020_jp(NpcActionView*, Game_Play*);
+extern void aNPC_think_wander_decide_next(NpcActionView*, Game_Play*);
 extern u8 aNPC_think_out_of_room_route_check(NpcActionView*, Game_Play*);
 extern void aNPC_think_exit_wait_decide_next_act_idx(NpcActionView*);
 extern void aNPC_set_be_out_home(NpcActionView*);
@@ -3646,15 +3649,129 @@ s32 aNPC_avoid_obstacle(NpcActionView* npc, Game_Play* play) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099D594_jp.s")
+extern s32 func_8099CFA4_jp(NpcActionView*, Game_Play*, s32, s32, s32);
+extern s32 D_809A2D78_jp[];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099D940_jp.s")
+s32 aNPC_hate_player(NpcActionView* npc, Game_Play* play) {
+    Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+    u16 args[6];
+    u8 action;
+
+    bzero(args, sizeof(args));
+    args[0] = 1;
+
+    if (player == NULL) {
+        action = 0;
+    } else {
+        s32 idx;
+        Npc2RouteView* ctrl = (Npc2RouteView*)D_809A1350_jp;
+        s32 safeX;
+        s32 safeZ;
+        s32 playerX;
+        s32 playerZ;
+        s32 isLeft;
+        s32 isTop;
+
+        mFI_Wpos2UtNum(&playerX, &playerZ, player->world.pos);
+        playerX--;
+        playerZ--;
+
+        isLeft = playerX < 3;
+        isTop = playerZ < 3;
+        idx = isLeft * 2 + isTop;
+        safeX = ctrl->safeX[idx];
+        safeZ = ctrl->safeZ[idx];
+
+        if (npc->moveUnitX == safeX && npc->moveUnitZ == safeZ) {
+            if (npc->actionStep == 0xFF) {
+                if (npc->actionIndex == 3) {
+                    action = 1;
+                    args[2] = (u16)npc->avoidPosX;
+                    args[3] = (u16)npc->avoidPosZ;
+                } else {
+                    action = 0;
+                }
+            } else {
+                action = npc->actionIndex;
+            }
+        } else {
+            if (func_8099CFA4_jp(npc, play, safeX, safeZ, FALSE) == 2) {
+                Npc2RouteNode* route = ctrl->route;
+                s32 dir = D_809A2D78_jp[((npc->actor.world.rot.y + 0x2000) >> 14) & 3];
+                if (dir != route[0].direction) {
+                    action = 3;
+                } else {
+                    action = 1;
+                }
+
+                args[2] = (u16)npc->avoidPosX;
+                args[3] = (u16)npc->avoidPosZ;
+            } else {
+                action = 0;
+            }
+        }
+    }
+
+    return aNPC_set_request_act(npc, 1, action, 1, (u8*)args);
+}
+
+s32 aNPC_love_player(NpcActionView* npc, Game_Play* play) {
+    s32 ret = FALSE;
+
+    if (common_data.privateInfo->gender !=
+        mNpc_GetLooks2Sex(npc->animal->id.looks)) {
+        Npc2RouteView* ctrl = (Npc2RouteView*)D_809A1350_jp;
+        Actor* player = (Actor*)get_player_actor_withoutCheck(play);
+        u16 args[6];
+        u8 action = 0;
+
+        bzero(args, sizeof(args));
+        args[0] = 1;
+
+        if (npc->forceCallFlag == 0 && npc->forceCallTimer == 0) {
+            npc->forceCallFlag = 1;
+        }
+
+        if (player != NULL) {
+            s32 playerX;
+            s32 playerZ;
+
+            mFI_Wpos2UtNum(&playerX, &playerZ, player->world.pos);
+            playerX--;
+            playerZ--;
+
+            if (npc->moveUnitX == playerX && npc->moveUnitZ == playerZ) {
+                if (npc->actionStep == 0xFF && npc->actionIndex == 3) {
+                    action = 1;
+                    args[2] = (u16)npc->avoidPosX;
+                    args[3] = (u16)npc->avoidPosZ;
+                }
+            } else if (func_8099CFA4_jp(npc, play, playerX, playerZ,
+                                         FALSE) == 2) {
+                Npc2RouteNode* route = ctrl->route;
+                s32 dir = D_809A2D78_jp[((npc->actor.world.rot.y + 0x2000) >> 14) & 3];
+                if (dir != route[0].direction) {
+                    action = 3;
+                } else {
+                    action = 1;
+                }
+
+                args[2] = (u16)npc->avoidPosX;
+                args[3] = (u16)npc->avoidPosZ;
+            }
+        }
+
+        ret = aNPC_set_request_act(npc, 1, action, 1, (u8*)args);
+    }
+
+    return ret;
+}
 
 /* An initially missing friendship pointer is populated but not evaluated until later. */
 s32 aNPC_chk_friendship_sub(NpcActionView* npc, Game_Play* play) {
     extern void aNPC_setP_friendship(NpcActionView*);
-    extern s32 func_8099D594_jp(NpcActionView*, Game_Play*);
-    extern s32 func_8099D940_jp(NpcActionView*, Game_Play*);
+    extern s32 aNPC_hate_player(NpcActionView*, Game_Play*);
+    extern s32 aNPC_love_player(NpcActionView*, Game_Play*);
     s8* friendship = npc->friendship;
     s32 result = FALSE;
     if (friendship == NULL) {
@@ -3664,9 +3781,9 @@ s32 aNPC_chk_friendship_sub(NpcActionView* npc, Game_Play* play) {
     } else {
         s32 total = *friendship + npc->overFriendship;
         if (total < 0) {
-            result = func_8099D594_jp(npc, play);
+            result = aNPC_hate_player(npc, play);
         } else if (total >= 129) {
-            result = func_8099D940_jp(npc, play);
+            result = aNPC_love_player(npc, play);
         }
     }
     return result;
@@ -3731,10 +3848,63 @@ void func_8099DFF0_jp(NpcActionView* npc, Game_Play* play, s32 index) {
     D_809A2E04_jp[index](npc, play);
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Npc2/ac_npc2/func_8099E020_jp.s")
+void aNPC_think_wander_decide_next(NpcActionView* npc, Game_Play* play) {
+    Npc2RouteView* ctrl = (Npc2RouteView*)D_809A1350_jp;
+    u8 type;
+    u8 action;
+    u16 args[6];
+
+    type = 0;
+    bzero(args, sizeof(args));
+
+    if (aNPC_check_fatigue(npc) == TRUE) {
+        action = 0;
+    } else if (npc->actionIndex == 3) {
+        action = 1;
+        args[2] = (u16)npc->avoidPosX;
+        args[3] = (u16)npc->avoidPosZ;
+    } else {
+        s32 x;
+        s32 z;
+
+        if (fqrand() < 0.75f) {
+            action = 0;
+        } else {
+            s32* unitInfo = (s32*)ctrl->unitInfo;
+            while (TRUE) {
+                x = (s32)(fqrand() * 6.0f);
+                z = (s32)(fqrand() * 6.0f);
+                if (*(unitInfo + x + z * 6) != 0) {
+                    break;
+                }
+            }
+
+            if (func_8099CFA4_jp(npc, play, x, z, FALSE) == 2) {
+                Npc2RouteNode* route = ctrl->route;
+                s32 dir = D_809A2D78_jp[((npc->actor.world.rot.y + 0x2000) >> 14) & 3];
+                if (dir != route[0].direction) {
+                    action = 3;
+                } else {
+                    action = 1;
+                }
+
+                args[2] = (u16)npc->avoidPosX;
+                args[3] = (u16)npc->avoidPosZ;
+            } else {
+                action = 0;
+            }
+        }
+    }
+
+    if (action == npc->actionIndex) {
+        npc->actionStep = 0;
+    }
+
+    aNPC_set_request_act(npc, 1, action, type, (u8*)args);
+}
 
 void func_8099E3E0_jp(NpcActionView* npc, Game_Play* play) {
-    if (npc->actionStep == 0xFF) func_8099E020_jp(npc, play);
+    if (npc->actionStep == 0xFF) aNPC_think_wander_decide_next(npc, play);
 }
 
 void func_8099E410_jp(NpcActionView* npc, Game_Play* play) {
