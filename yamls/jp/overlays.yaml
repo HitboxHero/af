@@ -4042,9 +4042,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x8F3EC0, asm, overlays/other_ovl/ovl__008F3EC0/ovl__008F3EC0]
+      - [0x8F3EC0, c, overlays/other_ovl/ovl__008F3EC0/ovl__008F3EC0]
       - [0x8F4180, data, overlays/other_ovl/ovl__008F3EC0/ovl__008F3EC0]
-      - [0x8F4280, rodata, overlays/other_ovl/ovl__008F3EC0/ovl__008F3EC0]
+      - [0x8F4280, .rodata, overlays/other_ovl/ovl__008F3EC0/ovl__008F3EC0]
   - name: ovl__008F3EC0_reloc
     type: code
     start: 0x8F4290
