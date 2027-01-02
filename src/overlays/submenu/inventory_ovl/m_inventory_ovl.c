@@ -11,6 +11,17 @@
 #include "overlays/submenu/tag_ovl/m_tag_ovl.h"
 
 #include "m_rcp.h"
+#include "m_lib.h"
+extern s32 D_808811B0_jp[];
+extern u8* func_800B22A4_jp(s32);
+extern u8* func_800B22D0_jp(s32);
+extern u8* func_800B22FC_jp(s32);
+extern u8* func_800B2350_jp(s32);
+extern u8* func_800B1AE0_jp(Game_Play*);
+extern u8* func_800B1BB8_jp(Game_Play*);
+extern void func_8087E518_jp(Submenu*, Game_Play*);
+extern void func_8087E628_jp(Submenu*, Game_Play*);
+
 #define mIV_pl_check_anm_change func_8087DE34_jp
 #define mIV_pl_shadow_draw func_8087EE2C_jp
 extern Gfx D_4005540[];
@@ -219,7 +230,57 @@ s32 func_8087E480_jp(Game_Play* play, SkeletonInfoR* skeleton, s32 joint, Gfx** 
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E628_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087E980_jp.s")
+/* GameCube mIV_pl_shape_draw, native N64 banks and texture segments. */
+void func_8087E980_jp(Submenu* submenu, Game_Play* play) {
+    struct_8085E9B0_unk_10000* segment = &submenu->unk_2C->unk_10000;
+    SkeletonInfoR* kf = &submenu->unk_2C->inventory->playerMainKeyframe;
+    GraphicsContext* gfx = play->state.gfxCtx;
+    Mtx* mtx = GRAPH_ALLOC_NO_ALIGN(gfx, kf->skeleton->unk01 * sizeof(Mtx));
+    u8* eye = NULL;
+    u8* mouth = NULL;
+    s32 anim = D_808811B0_jp[segment->playerMainAnimeIdx];
+    u8* eyeAnim = func_800B22A4_jp(anim);
+    u8* mouthAnim = func_800B22D0_jp(anim);
+
+    if (mtx != NULL) {
+        OPEN_DISPS(gfx);
+        if (eyeAnim != NULL || mouthAnim != NULL) {
+            FrameControl* frameCtrl = &kf->frameControl;
+            f32 frame = frameCtrl->currentFrame;
+            f32 max = frameCtrl->duration;
+            if (1.0f <= frame && frame <= max) {
+                SegmentBaseAddress[6] = (uintptr_t)*(void**)&segment->unk_20[4] - K0BASE;
+                if (eyeAnim != NULL) {
+                    eye = func_800B22FC_jp(((u8*)Lib_SegmentedToVirtual(eyeAnim))[(s32)(frame - 1.0f)]);
+                }
+                if (mouthAnim != NULL) {
+                    s32 index = (s32)(frame - 1.0f);
+                    mouth = func_800B2350_jp(((u8*)Lib_SegmentedToVirtual(mouthAnim))[index]);
+                }
+            }
+        }
+        if (eye == NULL) {
+            eye = func_800B22FC_jp(0);
+        }
+        if (mouth == NULL) {
+            mouth = func_800B2350_jp(0);
+        }
+        SegmentBaseAddress[6] = (uintptr_t)*(void**)&segment->unk_20[0] - K0BASE;
+        gSPSegment(POLY_OPA_DISP++, 6, *(void**)&segment->unk_20[0]);
+        Matrix_scale(0.01f, 0.01f, 0.01f, 0);
+        gDPPipeSync(POLY_OPA_DISP++);
+        gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        _texture_z_light_fog_prim(gfx);
+        gSPSegment(POLY_OPA_DISP++, 8, eye);
+        gSPSegment(POLY_OPA_DISP++, 9, mouth);
+        gSPSegment(POLY_OPA_DISP++, 10, func_800B1AE0_jp(play));
+        gSPSegment(POLY_OPA_DISP++, 12, func_800B1BB8_jp(play));
+        CLOSE_DISPS(gfx);
+        cKF_Si3_draw_R_SV(play, kf, mtx, NULL, func_8087E480_jp, submenu);
+        func_8087E518_jp(submenu, play);
+        func_8087E628_jp(submenu, play);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/inventory_ovl/m_inventory_ovl/func_8087ECB0_jp.s")
 

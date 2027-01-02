@@ -1,4 +1,12 @@
 #include "global.h"
+#include "m_lib.h"
+#include "m_player_lib.h"
+#include "m_demo.h"
+#include "m_event.h"
+#include "overlays/actors/player_actor/m_player.h"
+
+extern s32 func_800B3CB4_jp(void);
+
 #include "m_common_data.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
 
@@ -31,7 +39,63 @@ void func_80059BF0_jp(void) {
     B_8011B8C0_jp = 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/67D890/banti_move.s")
+void banti_move(Game_Play* play) {
+    s32 type;
+    s32 update = FALSE;
+    struct {
+        xyz_t screen;
+        s32 unused; /* Native projected-position stack slot includes a trailing word. */
+    } projected;
+    Player* player = get_player_actor_withoutCheck(play);
+
+    Game_play_Projection_Trans(play, &player->actor.world.pos, &projected.screen);
+
+    if (projected.screen.x >= 180.0f && projected.screen.y >= 150.0f) {
+        if (B_FLT_8011B8BC_jp < 0.01f) {
+            B_8011B8C0_jp = TRUE;
+            B_8011B8B4_jp = FALSE;
+        } else if (B_8011B8C0_jp != TRUE) {
+            B_8011B8B4_jp = TRUE;
+        }
+    } else {
+        if (B_FLT_8011B8BC_jp < 0.01f) {
+            B_8011B8C0_jp = FALSE;
+            B_8011B8B4_jp = FALSE;
+        } else if (B_8011B8C0_jp != FALSE) {
+            B_8011B8B4_jp = TRUE;
+        }
+    }
+    type = func_800B3CB4_jp();
+    if (B_8011B8B0_jp != type) {
+        B_8011B8B8_jp++;
+        if (type == 3) {
+            if (B_8011B8B8_jp > 25) {
+                update = TRUE;
+            }
+        } else if (B_8011B8B0_jp != 0) {
+            if (B_8011B8B8_jp > 15 || type == 2) {
+                update = TRUE;
+            }
+        } else if (B_8011B8B8_jp > 25 || type == 2) {
+            update = TRUE;
+        }
+        if (update) {
+            B_8011B8B8_jp = 0;
+            B_8011B8B0_jp = type;
+        }
+    } else {
+        B_8011B8B8_jp = 0;
+    }
+    if (mDemo_CheckDemo() || mEv_CheckTitleDemo() > 0 || B_8011B8B4_jp != FALSE) {
+        B_8011B8B0_jp = 1;
+        /* Complement form preserves the native single-precision rate and immediate. */
+        add_calc(&B_FLT_8011B8BC_jp, 0.0f, 0.2f, (f32)(1.0 - 0.8), 0.01f);
+    } else if (B_8011B8B0_jp == 0 && play->submenu.moveProcIndex == 0) {
+        add_calc(&B_FLT_8011B8BC_jp, 1.0f, 0.2f, 0.085f, 0.001f);
+    } else {
+        add_calc(&B_FLT_8011B8BC_jp, 0.0f, 0.2f, 0.085f, 0.001f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/67D890/func_80059EC0_jp.s")
 
