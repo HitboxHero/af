@@ -3222,7 +3222,85 @@ f32 mCoBG_GetBGHeight_NormalColumn(mCoBG_UnitInfo_c* unit_info, s_xyz* ground_an
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/RO_80116464_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/func_80071064_jp.s")
+extern void func_80069354_jp(xyz_t*, Actor*, f32, f32, f32, mCoBG_CheckResult*, mCoBG_ActorInf_c*, s32);
+extern u8 D_80103D70_jp[13];
+
+void func_80071064_jp(xyz_t* rev, mCoBG_ActorInf_c* actor_info,
+                      Actor* actorx, f32 actor_ground_dist,
+                      mCoBG_CheckResult* result, s_xyz* angle,
+                      s16 attribute_wall) {
+    mCoBG_UnitInfo_c unit_info;
+    xyz_t pos;
+    f32 ground_y;
+    u32 attr;
+    u32 next_unit_attr = 0;
+    s32 water_flag = FALSE;
+    f32 water_y = 0.0f;
+
+    pos.x = actorx->world.pos.x + rev->x;
+    pos.y = 0.0f;
+    pos.z = actorx->world.pos.z + rev->z;
+
+    mCoBG_Wpos2UnitInfo(&unit_info, pos);
+    attr = unit_info.collision->data.unitAttribute;
+
+    if (attr == mCoBG_ATTRIBUTE_63 || (attr >= mCoBG_ATTRIBUTE_BRIDGE_NW && attr <= mCoBG_ATTRIBUTE_62)) {
+        if (attribute_wall == FALSE &&
+            actor_info->old_in_water == TRUE &&
+            attr >= mCoBG_ATTRIBUTE_BRIDGE_NW && attr <= mCoBG_ATTRIBUTE_BRIDGE_S) {
+            s32 idx = attr - mCoBG_ATTRIBUTE_BRIDGE_NW;
+            s32 flags = D_80103D70_jp[idx];
+            xyz_t next_pos;
+            s32 i;
+
+            for (i = 0; i < 8; i++) {
+                s32 bit = 1 << i;
+                if ((flags & bit) != 0) {
+                    mCoBG_PlussDirectOffset(&next_pos, pos, i);
+                    next_unit_attr =
+                        mCoBG_SearchWaterAttributeFrom4Area(next_pos);
+
+                    if (next_unit_attr >= mCoBG_ATTRIBUTE_WATER &&
+                        next_unit_attr <= mCoBG_ATTRIBUTE_RIVER_NE) {
+                        water_flag = TRUE;
+                        water_y = mCoBG_GetWaterHeight_File(
+                            pos, "../m_collision_bg.c", 4221);
+                    }
+                }
+
+                if (water_flag) {
+                    actorx->colCheck.colResult.unk5 = next_unit_attr;
+                    break;
+                }
+            }
+        } else {
+            actorx->colCheck.colResult.unk5 =
+                func_80070D28_jp(pos, NULL);
+        }
+    } else {
+        if (attr >= mCoBG_ATTRIBUTE_WATER && attr <= mCoBG_ATTRIBUTE_RIVER_NE) {
+            water_flag = TRUE;
+            water_y = mCoBG_GetBgY_AngleS_FromWpos(
+                          NULL, pos, 0.0f) + 20.0f;
+        } else if (attr == mCoBG_ATTRIBUTE_SEA) {
+            water_flag = TRUE;
+            water_y = 20.0f;
+        } else {
+            attr = func_80070D28_jp(pos, NULL);
+        }
+
+        actorx->colCheck.colResult.unk5 = attr;
+    }
+
+    ground_y = mCoBG_GetBGHeight_NormalColumn(&unit_info,
+                                              angle, &pos);
+
+    func_80069354_jp(rev, actorx, ground_y, water_y,
+                     actor_ground_dist, result, actor_info,
+                     water_flag);
+
+    mCoBG_MakeJumpFlag(result, actor_info, rev, ground_y);
+}
 
 void mCoBG_InitBgCheckResult(mCoBG_CheckResult* result) {
     result->onGround = FALSE;
