@@ -247,7 +247,53 @@ s32 EffectBG_object_after_display(Game_Play* play UNUSED, SkeletonInfoR* skeleto
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Effectbg/ac_effectbg/func_80A1E324_jp.s")
+#include "libc/stddef.h"
+typedef char EffectbgEntrySizeCheck[(sizeof(EffectbgEntry) == 0x3D0) ? 1 : -1];
+typedef char EffectbgEntryTimerCheck[(offsetof(EffectbgEntry, timer) == 0x3B8) ? 1 : -1];
+extern s32 func_80A1DC64_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**, u8*, void*, s_xyz*, xyz_t*);
+extern s32 func_80A1DE88_jp(Game_Play*, SkeletonInfoR*, s32, Gfx**, u8*, void*, s_xyz*, xyz_t*);
+
+/* GameCube EffectBG_object_draw; N64 timing and display lists. */
+void func_80A1E324_jp(EffectbgEntry* entry, Game_Play* play) {
+    Mtx* mtx;
+
+    _texture_z_light_fog_prim(play->state.gfxCtx);
+    _texture_z_light_fog_prim_xlu(play->state.gfxCtx);
+    if (play->state.frameCounter & 1) {
+        mtx = entry->mtx[0];
+    } else {
+        mtx = entry->mtx[1];
+    }
+
+    OPEN_DISPS(play->state.gfxCtx);
+    Matrix_translate(entry->basePos.x, entry->basePos.y, entry->basePos.z, 0);
+    Matrix_scale(0.01f, 0.01f, 0.01f, 1);
+
+    if (entry->timer < 35) {
+        gDPSetRenderMode(POLY_OPA_DISP++, G_RM_FOG_SHADE_A, G_RM_AA_ZB_TEX_EDGE2);
+        gDPSetPrimColor(POLY_OPA_DISP++, 0, 255, 255, 255, 255, 1);
+        gSPMatrix(POLY_OPA_DISP++, _Matrix_to_Mtx_new(play->state.gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        cKF_Si3_draw_R_SV(play, &entry->keyframe, mtx,
+                         func_80A1DC64_jp, EffectBG_object_after_display, entry);
+    } else {
+        gDPSetRenderMode(POLY_XLU_DISP++, G_RM_FOG_SHADE_A, G_RM_ZB_CLD_SURF2);
+        if (entry->type == 2 || entry->type == 1) {
+            f32 remain = entry->timerMax - entry->timer;
+            f32 divisor = entry->timerMax - 35;
+            u8 alpha = (u8)(255.0f * (remain / divisor));
+
+            gDPSetPrimColor(POLY_XLU_DISP++, 0, alpha, 255, 255, 255, 0);
+        } else {
+            gDPSetPrimColor(POLY_XLU_DISP++, 0, 255, 255, 255, 255, 1);
+        }
+        gSPMatrix(POLY_XLU_DISP++, _Matrix_to_Mtx_new(play->state.gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        cKF_Si3_draw_R_SV(play, &entry->keyframe, mtx,
+                         func_80A1DE88_jp, EffectBG_object_after_display, entry);
+    }
+    CLOSE_DISPS(play->state.gfxCtx);
+}
 
 extern EffectbgEntry* B_80A1EB70_jp;
 extern u8* B_80A1EB74_jp;

@@ -360,7 +360,84 @@ s32 aGYO_anime_frame(GyoeiCtrl* ctrl) {
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_Gyoei/ac_gyoei/func_80A5BED4_jp.s")
+#include "m_actor_shadow.h"
+#include "libc64/qrand.h"
+#include "libc/stddef.h"
+typedef char GyoeiCtrlSizeCheck[(sizeof(GyoeiCtrl) == 0x248) ? 1 : -1];
+typedef char GyoeiCtrlCounterCheck[(offsetof(GyoeiCtrl, move_counter) == 0x232) ? 1 : -1];
+extern Gfx** D_80A5C82C_jp[];
+extern f32 D_FLT_80A5CA14_jp[];
+extern xyz_t D_80A5CAA4_jp;
+
+/* GameCube aGYO_actor_draw_fish; original N64 counter and timing. */
+void func_80A5BED4_jp(GraphicsContext* graph, GyoeiCtrl* ctrl, Game* game) {
+    Game_Play* play = (Game_Play*)game;
+    s32 frame;
+    s32 cnt;
+
+    Matrix_translate(ctrl->actor.world.pos.x,
+                     ctrl->actor.world.pos.y - D_FLT_80A5CA14_jp[ctrl->fish_type],
+                     ctrl->actor.world.pos.z, 0);
+    Matrix_mult(&play->billboardMtxF, 1);
+    if (ctrl->fish_type < 32 && (ctrl->fish_flags & 0x200)) {
+        if (ctrl->pattern_subcounter == 0) {
+            cnt = 0;
+        } else {
+            cnt = --ctrl->pattern_subcounter;
+        }
+        if (cnt != 0) {
+            if (D_80A5C984_jp[ctrl->fish_type] == 1) {
+                ctrl->move_counter += 0xE38;
+            } else {
+                ctrl->move_counter += 0xAAA;
+            }
+        } else {
+            if (ctrl->pattern_counter == 0) {
+                cnt = 0;
+            } else {
+                cnt = --ctrl->pattern_counter;
+            }
+            if (cnt == 0) {
+                ctrl->pattern_counter = (s16)(fqrand() * 15.0f);
+                if (D_80A5C984_jp[ctrl->fish_type] == 1) {
+                    ctrl->pattern_subcounter = 9;
+                } else {
+                    ctrl->pattern_subcounter = 12;
+                }
+                if (fqrand() * 2.0f < 1.0f) {
+                    ctrl->move_counter = 0;
+                } else {
+                    ctrl->move_counter = -0x8000;
+                }
+            }
+        }
+        ctrl->move_angle = (s16)(sin_s(ctrl->move_counter) * 13.0f * 182.0444489f);
+        Matrix_RotateY(ctrl->move_angle, 1);
+    }
+    Matrix_scale(ctrl->actor.scale.x, ctrl->actor.scale.y, ctrl->actor.scale.z, 1);
+
+    SegmentBaseAddress[6] = (uintptr_t)ctrl->segment - K0BASE;
+    gSPSegment(graph->polyOpa.p++, 6, ctrl->segment);
+    gSPMatrix(graph->polyOpa.p++, _Matrix_to_Mtx_new(graph),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+    if ((ctrl->fish_flags & 0x200) && ctrl->swork2 <= 0) {
+        if (ctrl->targetYaw == 0) {
+            cnt = 0;
+        } else {
+            cnt = --ctrl->targetYaw;
+        }
+        if (cnt == 0) {
+            ctrl->swork2 = (s16)(fqrand() * 3.0f) + 1;
+            ctrl->targetYaw = (s16)(fqrand2() * 10.0f) + 15;
+        }
+        frame = 0;
+    } else {
+        frame = aGYO_anime_frame(ctrl);
+    }
+    gSPDisplayList(graph->polyOpa.p++, D_80A5C82C_jp[ctrl->fish_type][frame]);
+    mAc_UnagiActorShadow(&ctrl->actor, play, D_80A5CAA4_jp);
+}
 
 /* Native fish shadow renderer; original N64 behavior. */
 extern void* D_80A5C908_jp[];

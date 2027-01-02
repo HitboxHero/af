@@ -39,7 +39,10 @@ typedef struct GyoeiCtrl {
     /* 0x22C */ s16 swork2;
     /* 0x22E */ s16 targetYaw;
     /* 0x230 */ s16 swork4;
-    /* 0x232 */ u8 unk_232[8];
+    /* 0x232 */ s16 move_counter;
+    /* 0x234 */ s16 move_angle;
+    /* 0x236 */ s16 pattern_subcounter;
+    /* 0x238 */ s16 pattern_counter;
     /* 0x23A */ s16 work23A;
     /* 0x23C */ u16 fish_flags;
     /* 0x23E */ u8 swimMode;
