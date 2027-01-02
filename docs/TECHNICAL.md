@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **January 2, 2027 10:45 UTC incremental:** 66.792970% standard (1,680,340 / 2,515,744), 66.215163% strict C (1,665,804 bytes), 11,986 / 14,406 functions. Native submenu tag window renderer now matching C (+1,636 native instruction bytes). Both original ROMs byte-identical, 1/1 original range verified, 719 raw source objects agree, six verifier tests passed, no new ABI warnings or exceptions.
+
 - **January 2, 2027 10:15 UTC incremental:** 66.727936% standard (1,678,704 / 2,515,744), 66.150133% strict C (1,664,168 bytes), 11,985 / 14,406 functions. Native foreground structure placement now matching C (+464 native instruction bytes). Both original ROMs byte-identical, 1/1 original range verified, 719 raw source objects agree across staging and main, six verifier tests passed, no new ABI warnings or exceptions.
 
 - **2027-01-02 09:45 UTC:** 66.70949% standard (1,678,240/2,515,744), 66.13168907% strict C (1,663,704), 11,984/14,406 functions. Native mFI_CheckStructureArea (8008D574, 364 bytes) checks whether a unit lies in a structure footprint, with ten original signed extent records and original nested inclusive bounds. Identified the actual structure-type table (8010699C, 0x44 bytes immediately after six dig callbacks); a separate neutral symbol-only commit produced both original ROMs byte-perfect with no matching credit. Compound extent adjustments preserve native operand order. Delta 1/1, both original ROMs exact, 719 raw source objects agree, six verifier tests passed, no new ABI diagnostics, exceptions or inline additions. Block-boundary movement and reserve sign selection retained in ASM; no gameplay changes.

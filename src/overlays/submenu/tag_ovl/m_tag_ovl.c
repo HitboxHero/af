@@ -1833,7 +1833,127 @@ s32 func_80877290_jp(struct_8085E9B0_unk_10088* menu) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_808772C8_jp.s")
+/* 44 contiguous pointer/line-count records; interior linker labels remain for native callers. */
+extern TagSelectData D_80878F08_jp[44];
+extern Gfx* D_8087944C_jp[3][5];
+extern Gfx* D_80879488_jp[5];
+extern Color_RGBA8 D_80879404_jp[3][3];
+extern Color_RGBA8 D_80879428_jp[3][3];
+extern Color_RGBA8 D_8087949C_jp[3];
+extern Gfx D_C000200[];
+extern Gfx D_C004630[];
+
+/* Native counterpart of GameCube mTG_set_win_field. */
+#define mTG_set_win_field func_808772C8_jp
+void mTG_set_win_field(GraphicsContext* gfxCtx, Menu* menu,
+                      TagInfo* tag, f32 x, f32 y,
+                      s32 kind, s32 index) {
+    Gfx** lists;
+    TagSelectData* data = &D_80878F08_jp[tag->type];
+    Color_RGBA8* color;
+    s32 colorIndex = func_80877290_jp(menu);
+    Color_RGBA8* env;
+    f32 cursorX;
+    Gfx* gfx;
+    f32 cursorY;
+
+    if (kind == 1 && func_8086FCF4_jp(tag)) {
+        lists = D_80879488_jp;
+    } else {
+        lists = D_8087944C_jp[kind];
+    }
+
+    Matrix_scale(16.0f, 16.0f, 1.0f, 0);
+    Matrix_translate(tag->basePos[0] + x,
+                     tag->basePos[1] + y, 140.0f, 1);
+    Matrix_scale(tag->scale, tag->scale, 1.0f, 1);
+
+    gfx = gfxCtx->polyOpa.p;
+
+    gSPDisplayList(gfx++, D_C000200);
+    gDPSetAlphaCompare(gfx++, G_AC_THRESHOLD);
+    gDPSetBlendColor(gfx++, 255, 255, 255, 40);
+
+    Matrix_push();
+    Matrix_translate(tag->bodyOffset[0], tag->bodyOffset[1],
+                     0.0f, 1);
+    Matrix_scale(tag->bodyScale[0], tag->bodyScale[1],
+                 1.0f, 1);
+    gSPMatrix(gfx++, _Matrix_to_Mtx_new(gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(gfx++, lists[1]);
+    Matrix_pull();
+
+    if (tag->arrowDir != 0) {
+        Matrix_push();
+        Matrix_scale(tag->arrowScale[0], tag->arrowScale[1],
+                     1.0f, 1);
+        gSPMatrix(gfx++, _Matrix_to_Mtx_new(gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        if (tag->arrowDir == 1) {
+            color = &D_80879428_jp[colorIndex][index];
+            gDPSetPrimColor(gfx++, 0, 255,
+                            color->r, color->g, color->b, 255);
+            gSPDisplayList(gfx++, lists[2]);
+        } else {
+            gSPDisplayList(gfx++, lists[4]);
+            color = &D_80879428_jp[colorIndex][index];
+            gDPSetPrimColor(gfx++, 0, 255,
+                            color->r, color->g, color->b, 255);
+            gSPDisplayList(gfx++, lists[3]);
+        }
+
+        Matrix_pull();
+    }
+
+    env = &D_80879428_jp[colorIndex][index];
+    gDPPipeSync(gfx++);
+    color = &D_80879404_jp[colorIndex][index];
+    gDPSetPrimColor(gfx++, 0, 128,
+                    color->r, color->g, color->b, 255);
+    gDPSetEnvColor(gfx++, env->r, env->g, env->b, 150);
+
+    Matrix_push();
+    Matrix_translate(tag->bodyOffset[0], tag->bodyOffset[1],
+                     0.0f, 1);
+    Matrix_scale(tag->bodyScale[0], tag->bodyScale[1],
+                 1.0f, 1);
+    gSPMatrix(gfx++, _Matrix_to_Mtx_new(gfxCtx),
+              G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(gfx++, lists[0]);
+    Matrix_pull();
+
+    if (data->words != NULL && tag->type != 0x27) {
+        f32 row;
+
+        if (tag->type == 0x2B) {
+            row = tag->row + 2;
+        } else if (tag->type == 0x19) {
+            row = tag->row + 1;
+        } else {
+            row = tag->row;
+        }
+
+        cursorX = (-4.0f + tag->bodyOffset[0]) + tag->textOffset[0];
+        cursorY = ((-8.0f + tag->bodyOffset[1]) + tag->textOffset[1]) - row * 16.0f;
+        Matrix_translate(cursorX, cursorY, 0.0f, 1);
+
+        gSPMatrix(gfx++, _Matrix_to_Mtx_new(gfxCtx),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+
+        color = &D_8087949C_jp[colorIndex];
+        gDPSetPrimColor(gfx++, 0, 255,
+                        color->r, color->g, color->b, 255);
+        gSPDisplayList(gfx++, D_C004630);
+    }
+
+    gDPPipeSync(gfx++);
+    gDPSetAlphaCompare(gfx++, G_AC_NONE);
+    gDPSetBlendColor(gfx++, 255, 255, 255, 8);
+
+    gfxCtx->polyOpa.p = gfx;
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/submenu/tag_ovl/m_tag_ovl/func_8087792C_jp.s")
 
