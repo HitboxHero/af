@@ -620,15 +620,13 @@ s32 mSM_check_item_for_entrust(s32 index, UNUSED s32 arg1) {
 }
 
 s32 mSM_check_item_for_exchange(s32 index, s32 arg1) {
-    PrivateInfo* temp_v0 = common_data.privateInfo;
-    u16 temp_v1 = temp_v0->inventory.pockets[index];
-    UNUSED s32 pad;
+    u16 temp_v1 = common_data.privateInfo->inventory.pockets[index];
 
-    if (!((temp_v0->inventory.item_conditions >> (index << 1)) & 3) && (temp_v1 != 0)) {
+    if (!((common_data.privateInfo->inventory.item_conditions >> (index << 1)) & 3) && (temp_v1 != 0)) {
         if ((((temp_v1 & 0xF000) >> 0xC) == 2) && (((temp_v1 & 0xF00) >> 8) == 3) &&
             ((((arg1 & 0xF000) >> 0xC) != 2) || (((arg1 & 0xF00) >> 8) != 3))) {
             Player* player = get_player_actor_withoutCheck((Game_Play*)gamePT);
-            UNK_TYPE sp2C;
+            xyz_t sp2C;
 
             if (mCoBG_SearchWaterLimitDistN(&sp2C, player->actor.world.pos, player->actor.shape.rot.y, 100.0f, 0xA) ==
                 0) {

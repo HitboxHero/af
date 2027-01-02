@@ -367,7 +367,7 @@ s32 func_8007244C_jp(u32);
 // void func_80072B24_jp();
 // void func_80072BE8_jp();
 // void func_80072C60_jp();
-s32 mCoBG_SearchWaterLimitDistN(UNK_TYPE* arg0, xyz_t arg1, s16 arg4, f32 arg5, s32 arg6);
+s32 mCoBG_SearchWaterLimitDistN(xyz_t* water_pos, xyz_t pos, s16 angle, f32 dist_limit, s32 divide);
 // void func_80072E70_jp();
 f32 mCoBG_GetBalloonGroundY(xyz_t*);
 s32 mCoBG_CheckAttribute_BallRolling(s16*, xyz_t*);

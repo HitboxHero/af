@@ -3685,7 +3685,34 @@ s32 mCoBG_ExistHeightGap_KeepAndNow(xyz_t pos) {
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_SearchWaterLimitDistN.s")
+extern xyz_t D_801043F4_jp;
+extern xyz_t D_801043E8_jp;
+
+s32 mCoBG_SearchWaterLimitDistN(xyz_t* water_pos, xyz_t pos, s16 angle, f32 dist_limit, s32 divide) {
+    *water_pos = D_801043F4_jp;
+    pos.y = 0.0f;
+    if (divide >= 1) {
+        f32 divide_dist = dist_limit / (f32)divide;
+        xyz_t vec = D_801043E8_jp;
+        xyz_t search;
+        s32 i;
+
+        sMath_RotateY(&vec, angle * 9.587380191e-05f);
+        for (i = 0; i <= divide; i++) {
+            f32 distance = divide_dist;
+            distance *= i;
+            search.x = pos.x + distance * vec.x;
+            search.y = pos.y + distance * vec.y;
+            search.z = pos.z + distance * vec.z;
+            if (mCoBG_CheckWaterAttribute(mCoBG_Wpos2Attribute(search, NULL))) {
+                *water_pos = search;
+                return TRUE;
+            }
+        }
+        return FALSE;
+    }
+    return FALSE;
+}
 
 /* Four orthogonal neighboring-room samples. */
 extern xyz_t D_FLT_80104400_jp[4];
