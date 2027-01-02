@@ -2218,7 +2218,44 @@ s32 mFI_SetStructure33_main_back(u16* fg, u16 replaceItem, u16 fillItem, s32 bx,
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D3A4_jp.s")
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D574_jp.s")
+/* Native structure-type table begins immediately after the six dig callbacks. */
+extern u8 l_structure_set_type[0x44];
+extern s8 D_80106A14_jp[10][4];
+
+#define mFI_CheckStructureArea func_8008D574_jp
+s32 mFI_CheckStructureArea(s32 ut_x, s32 ut_z, u16 name,
+                      s32 structure_x, s32 structure_z) {
+    s32 start_x = structure_x;
+    s32 end_x = structure_x;
+    s32 start_z = structure_z;
+    s32 end_z = structure_z;
+    u8 type;
+    s8* area;
+    s32 x;
+    s32 z;
+
+    if (((name & 0xF000) >> 12) == 5) {
+        type = l_structure_set_type[name - 0x5800];
+
+        if (type < 10) {
+            area = D_80106A14_jp[type];
+            start_x += area[0];
+            end_x += area[1];
+            start_z += area[2];
+            end_z += area[3];
+        }
+    }
+
+    for (z = start_z; z < end_z + 1; z++) {
+        for (x = start_x; x < end_x + 1; x++) {
+            if (ut_x == x && ut_z == z) {
+                return TRUE;
+            }
+        }
+    }
+
+    return FALSE;
+}
 
 u16 mFI_GetOtherFruit(void) {
     u16 otherFruit = ITM_FOOD_START | (u32)(fqrand() * 4.0f);
