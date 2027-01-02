@@ -500,17 +500,25 @@ void func_80087280_jp(void) {
     func_80088D30_jp();
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_make/func_80087380_jp.s")
+/* GameCube counterpart: mFM_SetBlockKind. */
+void func_80087380_jp(u8* types, u32* kinds, FieldMakeCombination* combinations,
+                        FieldMakeComboInfo* info, s32 count) {
+    for (; count != 0; types++, kinds++, combinations++) {
+        u16 index = combinations->combinationType;
+        FieldMakeComboInfo* entry = info;
+        u32 kind;
+
+        entry += index;
+
+        *types = entry->blockType;
+        kind = mRF_Type2BlockInfo(entry->blockType);
+        count--;
+        *kinds = kind;
+    }
+}
 
 extern u8 D_11E2000[];
 extern u8 D_11E2690[];
-
-extern void func_80087380_jp(
-    u8* types,
-    u32* kinds,
-    FieldMakeCombination* combinations,
-    FieldMakeComboInfo* info,
-    s32 count);
 
 void mFM_SetBlockKindLoadCombi(Game* game) {
     GameAlloc* alloc = NULL;
