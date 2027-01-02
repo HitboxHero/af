@@ -4610,7 +4610,79 @@ s32 func_80075B28_jp(xyz_t* rev,
 }
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_GetWaterHeight_File.s")
+extern u8 D_80103D70_jp[13];
+extern u8 D_80103D80_jp[4];
+
+f32 mCoBG_GetWaterHeight_File(xyz_t pos, char* file, s32 line) {
+    u32 attr;
+    s32 ux;
+    s32 uz;
+    mCoBG_unkStructUnion* col;
+    xyz_t mod_pos = pos;
+
+    mFI_Wpos2UtNum(&ux, &uz, pos);
+    col = mFI_UtNum2UtCol(ux, uz);
+    attr = col->data.unitAttribute;
+
+    if (attr == mCoBG_ATTRIBUTE_SEA || attr == mCoBG_ATTRIBUTE_SHALLOW1_NW ||
+        attr == mCoBG_ATTRIBUTE_SHALLOW1_NE) {
+        return 20.0f;
+    }
+    if (attr >= mCoBG_ATTRIBUTE_WATER && attr <= mCoBG_ATTRIBUTE_RIVER_NE) {
+        return mCoBG_GetBgY_AngleS_FromWpos(NULL, pos, 0.0f) + 20.0f;
+    }
+    if (attr >= mCoBG_ATTRIBUTE_BRIDGE_NW && attr <= mCoBG_ATTRIBUTE_BRIDGE_S) {
+        s32 idx = attr - mCoBG_ATTRIBUTE_BRIDGE_NW;
+        s32 search = D_80103D70_jp[idx];
+        u32 new_attr;
+        s32 i;
+
+        for (i = 0; i < 8; i++) {
+            s32 bit = 1 << i;
+            if ((search & bit) != 0) {
+                s32 ux;
+                s32 uz;
+                mCoBG_unkStructUnion* new_col;
+
+                mCoBG_PlussDirectOffset(&mod_pos, pos, i);
+                mFI_Wpos2UtNum(&ux, &uz, mod_pos);
+                new_col = mFI_UtNum2UtCol(ux, uz);
+                new_attr = new_col->data.unitAttribute;
+                if (new_attr >= mCoBG_ATTRIBUTE_WATER && new_attr <= mCoBG_ATTRIBUTE_RIVER_NE) {
+                    return mCoBG_GetBgY_AngleS_FromWpos(NULL, mod_pos, 0.0f) + 20.0f;
+                }
+            }
+        }
+    } else if (attr >= mCoBG_ATTRIBUTE_BANK_SE && attr <= mCoBG_ATTRIBUTE_BANK_SW) {
+        u32 attr2 = mCoBG_Wpos2Attribute(pos, NULL);
+        if (attr2 >= mCoBG_ATTRIBUTE_WATER && attr2 <= mCoBG_ATTRIBUTE_RIVER_NE) {
+            s32 i;
+            u32 new_attr;
+            xyz_t new_pos;
+            s32 idx = attr - mCoBG_ATTRIBUTE_BANK_SE;
+            s32 search = D_80103D80_jp[idx];
+
+            for (i = 0; i < 8; i++) {
+                if ((search & (1U << i)) != 0) {
+                    f32 water_height;
+                    s32 ux;
+                    s32 uz;
+                    mCoBG_unkStructUnion* new_col;
+
+                    mCoBG_PlussDirectOffset(&new_pos, pos, i);
+                    mFI_Wpos2UtNum(&ux, &uz, new_pos);
+                    new_col = mFI_UtNum2UtCol(ux, uz);
+                    new_attr = new_col->data.unitAttribute;
+                    if (new_attr >= mCoBG_ATTRIBUTE_WATER && new_attr <= mCoBG_ATTRIBUTE_RIVER_NE) {
+                        water_height = mCoBG_GetBgY_AngleS_FromWpos(NULL, new_pos, 0.0f);
+                        return water_height + 20.0f;
+                    }
+                }
+            }
+        }
+    }
+    return -100.0f;
+}
 
 s32 mCoBG_CheckWaterAttribute(u32 attr) {
     if (attr == mCoBG_ATTRIBUTE_SEA) {
