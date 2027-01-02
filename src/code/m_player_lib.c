@@ -739,9 +739,27 @@ u8* func_800B22D0_jp(s32 index) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B22FC_jp.s")
+u8* func_800B22FC_jp(s32 index) {
+    if (index >= 0 && index < 8) {
+        u8* face = func_800B1B6C_jp((Game_Play*)gamePT);
+        if (face != NULL) {
+            face += index * 0x100;
+            return face;
+        }
+    }
+    return NULL;
+}
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_player_lib/func_800B2350_jp.s")
+u8* func_800B2350_jp(s32 index) {
+    if (index >= 0 && index < 6) {
+        u8* face = func_800B1B6C_jp((Game_Play*)gamePT);
+        if (face != NULL) {
+            face += 0x800 + index * 0x100;
+            return face;
+        }
+    }
+    return NULL;
+}
 
 s32 mPlib_request_main_invade_type1(Game_Play* play) {
     return PLAYER_REQUESTS(play)->request_main_invade_all_proc(&play->state, NATIVE_PLAYER_REQUEST_PRIORITY_2);
