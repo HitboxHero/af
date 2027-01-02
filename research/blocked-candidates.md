@@ -552,3 +552,5 @@ ac_yatai func_80A77190_jp: reverted after 2 attempts; final asm-differ score 52 
 - Jan 2 10:45 UTC: shop event selector 80920060 native504, C500/492, best114 aligned differences; loop branch form and date/reg allocation remain unresolved. Quest target 809191A0 native/C932 best218, frame0x90 vs0x88; shared header and source restored. Tag renderer 808772C8 recovered exactly with native cursor exclusion and real coordinate locals.
 
 - Jan 2 11:15 UTC: effect shadow/billboard renderer 80A302C8 native768/C776 best175; native shadow/translucent buffer selection and texture lookup confirmed, register/stack/float scheduling still differ; source/header restored. 809647C4 handover renderer matched, actual context and resource-bank locals, no audio routines touched. 80A80804 historical igloo interpolation not retried.
+
+- Jan 2 11:45 UTC: clacker movement 80A2665C native/C368 best7 scheduling differences with direct vector member addresses, exact frame0x50; named pointers cause frame0x58. Verified child visual dependencies, original fallback restored. Native dust initializer80A284B0 recovered exactly; previous dust movement80A2881C not retried.

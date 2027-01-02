@@ -4,13 +4,78 @@
 #include "sys_matrix.h"
 #include "683030.h"
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008EFF50/ovl__008EFF50/func_80A284B0_jp.s")
-
 typedef struct {
     xyz_t velocity;
     xyz_t acceleration;
     f32 scale;
 } EffectMotionData;
+
+/* GameCube eDT_init; preserve native type-dependent velocity and scale. */
+#define eDT_init func_80A284B0_jp
+void eDT_init(xyz_t pos, s32 prio, s16 angle,
+                      Game_Play* play, u16 item_name,
+                      s16 arg0, s16 arg1) {
+    f32 rad;
+    EffectMotionData data;
+    s32 type = arg1;
+
+    data.velocity.x = 0.0f;
+
+    if (type != 4) {
+        data.velocity.y = 2.0f;
+    } else {
+        data.velocity.y = 0.0f;
+        pos.y += 5.0f;
+    }
+
+    if (type == 8) {
+        data.velocity.z = -4.0f;
+    } else if (type == 1) {
+        data.velocity.z = -3.0f;
+    } else if (type == 2) {
+        data.velocity.z = -2.0f;
+    } else if (type == 3 || type == 5) {
+        data.velocity.z = 0.0f;
+    } else if (type == 0) {
+        data.velocity.z = 1.0f;
+        pos.x += 15.0f * sin_s(angle);
+        pos.z += 15.0f * cos_s(angle);
+        pos.y += -15.0f;
+    } else if (type == 9) {
+        data.velocity.z = 1.5f;
+        pos.x += 25.0f * sin_s(angle);
+        pos.z += 25.0f * cos_s(angle);
+    } else {
+        data.velocity.z = 0.5f;
+    }
+
+    if (type == 4) {
+        data.acceleration.x = 0.0f;
+        data.acceleration.y = 0.4f;
+        data.acceleration.z = 0.0f;
+    } else if (type == 0) {
+        data.acceleration = ZeroVec;
+    } else {
+        data.acceleration.x = 0.0f;
+        data.acceleration.y = -0.2f;
+        data.acceleration.z = 0.3f;
+    }
+
+    if (type == 4) {
+        data.scale = 0.015f;
+    } else if (type == 0 || type == 9) {
+        data.scale = 0.007f;
+    } else {
+        data.scale = 0.01f;
+    }
+
+    rad = angle * 9.587380191e-05f;
+    EC->vector_rotate_y_proc(&data.velocity, rad);
+    EC->vector_rotate_y_proc(&data.acceleration, rad);
+
+    EC->make(1, pos, NULL, play, &data,
+             item_name, prio, arg0, type);
+}
 
 void func_80A287C0_jp(EffectInstance* e, Game_Play* play,
                       void* ct_arg) {
