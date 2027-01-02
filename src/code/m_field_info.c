@@ -2216,10 +2216,62 @@ s32 mFI_SetStructure33_main_back(u16* fg, u16 replaceItem, u16 fillItem, s32 bx,
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_field_info/func_8008D3A4_jp.s")
-
-/* Native structure-type table begins immediately after the six dig callbacks. */
+typedef s32 (*mFI_SetStructureProc)(u16*, u16, u16, s32, s32, s32, s32, s32);
+extern mFI_SetStructureProc D_801069E0_jp[10];
+extern u16 D_80106A08_jp[2];
+extern s32 D_80106A0C_jp[2];
+/* Native structure-type table follows the six dig callbacks. */
 extern u8 l_structure_set_type[0x44];
+extern u16 mFM_GetReseveName(s32, s32);
+#define mFI_SetFGStructure_common func_8008D3A4_jp
+s32 mFI_SetFGStructure_common(u16 structure_name, s32 bx, s32 bz, s32 ut_x, s32 ut_z, s32 set_type) {
+    u16* fg_p = NULL;
+    u16 fill_name;
+    s32 keep_status;
+    u8 structure_type;
+    s32 field_type;
+    s32 fg_bx;
+    s32 res = FALSE;
+    s32 fg_bz;
+    s32* keep_status_p;
+
+    keep_status_p = &D_80106A0C_jp[set_type];
+    keep_status = *keep_status_p;
+    if (mFI_CheckFieldData() == TRUE) {
+        field_type = mFI_GetFieldId() & 0xF000;
+        if (field_type == 0) {
+            if (mFI_BlockCheck(bx, bz) == TRUE && ((structure_name & 0xF000) >> 12) == 5) {
+                fg_p = mFI_BkNumtoUtFGTop(bx, bz);
+            }
+        } else {
+            fg_bx = bx - 1;
+            fg_bz = bz - 1;
+            if (fg_bx >= 0 && fg_bx < 5 && fg_bz >= 0 && fg_bz < 6) {
+                fg_p = &common_data.save.foreground[fg_bz][fg_bx].items[0][0];
+            }
+        }
+        if (fg_p != NULL) {
+            structure_type = l_structure_set_type[structure_name - 0x5800];
+            if (structure_type < 10) {
+                fill_name = D_80106A08_jp[set_type];
+                if (set_type == 1) {
+                    if (structure_type >= 5) {
+                        structure_name = mFM_GetReseveName(bx, bz);
+                    } else {
+                        structure_name = fill_name;
+                    }
+                }
+                res = (*D_801069E0_jp[structure_type])(fg_p, structure_name, fill_name, bx, bz, ut_x, ut_z, keep_status);
+                if (res == TRUE) {
+                    func_8008B238_jp();
+                }
+            }
+        }
+    }
+    return res;
+}
+
+
 extern s8 D_80106A14_jp[10][4];
 
 #define mFI_CheckStructureArea func_8008D574_jp
