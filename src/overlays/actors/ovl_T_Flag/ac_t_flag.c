@@ -91,4 +91,49 @@ void func_80A2083C_jp(Vtx* vertices, T_Flag* flag) {
     vertices[11].v.ob[1] = y;
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/actors/ovl_T_Flag/ac_t_flag/aTFL_actor_draw.s")
+#include "gfx.h"
+#include "m_rcp.h"
+#include "sys_matrix.h"
+#include "evw_anime.h"
+
+extern Gfx tol_hata_e_model[];
+extern Gfx D_60001A0[];
+extern EvwAnimeData tol_hata_01_evw_anime[];
+
+void aTFL_actor_draw(Actor* thisx, Game_Play* play) {
+    T_Flag* flag = (T_Flag*)thisx;
+    Game* game = &play->state;
+    GraphicsContext* gfx = game->gfxCtx;
+    Vtx* vertices;
+
+    vertices = GRAPH_ALLOC(gfx, 15 * sizeof(Vtx));
+    if (vertices != NULL) {
+        func_80A2083C_jp(vertices, flag);
+    } else {
+        vertices = Lib_SegmentedToVirtual(D_6000000);
+    }
+
+    if (flag->tool.initMatrix == 1) {
+        Matrix_put(&flag->tool.matrixWork);
+        Matrix_Position(&D_80A20C04_jp, &flag->tool.actor.world.pos);
+        flag->tool.initMatrix = 0;
+    } else {
+        Matrix_translate(flag->tool.actor.world.pos.x, flag->tool.actor.world.pos.y,
+                         flag->tool.actor.world.pos.z, MTXMODE_NEW);
+        Matrix_scale(0.01f, 0.01f, 0.01f, MTXMODE_APPLY);
+    }
+
+    _texture_z_light_fog_prim_npc(gfx);
+    OPEN_POLY_OPA_DISP(gfx);
+    gSPMatrix(__polyOpa++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPDisplayList(__polyOpa++, tol_hata_e_model);
+    CLOSE_POLY_OPA_DISP(gfx);
+
+    Evw_Anime_Set(game, Lib_SegmentedToVirtual(tol_hata_01_evw_anime));
+    _texture_z_light_fog_prim_xlu(gfx);
+    OPEN_POLY_XLU_DISP(gfx);
+    gSPMatrix(__polyXlu++, _Matrix_to_Mtx_new(gfx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPSegment(__polyXlu++, 10, vertices);
+    gSPDisplayList(__polyXlu++, D_60001A0);
+    CLOSE_POLY_XLU_DISP(gfx);
+}

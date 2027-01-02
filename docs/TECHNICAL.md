@@ -74,6 +74,8 @@ TECH-008 includes researching post-2030 calendar support as an Enhanced decision
 
 ## Fork progress provenance
 
+- **January 2, 2027 14:45 UTC incremental:** 66.932090% standard (1,683,840 / 2,515,744), 66.353810% strict C (1,669,292 bytes), 11,991 / 14,406 functions. Native flag draw now matching C (+452 native instruction bytes), using genuine Game/graphics context locals and separately scoped opaque/translucent cursors. Both original ROMs byte-identical, 1/1 original range verified, 719 raw source objects agree, six verifier tests passed, no ABI warnings or exceptions.
+
 - **January 2, 2027 12:45 UTC incremental:** 66.914120% standard (1,683,388 / 2,515,744), 66.335843% strict C (1,668,840 bytes), 11,990 / 14,406 functions. Native shop umbrella renderer now matching C (+556 native instruction bytes); recovered a prior four-word near-match using the genuine ROM resource offset local. Both original ROMs byte-identical, 1/1 original range verified, 719 raw source objects agree, six verifier tests passed, no new ABI warnings or exceptions.
 
 - **January 2, 2027 12:15 UTC incremental:** 66.892020% standard (1,682,832 / 2,515,744), 66.313743% strict C (1,668,284 bytes), 11,989 / 14,406 functions. Animated furniture renderer now matching C (+960 native instruction bytes). Both original ROMs byte-identical, 1/1 original range verified, 719 raw source objects agree, six verifier tests passed, no new ABI warnings or exceptions.
