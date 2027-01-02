@@ -1,4 +1,8 @@
 #include "global.h"
+#include "m_field_info.h"
+#include "m_common_data.h"
+#include "m_player_lib.h"
+#include "overlays/actors/player_actor/m_player.h"
 #include "m_collision_bg.h"
 #include "m_actor.h"
 #include "overlays/gamestates/ovl_play/m_play.h"
@@ -15,7 +19,9 @@ typedef struct Batta {
     f32 animeFrame;
     u8 unk_1E0[0x34];
     f32 heightOffset;
-    u8 unk_218[0xC];
+    s32 collisionMode;
+    u16 item;
+    u8 unk_21E[6];
     s32 timer;
     s32 unk_228;
     u8 unk_22C[8];
@@ -27,7 +33,50 @@ typedef struct Batta {
 typedef char BattaAnimeCheck[(offsetof(Batta, animeFrame) == 0x1DC) ? 1 : -1];
 typedef char BattaAlphaCheck[(offsetof(Batta, alpha) == 0x258) ? 1 : -1];
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__007DE050/ovl__007DE050/func_808E4980_jp.s")
+extern void func_808E57C0_jp(Actor*, Game_Play*);
+extern s32 func_80072C60_jp(xyz_t);
+extern void func_808E5774_jp(Batta*, s32, Game_Play*);
+
+/* GameCube aIBT_actor_init; retain the original N64 item IDs and habitat checks. */
+void func_808E4980_jp(Actor* actor, Game_Play* play) {
+    Batta* insect = (Batta*)actor;
+    u16* fg;
+    Player* player;
+
+    actor->gravity = 0.2f;
+    actor->update = func_808E57C0_jp;
+    insect->collisionMode = 2;
+    actor->terminalVelocity = -20.0f;
+
+    switch (insect->type) {
+        case 13: insect->item = 0x2D0D; break;
+        case 14: insect->item = 0x2D0E; break;
+        case 15: insect->item = 0x2D0F; break;
+        case 16: insect->item = 0x2D10; break;
+        case 17: insect->item = 0x2D11; break;
+        case 18: insect->item = 0x2D12; break;
+    }
+
+    if (actor->params == 0) {
+        fg = mFI_GetUnitFG(actor->world.pos);
+        if (func_80072C60_jp(actor->world.pos) == 1 ||
+            common_data.weather == 1 || fg == NULL ||
+            *fg == 0xFFFF || ((*fg & 0xF000) >> 12) == 5 ||
+            ((*fg & 0xF000) >> 12) == 1 || ((*fg & 0xF000) >> 12) == 2 ||
+            (*fg >= 0x11 && *fg < 0x2A)) {
+            actor->params = 2;
+        } else {
+            actor->world.pos.y = mCoBG_GetBgY_OnlyCenter_FromWpos(actor->world.pos, 0.0f);
+            func_808E5774_jp(insect, 1, play);
+        }
+    } else {
+        player = get_player_actor_withoutCheck(play);
+        if (player != NULL) {
+            actor->world.pos.y = player->actor.world.pos.y + 40.0f;
+        }
+        func_808E5774_jp(insect, 0, play);
+    }
+}
 
 /* GameCube aIBT_anime_proc; use original N64 increments. */
 void aIBT_anime_proc(Batta* insect) {
