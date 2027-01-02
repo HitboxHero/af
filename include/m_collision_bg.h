@@ -382,7 +382,7 @@ s32 mCoBG_ExistHeightGap_KeepAndNow_Detail(xyz_t);
 // void func_80073800_jp();
 // void func_800738A4_jp();
 // void func_80073970_jp();
-void mCoBG_SetPlussOffset(xyz_t, s32, s32);
+void mCoBG_SetPlussOffset(xyz_t, s16, s16);
 void func_80073C38_jp(xyz_t pos, s16 attribute);
 // void func_80073CC0_jp();
 void mCoBG_SetPluss5PointOffset_file(xyz_t pos, mCoBG_unkStruct2 arg1, char* file, s32 line);

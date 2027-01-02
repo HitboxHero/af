@@ -3945,7 +3945,37 @@ void mCoBG_Ut2SetPlussOffset(s32 ux, s32 uz, s16 change_ofs, s16 attr) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/code/m_collision_bg/mCoBG_SetPlussOffset.s")
+extern void func_800738A4_jp(s16*, mCoBG_unkStructUnion*);
+
+void mCoBG_SetPlussOffset(xyz_t wpos, s16 change_ofs, s16 attr) {
+    s32 ux;
+    s32 uz;
+
+    if (mFI_Wpos2UtNum(&ux, &uz, wpos)) {
+        mCoBG_unkStructUnion* col = mFI_UtNum2UtCol(ux, uz);
+        u8 keep_h = func_800898F4_jp(ux, uz);
+        if (keep_h == (u8)col->data.center) {
+            func_800738A4_jp(&change_ofs, col);
+        } else {
+            u32 gap = keep_h - col->data.center;
+
+            col->data.center = (u8)keep_h;
+            col->data.top_left += gap;
+            col->data.bot_left += gap;
+            col->data.bot_right += gap;
+            col->data.top_right += gap;
+            func_800738A4_jp(&change_ofs, col);
+        }
+        col->data.center += change_ofs;
+        col->data.bot_left += change_ofs;
+        col->data.top_left += change_ofs;
+        col->data.top_right += change_ofs;
+        col->data.bot_right += change_ofs;
+        if (attr != mCoBG_ATTRIBUTE_NONE) {
+            col->data.unitAttribute = (s16)attr;
+        }
+    }
+}
 
 void mCoBG_SetAttribute(xyz_t pos, s16 attr) {
     mCoBG_unkStructUnion* col;
