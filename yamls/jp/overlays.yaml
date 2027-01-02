@@ -12472,9 +12472,9 @@
     compress: True
     bss_size: 0x0
     subsegments:
-      - [0x92B750, asm, overlays/other_ovl/ovl__0092B750/ovl__0092B750]
+      - [0x92B750, c, overlays/other_ovl/ovl__0092B750/ovl__0092B750]
       - [0x92B910, data, overlays/other_ovl/ovl__0092B750/ovl__0092B750]
-      - [0x92B930, rodata, overlays/other_ovl/ovl__0092B750/ovl__0092B750]
+      - [0x92B930, .rodata, overlays/other_ovl/ovl__0092B750/ovl__0092B750]
   - name: ovl__0092B750_reloc
     type: code
     start: 0x92B940
