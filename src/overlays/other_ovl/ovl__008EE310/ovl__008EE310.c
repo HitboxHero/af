@@ -1,11 +1,27 @@
 #include "global.h"
+#include "overlays/actors/player_actor/m_player.h"
+#include "m_player_lib.h"
+#include "m_lib.h"
 #include "ef_effect_overlay.h"
 #include "m_collision_bg.h"
 #include "m_rcp.h"
 #include "sys_matrix.h"
 
 
-#pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008EE310/ovl__008EE310/func_80A26870_jp.s")
+void func_80A26870_jp(xyz_t pos, s32 prio, s16 angle,
+                      Game* game, u16 item_name,
+                      s16 arg0, s16 arg1) {
+    Game_Play* play = (Game_Play*)game;
+    Player* player = get_player_actor_withoutCheck(play);
+
+    pos.x += player->actor.world.pos.x + 30.0f * sin_s(angle);
+    pos.z += player->actor.world.pos.z + 30.0f * cos_s(angle);
+    pos.x *= 0.5f;
+    pos.z *= 0.5f;
+
+    EC->make(0x53, pos, NULL, play, &angle,
+             item_name, prio, arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/jp/nonmatchings/overlays/other_ovl/ovl__008EE310/ovl__008EE310/func_80A26988_jp.s")
 
